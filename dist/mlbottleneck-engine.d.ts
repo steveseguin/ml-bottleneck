@@ -1,7 +1,8 @@
 // Type definitions for the ML Bottleneck engine SDK.
 
 export type QuantFamily = 'float32' | 'float16' | 'bfloat16' | 'int8' | 'fp8' | 'q6' | 'q5' | 'q4' | 'q3' | 'q2';
-export type Runtime = 'auto' | 'llama_cpp' | 'ollama' | 'mlx' | 'vllm' | 'sglang' | 'tensorrt_llm' | 'exo';
+export type Runtime = 'auto' | 'llama_cpp' | 'ollama' | 'mlx' | 'vllm' | 'sglang' | 'tensorrt_llm' | 'exo' | 'arcane' | 'inkling_xe2';
+export type DraftWorkload = 'auto' | 'code' | 'math' | 'prose';
 export type Strategy = 'auto' | 'pipeline' | 'tensor' | 'data' | 'expert' | 'sequence' | 'context' | 'hybrid_tp_pp' | 'hybrid_tp_dp';
 export type SpeculationMethod = 'mtp' | 'dflash' | 'dflash2' | 'DFlash-2' | 'dspark' | 'eagle3' | 'draft_model' | 'ngram' | 'suffix';
 export type Confidence = 'strong' | 'directional' | 'uncalibrated' | 'input-derived';
@@ -89,6 +90,7 @@ export interface PredictRequest {
   /** Family ("q4") or format label ("Q4_K_M", "MXFP4", "AWQ"); default q4. */
   quantization?: QuantFamily | string;
   runtime?: Runtime;
+  draftWorkload?: DraftWorkload;
   strategy?: Strategy;
   batchSize?: number;
   promptTokens?: number;
@@ -273,6 +275,7 @@ export interface Prediction {
     model: string; quantization: QuantFamily; quantFormat: string | null; kvCacheCompression: string; lookupPlacement: 'device' | 'ram'; runtime: Runtime;
     pleFormat: PleFormat | null; transferMode: 'auto' | 'p2p' | 'host';
     batchSize: number; promptTokens: number; outputTokens: number;
+    draftWorkload?: DraftWorkload; stepMs?: number | null; yieldModels?: number;
     speculation: { method: string; label: string; tokensPerStep: number | null } | null;
   };
   raw?: { config: any; devices: any[]; metrics: any[]; strategy: any; calibration: any };
@@ -395,6 +398,7 @@ export interface LabSummary {
   proxyCount: number; observedRatio: [number,number] | null;
 }
 export interface LabProjection extends LabRun {
+  forecastTokensPerStep: number | null; forecastStepMs: number | null; yieldModels: number;
   errorPercent: number; expectedTokS: number; targetTokS: number; physicalTokS: number; forecastTokS: number;
   proxy: boolean; architecture: 'Dense' | 'MoE'; architectureType: string; family: string; forecastRuntime: string;
   confidence: Confidence; limited: boolean; reason?: string;
@@ -402,6 +406,7 @@ export interface LabProjection extends LabRun {
 export type LabGroup = 'model' | 'architecture' | 'architectureType' | 'family' | 'quantization' |
   'runtime' | 'cards' | 'hardware' | 'stack' | 'mode' | 'qualityStatus' | 'proxy' | 'batchSize';
 export interface LabStudy extends ExperimentRanking {
+  xeProfiles?: boolean;
   groupBy?: LabGroup; basis?: 'expected' | 'target'; filter?: Partial<Pick<LabProjection,LabGroup>>;
 }
 export interface LoopStep {
@@ -412,7 +417,38 @@ export interface LoopInput {
   index: number; expectedTokS: number; targetTokS: number; previous: Benchmark | null;
   experiment: LoopStep['experiment'] | null; signal?: AbortSignal;
 }
+export interface LocalMeasurements {
+  schema: 'mlbottleneck.hardware.v1'; time?: string; adapter?: string;
+  ramGBps?: number; gpuGBps?: number; uploadGBps?: number; downloadGBps?: number;
+  storageGBps?: number; fp32TFlops?: number;
+}
+export interface SetupSearch {
+  targetTokS?: number; prices?: Record<string, number>; formats?: string[]; caches?: string[];
+  maxCandidates?: number; drafting?: boolean; includeOffload?: boolean; extraCard?: boolean;
+  speedup?: number; draftGPU?: string | HardwareSpec; linkLatencyUs?: number;
+}
+export interface SetupChoice {
+  indices: number[]; hardware: string[]; runtime: Runtime; format: string; kvCacheCompression: string;
+  strategy: Strategy; cpuMoeLayers: number; offload: boolean; peakMemoryPercent: number; hostLookupGB: number;
+  speculation: {method: string; tokens: number; acceptance?: number | null} | null;
+  expectedTokS: number; physicalTokS: number; optimizedTokS: number; confidence: Confidence; costUSD: number | null;
+}
+export interface EngineeringTrial {
+  change: string; expectedTokS: number; gainPercent: number; savedMs: number; action: string;
+  extraUSD?: number | null;
+  split?: {memoryGB: number; transferMs: number; draftMs: number; verifyMs: number; tokensPerStep: number; engineTokS: number};
+}
+export interface SetupResults {
+  checked: number; skipped: number; truncated: boolean; targetTokS: number; rows: SetupChoice[];
+  fastest: SetupChoice | null; cheapest: SetupChoice | null; fewest: SetupChoice | null;
+  engineering: {baselineTokS: number; strategy: Strategy; speedup: number; experiments: EngineeringTrial[]; best: EngineeringTrial | null};
+}
 export interface Engine {
+  applyHardwareProfile(hardware: string | HardwareSpec, profile: LocalMeasurements): {
+    hardware: HardwareSpec; changes: Pick<HardwareSpec,'ddr5BandwidthGBps'|'sustainedBandwidthGBps'|'hostLinkGBps'>;
+    storageGBps: number | null;
+  };
+  exploreSetups(request: PredictRequest, options?: SetupSearch): SetupResults;
   evaluateLab(options?: LabStudy): { basis: 'expected' | 'target'; rows: LabProjection[];
     summary: LabSummary | null; groups: Array<LabSummary & {key:string}>; opportunities: Array<Opportunity & LabProjection> };
   rankOpportunities(requests: Array<{id:string;request:PredictRequest;decodeTokS?:number}>, options?: ExperimentRanking): Opportunity[];

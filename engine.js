@@ -426,6 +426,50 @@ const FRAMEWORK_PROFILES = {
 };
 
 
+// Experimental Xe2 execution assumptions are separate from stock profiles so
+// they cannot change other runtimes' latency floors or community calibration.
+const XE_PROFILES = {
+    arcane: { ...FRAMEWORK_PROFILES.auto, label:'Arcane', bandwidthEfficiency:.84,
+        perLayerOverheadUs:18, perTokenOverheadUs:350, specDraftStepOverheadUs:150,
+        batchedComputeEfficiency:.62, batchRampSequences:16, methods:['dflash','mtp'] },
+    inkling_xe2: { ...FRAMEWORK_PROFILES.auto, label:'Inkling Xe2', bandwidthEfficiency:.82,
+        perLayerOverheadUs:24, perTokenOverheadUs:450, specDraftStepOverheadUs:200,
+        batchedComputeEfficiency:.48, batchRampSequences:24, methods:['dflash'] }
+};
+
+function xeRuntimeIssue(config, devices) {
+    const runtime=config.runtimeFramework;
+    if (!Object.hasOwn(XE_PROFILES,runtime)) return '';
+    if (devices.some(d=>!plannerBackend(d).includes('sycl') || !/Arc (Pro )?B\d/i.test(d.template||d.name)))
+        return 'Xe2 runtime estimates require Intel Arc B-series cards.';
+    if (config.parallelismStrategy && !['auto','pipeline','tensor'].includes(config.parallelismStrategy))
+        return 'Use automatic, pipeline or tensor placement for the Xe2 preview.';
+    if (runtime==='inkling_xe2' && (config.modelPreset!=='inkling2_mini'||devices.length!==1))
+        return 'Inkling Xe2 models Inkling 2 Mini on one card.';
+    return '';
+}
+
+// Transfer draft yield, never speed, from other models. Give a model with
+// many precision variants the same vote as one with a single run.
+function draftWorkloadYield(config, method, tokens) {
+    const byModel=new Map(), windows=new Map();
+    if (!['math','code','prose'].includes(config.draftWorkload)) return null;
+    for (const row of getLabEvidenceRows()) {
+        if (row.mode!=='lossless' || row.qualityStatus==='unresolved' || row.presetKey===config.modelPreset ||
+            row.runtimeKey!=='arcane' || row.speculation?.method!==method || row.speculation.tokens!==tokens) continue;
+        const sample=row.samples?.find(s=>s.workload===config.draftWorkload);
+        if (!(sample?.tokensPerStep>=1 && sample.tokensPerStep<=tokens+1)) continue;
+        if (!byModel.has(row.presetKey)) byModel.set(row.presetKey,[]);
+        byModel.get(row.presetKey).push(sample.tokensPerStep);
+        if (sample.steps>0 && sample.proposed>0 && sample.proposed<=tokens*sample.steps) {
+            if (!windows.has(row.presetKey)) windows.set(row.presetKey,[]);
+            windows.get(row.presetKey).push(sample.proposed/sample.steps);
+        }
+    }
+    return byModel.size ? {models:byModel.size,tokens:median(Array.from(byModel.values(),median)),
+        proposed:median(Array.from(windows.values(),median))??tokens} : null;
+}
+
 // Per-layer launch/scheduling cost depends on how many small kernels a
 // layer dispatches. Gated DeltaNet / KDA layers (conv + gate + recurrent
 // scan + norms) and MoE routing (top-k, gather/scatter, grouped GEMMs)
@@ -6219,7 +6263,7 @@ function getFrameworkProfile(modelConfig, devicesArray = defaultDevices()) {
 
     return {
         key: frameworkKey,
-        ...(FRAMEWORK_PROFILES[frameworkKey] || FRAMEWORK_PROFILES.auto)
+        ...(FRAMEWORK_PROFILES[frameworkKey] || XE_PROFILES[frameworkKey] || FRAMEWORK_PROFILES.auto)
     };
 }
 
@@ -6237,9 +6281,26 @@ function getSpeculationPlan(modelConfig, frameworkKey = null, devicesArray = nul
         : (profile && profile.family === modelConfig.quantizationType ? profile[methodKey] : null);
     const runtimeKey = frameworkKey || modelConfig.runtimeFramework || 'llama_cpp';
     const draftTokens = Math.max(1, Math.min(16, Math.round(parseFloat(modelConfig.specTokens) || method.defaultTokens)));
-    const acceptance = Number.isFinite(parseFloat(modelConfig.specAcceptance))
+    let acceptance = Number.isFinite(parseFloat(modelConfig.specAcceptance))
         ? Math.max(0.05, Math.min(1, parseFloat(modelConfig.specAcceptance)))
         : method.acceptance;
+    const transferred=XE_PROFILES[runtimeKey] && !Number.isFinite(parseFloat(modelConfig.specAcceptance))
+        ? draftWorkloadYield(modelConfig,methodKey,draftTokens) : null;
+    if (transferred) {
+        // Invert the same accepted-prefix curve used for a manual acceptance.
+        let lo=0,hi=1;
+        for (let i=0;i<24;i++) {
+            const mid=(lo+hi)/2;
+            let emitted=1,p=1;
+            for (let j=0;j<draftTokens;j++) {
+                p*=Math.max(.02,mid*method.decay**j);
+                emitted+=p;
+            }
+            if (emitted<transferred.tokens) lo=mid;
+            else hi=mid;
+        }
+        acceptance=(lo+hi)/2;
+    }
     // Tokens emitted per verified step: the bonus token plus the
     // expected accepted prefix, with per-position acceptance decaying
     // for autoregressive drafters.
@@ -6278,7 +6339,7 @@ function getSpeculationPlan(modelConfig, frameworkKey = null, devicesArray = nul
         // an embedding table and a reduced LM head.
         draftParamsB = layerParamsB * method.draftLayersOfTarget + (method.ownHead ? headParamsB * (1 + (method.headVocabFraction || 1)) : 0);
     }
-    const supported = Boolean(method.runtimes[runtimeKey]) ||
+    const supported = Boolean(XE_PROFILES[runtimeKey]?.methods.includes(methodKey)) || Boolean(method.runtimes[runtimeKey]) ||
         (runtimeKey === 'ollama' && method.runtimes.ollama && devicesArray?.some(device => /mac|apple|\bm[1-5]\b/i.test(`${device.template || ''} ${device.name || ''}`)));
     const missingModelSupport = method.requiresModelField ? !modelConfig[method.requiresModelField] : false;
     return {
@@ -6290,6 +6351,9 @@ function getSpeculationPlan(modelConfig, frameworkKey = null, devicesArray = nul
         acceptance,
         decay: method.decay,
         expectedAccepted,
+        ...(XE_PROFILES[runtimeKey] ? {yieldModels:transferred?.models||0,
+            verificationTokens:transferred ? Math.min(draftTokens,Math.max(expectedAccepted,transferred.proposed)) : draftTokens,
+            workload:modelConfig.draftWorkload||'auto'} : {}),
         tokensPerStep,
         draftParamsB,
         draftLayers: draft?.numLayers || (method.kind === 'autoregressive-model' ? Math.max(8, Math.round(numLayers * Math.cbrt(draftParamsB / Math.max(modelConfig.totalParamsB, 0.1)))) : (method.draftLayersOfTarget || 0)),
@@ -7391,7 +7455,7 @@ function calculateDecodeTokenRate(device, modelConfig, dtypeSize, allDevices, de
     if (optimization.speculation) {
         const plan = getSpeculationPlan(modelConfig, frameworkProfile.key, allDevices);
         const effective = plan.supported && !plan.missingModelSupport;
-        const K = plan.draftTokens;
+        const K = plan.verificationTokens ?? plan.draftTokens;
         // MoE: a verification batch of K+1 tokens routes through more
         // distinct experts than a single token would, so expert bytes
         // grow toward the full expert set as K rises.
@@ -7530,7 +7594,8 @@ function findOptimalStrategy(configOverride = null, devicesArray = null) {
     // (tensor split over PCIe peer copies), which the evidence shows
     // scales ~1.7x on 2 GPUs for dense models. Ollama/MLX/EXO only
     // layer-split.
-    const tensorCapable = ['vllm', 'sglang', 'tensorrt_llm', 'llama_cpp'].includes(runtimeKey);
+    const xePreview=Object.hasOwn(XE_PROFILES,runtimeKey);
+    const tensorCapable = ['vllm', 'sglang', 'tensorrt_llm', 'llama_cpp', 'arcane'].includes(runtimeKey);
     const expertCapable = ['vllm', 'sglang'].includes(runtimeKey);
     const networkFloor = getMinInterconnectBandwidth(devices, baseConfig);
     const computeValues = devices.map(device => getDeviceComputeTflops(device, baseConfig.quantizationType));
@@ -7604,6 +7669,12 @@ function findOptimalStrategy(configOverride = null, devicesArray = null) {
 
     // Test each strategy
     strategies.forEach(strat => {
+        // The Xe2 preview models a single sharded target. Replicas would
+        // count independent requests toward the same user's decode speed.
+        if (xePreview && !['pipeline','tensor'].includes(strat.value)) {
+            strat.valid=false;
+            strat.reason='Outside the Xe2 execution profile';
+        }
         if (!strat.valid) {
             results.push({
                 strategy: strat.value,
@@ -8582,6 +8653,7 @@ function recommendHardware(config, inventory, options = {}) {
         const key = JSON.stringify(devices.map(signature));
         if (count > maxCards || unique.has(key)) return;
         unique.add(key);
+        if (xeRuntimeIssue(config,devices)) return;
         const runtime = getFrameworkProfile(config, devices).key;
         const backend = plannerBackend(first);
         if (devices.some(d => plannerBackend(d) !== backend)) return;
@@ -9600,14 +9672,14 @@ function getLabValidationRows() {
 }
 
 
-function calculateCurrentCalibration(modelConfig, metrics, genericSystemRate, strategy, devicesArray = null) {
+function calculateCurrentCalibration(modelConfig, metrics, genericSystemRate, strategy, devicesArray = null, comparePlain = true) {
     const devices = devicesArray || defaultDevices();
     if (!metrics?.length || !Number.isFinite(genericSystemRate)) return null;
     const bounds = calculateProjectionBounds(modelConfig, metrics, strategy, devices);
     const target = buildEvidenceTarget(modelConfig, devices, metrics);
     const validationRows = getGoldValidationRows();
     const peerCalibration = getPeerCorrection(target, validationRows);
-    const hasComparablePeers = peerCalibration.bestScore >= 6 && peerCalibration.peers > 0;
+    const hasComparablePeers = !XE_PROFILES[modelConfig.runtimeFramework] && peerCalibration.bestScore >= 6 && peerCalibration.peers > 0;
     const hasExplicitExecutionProfile = Number(modelConfig.decodeBytesPerPassGB) > 0 &&
         Number.isFinite(modelConfig.decodeOverheadMs) && modelConfig.decodeOverheadMs >= 0 &&
         devices.every(device => Number(device.sustainedBandwidthGBps) > 0);
@@ -9627,7 +9699,7 @@ function calculateCurrentCalibration(modelConfig, metrics, genericSystemRate, st
     // Removing the drafter can bring a spilled target back into VRAM. Compare
     // complete system rates at the same batch, placement and workload.
     let withoutSpeculation = null;
-    if (metrics.some(metric => metric.speculation?.effective)) {
+    if (comparePlain && metrics.some(metric => metric.speculation?.effective)) {
         const plainConfig = { ...modelConfig, parallelismStrategy: strategy, optimizationMode: 'none' };
         const plainMetrics = calculateMetricsForConfig(plainConfig, devices);
         const plainRate = getSystemDecodeRateForMetrics(plainConfig, plainMetrics, devices, strategy);

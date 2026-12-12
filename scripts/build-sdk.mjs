@@ -19,6 +19,7 @@ const engineSource = fs.readFileSync(path.join(repoRoot, 'engine.js'), 'utf8');
 const blueprints = fs.readFileSync(path.join(repoRoot, 'data', 'model-blueprints.js'), 'utf8');
 const benchmarks = fs.readFileSync(path.join(repoRoot, 'sdk', 'benchmarks.js'), 'utf8');
 const experiments = fs.readFileSync(path.join(repoRoot, 'sdk', 'experiments.js'), 'utf8');
+const explore = fs.readFileSync(path.join(repoRoot, 'sdk', 'explore.js'), 'utf8');
 const apiSource = fs.readFileSync(path.join(repoRoot, 'sdk', 'api.js'), 'utf8');
 const typesSource = fs.readFileSync(path.join(repoRoot, 'sdk', 'types.d.ts'), 'utf8');
 const snapshotSource = fs.readFileSync(path.join(repoRoot, 'data', 'localmaxxing-snapshot.js'), 'utf8');
@@ -48,6 +49,7 @@ ${indent(engineSource)}
 ${indent(blueprints)}
 ${indent(benchmarks)}
 ${indent(experiments)}
+${indent(explore)}
 ${indent(apiSource)}
     if (options.snapshot) setEngineEvidence(options.snapshot);
     const sdkVersion = ${JSON.stringify(version)};

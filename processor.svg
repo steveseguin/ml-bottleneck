@@ -1,0 +1,60 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 740 460" fill="none">
+<defs>
+ <radialGradient id="a"><stop stop-color="#256bff" stop-opacity=".65"/><stop offset="1" stop-color="#256bff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="pcb" x2="1" y2="1"><stop stop-color="#183782"/><stop offset=".48" stop-color="#132655"/><stop offset="1" stop-color="#3260c9"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#498cff"/><stop offset=".23" stop-color="#112558"/><stop offset=".49" stop-color="#204695"/><stop offset=".5" stop-color="#4776dc"/><stop offset=".9" stop-color="#0b225d"/><stop offset="1" stop-color="#6b8bf9"/></linearGradient>
+ <linearGradient id="silicon" x2="1" y2=".9"><stop stop-color="#b8faff"/><stop offset=".25" stop-color="#4ca5ff"/><stop offset=".53" stop-color="#384bd3"/><stop offset=".75" stop-color="#7a8cff"/><stop offset="1" stop-color="#bcefff"/></linearGradient>
+ <linearGradient id="traces"><stop stop-color="#5a91ff" stop-opacity=".06"/><stop offset=".36" stop-color="#338eff"/><stop offset=".7" stop-color="#7a76ff"/><stop offset="1" stop-color="#1e5dff" stop-opacity=".08"/></linearGradient>
+ <pattern id="grid" width="48" height="26" patternUnits="userSpaceOnUse"><path d="M0 13 24 0l24 13-24 13z" stroke="#649cff" stroke-opacity=".18" stroke-width=".6"/></pattern>
+ <pattern id="pins" width="6" height="8" patternUnits="userSpaceOnUse"><path stroke="#90d5ff" stroke-width="2" d="M1 0v8"/></pattern>
+ <pattern id="core" width="25" height="32" patternUnits="userSpaceOnUse"><path fill="#103ab5" fill-opacity=".6" stroke="#a7deff" stroke-width=".7" d="M1 1h22v29H1z"/><path stroke="#86dcff" stroke-width="1" d="M4 4v13m3-13v13m3-13v13m4-13v13m3-13v13m3-13v13M4 21h16M4 24h16M4 27h16"/></pattern>
+ <pattern id="ram" width="12" height="12" patternUnits="userSpaceOnUse"><path fill="#3766d8" stroke="#79b9ff" stroke-width=".5" d="M1 1h9v9H1z"/></pattern>
+ <g id="lanes" stroke-width="1">
+   <path d="M-60 60h184l109 59h127L548 17h250M-30 68h148l106 57h157L572 22h210M-35 76h113l121 66h216L629 27h133"/>
+   <path d="M-15 155h149l98 53h204l148-80h52l53-29h104M-30 163h158l103 56h205l153-83h53l52-28h91M-45 172h168l106 57h212l157-85h46l52-28h90"/>
+   <path d="M-6 288h90l129-70h196l95 51h95l122-66h91M-6 297h93l132-71h186l96 52h103l120-65h93M-9 306h99l129-70h187l96 51h104l120-65h86"/>
+   <path d="M20 370h103l142-77h183l105 57h63l87 47h86M10 379h115l141-77h180l105 57h61l86 47h107M0 388h128l141-77h175l104 57h59l85 46h103"/>
+ </g>
+ <g id="led" fill="#99e6ff"><circle r="3"/><circle r="7" fill-opacity=".14"/></g>
+ <g id="board">
+  <path d="M-226 0v17L0 140 226 17V0" fill="url(#edge)" stroke="#5a84f6"/>
+  <path d="M-224 5 0 127 224 5" stroke="#73b7ff" stroke-width="2"/>
+  <path d="M-226 0 0-123 226 0 0 123z" fill="url(#pcb)" stroke="#80bcff" stroke-width="1.5"/>
+  <g transform="matrix(1 .54 -1 .54 0 -113)" stroke="#5382f6">
+   <path d="M0 0h210v210H0zM6 6h198v198H6zM15 15h180v180H15zM26 26h158v158H26z"/>
+   <path d="M10 10h190v190H10z" stroke="#7dd0ff" stroke-width="6" stroke-dasharray="1 4"/>
+   <path d="M36 36h138v138H36z" fill="url(#ram)"/>
+  </g>
+ </g>
+ <g id="tower">
+   <path d="M-151 0v18L0 100 151 18V0" fill="url(#edge)" stroke="#b1ddff"/>
+   <path d="M-151 0 0-82 151 0 0 82z" fill="url(#pcb)" stroke="#a1d4ff"/>
+   <path d="M-150 4 0 86 150 4" stroke="#83eaff" stroke-width="3"/>
+   <path d="M-151 9 0 91 151 9" stroke="#4574eb" stroke-width="2"/>
+ </g>
+</defs>
+<ellipse cx="380" cy="231" rx="366" ry="213" fill="url(#a)"/>
+<path d="M0 0h740v460H0z" fill="url(#grid)"/>
+<use xlink:href="#lanes" stroke="url(#traces)"/>
+<g transform="translate(373 266)">
+ <use xlink:href="#board"/>
+ <path d="M-199 0 0 108 199 0 0-108z" fill="#071340" fill-opacity=".7"/>
+ <g fill="url(#pins)"><path transform="matrix(1 .54 0 1 -186 -29)" d="M0 0h186v28H0z"/><path transform="matrix(1 -.54 0 1 0 71)" d="M0 0h186v28H0z"/></g>
+ <use xlink:href="#board" y="-44"/>
+ <path d="M-163-43 0 46 163-43 0-132z" fill="#030a30" fill-opacity=".72"/>
+ <use xlink:href="#tower" y="-78"/>
+ <use xlink:href="#tower" y="-101"/>
+ <use xlink:href="#tower" y="-126"/>
+ <g transform="matrix(1 .54 -1 .54 0 -208)">
+  <path d="M0 0h151v151H0z" fill="url(#silicon)" stroke="#c6ffff" stroke-width="2"/>
+  <path d="M5 5h141v141H5z" stroke="#d9f9ff" fill="#142977"/>
+  <path d="M9 9h133v133H9z" fill="url(#core)"/>
+  <path d="M65 9h17v133H65zM9 65h133v17H9z" fill="url(#ram)" stroke="#a2e4ff"/>
+  <path d="M49 49h53v53H49z" fill="#0c2157" stroke="#74caff" stroke-width="2"/>
+  <path d="M58 61h9l18 29h9M58 90h9l18-29h9" stroke="#e2fbff" stroke-width="4"/>
+ </g>
+ <g stroke="#84ccff" stroke-dasharray="3 5"><path d="M-226-95V18M226-95V18M0 141v35M0-210v-40M-151-129v75M151-129v75"/></g>
+ <use xlink:href="#led" x="-226" y="-44"/><use xlink:href="#led" x="226" y="-44"/><use xlink:href="#led" y="80"/>
+</g>
+<use xlink:href="#led" x="135" y="155"/><use xlink:href="#led" x="123" y="370"/><use xlink:href="#led" x="637" y="128"/><use xlink:href="#led" x="604" y="278"/>
+</svg>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hardware profiler | ML Bottleneck</title>
+<style>
+*{box-sizing:border-box} body{font:16px/1.5 system-ui,sans-serif;color:#e5edff;background:#0a142b;margin:0 auto;padding:clamp(1rem,6vw,5rem) 1.25rem;max-width:46rem}
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid #344463;padding-bottom:1.2rem;font-weight:600}
+a{color:#91c4ff} h1{font-size:clamp(2rem,6vw,3rem);letter-spacing:-.045em;line-height:1.1;margin-bottom:1rem}
+p,small{color:#bdcbe5}label{display:block;font-weight:600}input{display:block;border:1px solid #435476;width:100%;background:#122143;padding:.85rem;margin:.5rem 0 1rem;color:inherit}
+button,input::file-selector-button{border:0;border-radius:3px;font:inherit;font-weight:600;padding:.75rem 1rem;background:#3860ed;color:white;cursor:pointer}
+input::file-selector-button{background:#2a3e66;padding:.4rem .8rem}button:disabled{opacity:.6;cursor:default}
+button:focus-visible,a:focus-visible{outline:2px solid #94d4ff;outline-offset:4px}#save{background:#d6e5ff;color:#0a142b}
+dl{margin:1rem 0}dl div{display:flex;justify-content:space-between;border-top:1px solid #32466a;padding:.85rem 0;gap:.4rem}
+dd{font-variant-numeric:tabular-nums;font-weight:650;margin:0}#status{color:#91c4ff}small{display:block;line-height:1.6}footer{margin-top:2rem}form{margin-top:2rem}
+</style>
+</head>
+<body>
+<header>ML Bottleneck <a href="https://mlbottleneck.com/#plan">Open planner</a></header>
+<main>
+<h1>Hardware profiler</h1>
+<p>Measure local memory, GPU copies and transfers. Choose a file of at least 64 MiB to include a sequential read. Everything stays on this device.</p>
+<form><label>Optional storage sample<input type="file" id="file"></label>
+<button id="start">Run measurements</button> <button hidden id="save" type="button">Save profile</button></form>
+<p id="status" role="status"></p>
+<dl id="results"></dl>
+<small>Close busy apps first. WebGPU uses the browser's preferred high-performance adapter. RAM copies use one browser thread. Disk results include OS caching. Transfers include browser staging. A microbenchmark can differ from an inference kernel.</small>
+<footer>In <a href="https://mlbottleneck.com/#plan">Plan</a>, open Hardware, then Measure this computer and import your saved JSON.</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+let profile;
+function record(key,label,value,unit='GB/s'){
+    if(!Number.isFinite(value)||value<=0)return;
+    profile[key]=Number(value.toPrecision(5));
+    const row=document.createElement('div');
+    for(const [tag,text] of [['dt',label],['dd',profile[key]+' '+unit]]){
+        const field=document.createElement(tag);field.textContent=text;row.append(field);
+    }
+    el('results').append(row);
+}
+async function measure(count,work){
+    await work();
+    const samples=[];
+    for(let i=0;i<5;i++){
+        const now=performance.now();
+        await work();
+        const ms=performance.now()-now;
+        if(ms>0)samples.push(count/ms/1e6);
+        await new Promise(resolve=>setTimeout(resolve,12));
+    }
+    samples.sort((a,b)=>a-b);
+    return samples[Math.floor(samples.length/2)];
+}
+const size=32*1024*1024;
+async function memory(){
+    el('status').textContent='Testing memory...';
+    const a=new Uint8Array(size).fill(89),b=new Uint8Array(size).fill(45);
+    const rate=await measure(size*8,()=>{b.set(a);a.set(b);b.set(a);a.set(b)});
+    if(b[size-1]===89)record('ramGBps','RAM copy (read + write)',rate);
+}
+async function storage(file){
+    if(!file)return;
+    if(file.size<2*size)throw Error('Select a file of at least 64 MiB or leave it blank.');
+    el('status').textContent='Reading file locally...';
+    const bytes=Math.min(file.size,8*size),now=performance.now();
+    let read=0;
+    for(let i=0;i<bytes;i+=size)read+=(await file.slice(i,Math.min(bytes,i+size)).arrayBuffer()).byteLength;
+    record('storageGBps','File read',read/(performance.now()-now)/1e6);
+}
+async function gpu(){
+    const adapter=await navigator.gpu?.requestAdapter({powerPreference:'high-performance'});
+    if(!adapter||adapter.info?.isFallbackAdapter||adapter.isFallbackAdapter)throw Error('A hardware WebGPU adapter was unavailable.');
+    const device=await adapter.requestDevice();
+    try{
+        profile.adapter=[adapter.info?.vendor,adapter.info?.architecture].filter(Boolean).join(' ')||'WebGPU';
+        el('status').textContent='Testing '+profile.adapter+'...';
+        const U=GPUBufferUsage,make=usage=>device.createBuffer({size,usage});
+        const source=make(U.STORAGE|U.COPY_DST),dest=make(U.STORAGE|U.COPY_SRC);
+        const readback=make(U.COPY_DST|U.MAP_READ);
+        const input=new Float32Array(size/4).fill(.375);
+        const queue=device.queue;
+        const upload=await measure(size,async()=>{queue.writeBuffer(source,0,input);await queue.onSubmittedWorkDone()});
+        const program=async code=>{
+            const module=device.createShaderModule({code:`
+                @group(0) @binding(0) var<storage,read> a:array<vec4f>;
+                @group(0) @binding(1) var<storage,read_write> b:array<vec4f>;
+                @compute @workgroup_size(128) fn main(@builtin(global_invocation_id) id:vec3u) {
+                    let i=id.x; ${code}
+                }`});
+            const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main'}});
+            const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),
+                entries:[source,dest].map((buffer,binding)=>({binding,resource:{buffer}}))});
+            return async (count,reps)=>{
+                const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();
+                pass.setPipeline(pipeline);pass.setBindGroup(0,group);
+                for(let i=0;i<reps;i++)pass.dispatchWorkgroups(count/128);
+                pass.end();queue.submit([encoder.finish()]);await queue.onSubmittedWorkDone();
+            };
+        };
+        const copy=await program('b[i]=a[i];');
+        const bandwidth=await measure(2*size*16,()=>copy(size/16,16));
+        const download=await measure(size,async()=>{
+            const enc=device.createCommandEncoder();
+            enc.copyBufferToBuffer(dest,0,readback,0,size);queue.submit([enc.finish()]);
+            await readback.mapAsync(GPUMapMode.READ);
+            const output=new Float32Array(readback.getMappedRange());
+            if(output[0]!==.375||output[output.length-1]!==.375)throw Error('GPU copy verification failed.');
+            readback.unmap();
+        });
+        record('gpuGBps','GPU copy (read + write)',bandwidth);
+        record('uploadGBps','Host to GPU',upload);
+        record('downloadGBps','GPU to host',download);
+        const compute=await program('var x=a[i];for(var j=0u;j<256u;j++){x=fma(x,vec4f(.99999),vec4f(.0001));}b[i]=x;');
+        const n=262144,reps=4;
+        record('fp32TFlops','FP32 vector compute',await measure(n*reps*256*8,()=>compute(n,reps))/1000,'TFLOP/s');
+    }finally{device.destroy()}
+}
+document.querySelector('form').onsubmit=async event=>{
+    event.preventDefault();
+    el('start').disabled=true;el('save').hidden=true;el('results').replaceChildren();
+    profile={schema:'mlbottleneck.hardware.v1',time:new Date().toISOString()};
+    const warnings=[];
+    try{
+        for(const test of [memory,()=>storage(el('file').files[0]),gpu]){
+            try{await test()}catch(e){warnings.push(e.message)}
+        }
+        el('save').hidden=!el('results').childElementCount;
+        el('status').textContent=[profile.adapter,...warnings,warnings.length?'':'Measurements complete.'].filter(Boolean).join(' / ');
+    }finally{el('start').disabled=false}
+};
+el('save').onclick=()=>{
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(profile,null,2)],{type:'application/json'}));
+    link.download='mlbottleneck-hardware.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+};
+</script>
+</body>
+</html>

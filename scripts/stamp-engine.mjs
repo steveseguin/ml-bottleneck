@@ -60,7 +60,7 @@ export function stampEngineTag({ check = false } = {}) {
   const labTag = stampTag(indexSource, /<script src="data\/lab-evidence\.js(?:\?v=[^"']*)?"><\/script>/, `<script src="data/lab-evidence.js?v=${labHash}"></script>`);
   indexSource = labTag.source;
 
-  for (const script of ['sdk/benchmarks.js','sdk/experiments.js','sdk/api.js','webmcp.js']) {
+  for (const script of ['sdk/benchmarks.js','sdk/experiments.js','sdk/explore.js','sdk/api.js','webmcp.js']) {
     const key = contentHash(fs.readFileSync(path.join(repoRoot, script), 'utf8'));
     const pattern = new RegExp('<script src="' + script.replace('.', '\\.') + '(?:\\?v=[^"]*)?"></script>');
     indexSource = stampTag(indexSource, pattern, `<script src="${script}?v=${key}"></script>`).source;

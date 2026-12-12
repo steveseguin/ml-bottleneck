@@ -73,6 +73,39 @@ The search holds precision and workload fixed. A result must fit on every device
 
 `simulateOptimizations` changes one stage at a time, retaining compute and memory overlap, topology and calibration. A stage with zero savings is hidden by other work or capped by the hardware. For single-user draft models and Qwen4 DFlash-2, `draftLayouts` compares a dedicated GPU with shared drafting on compatible cards. These experimental engine rates include a serial transfer in each direction (`linkLatencyUs` defaults to 30 per crossing). Check that the runtime supports the split and measure acceptance on your prompts.
 
+### Search an inventory
+
+In **Plan**, open **Prediction** and choose **Explore faster and cheaper setups**. In the SDK, pass up to eight devices and optional prices per card.
+
+```js
+const request = {
+  model: 'qwen4_35b_a3b', hardware: { template: 'Intel Arc Pro B70', count: 2 },
+  quantization: 'XeBit4', runtime: 'arcane', draftWorkload: 'code',
+  speculation: { method: 'dflash', tokens: 7 }, promptTokens: 72, outputTokens: 256
+};
+const search = engine.exploreSetups(request, {
+  targetTokS: 150, prices: { 'Intel Arc Pro B70': 949 },
+  formats: ['XeBit4', 'IQ3_S', 'Q4_K_M'], extraCard: true, draftGPU: 'Intel Arc Pro B70'
+});
+console.log(search.fastest, search.cheapest, search.fewest);
+console.table(search.engineering.experiments);
+```
+
+`cheapest` needs prices for every device in a qualifying layout. `fewest` uses card count. Check `truncated` before treating a search as exhaustive. Narrow `formats` or `caches` to stay within `maxCandidates` (12,000 by default). Check runtime support and quality before switching. Engineering estimates change one stage, weight precision or hardware arrangement from the original plan. `savedMs` is per token. A negative value means a slowdown.
+
+### Measure local bandwidth
+
+Open the [hardware profiler](https://mlbottleneck.com/profiler.html) or download it from **Plan > Hardware > Measure this computer**. Run it on the target machine, save the JSON, then import it under the same menu. Confirm the adapter before applying. The profiler keeps file contents and results on the machine.
+
+```js
+const measured = engine.applyHardwareProfile('RTX 4090', profile);
+const local = { model: 'llama3_8b', hardware: measured.hardware };
+console.log(engine.predict(local).ceiling);
+if (measured.storageGBps) console.table(engine.compareStorage(local, { customGBps: measured.storageGBps }).tiers);
+```
+
+GPU copies set sustained bandwidth up to the specified peak. The host link uses the slower transfer direction. Browser staging, a single RAM copy thread and OS file caching can affect results. FP32 throughput is diagnostic only.
+
 ## Compare a model and its quantizations
 
 Use `measureModel` to estimate a single request from the architecture alone. It calculates parameter storage, weight reads, KV cache allocation and traffic, and FLOPs without downloading weights or running inference. Pass a preset, or turn a Hugging Face config into a model with `engine.blueprintFromConfig(configJson, modelMetadata)`. Metadata is optional and can supply the parameter count.
@@ -175,6 +208,8 @@ console.table(study.opportunities.slice(0, 5).map(({ id, action, gainPercent, sa
 
 Errors are percentages of measured speed. Positive bias means the forecast was high. `observedRatio` spans the middle 80% of measured-to-predicted ratios in groups of at least ten. `modelMedian` gives each model one vote by taking the median of its absolute errors first. The 90% sign-test interval needs five models and assumes independent samples. Related models can share errors. Omit the filter to include Arcane and Inkling runs using a llama.cpp proxy.
 
+Use `engine.evaluateLab({ xeProfiles: true })` for the experimental Xe2 profiles shown in B70 analysis. Compare `forecastTokensPerStep` and `forecastStepMs` with the observed values. For direct predictions, select `runtime: 'arcane'` on Arc B-series hardware or `'inkling_xe2'` for Inkling 2 Mini on one such card. With the evidence snapshot loaded, `draftWorkload` uses lossless draft counts from other models with the same method and window. Check `config.yieldModels` for the number of contributing models. Zero means a method default or explicit acceptance was used. Explicit acceptance takes precedence.
+
 Each opportunity estimates the gain from doubling the speed of one stage, capped at the optimized target. Priority is percent gain times evidence weight divided by relative effort. For your own hardware, use `engine.rankOpportunities([{ id: 'trial', request: trialPlan, decodeTokS: 80 }])`. Omit the measured rate to start from expected speed. Verify output quality before acting on a ranking.
 
 For [DeepSeek V4.1 Flash 1017](https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1017-GGUF), use `quantization: 'UD-IQ2_XXS'` and `lookupPlacement: 'ram'` to budget 165.30 GB for the core and 135.17 GB for Engram before runtime overhead. On [six B70s](https://mlbottleneck.com/?model=deepseek_v4.1_flash&hardware=Intel%20Arc%20Pro%20B70&count=6&format=UD-IQ2_XXS&lookup=ram&strategy=expert&spec=dspark:3&batch=1#plan), `predict(request).measured.draftSweep` reports the lab's lossless FP16 KV runs by DSpark depth. Compare the three prompt classes separately. The earlier no-draft build is a reference. These summary runs have no individual prompt lengths and are separate from `listLabRuns()`.
@@ -196,7 +231,8 @@ Load the evidence snapshot to get `selected.arcane` for supported B70 setups. Ea
 | `model` | string \| object | Preset key (`listModels()`), or an architecture object: `{ totalParamsB, hiddenSize, numLayers, numHeads, numKVHeads?, intermediateSize?, isMoE?, numExperts?, activeExperts?, activeParamsB?, attentionMechanism?, useMTP? }`. Add `preset: 'qwen3_8b'` to start from a preset and override fields. |
 | `hardware` | string \| object \| array | Template key(s) (`listHardware()`), `{ template, count }`, or a custom device `{ name, memoryGB, localBandwidthGBps, computeTFlops: { float16 }, networkBandwidthGBps? }`. Lookups are case/space-insensitive and accept unique partial names (`'H100 SXM 80GB'`). |
 | `quantization` | string | Family `float32 | float16 | bfloat16 | int8 | fp8 | q6 | q5 | q4 | q3 | q2` or a format label (`Q4_K_M`, `UD-IQ4_XS`, `MXFP4`, `NVFP4`, `AWQ`, `Q8_0`, …) — formats carry their real bits-per-weight. Default `q4`. |
-| `runtime` | string | `auto` (llama.cpp on consumer GPUs, vLLM on data-center NVIDIA, SGLang on Instinct/Gaudi/TPU, MLX on Macs), `llama_cpp`, `ollama`, `mlx`, `vllm`, `sglang`, `tensorrt_llm`, `exo`. |
+| `runtime` | string | `auto` (llama.cpp on consumer GPUs, vLLM on data-center NVIDIA, SGLang on Instinct/Gaudi/TPU, MLX on Macs), `llama_cpp`, `ollama`, `mlx`, `vllm`, `sglang`, `tensorrt_llm`, `exo`, `arcane`, `inkling_xe2`. |
+| `draftWorkload` | string | `auto`, `code`, `math`, or `prose` for an Xe2 preview. |
 | `strategy` | string | `auto` (search), `pipeline`, `tensor`, `data`, `expert`, `sequence`, `context`, `hybrid_tp_pp`, `hybrid_tp_dp`. |
 | `batchSize` | number | Concurrent sequences. `decode.tokensPerSecond` is the aggregate across the batch; `decode.perUserTokensPerSecond` (and `msPerToken`) is what one sequence sees. |
 | `promptTokens`, `outputTokens` | number | The workload. KV memory is sized for prompt + output; the decode rate is read at prompt + output/2. |

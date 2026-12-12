@@ -2,7 +2,7 @@
 // scripts/build-sdk.mjs, so every engine function and catalog is in scope.
 // Plain classic-script JavaScript: no imports, no DOM.
 
-const SDK_RUNTIMES = ['auto', 'llama_cpp', 'ollama', 'mlx', 'vllm', 'sglang', 'tensorrt_llm', 'exo'];
+const SDK_RUNTIMES = ['auto', 'llama_cpp', 'ollama', 'mlx', 'vllm', 'sglang', 'tensorrt_llm', 'exo', 'arcane', 'inkling_xe2'];
 const SDK_STRATEGIES = ['auto', 'pipeline', 'tensor', 'data', 'expert', 'sequence', 'context', 'hybrid_tp_pp', 'hybrid_tp_dp'];
 const SDK_QUANT_FAMILIES = Object.keys(DTYPE_SIZES);
 
@@ -145,6 +145,8 @@ function sdkBuildConfig(request) {
     const strategy = request.strategy || 'auto';
     if (!SDK_STRATEGIES.includes(strategy)) throw sdkError(`Unknown strategy "${strategy}". Options: ${SDK_STRATEGIES.join(', ')}.`);
     const speculation = request.speculation || null;
+    if (request.draftWorkload!=null && !['auto','code','math','prose'].includes(request.draftWorkload))
+        throw sdkError('Use auto, code, math or prose for draftWorkload.');
     const optimizationMode = request.optimization || (speculation ? 'speculative' : 'none');
     const promptTokens = Math.max(1, parseInt(request.promptTokens, 10) || 2048);
     const outputTokens = Math.max(1, parseInt(request.outputTokens, 10) || 512);
@@ -158,6 +160,7 @@ function sdkBuildConfig(request) {
         outputTokens,
         seqLength: promptTokens + outputTokens,
         runtimeFramework: runtime,
+        draftWorkload: request.draftWorkload || 'auto',
         parallelismStrategy: strategy,
         optimizationMode,
         kvCacheCompression: request.kvCacheCompression || 'none',
@@ -226,7 +229,11 @@ function predict(request = {}) {
     if (config.baseActiveParamsB) warnings.push('Repeated layers reuse weights and allocate separate KV state per pass. Layer costs are averaged.');
     if (config.transferMode === 'host' && hostStaging(config, devices)) warnings.push('Inter-GPU copies stage through host RAM. A supplied end-to-end overhead replaces modeled decode coordination.');
     const weightLayout = getModelWeightLayout(config, DTYPE_SIZES[config.quantizationType], devices);
-    if (/^XeBit/.test(weightLayout.profile || '')) {
+    if (XE_PROFILES[config.runtimeFramework]) {
+        const issue=xeRuntimeIssue(config,devices);
+        if (issue) throw sdkError(issue);
+        warnings.push('Experimental Xe2 profile. Check runtime, format and model compatibility before deploying.');
+    } else if (/^XeBit/.test(weightLayout.profile || '')) {
         warnings.push('XeBit requires a compatible Xe2 engine. The selected runtime models equivalent weight traffic. Arcane results are reported separately.');
     }
     if (config.performanceNote) warnings.push(config.performanceNote);
@@ -303,6 +310,9 @@ function predict(request = {}) {
             kvCacheCompression: config.kvCacheCompression,
             lookupPlacement: weightLayout.placement, pleFormat: config.pleFormat || null, transferMode: config.transferMode,
             runtime: getFrameworkProfile(config, devices).key,
+            ...(XE_PROFILES[config.runtimeFramework] ? {draftWorkload:config.draftWorkload,
+                yieldModels:primary?.speculation?.yieldModels||0,
+                stepMs:primary?.speculation?.effective ? 1000*primary.speculation.tokensPerStep/calibration.expectedTokS : null} : {}),
             batchSize: config.batchSize,
             promptTokens: config.promptTokens,
             outputTokens: config.outputTokens,
@@ -422,6 +432,8 @@ function listLabRuns({ model } = {}) {
 function sdkTrial(request,measurement) {
     const devices=sdkResolveDevices(request.hardware);
     const config=fixedStrategy(sdkBuildConfig(request),devices);
+    const issue=xeRuntimeIssue(config,devices);
+    if (issue) throw sdkError(issue);
     const metrics=calculateMetricsForConfig(config,devices);
     const rate=getSystemDecodeRateForMetrics(config,metrics,devices,config.parallelismStrategy);
     const forecast=calculateCurrentCalibration(config,metrics,rate,config.parallelismStrategy,devices);
@@ -435,6 +447,8 @@ function createApi(version, evidenceDate) {
         predict,
         sweep,
         inspectPleFile,
+        exploreSetups,
+        applyHardwareProfile,
         rankHardwareValue,
         shopHardware,
         createBenchmark: (request,measurement)=>sdkTrial(request,measurement || {}).run,
@@ -466,7 +480,7 @@ function createApi(version, evidenceDate) {
         optimizationHistory,
         compareBenchmarks,
         evaluateLab(options) {
-            return summarizeLab(listLabRuns().map(evaluateLabWorkload),options);
+            return summarizeLab(listLabRuns().map(row=>evaluateLabWorkload(row,options?.xeProfiles)),options);
         },
         rankOpportunities(requests, options) {
             return rankCandidates(requests.map(({request,decodeTokS,id})=>{
@@ -509,7 +523,7 @@ function createApi(version, evidenceDate) {
         strategies: SDK_STRATEGIES.slice(),
         quantizations: SDK_QUANT_FAMILIES.slice(),
         speculationMethods: Object.keys(SPECULATION_METHODS),
-        catalogs: { MODEL_PRESETS, DEVICE_TEMPLATES, FRAMEWORK_PROFILES, SPECULATION_METHODS, QUANT_FORMATS, RUNTIME_GUIDES },
+        catalogs: { MODEL_PRESETS, DEVICE_TEMPLATES, FRAMEWORK_PROFILES: {...FRAMEWORK_PROFILES,...XE_PROFILES}, SPECULATION_METHODS, QUANT_FORMATS, RUNTIME_GUIDES },
         engine: {
             normalizeModelConfig,
             calculateMetricsForConfig,

@@ -44,6 +44,10 @@ Use model (preset key, label or Hugging Face ID), hardware (template), count, qu
 
 Import the [ES module](https://mlbottleneck.com/dist/mlbottleneck-engine.mjs) or load the [browser script](https://mlbottleneck.com/dist/mlbottleneck-engine.umd.js) as window.MLBottleneck. Call importBenchmark with the matching plan, adviseBenchmark for the next experiment and compareBenchmarks to evaluate it. predictPersonal accepts prior runs and selected public channels. shopHardware filters layouts by budget.
 
+Use exploreSetups(request, { targetTokS, prices, extraCard, draftGPU }) to compare inventory subsets, formats, KV precision, placement and drafting. Report cheapest only with complete prices for that setup. Check truncated. List engineering experiments separately. The [local profiler](https://mlbottleneck.com/profiler.html) exports JSON for applyHardwareProfile(device, profile). Confirm the adapter with the user.
+
+For Arcane on Intel Arc B-series cards, forecast_inference accepts runtime "arcane", draftMethod "dflash", draftTokens 7 and draftWorkload "code", "math" or "prose". In the SDK use speculation: { method: "dflash", tokens: 7 }. Use evaluateLab({ xeProfiles: true }) for Xe2 previews and report yieldModels. These are experimental forecasts.
+
 For a local runner, captureForecast before testing. Call runOptimizationLoop with a measurement callback and maxRuns. Change one setting at a time, verify output and return null to stop. Use compareForecast with the saved forecast and resulting runs. Use evaluateLab with filter { "proxy": false } to exclude runtime proxies. See the [SDK guide](https://github.com/steveseguin/ml-bottleneck/blob/main/docs/sdk.md#run-a-series-of-experiments).
 
 ## Resources

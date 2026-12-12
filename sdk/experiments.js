@@ -1,10 +1,12 @@
 // Project individual prompts using the same import and calibration path as Explain.
 // Lab measurements are only consulted after the forecast has been made.
-function evaluateLabWorkload(row) {
+function evaluateLabWorkload(row,xeProfiles=false) {
     const parsed=parseBenchmark(row);
-    const trial=sdkTrial(parsed.request);
+    const native=xeProfiles===true && Object.hasOwn(XE_PROFILES,row.runtime);
+    const trial=sdkTrial(native ? {...parsed.request,runtime:row.runtime,draftWorkload:row.workload||'auto'} : parsed.request);
     const {config,forecast}=trial;
-    const proxy=Boolean(parsed.measurement.referenceRuntime);
+    const spec=trial.metrics[0]?.speculation;
+    const proxy=!native && Boolean(parsed.measurement.referenceRuntime);
     const quality=row.qualityStatus;
     const reason=quality==='unresolved' ? 'Unresolved quality' :
         row.mode && row.mode!=='lossless' ? 'Lossy mode' : '';
@@ -12,7 +14,11 @@ function evaluateLabWorkload(row) {
         id:row.id,decodeTokS:row.decodeTokS,proxy,reason,
         uncertain:quality!=='tokens-matched' || !row.kvCacheDtype
     });
-    return {...row, ...candidate, proxy, architecture:config.isMoE?'MoE':'Dense',
+    return {...row, ...candidate, proxy,
+        forecastTokensPerStep:spec?.effective?spec.tokensPerStep:null,
+        forecastStepMs:spec?.effective?1000*spec.tokensPerStep/forecast.expectedTokS:null,
+        yieldModels:spec?.yieldModels||0,
+        architecture:config.isMoE?'MoE':'Dense',
         architectureType:config.architectureType, forecastRuntime:config.runtimeFramework,
         physicalTokS:forecast.physicalTokS, family:config.quantizationType};
 }

@@ -50,16 +50,17 @@
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <link rel="alternate" type="text/plain" href="https://mlbottleneck.com/llms.txt" title="llms.txt">
 
-    <meta name="sdk-version" content="0.12.1">
+    <meta name="sdk-version" content="0.13.0">
     <!-- Chart.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js" integrity="sha384-4mFQWIqZrcfYZkFPEgIoT//zTEU64gEoH2tGV72Koyhoa9Fxz43YgroFUGj4/RAx" crossorigin="anonymous"></script>
 	<script src="data/localmaxxing-snapshot.js?v=20261205193704"></script>
 	<script src="data/lab-evidence.js?v=fa5bb4de7d6a"></script>
-	<script src="engine.js?v=cf57cdd98c32"></script>
+	<script src="engine.js?v=180de5e9fce7"></script>
     <script src="sdk/benchmarks.js?v=79e4e4ee95ce"></script>
 	<script src="data/model-blueprints.js?v=f556fa44959c"></script>
-    <script src="sdk/experiments.js?v=d4f56917de46"></script>
-    <script src="sdk/api.js?v=17a828c1e613"></script>
+    <script src="sdk/experiments.js?v=011f7d5a9814"></script>
+    <script src="sdk/explore.js?v=83050829eeb8"></script>
+    <script src="sdk/api.js?v=440a66b4ad9b"></script>
     <!-- Structured Data for Google -->
     <script type="application/ld+json">
     {
@@ -1311,47 +1312,47 @@ input, select {
 
 :root {
     color-scheme: light dark;
-    --primary: #00635b;
-    --accent: #087a70;
-    --control: #afb8b5;
-    --tint: #e4f2ee;
-    --primary-hover: #004d46;
+    --primary: #244edb;
+    --accent: #365df4;
+    --control: #bdc8db;
+    --tint: #eaf0ff;
+    --primary-hover: #1936ad;
     --on-primary: #ffffff;
     --destructive: #b91c1c;
     --success-text: #166534;
     --warning-text: #854d0e;
     --destructive-hover: #b91c1c;
-    --border: #d3d8d4;
-    --background: #f9faf7;
+    --border: #dce2ee;
+    --background: #f4f6fb;
     --card: #ffffff;
-    --text: #151d1c;
-    --text-secondary: #51605d;
-    --surface-muted: #eef1ed;
-    --radius: 2px;
+    --text: #121c38;
+    --text-secondary: #52627a;
+    --surface-muted: #ebeff8;
+    --radius: 4px;
     --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-    --target: #ae4c11;
+    --target: #c15805;
     --shadow: none;
     --transition: all 0.16s ease;
 }
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --primary: #73ddcc;
-        --accent: #4fc6b2;
-        --control: #505c59;
-        --tint: #193934;
-        --primary-hover: #a1efdf;
-        --on-primary: #0a2621;
+        --primary: #96baff;
+        --accent: #789dfb;
+        --control: #435474;
+        --tint: #1a305a;
+        --primary-hover: #b0d4ff;
+        --on-primary: #071638;
         --destructive: #f87171;
         --success-text: #4ade80;
         --warning-text: #fbbf24;
         --destructive-hover: #ef4444;
-        --border: #32403c;
-        --background: #101514;
-        --card: #151c1a;
-        --text: #f0f5f3;
-        --text-secondary: #acbbb5;
-        --surface-muted: #202b28;
+        --border: #293855;
+        --background: #0a1121;
+        --card: #101c33;
+        --text: #f2f6ff;
+        --text-secondary: #b2c1da;
+        --surface-muted: #192843;
         --target: #ffad6f;
     }
 }
@@ -2787,16 +2788,16 @@ body {
     gap: 1rem;
     min-height: 4.4rem;
     margin-bottom: clamp(1.6rem, 3vw, 2.6rem);
-    background: var(--card);
-    border-bottom: 1px solid var(--border);
+    background: #09142d;
+    border-bottom: 1px solid #263552;
 }
 .product-nav::before {
     content: "";
     position: absolute;
     z-index: -1;
-    inset: 0;
-    background: var(--card);
-    box-shadow: 0 0 0 100vmax var(--card);
+    inset: 0 0 -1px;
+    background: #09142d;
+    box-shadow: 0 0 0 100vmax #09142d;
     clip-path: inset(0 -100vmax);
 }
 .product-brand, .workspace-tab, .home-links a, #extraNav a {
@@ -2805,11 +2806,12 @@ body {
     gap: .45rem;
     text-decoration: none;
 }
-.product-brand, .product-brand:hover { color: var(--text); text-decoration: none; flex-shrink: 0; gap: .65rem; }
+.product-brand, .product-brand:hover { color: #fff; text-decoration: none; flex-shrink: 0; gap: .65rem; }
 .product-brand strong { font-size: 1.08rem; font-weight: 700; letter-spacing: -.035em; }
 .brand-mark img { display: block; width: 2.1rem; height: 2.1rem; }
 .ui-icon { width: 1.15em; height: 1.15em; flex: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none; }
-.workspace-tab .ui-icon { display:none; }
+.workspace-tab .ui-icon { color:#94a8d2; }
+.workspace-tab.is-active .ui-icon { color:#84cfff; }
 .workspace-tabs { display: flex; align-self: stretch; min-width: 0; overflow-x:auto; scrollbar-width:thin; gap: clamp(.25rem, 1.1vw, 1rem); }
 .workspace-tab {
     flex-shrink: 0;
@@ -2819,14 +2821,14 @@ body {
     box-shadow: inset 0 -2px transparent;
     background: transparent;
     cursor: pointer;
-    color: var(--text-secondary);
+    color: #bccbe9;
     font: inherit;
     font-weight: 540;
     font-size: .89rem;
     letter-spacing: -.015em;
 }
-.workspace-tab:hover, .workspace-tab.is-active { color: var(--primary); }
-.workspace-tab.is-active { box-shadow: inset 0 -3px var(--primary); font-weight:640; }
+.workspace-tab:hover, .workspace-tab.is-active { color: white; }
+.workspace-tab.is-active { box-shadow: inset 0 -3px #79c8ff; font-weight:640; }
 .workspace-tab:hover:not(.is-active) { box-shadow: inset 0 -2px var(--control); }
 .data-freshness { color: var(--text-secondary); font-size: 0.75rem; }
 .product-main { min-width: 0; }
@@ -3389,7 +3391,17 @@ button:not(:disabled):active { opacity:.8; }
 #workspace-plan summary { color: var(--text); font-size: 0.85rem; font-weight: 500; background: transparent; }
 #workspace-plan summary:hover { color: var(--primary); }
 #workspace-plan .runtime-guides { padding:0; }
-#workspace-plan #hfHardware { border-top:0; margin-top:0; }
+#workspace-plan #localHardware { border-top:0; margin-top:0; }
+#localHardware .hf-import-row { flex-wrap:wrap; gap:.7rem 1.25rem; margin:0 0 1.2rem; font-size:.9rem; }
+#profileReview:not(:empty) { font-size:.87rem; line-height:1.6; margin:.4rem 0 .9rem; }
+#profileReview strong { display:block; color:var(--warning-text); }
+#localHardware .button { white-space:normal; max-width:100%; }
+#setupSearch .trial-gain { width:100%; height:5px; margin-top:.5rem; background:var(--surface-muted); }
+#setupSearch .trial-gain span { display:block; height:100%; background:var(--primary); }
+#setupSearch .trial-gain .slower { background:var(--warning-text); }
+#setupSearch .bench-caption { font-size:.84rem; }
+#setupSearch .search-results > div > div { flex:1; min-width:0; overflow-wrap:anywhere; }
+#setupSearch .search-results > div > strong { font-variant-numeric:tabular-nums; }
 #workspace-plan :is(.compact-options,.tuning-panel,.details-disclosure,.hardware-advanced,.nested-details,.runtime-guides,.mobile-calibration-summary) > summary {
     display:flex;
     align-items:center;
@@ -3645,7 +3657,7 @@ button:not(:disabled):active { opacity:.8; }
 .runtime-guide-grid p { font-size:0.78rem; margin:0.3rem 0; }
 @media (max-width:600px) { .weight-layout-grid { gap:0.4rem; } .weight-layout-grid strong { font-size:1rem; } .runtime-guide-grid { grid-template-columns:1fr; } }
 @media (max-width: 620px) {
-    body { padding: 0 0.85rem 1.5rem; }
+    body { --gutter:.85rem; padding: 0 var(--gutter) 1.5rem; }
     .results-card { padding: 1rem; }
     .plan-step-actions > .button:only-of-type:not(.plan-back-button) { flex:1; }
     .plan-step-actions { flex-wrap:wrap; }
@@ -3740,17 +3752,17 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 .preview-head > span { font-size:.72rem; font-weight:620; text-transform:uppercase; letter-spacing:.11em; }
 .preview-head button { color:var(--primary); font-size:.84rem; font-weight:540; text-decoration:none; min-height:2rem; margin-block:-.4rem; }
 .preview-head button:hover { text-decoration:underline; }
-#homePreview h2 { margin:1.3rem 0 .18rem; color:inherit; font-size:1.33rem; line-height:1.25; font-weight:610; }
+:is(#planPreview,#homePreview) h2 { margin:1.3rem 0 .18rem; color:inherit; font-size:1.33rem; line-height:1.25; font-weight:610; }
 .preview-hardware { font-size:.86rem; color:var(--text-secondary); }
 .preview-numbers { display:flex; align-items:baseline; gap:.45rem; flex-wrap:wrap; font-size:.85rem; color:var(--text-secondary); margin:.85rem 0 .4rem; }
 .preview-numbers strong { color:var(--text); font-size:2.75rem; font-weight:640; letter-spacing:-.045em; line-height:1.12; }
 .preview-numbers span { display:inline-flex; align-items:center; gap:.4rem; margin-left:auto; align-self:center; color:var(--success-text); font-size:.82rem; font-weight:570; }
 .preview-numbers span::before { content:""; width:.4rem; height:.4rem; border-radius:50%; background:currentColor; }
 .preview-numbers .limit { color:var(--warning-text); }
-#homePreview .series { stroke-width:2.6px; }
-#homePreview .is-engine.series { stroke:var(--target); stroke-width:1.7px; }
-#homePreview .is-engine.point { fill:var(--target); }
-#homePreview .scaling-chart text { font-size:12px; }
+:is(#planPreview,#homePreview) .series { stroke-width:2.6px; }
+:is(#planPreview,#homePreview) .is-engine.series { stroke:var(--target); stroke-width:1.7px; }
+:is(#planPreview,#homePreview) .is-engine.point { fill:var(--target); }
+:is(#planPreview,#homePreview) .scaling-chart text { font-size:12px; }
 .preview-foot { margin:.45rem 0 0; }
 .preview-foot span:first-child:before,.preview-foot span:nth-child(2):before { content:""; display:inline-block; width:1.15rem; border-top:2px solid var(--primary); vertical-align:middle; margin-right:.35rem; }
 .preview-foot span:nth-child(2):before { border-top:dashed 2px var(--target); }
@@ -4043,6 +4055,133 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
     .study-grid > :nth-child(2),#studyRanks summary > :nth-child(2) { text-align:left; }
     #labStudy .inline-tools { flex-wrap:wrap; }
 }
+
+.search-results > div { display:flex; gap:1rem; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding:.8rem 0; font-size:.85rem; line-height:1.55; }
+.search-results > div > :last-child { flex-shrink:0; text-align:right; }
+.search-results summary { color:var(--primary); cursor:pointer; padding-block:.9rem; }
+.search-results h3 { margin-top:1.4rem; }
+/* Inference workspaces */
+.product-nav #extraNav > summary { color:#dce9ff; }
+.product-nav #extraNav[open] > summary { background:#223866; }
+body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
+#workspace-home .home-hero {
+    position:relative; isolation:isolate; margin:0 calc(-1 * var(--gutter)); max-width:none; overflow:clip;
+    grid-template-columns:1.08fr 1fr; gap:0; padding:clamp(2rem,3.6vw,3.6rem) var(--gutter);
+    color:white; background:#09142d; box-shadow:0 0 0 100vmax #09142d; clip-path:inset(0 -100vmax);
+}
+.home-intro { position:relative; z-index:1; }
+.processor { position:absolute; height:112%; width:62%; right:-4%; top:-5%; object-fit:contain; mask-image:linear-gradient(90deg,transparent,#000 24%,#000 86%,transparent),linear-gradient(180deg,transparent 0%,black 14%,black 85%,transparent); mask-composite:intersect; }
+#workspace-home .home-hero h1 { color:#fff; font-size:clamp(2.15rem,3.7vw,3.35rem); font-weight:650; letter-spacing:-.05em; line-height:1.09; text-wrap:balance; }
+#workspace-home h1 span { color:#82beff; white-space:nowrap; }
+#workspace-home .home-hero p { max-width:48ch; color:#beceec; line-height:1.55; }
+#hubQuick { margin-top:1.65rem; max-width:36rem; }
+#hubQuick .inline-tools { margin-bottom:.45rem; }
+#hubQuick label { color:#fff; }
+#hubQuick a { color:#a0caff; text-underline-offset:.22em; }
+#hubQuick .hf-import-row { padding:.25rem; gap:.25rem; background:#fff; border-radius:5px; }
+#hubQuick .model-lookup .ui-icon { color:#52627a; }
+#hubQuick .input { color:#132344; border:0; box-shadow:none; background:#fff; }
+#hubQuick .input::placeholder { color:#65748b; }
+#hubQuick .button { min-height:2.85rem; background:#3059df; color:white; border:none; }
+#hubQuick .button:hover { background:#183db7; }
+#hubQuickStatus { color:#ffca87; }
+.home-intro .home-links { margin-top:.7rem; }
+.home-intro .home-links a { color:#e0eaff; }
+.home-intro .home-links a:hover { text-decoration:underline; text-underline-offset:.3rem; }
+.home-intro .home-links .ui-icon { color:#85bcff; }
+.home-data { display:grid; grid-template-columns:minmax(0,1.85fr) minmax(0,1fr); gap:2.3rem; align-items:start; padding:2.4rem 0 1rem; }
+#homePreview { grid-column:2; grid-row:1; padding:1.5rem; border:1px solid var(--border); border-top:3px solid var(--accent); background:var(--card); box-shadow:0 6px 16px #0c266008; }
+.preview-head > span { color:var(--text-secondary); }
+#homePreview .preview-numbers { gap:.35rem; flex-wrap:wrap; }
+#homePreview .preview-numbers strong { font-size:2.5rem; }
+.home-data #quickstartSection { margin:0; grid-row:1; grid-column:1; min-width:0; }
+.quickstart-head { border:0; margin-bottom:.5rem; gap:.55rem; }
+.quickstart-head h2 { font-size:1.36rem; }
+.quickstart-head .qs-legend { gap:.65rem; }
+.quickstart-grid,.model-catalog,#valueRanking:not(:empty) { background:var(--card); border:1px solid var(--border); }
+.qs-row { padding:1.05rem; grid-template-columns:minmax(0,44fr) minmax(0,37fr) minmax(5.2rem,19fr); gap:.8rem; }
+.qs-label strong,.qs-value strong { font-size:.925rem; }
+.qs-label span { font-size:.78rem; }
+.planner-controls > .grid > .card,.interpreter-form,.interpreter-output,.journal-empty,.run-summary {
+    border:1px solid var(--border); background:var(--card); border-radius:var(--radius); box-shadow:0 4px 16px #00184806;
+}
+.plan-progress { gap:0; background:var(--card); border:1px solid var(--border); }
+.plan-progress .plan-step-button { border:0; margin:0; padding:.9rem 1rem; }
+.plan-progress .plan-step-button.is-active { background:var(--tint); box-shadow:inset 0 -3px var(--primary); }
+.plan-progress .plan-step-number { width:1.55rem; height:1.55rem; border-radius:3px; }
+.plan-progress .plan-step-copy small { display:block; font-size:.75rem; margin-top:.18rem; color:var(--text-secondary); }
+.workspace-heading h1,#workspace-plan .app-header h1,#workspace-runs .bench-head h1 { font-size:clamp(1.75rem,3vw,2.35rem); line-height:1.12; letter-spacing:-.045em; }
+.catalog-row,.price-row { padding:1.15rem 1.25rem; }
+.catalog-row .catalog-name,.price-row a { text-decoration:none; }
+.catalog-row .catalog-name:hover,.price-row a:hover { text-decoration:underline; }
+.catalog-controls,.value-controls { background:var(--card); padding:1.1rem; border:1px solid var(--border); }
+.evidence-stats { gap:1px; background:var(--border); border:1px solid var(--border); }
+.evidence-stat { border:0; padding:1.25rem; background:var(--card); }
+.evidence-stat strong { color:var(--primary); }
+.interpreter-output .empty-result,.journal-empty { color:var(--text-secondary); }
+.interpreter-output .empty-result > .ui-icon,.journal-empty > .ui-icon { display:block; width:3.3rem; height:3.3rem; margin:0 auto 1rem; stroke-width:1.1; color:var(--primary); }
+#planPreview {
+    display:none; padding:1.5rem; background:var(--card); border:1px solid var(--border); border-top:3px solid var(--accent);
+    min-width:0; position:sticky; top:6rem; overflow-wrap:anywhere;
+}
+#planPreview .preview-numbers { padding:1rem 0; margin-block:.85rem; border-block:1px solid var(--border); }
+#planPreview .preview-numbers strong { font-size:2.25rem; }
+#planPreview .link-button { margin-top:1.5rem; text-align:left; }
+#planPreview .preview-head { color:var(--primary); }
+@media (min-width:1050px){
+    #workspace-plan > .app-header,.plan-progress,.planner-shell { max-width:1120px; margin-inline:auto; }
+    .planner-shell:has(#planPreview:not([hidden])) { grid-template-columns:minmax(0,1.8fr) minmax(340px,1fr); gap:1.6rem; }
+    #planPreview:not([hidden]) { display:block; }
+    .planner-controls > .grid { max-width:none; }
+    .planner-controls .plan-card-intro { grid-template-columns:auto minmax(0,1fr); gap:.85rem; align-items:center; }
+    .planner-controls .plan-card-icon { display:grid; width:2.3rem; height:2.3rem; place-items:center; color:var(--primary); flex-shrink:0; }
+    .planner-controls .plan-card-icon svg { width:100%; stroke:currentColor; }
+}
+@media (max-width:1080px){
+    .home-data { gap:1.4rem; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); }
+    #homePreview { padding:1rem; }
+    .workspace-tabs .workspace-tab .ui-icon { display:none; }
+}
+@media (max-width:860px){
+    #workspace-home .home-hero { grid-template-columns:minmax(0,1fr); padding-block:2rem; }
+    #workspace-home .home-hero h1 { max-width:15ch; font-size:clamp(2rem,5.7vw,3rem); }
+    #workspace-home h1 span { white-space:normal; }
+    #workspace-home .home-hero p { max-width:60%; }
+    .processor { width:55%; right:-6%; height:76%; top:-9%; }
+    .home-data { display:flex; flex-direction:column; padding-top:1.5rem; }
+    .home-data > * { width:100%; }
+    #homePreview { display:grid; grid-template-columns:1fr 1fr; column-gap:1.25rem; align-items:center; }
+    #homePreview .preview-head { grid-column:1/-1; }
+    #homePreview :is(h2,.preview-hardware,.preview-numbers) { grid-column:1; }
+    #homePreview .scaling-chart { grid-column:2; grid-row:2/5; }
+    #homePreview .preview-foot { grid-column:2; }
+    .home-data #quickstartSection { order:1; }
+    .plan-progress .plan-step-copy small { display:none; }
+    .plan-progress .plan-step-button { padding:.7rem .4rem; }
+}
+@media(max-width:640px) {
+    #workspace-home .home-hero { padding:1.65rem var(--gutter) 1rem; }
+    #workspace-home .home-hero h1 { width:64%; font-size:clamp(1.65rem,6.55vw,2.35rem); text-wrap:initial; }
+    #workspace-home .home-hero p { max-width:100%; font-size:.93rem; }
+    .processor { width:54%; height:auto; right:-10%; top:.75rem; }
+    #hubQuick { margin-top:1.15rem; }
+    .home-intro .home-links { margin-top:.4rem; }
+    .home-data { padding-top:1.2rem; }
+    #homePreview { display:block; }
+    .quickstart-head .qs-legend { margin-top:.15rem; }
+    .qs-row { grid-template-columns:minmax(0,1fr) auto; padding:.9rem; gap:.65rem; }
+    .qs-row .qs-label { grid-column:1; }
+    .qs-row .qs-value { grid-column:2; grid-row:1; }
+    .qs-row .qs-bar { grid-column:1/-1; grid-row:2; }
+    .catalog-row,.price-row,.catalog-controls,.value-controls { padding:.9rem; }
+    .evidence-stat { padding:.85rem .55rem; }
+    #workspace-runs .bench-head h1 { font-size:1.3rem; }
+}
+@media(max-width:480px) {
+    #hubQuick .hf-import-row { display:grid; grid-template-columns:minmax(0,1fr); }
+    #hubQuick .input { height:2.7rem; }
+    #hubQuick .button { min-height:2.6rem; }
+}
 </style>
 </head>
 <body>
@@ -4083,7 +4222,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
         <div class="home-hero">
             <div class="home-intro">
                 <h1>How fast will a model run on <span>your hardware?</span></h1>
-                <p>Estimate memory, speed and bottlenecks before you download the weights.</p>
+                <p>Predict speed, memory use and bottlenecks before downloading the weights.</p>
                 <form class="hub-quick" id="hubQuick">
                     <div class="inline-tools"><label for="hubQuickId">Hugging Face model</label><a href="#models" data-workspace-link="models">Browse models</a></div>
                     <div class="hf-import-row">
@@ -4098,8 +4237,10 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
                     <a href="#runs" data-workspace-link="runs"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-runs"/></svg>Track runs</a>
                 </div>
             </div>
-            <section id="homePreview" aria-label="Active plan estimate"></section>
+            <img class="processor" src="processor.svg" width="740" height="460" alt="">
         </div>
+        <div class="home-data">
+        <section id="homePreview" aria-label="Active plan estimate"></section>
 
 
         <section class="quickstart-section" id="quickstartSection" hidden aria-label="Popular setups with predicted and measured decode rates">
@@ -4113,6 +4254,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
             </div>
             <div class="quickstart-grid" id="quickstartGrid"></div>
         </section>
+        </div>
 
     </section>
 
@@ -4407,7 +4549,14 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
                                 <option translate="no" value="sglang">SGLang</option>
                                 <option translate="no" value="tensorrt_llm">TensorRT-LLM</option>
                                 <option translate="no" value="exo">EXO / MLX Distributed</option>
+                                <option value="arcane">Arcane (Xe2 preview)</option>
+                                <option value="inkling_xe2">Inkling Xe2 (preview)</option>
                             </select>
+                            <div id="draftWorkloadBox" hidden>
+                                <label for="draftWorkload">Draft workload</label>
+                                <select id="draftWorkload" class="input"><option value="auto">Method default</option><option value="code">Code</option><option value="math">Math</option><option value="prose">Prose</option></select>
+                                <div id="xeNotice" class="field-help" role="status"></div>
+                            </div>
                             <details class="runtime-guides"><summary>Specialized engines &amp; measured results</summary>
                             <div id="runtimeGuideList" class="runtime-guide-grid"></div>
                             <p class="field-help">These engines use different placement and kernels. Follow their hardware and model requirements; the stock runtime estimate above does not predict their speed.</p></details>
@@ -4597,6 +4746,19 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
                 </span>
                 <div><h2>Choose your hardware</h2><p>Add the devices that will run this model.</p></div>
             </div>
+            <details class="compact-options" id="localHardware">
+                <summary>Measure this computer</summary>
+                <div class="compact-options-content">
+                    <div class="hf-import-row">
+                        <a href="profiler.html" target="_blank" rel="noopener">Open profiler ↗</a>
+                        <a href="profiler.html" download="mlbottleneck-profiler.html">Download for offline use</a>
+                    </div>
+                    <label for="profileFile">Import saved measurements</label>
+                    <input class="input" type="file" id="profileFile" accept=".json,application/json">
+                    <div class="import-status" role="status" id="profileReview"></div>
+                    <button type="button" class="button" id="applyProfile" hidden>Apply measurements</button>
+                </div>
+            </details>
             <details class="compact-options" id="hfHardware">
                 <summary>Use hardware from Hugging Face</summary>
                 <div class="compact-options-content">
@@ -4652,6 +4814,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
     </div>
     </aside>
 
+    <aside id="planPreview" aria-label="Prediction preview" hidden></aside>
     <div class="planner-stage" data-plan-step-panel="4" hidden>
 
     <div class="card results-card" style="margin-top: 0;">
@@ -4824,6 +4987,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
             <summary>B70 forecast accuracy and optimization opportunities</summary>
             <div class="study-body">
                 <div class="goal-controls">
+                    <label>Xe2 forecast<select id="studyXe" class="input"><option value="native">Runtime preview</option><option value="baseline">llama.cpp proxy</option></select></label>
                     <label>Compare with<select class="input" id="studyBasis"><option value="expected">Expected speed</option><option value="target">Optimized target</option></select></label>
                     <label>Model<select class="input" id="studyModel"><option value="">All models</option></select></label>
                     <label>Runtime<select class="input" id="studyRuntime"><option value="">All runtimes</option><option value="direct">No proxies</option></select></label>
@@ -5140,12 +5304,12 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
 	                'numLayers', 'numHeads', 'numKVHeads', 'headDim', 'intermediateSize', 'architectureType',
 	                'activeParamsB', 'numExperts', 'activeExperts', 'routingType', 'attentionMechanism',
 	                'parallelismStrategy', 'optimizationMode', 'specMethod', 'specTokens', 'specDraftModel',
-	                'kvCacheCompression', 'runtimeFramework', 'decodeBytesPerPassGB', 'residentWeightsGB', 'decodeOverheadMs',
+	                'kvCacheCompression', 'runtimeFramework', 'draftWorkload', 'decodeBytesPerPassGB', 'residentWeightsGB', 'decodeOverheadMs',
 	                'cpuMoeLayers', 'lookupPlacement', 'pleFormat', 'transferMode', 'loopStart', 'loopLayers', 'loopPasses', 'executionProfileName'
 	            ];
 	            directFields.forEach(id => setStoredControlValue(id, model[id]));
 	            setStoredControlValue('seqLength', model.seqLength);
-	            setStoredControlValue('specAcceptance', Number.isFinite(model.specAcceptance) ? Math.round(model.specAcceptance * 100) : 70);
+	            setStoredControlValue('specAcceptance', Number.isFinite(model.specAcceptance) ? Math.round(model.specAcceptance * 100) : XE_PROFILES[model.runtimeFramework] ? '' : 70);
 	            setStoredControlValue('specDraftRatio', Number.isFinite(model.specDraftRatio) ? Math.round(model.specDraftRatio * 100) : 8);
 	            setStoredControlValue('hoursPerDay', saved.hoursPerDay);
 	            setStoredControlValue('costPerKwh', saved.costPerKwh);
@@ -5170,7 +5334,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
 	        updateModelConfigFromPreset();
 	        [
 	            ['batchSize', 1], ['promptTokens', 16384], ['outputTokens', 4096], ['seqLength', 20480],
-	            ['parallelismStrategy', 'auto'], ['optimizationMode', 'none'], ['runtimeFramework', 'auto'],
+	            ['parallelismStrategy', 'auto'], ['optimizationMode', 'none'], ['runtimeFramework', 'auto'], ['draftWorkload','auto'],
 	            ['kvCacheCompression', 'none'], ['specMethod', 'mtp'], ['specTokens', 3],
 	            ['specAcceptance', 70], ['specDraftRatio', 8], ['specDraftModel', ''],
 	            ['decodeBytesPerPassGB', ''], ['residentWeightsGB', ''], ['decodeOverheadMs', ''], ['cpuMoeLayers', ''], ['lookupPlacement', 'device'], ['transferMode','auto'], ['executionProfileName', ''],
@@ -5256,6 +5420,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
                 specDraftModel: document.getElementById('specDraftModel')?.value?.trim() || '',
                 kvCacheCompression: document.getElementById('kvCacheCompression')?.value || 'none',
                 runtimeFramework: document.getElementById('runtimeFramework')?.value || 'auto',
+                draftWorkload: document.getElementById('draftWorkload')?.value || 'auto',
                 decodeBytesPerPassGB: parseOptionalNumber('decodeBytesPerPassGB'),
                 residentWeightsGB: parseOptionalNumber('residentWeightsGB'),
                 decodeOverheadMs: parseOptionalNumber('decodeOverheadMs'),
@@ -6781,6 +6946,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
             if (unlock) furthestPlanStep = Math.max(furthestPlanStep, next);
             if (next > furthestPlanStep) return;
             currentPlanStep = next;
+            updatePlanPreview();
 
             document.querySelectorAll('[data-plan-step-panel]').forEach(panel => {
                 panel.hidden = Number(panel.dataset.planStepPanel) !== next;
@@ -6958,6 +7124,82 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
             run();
         }
 
+        function renderSetupSearch(box,config,stages) {
+            const choices=Object.keys(DEVICE_TEMPLATES).filter(k=>k!=='Custom'&&DEVICE_TEMPLATES[k].type==='GPU'&&!DEVICE_TEMPLATES[k].hidden);
+            box.innerHTML=`<form class="goal-controls">
+                <label>Target tok/s<input class="input" name="target" type="number" min=".1" step="any" value="30" required></label>
+                <label>Weight formats<select class="input" name="formats"><option value="current">Current only</option><option value="all">Compare quants</option></select></label>
+                <label>Extra draft GPU<select name="spare" class="input"><option value="">None</option>${choices.map(k=>'<option>'+escapeHtml(k)+'</option>').join('')}</select></label>
+                <label>Stage speedup<input class="input" name="speed" type="number" min="1.01" max="100" step="any" value="2" required></label>
+                <button class="button" id="runSearch">Explore setups</button>
+                <button class="link-button" type="button" hidden>Stop</button>
+            </form><p class="bench-caption">Check runtime support and output quality before switching. Prices use saved quotes or launch USD.</p>
+            <div role="status"></div><div class="search-results"></div>`;
+            const form=box.querySelector('form'),button=form.querySelector('.button'),stop=form.querySelector('.link-button');
+            const status=box.querySelector('[role=status]'),result=box.querySelector('.search-results');
+            let canceled=false;
+            stop.onclick=()=>{ canceled=true; };
+            form.onsubmit=async event=>{
+                event.preventDefault();
+                canceled=false;
+                button.disabled=true;
+                stop.hidden=false;
+                result.replaceChildren();
+                try {
+                    const inventory=devices.map(d=>({...d}));
+                    const spare=form.elements.spare.value;
+                    const prices={...launchPrices,...readSaved(priceKey,{})};
+                    const iterator=exploreTrials(config,inventory,{prices,targetTokS:form.elements.target.valueAsNumber,
+                        speedup:form.elements.speed.valueAsNumber,extraCard:true,spare:spare?sdkResolveDevices(spare)[0]:null,
+                        formats:form.elements.formats.value==='current'?[config.quantFormat||config.quantizationType]:undefined});
+                    let step;
+                    while (!(step=iterator.next()).done) {
+                        status.textContent='Checking setup '+step.value.toLocaleString()+'...';
+                        await new Promise(resolve=>setTimeout(resolve,0));
+                        if (canceled||!box.isConnected) { status.textContent='Search stopped.';return; }
+                    }
+                    const {checked,truncated,rows,fastest,cheapest,fewest,engineering}=step.value;
+                    status.textContent=rows.length.toLocaleString()+' eligible / '+checked.toLocaleString()+' checked'+(truncated?' (search limit reached)':'')+
+                        (cheapest?'':fewest?' / No matching prices':' / Target not reached');
+                    const describe=row=>[row.hardware.join(' + '),row.format,row.kvCacheCompression==='none'?'FP16 KV':row.kvCacheCompression,
+                        row.strategy,row.speculation?row.speculation.method+' ×'+row.speculation.tokens:'no draft',
+                        row.offload?(row.cpuMoeLayers?row.cpuMoeLayers+' CPU layers':'expert offload'):Math.ceil(row.peakMemoryPercent)+'% memory',
+                        row.hostLookupGB>0?runRate(row.hostLookupGB)+' GB host lookup':''].filter(Boolean).join(' / ');
+                    const money=n=>n==null?'':'$'+n.toLocaleString('en-US')+' / ';
+                    function choice(title,row) {
+                        const index=rows.indexOf(row);
+                        return '<div><div><strong>'+title+' · '+money(row.costUSD)+runRate(row.expectedTokS)+' tok/s</strong><br>'+escapeHtml(describe(row))+'</div>'+
+                            '<button class="link-button" type="button" data-choice="'+index+'">Use setup</button></div>';
+                    }
+                    const other=cheapest||fewest;
+                    const maxGain=Math.max(1,...engineering.experiments.map(t=>Math.abs(t.gainPercent)));
+                    const bar=t=>'<div class="trial-gain" aria-hidden="true"><span class="'+(t.gainPercent<0?'slower':'')+'" style="width:'+100*Math.abs(t.gainPercent)/maxGain+'%"></span></div>';
+                    result.innerHTML=(fastest?choice(fastest===other?(cheapest?'Fastest and cheapest at target':'Fastest and fewest cards'):'Fastest',fastest):'')+
+                        (other&&fastest!==other?choice(cheapest?'Cheapest at target':'Fewest cards at target',other):'')+
+                        '<details><summary>Top configurations</summary><div class="search-results">'+rows.slice(0,12).map((row,i)=>choice('#'+(i+1),row)).join('')+'</div></details>'+
+                        '<h3>Engineering trials</h3><p class="bench-caption">Compared with '+runRate(engineering.baselineTokS)+' tok/s using '+escapeHtml(engineering.strategy)+'. Stage trials assume '+engineering.speedup+'× speed. Separate drafting needs runtime support.</p>'+
+                        engineering.experiments.map(t=>'<div><div><strong>'+escapeHtml(stages[t.change]||t.change)+' · '+(t.gainPercent>0?'+':'')+runRate(t.gainPercent)+'%</strong><br>'+
+                        escapeHtml(t.action)+(t.split?' Link '+runRate(t.split.transferMs)+' ms/step.':'')+(t.extraUSD?' +$'+runRate(t.extraUSD):'')+bar(t)+'</div><strong>'+runRate(t.expectedTokS)+' tok/s<br>'+runRate(Math.abs(t.savedMs))+(t.savedMs<0?' ms added':' ms saved')+'</strong></div>').join('')+
+                        (spare&&!engineering.experiments.some(t=>t.split)?'<p>Use the same GPU backend, a compatible draft model and enough memory on both devices.</p>':'');
+                    result.onclick=event=>{
+                        const pick=event.target.closest('[data-choice]');
+                        if (!pick) return;
+                        const row=rows[Number(pick.dataset.choice)],q=sdkResolveQuantization(row.format,config);
+                        for (const [id,value] of Object.entries({...q,kvCacheCompression:row.kvCacheCompression,
+                            optimizationMode:row.speculation?'speculative':'none',parallelismStrategy:row.strategy,cpuMoeLayers:row.cpuMoeLayers||'',
+                            ...(row.speculation?{specMethod:row.speculation.method,specTokens:row.speculation.tokens,
+                                specAcceptance:row.speculation.acceptance==null?'':row.speculation.acceptance*100}: {})}))
+                            document.getElementById(id).value=value;
+                        updateSpeculativeControls();
+                        usePlannerDevices(row.indices.map(i=>inventory[i]));
+                        saveLastPlanPreferences();
+                        document.querySelector('#systemAnalysis .result-hero')?.scrollIntoView({block:'center'});
+                    };
+                } catch(error) { status.textContent=error.message; }
+                finally { button.disabled=false;stop.hidden=true; }
+            };
+        }
+
         function renderDecisionPanel(panel) {
             const box = panel.querySelector('.goal-results');
             const config = buildEffectiveModelConfig();
@@ -6972,7 +7214,8 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
             const choice = (value, current, name) => '<option value="' + value + '"' + (current === value ? ' selected' : '') + '>' + name + '</option>';
             const deviceName = i => escapeHtml(devices[i].name || devices[i].template);
             const stages = { weights:'Weight reads', kv:'KV reads', gemm:'Matrix compute', attention:'Attention compute',
-                runtime:'Runtime overhead', coordination:'Device sync', draft:'Drafting' };
+                runtime:'Runtime overhead', coordination:'Device sync', draft:'Drafting', 'extra card':'Extra card', 'draft GPU':'Draft GPU' };
+            if (panel.id === 'setupSearch') return renderSetupSearch(box,config,stages);
             if (panel.id === 'optimizationPlanner') {
                 box.innerHTML = `<form class="goal-controls"><label>Speedup per stage<input id="stageSpeedup" type="number" class="input" value="${goal.speedup}" min="1" max="100" step="any" required></label>
                     <button class="button">Simulate</button></form><div class="trial-output" aria-live="polite"></div>`;
@@ -7621,13 +7864,25 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
                 const parallelism = isAutoMode && lastAutoResults ? lastAutoResults.strategy : (modelConfig.parallelismStrategy || 'pipeline');
                 const totalMemory = devices.reduce((sum, d) => sum + d.memoryGB, 0);
                 const isImageGen = metrics[0].isImageGen;
-                const allowForecast=!isImageGen && !modelConfig.isVideoGen && !modelConfig.isAudioModel;
+                const xe=XE_PROFILES[modelConfig.runtimeFramework];
+                const message=xe && xeRuntimeIssue(modelConfig,devices);
+                document.getElementById('draftWorkloadBox').hidden=!xe;
+                if (xe) document.getElementById('xeNotice').textContent=message || (metrics[0].speculation?.yieldModels ?
+                    'Draft yield estimated from '+metrics[0].speculation.yieldModels+' other model(s).':'Enable supported drafting with acceptance left blank to use workload estimates.');
+                const allowForecast=!message && !isImageGen && !modelConfig.isVideoGen && !modelConfig.isAudioModel;
                 document.getElementById('pinForecast').hidden=!allowForecast;
                 if (!allowForecast) {
                     document.getElementById('forecastForm').hidden=true;
                     document.getElementById('pinForecast').setAttribute('aria-expanded','false');
                 }
 
+                if (message) {
+                    document.getElementById('headerResultRate').textContent='Check hardware and runtime';
+                    analysisContainer.innerHTML='<p role="alert">'+escapeHtml(message)+'</p><button type="button" class="link-button" data-plan-back="3">Change runtime</button>';
+                    updatePlanPreview();
+                    updatePlannerInputSummaries();
+                    return;
+                }
                 let systemRate, planningRate, systemRateLabel, rateExplanation, workflowSummary, currentCalibration = null;
 
                 if (isImageGen) {
@@ -7968,9 +8223,10 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
                         <button type="button" class="result-setup-edit" data-plan-back="1"><span>Model <span aria-hidden="true">&#8599;</span></span><strong>${escapeHtml(resultModelLabel)}</strong><small>${escapeHtml(modelConfig.quantFormat || modelConfig.quantizationType.toUpperCase())}</small></button>
                         <button type="button" class="result-setup-edit" data-plan-back="2"><span>Hardware <span aria-hidden="true">&#8599;</span></span><strong>${escapeHtml(resultHardwareLabel)}</strong><small>${escapeHtml(resultRuntimeLabel)}</small></button>
                     </div>
+                    ${xe?'<p class="bench-caption" role="status">'+escapeHtml(message||xe.label+' preview. '+(metrics[0].speculation?.effective ? (metrics[0].speculation.tokensPerStep.toFixed(2)+' tokens/step · '+(1000*metrics[0].speculation.tokensPerStep/currentCalibration.expectedTokS).toFixed(2)+' ms/step · '+(metrics[0].speculation.yieldModels?'draft counts from other models':'assumed acceptance')):'Experimental execution assumptions.'))+'</p>':''}
                     <div class="result-hero">
                         <div class="result-hero-main">
-                            <div class="rate-label">${isImageGen ? 'System throughput' : selectedFormat?.label.startsWith('XeBit') ? 'Stock estimate · equivalent precision' : arcane ? 'Projected decode · ' + escapeHtml(resultRuntimeLabel) : 'Projected real decode'}</div>
+                            <div class="rate-label">${isImageGen ? 'System throughput' : xe ? 'Projected decode · '+escapeHtml(xe.label) : selectedFormat?.label.startsWith('XeBit') ? 'Stock estimate · equivalent precision' : arcane ? 'Projected decode · ' + escapeHtml(resultRuntimeLabel) : 'Projected real decode'}</div>
                             <div class="rate-value"><span class="rate-number">${rateNum}</span> <span class="rate-units">${rateUnits}</span></div>
                         </div>
                         <div class="result-hero-side">
@@ -7991,7 +8247,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
                     ${buildResultVisuals(modelConfig, metrics, workflowSummary, parallelism)}
                     ${modelAssumptionsHtml}
                     ${responsiveCalibrationSummaryHtml}
-                    ${canCompareQuants ? '<details class="compact-options" id="goalPlanner"><summary>Find hardware for a speed target</summary><div class="compact-options-content goal-results"></div></details><details class="compact-options" id="optimizationPlanner"><summary>Simulate faster kernels and drafting</summary><div class="compact-options-content goal-results"></div></details>' : ''}
+                    ${canCompareQuants ? '<details class="compact-options" id="setupSearch"><summary>Explore faster and cheaper setups</summary><div class="compact-options-content goal-results"></div></details><details class="compact-options" id="goalPlanner"><summary>Find hardware for a speed target</summary><div class="compact-options-content goal-results"></div></details><details class="compact-options" id="optimizationPlanner"><summary>Simulate faster kernels and drafting</summary><div class="compact-options-content goal-results"></div></details>' : ''}
                     ${canCompareQuants
                         ? '<details class="compact-options" id="quantComparison"><summary>Compare weight formats and test a virtual quant</summary><div class="scaling-card lab-rates"></div></details>' : ''}
                     ${!isImageGen && !modelConfig.isAudioModel && !modelConfig.isVideoGen ? buildHardwareComparisons(modelConfig) : ''}
@@ -8018,7 +8274,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
 
             const openResultDetails = Array.from(analysisContainer.querySelectorAll('details[id][open]')).map(detail => detail.id);
             analysisContainer.innerHTML = systemAnalysisHtml;
-            for (const id of ['goalPlanner', 'optimizationPlanner', 'memoryPaths', 'storagePaths', 'visionPaths']) {
+            for (const id of ['setupSearch', 'goalPlanner', 'optimizationPlanner', 'memoryPaths', 'storagePaths', 'visionPaths']) {
                 const panel = document.getElementById(id);
                 panel?.addEventListener('toggle', () => {
                     if (panel.open && panel.isConnected) renderDecisionPanel(panel);
@@ -8037,6 +8293,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
             });
             updateAlerts(metrics);
             updateChart(metrics);
+            updatePlanPreview();
 
             const headerRate = document.getElementById('headerResultRate');
             const headerMeta = document.getElementById('headerResultMeta');
@@ -8107,6 +8364,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
                 });
             }
             if (next === 'home') renderHomePreview();
+            if (next === 'plan') updatePlanPreview();
             if (next === 'value') renderHardwareValue();
             if (next === 'runs') renderRunHistory();
             if (next === 'evidence') renderEvidenceWorkspace();
@@ -8885,13 +9143,24 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
             finally { button.disabled=false; }
         });
 
-        function renderHomePreview() {
-            const box = document.getElementById('homePreview');
+        function updatePlanPreview() {
+            const box=document.getElementById('planPreview');
+            if (!box || document.getElementById('workspace-plan')?.hidden) return;
+            if (currentPlanStep===4 || !devices.length || !window.matchMedia?.('(min-width:1050px)').matches) {
+                box.hidden=true;
+                return;
+            }
+            renderHomePreview(box);
+        }
+        window.matchMedia?.('(min-width:1050px)').addEventListener?.('change',updatePlanPreview);
+
+        function renderHomePreview(box=document.getElementById('homePreview')) {
+            const sidebar=box?.id==='planPreview';
             if (!box) return;
             if (!devices.length) { box.hidden=true; return; }
             const plan = getActivePlanOutcome();
             const { modelConfig:config, strategy, calibration } = plan;
-            if (!calibration || !plan.metrics[0]?.decodeTimeBreakdown) {
+            if (!calibration || xeRuntimeIssue(config,devices) || !plan.metrics[0]?.decodeTimeBreakdown) {
                 box.hidden = true;
                 return;
             }
@@ -8906,12 +9175,31 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
                 ], ariaLabel:'Expected and optimized decode tokens per second by prompt length'
             });
             const hardware = [...new Set(devices.map(d=>d.template || d.name))].join(' + ');
-            box.innerHTML = '<div class="preview-head"><span>Current plan</span><button class="link-button" type="button" id="previewOpen">Open prediction &#8599;</button></div>' +
+            box.innerHTML = '<div class="preview-head"><span>Current plan</span>'+(sidebar?'':'<button class="link-button" type="button" id="previewOpen">Open prediction &#8599;</button>')+'</div>' +
                 '<h2>'+escapeHtml(getSelectedModelLabel(config))+'</h2><div class="preview-hardware">'+escapeHtml(
                     (devices.length>1 ? devices.length+' devices / ' : '') + hardware+' / '+(config.quantFormat || config.quantizationType.toUpperCase())+' / '+runRate(config.promptTokens)+' input tokens') +'</div>'+
                 '<div class="preview-numbers"><strong>'+formatCompactRate(calibration.expectedTokS)+'</strong> tok/s per user <span class="'+(current?.fits ? 'fit' : 'limit')+'">'+
                 (!current ? 'Over context limit' : current.fits ? 'Fits in memory' : 'Memory spill')+'</span></div>'+
                 (chart ? chart + '<div class="preview-foot"><span>Expected</span><span>Target</span><span>Prompt tokens</span></div>' : '');
+            if (sidebar) {
+                const link=document.createElement('button');
+                link.className='link-button';
+                link.type='button';
+                const canSearch=!(config.decodeBytesPerPassGB>0 || config.residentWeightsGB>0 || Number.isFinite(config.decodeOverheadMs));
+                link.textContent=canSearch?'Explore faster and cheaper setups →':'Open prediction →';
+                link.onclick=()=>{
+                    showPlanStep(4,{unlock:true,scroll:!canSearch});
+                    if (!canSearch) return;
+                    const panel=document.getElementById('setupSearch');
+                    if (panel) {
+                        panel.open=true;
+                        panel.scrollIntoView({block:'center'});
+                        panel.querySelector('summary').focus({preventScroll:true});
+                    }
+                };
+                box.append(link);
+                return;
+            }
             document.getElementById('previewOpen')?.addEventListener('click',()=>{
                 switchWorkspace('plan'); showPlanStep(4,{unlock:true});
             });
@@ -9175,7 +9463,12 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
             const runtime = params.get('runtime');
             const kv = params.get('kv');
             if (kv && Object.hasOwn(KV_CACHE_COMPRESSION_PROFILES, kv)) document.getElementById('kvCacheCompression').value = kv;
-            if (runtime && FRAMEWORK_PROFILES[runtime]) document.getElementById('runtimeFramework').value = runtime;
+            if (runtime && (Object.hasOwn(FRAMEWORK_PROFILES,runtime) || Object.hasOwn(XE_PROFILES,runtime))) document.getElementById('runtimeFramework').value = runtime;
+            if (Object.hasOwn(XE_PROFILES,runtime)) {
+                const workload=params.get('workload');
+                document.getElementById('draftWorkload').value=['code','math','prose'].includes(workload)?workload:'auto';
+                document.getElementById('specAcceptance').value='';
+            }
             const strategy = params.get('strategy');
             const strategySelect = document.getElementById('parallelismStrategy');
             if (strategy && strategySelect && [...strategySelect.options].some(option => option.value === strategy)) strategySelect.value = strategy;
@@ -9412,11 +9705,14 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
         const studyRuntimeLabel=key=>({arcane:'Arcane',inkling_xe2:'Inkling Xe2',vllm:'vLLM',llama_cpp:'llama.cpp'})[key]||key;
         const studyStages={runtime:'Runtime',weights:'Weight reads',attention:'Attention',kv:'KV reads',gemm:'Matrix math',draft:'Drafting',coordination:'GPU transfers'};
         let labStudyRows;
+        const studyCache=new Map();
         document.getElementById('labStudy')?.addEventListener('toggle',async event=>{
             const box=event.target;
             if (!box.open || labStudyRows || box.dataset.busy) return;
             box.dataset.busy='true';
             const stats=box.querySelector('#studyStats');
+            const xe=box.querySelector('#studyXe');
+            xe.disabled=true;
             try {
                 const workloads=labWorkloads(), rows=[];
                 for (const key of new Set(workloads.map(r=>r.model))) box.querySelector('#studyModel').add(new Option(getModelPresetLabel(key),key));
@@ -9428,16 +9724,21 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
                         stats.textContent='Checking workloads '+rows.length+' / '+workloads.length;
                         await new Promise(resolve=>setTimeout(resolve,0));
                     }
-                    rows.push(evaluateLabWorkload(row));
+                    rows.push(evaluateLabWorkload(row,true));
                 }
+                studyCache.set('native',rows);
                 labStudyRows=rows;
                 renderLabStudy();
             } catch(error) { stats.textContent=error.message; }
+            finally { xe.disabled=false; }
         });
         document.getElementById('labStudy')?.addEventListener('change',renderLabStudy);
 
         function renderLabStudy() {
             if (!labStudyRows) return;
+            const xe=fieldValue('studyXe');
+            if (!studyCache.has(xe)) studyCache.set(xe,labWorkloads().map(row=>evaluateLabWorkload(row)));
+            labStudyRows=studyCache.get(xe);
             const groupBy=fieldValue('studyGroup'),filter={},effort={};
             if (fieldValue('studyModel')) filter.model=fieldValue('studyModel');
             const runtime=fieldValue('studyRuntime');
@@ -9464,7 +9765,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
                 [pct(summary.within20),'within 20%']].map(([n,t])=>'<div class="evidence-stat"><strong>'+n+'</strong><span>'+t+'</span></div>').join('')+
                 '</div><p class="bench-caption">'+(summary.models>1 ? 'Median absolute error across '+summary.models+' equally weighted models '+pct(summary.modelMedian)+
                 (summary.modelMedianInterval?' / 90% interval '+summary.modelMedianInterval.map(pct).join(' to '):'')+'. ' : '')+
-                (summary.proxyCount ? summary.proxyCount+' llama.cpp proxies for Arcane or Inkling. ' : '')+
+                (summary.proxyCount ? summary.proxyCount+' llama.cpp proxies for Arcane or Inkling. ' : xe==='native' ? 'Xe2 previews use draft counts from other models when available. ' : '')+
                 rows.filter(r=>r.qualityStatus==='tokens-matched').length+' token-matched, '+rows.filter(r=>r.qualityStatus==='unchecked').length+
                 ' unchecked, '+rows.filter(r=>r.qualityStatus==='unresolved').length+' unresolved.</p>';
             table.innerHTML='<div class="study-grid study-labels"><span>Group / runs</span><span>Abs. error</span><span>Bias</span><span>Middle 80%</span></div>'+
@@ -9483,7 +9784,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
                 const selected=rows.filter(row=>String(row[groupBy]??'Unspecified')===key).sort((a,b)=>Math.abs(b.errorPercent)-Math.abs(a.errorPercent));
                 detail.innerHTML='<h4>'+escapeHtml(name(key))+' / largest errors first</h4><div class="study-list" tabindex="0">'+
                     selected.map(r=>'<div><strong>'+runRate(r.decodeTokS)+' measured / '+runRate(r.forecastTokS)+' forecast tok/s · '+signed(r.errorPercent)+
-                    '</strong><br>'+label(r)+'<br>'+source(r)+'</div>').join('')+'</div>';
+                    '</strong><br>'+label(r)+(r.stepMs&&r.forecastStepMs?'<br>Measured / forecast per step &nbsp; '+runRate(r.tokensPerStep)+' / '+runRate(r.forecastTokensPerStep)+' tokens, '+runRate(r.stepMs)+' / '+runRate(r.forecastStepMs)+' ms':'')+'<br>'+source(r)+'</div>').join('')+'</div>';
                 detail.scrollIntoView({block:'nearest'});
             };
             const seen=new Set();
@@ -9537,7 +9838,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
             'modelPreset', 'hfId', 'quantizationType', 'quantFormat', 'totalParamsB', 'batchSize', 'promptTokens', 'outputTokens', 'seqLength',
             'hiddenSize', 'numLayers', 'numHeads', 'numKVHeads', 'headDim', 'intermediateSize', 'architectureType', 'activeParamsB',
             'numExperts', 'activeExperts', 'routingType', 'attentionMechanism', 'dtype', 'parallelismStrategy',
-            'optimizationMode', 'specMethod', 'specTokens', 'specAcceptance', 'specDraftRatio', 'specDraftModel',
+            'optimizationMode', 'specMethod', 'draftWorkload', 'specTokens', 'specAcceptance', 'specDraftRatio', 'specDraftModel',
             'runtimeFramework', 'kvCacheCompression', 'decodeBytesPerPassGB',
             'residentWeightsGB', 'decodeOverheadMs', 'cpuMoeLayers', 'lookupPlacement', 'pleFormat', 'transferMode', 'loopStart', 'loopLayers', 'loopPasses', 'executionProfileName'
         ];
@@ -9631,7 +9932,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
             const valueText = normalizeResultLookup(resultValueText(value));
             if (!valueText) return null;
             const matches = [
-                ['tensorrt_llm', /tensor ?rt/], ['llama_cpp', /llama ?cpp|ggml|gguf/], ['sglang', /sglang/],
+                ['arcane', /arcane/], ['inkling_xe2', /inkling ?xe2/], ['tensorrt_llm', /tensor ?rt/], ['llama_cpp', /llama ?cpp|ggml|gguf/], ['sglang', /sglang/],
                 ['vllm', /\bvllm\b/], ['ollama', /ollama/], ['mlx', /\bmlx\b/], ['exo', /\bexo\b/]
             ];
             return matches.find(([, pattern]) => pattern.test(valueText))?.[0] || null;
@@ -9894,6 +10195,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
             document.getElementById('kvCacheCompression').value = imported.kvCacheCompression || 'none';
             if (Number(imported.batchSize) > 0) document.getElementById('batchSize').value = imported.batchSize;
             if (imported.optimizationMode) document.getElementById('optimizationMode').value = imported.optimizationMode;
+            document.getElementById('draftWorkload').value=['code','math','prose'].includes(imported.speculation?.workload)?imported.speculation.workload:'auto';
             if (imported.speculation?.method && Object.hasOwn(SPECULATION_METHODS, imported.speculation.method)) {
                 const spec = imported.speculation;
                 document.getElementById('specMethod').value = spec.method;
@@ -9943,6 +10245,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
                             memoryGB: Number(detail.memoryGB) || template.memoryGB,
                             localBandwidthGBps: Number(detail.officialPeakMemoryBandwidthGBps) || template.localBandwidthGBps,
                             sustainedBandwidthGBps: Number(detail.sustainedMemoryBandwidthGBps) || null,
+                            ...Object.fromEntries(['ddr5BandwidthGBps','hostLinkGBps'].filter(key=>Number.isFinite(detail[key]) && detail[key]>0).map(key=>[key,detail[key]])),
                             networkBandwidthGBps: Number(detail.interconnectGBps) || template.networkBandwidthGBps,
                             interconnectType: detail.interconnect || template.interconnectType
                         };
@@ -10056,7 +10359,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
                     optimization: config.optimizationMode || 'none',
                     speculativeMethod: config.optimizationMode === 'speculative' ? (config.specMethod || 'draft_model') : null,
                     speculation: config.optimizationMode === 'speculative' ? {
-                        method: config.specMethod, tokens: config.specTokens, acceptance: config.specAcceptance,
+                        method: config.specMethod, tokens: config.specTokens, acceptance: config.specAcceptance, workload: config.draftWorkload,
                         draftRatio: config.specDraftRatio, draftModel: config.specDraftModel
                     } : null,
                     profile: {
@@ -10089,6 +10392,8 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
                         sustainedMemoryBandwidthGBps: Number(device.sustainedBandwidthGBps) > 0 ? roundPlanNumber(Number(device.sustainedBandwidthGBps)) : null,
                         computeTFlops: device.computeTFlops ? JSON.parse(JSON.stringify(device.computeTFlops)) : null,
                         pcie: Number(device.pcieGeneration) > 0 ? { generation: Number(device.pcieGeneration), lanes: Number(device.pcieLanes) || null } : null,
+                        ddr5BandwidthGBps: device.ddr5BandwidthGBps || null,
+                        hostLinkGBps: device.hostLinkGBps || null,
                         interconnectGBps: roundPlanNumber(Number(device.networkBandwidthGBps)),
                         interconnect: device.interconnectType || null,
                         powerWatts: roundPlanNumber(Number(device.powerWatts)),
@@ -10236,6 +10541,8 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
 
         function currentBenchmarkPlan() {
             const plan=getActivePlanOutcome();
+            const issue=xeRuntimeIssue(plan.modelConfig,devices);
+            if (issue) throw Error(issue);
             if (!plan.calibration || !plan.metrics.length || plan.metrics.some(m=>!m.decodeTimeBreakdown))
                 throw Error('Choose a language model and hardware in Plan first.');
             const setup=benchmarkSetup(plan.modelConfig,devices);
@@ -10545,6 +10852,65 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
             document.getElementById('hfHardwareStatus').textContent = '';
         });
 
+        let pendingProfile=null;
+        function previewProfile() {
+            const status=document.getElementById('profileReview'),apply=document.getElementById('applyProfile');
+            apply.hidden=true;
+            if (!pendingProfile) return;
+            try {
+                const device=getSelectedDevice();
+                if (!device) throw Error('Select a device first.');
+                const {template,...spec}=device;
+                if (template!=='Custom' && DEVICE_TEMPLATES[template]) spec.template=template;
+                const {changes,storageGBps}=applyHardwareProfile(spec,pendingProfile);
+                const labels={ddr5BandwidthGBps:'RAM',sustainedBandwidthGBps:'Local memory',hostLinkGBps:'Host link'};
+                const rates=Object.entries(changes).map(([k,v])=>labels[k]+' '+v+' GB/s');
+                if (storageGBps) rates.push('Drive '+storageGBps+' GB/s (this session)');
+                const adapter=String(pendingProfile.adapter||'Local profile').slice(0,100);
+                status.textContent=[adapter,...rates].join(' / ');
+                const source=adapter.split(' ')[0].toLowerCase();
+                const expected={cuda:'nvidia',rocm:'amd',sycl:'intel',metal:'apple'}[plannerBackend(device)];
+                if (changes.sustainedBandwidthGBps && device.type==='GPU' && expected && source!==expected) {
+                    const notice=document.createElement('strong');
+                    notice.textContent='Check that the measured adapter matches the selected GPU.';
+                    status.prepend(notice);
+                }
+                apply.textContent='Apply to '+device.name;
+                apply.hidden=false;
+                apply.onclick=()=>{
+                    if (getSelectedDevice()!==device) return previewProfile();
+                    if (storageGBps) ioSettings.customGBps=storageGBps;
+                    pendingProfile=null;
+                    apply.hidden=true;
+                    if (Object.keys(changes).length) {
+                        previousHardware=devices;
+                        devices=devices.map(d=>d===device?{...d,...changes,isEdited:true}:d);
+                        updateDeviceDisplay();
+                        saveDevices();
+                    }
+                    updateSystemAnalysis();
+                    status.textContent='Applied to '+device.name+' / '+rates.join(' / ');
+                    document.getElementById('profileFile').value='';
+                };
+            } catch(e) { status.textContent=e.message; }
+        }
+        document.getElementById('profileFile')?.addEventListener('change',async event=>{
+            const input=event.target,file=input.files[0];
+            pendingProfile=null;
+            document.getElementById('applyProfile').hidden=true;
+            const status=document.getElementById('profileReview');
+            status.textContent='';
+            if (!file) return;
+            try {
+                if (file.size>65536) throw Error();
+                const data=JSON.parse(await file.text());
+                if (input.files[0]!==file) return;
+                if (!data) throw Error();
+                pendingProfile=data;
+                previewProfile();
+            } catch { status.textContent='Choose a hardware profile JSON file from the profiler.'; }
+        });
+
         function getSelectedDevice() {
             if (!devices.some(device => device.id === selectedDeviceId)) {
                 selectedDeviceId = devices[0]?.id || null;
@@ -10621,6 +10987,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
         }
 
 	function updateDeviceDisplay() {
+            if (pendingProfile) previewProfile();
 	    const currentQuant = document.getElementById('quantizationType').value;
 	    const devicesContainer = document.getElementById('devices');
 	    
@@ -10990,6 +11357,16 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
                                            onchange="updateDevice(${selectedDevice.id}, 'sustainedBandwidthGBps', this.value === '' ? null : (parseFloat(this.value) || 0))">
                                 </div>
                                 <div>
+                                    <label for="dev${selectedDevice.id}-ram">Host RAM (GB/s)</label>
+                                    <input class="input" type="number" min="0" step="any" id="dev${selectedDevice.id}-ram" value="${Number(selectedDevice.ddr5BandwidthGBps)||''}" placeholder="Default"
+                                           onchange="updateDevice(${selectedDevice.id}, 'ddr5BandwidthGBps', this.valueAsNumber>0 ? this.valueAsNumber : null)">
+                                </div>
+                                <div>
+                                    <label for="dev${selectedDevice.id}-host">Host link (GB/s)</label>
+                                    <input class="input" type="number" min="0" step="any" id="dev${selectedDevice.id}-host" value="${Number(selectedDevice.hostLinkGBps)||''}" placeholder="Default"
+                                           onchange="updateDevice(${selectedDevice.id}, 'hostLinkGBps', this.valueAsNumber>0 ? this.valueAsNumber : null)">
+                                </div>
+                                <div>
                                     <label title="Bandwidth to other devices" for="dev${selectedDevice.id}-link">Interconnect BW (GB/s)</label>
                                     <input type="number" class="input" id="dev${selectedDevice.id}-link" value="${selectedDevice.networkBandwidthGBps || 32}"
                                            onchange="updateDevice(${selectedDevice.id}, 'networkBandwidthGBps', parseFloat(this.value) || 0)">
@@ -11194,7 +11571,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
 	    if (!device) return;
 
 	    // Fields that don't trigger "Custom" mode (connection settings, not device specs)
-	    const connectionFields = ['networkBandwidthGBps', 'interconnectType', 'overflowTarget', 'ddr5BandwidthGBps', 'name', 'template'];
+	    const connectionFields = ['networkBandwidthGBps', 'interconnectType', 'overflowTarget', 'ddr5BandwidthGBps', 'hostLinkGBps', 'name', 'template'];
 	    const isConnectionField = connectionFields.includes(field);
 
 	    // Check if the value is actually different before marking as edited
@@ -11221,6 +11598,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
 	                    template: value, // Keep the template name
 	                    name: DEVICE_TEMPLATES[value].name, // Use template name
 	                    sustainedBandwidthGBps: DEVICE_TEMPLATES[value].sustainedBandwidthGBps ?? null,
+	                    hostLinkGBps: DEVICE_TEMPLATES[value].hostLinkGBps ?? null,
 	                    isEdited: false
 	                };
 	            } else {
@@ -11319,6 +11697,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
 				parallelismStrategy: currentConfig.parallelismStrategy,
 				optimizationMode: currentConfig.optimizationMode,
 				runtimeFramework: currentConfig.runtimeFramework,
+                draftWorkload: currentConfig.draftWorkload,
 				architectureType: 'transformer',
 				routingType: 'auto',
 				attentionMechanism: 'auto'
@@ -11449,7 +11828,7 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
             const method = SPECULATION_METHODS[document.getElementById('specMethod')?.value];
             if (!method) return;
             setStoredControlValue('specTokens', method.defaultTokens);
-            setStoredControlValue('specAcceptance', Math.round(method.acceptance * 100));
+            setStoredControlValue('specAcceptance', XE_PROFILES[document.getElementById('runtimeFramework').value] ? '' : Math.round(method.acceptance * 100));
             if (method.defaultDraftRatio) setStoredControlValue('specDraftRatio', method.defaultDraftRatio * 100);
             const ratioField = document.getElementById('specDraftRatio');
             if (ratioField) ratioField.disabled = method.kind !== 'autoregressive-model';
@@ -11519,7 +11898,12 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
         document.getElementById('modelPreset').addEventListener('change', updateModelConfigFromPreset);
         document.getElementById('optimizationMode').addEventListener('change', updateSpeculativeControls);
         document.getElementById('specMethod')?.addEventListener('change', applySpeculationMethodDefaults);
-        ['runtimeFramework', 'specTokens', 'specAcceptance', 'specDraftRatio', 'specDraftModel', 'modelPreset'].forEach(id => {
+        document.getElementById('draftWorkload')?.addEventListener('change',()=>{
+            document.getElementById('specAcceptance').value='';
+            updateSystemAnalysis();
+            saveLastPlanPreferences();
+        });
+        ['runtimeFramework', 'draftWorkload', 'specTokens', 'specAcceptance', 'specDraftRatio', 'specDraftModel', 'modelPreset'].forEach(id => {
             document.getElementById(id)?.addEventListener('change', updateSpeculationSupportNote);
         });
         document.getElementById('hfImportButton').addEventListener('click', importHuggingFaceModel);
@@ -12012,6 +12396,7 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
 	                    template: value,
 	                    name: templateName, // Use template name
 	                    sustainedBandwidthGBps: DEVICE_TEMPLATES[value].sustainedBandwidthGBps ?? null,
+	                    hostLinkGBps: DEVICE_TEMPLATES[value].hostLinkGBps ?? null,
 	                    isEdited: false
 	                };
 	            } else {
@@ -12937,6 +13322,6 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
         };
 
     </script>
-    <script src="webmcp.js?v=dc231c926766"></script>
+    <script src="webmcp.js?v=596ea1af7c7f"></script>
 </body>
 </html>

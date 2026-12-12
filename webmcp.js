@@ -30,9 +30,11 @@
         });
     }
 
-    function forecast({model,hardware,cards=1,...request}) {
+    function forecast({model,hardware,cards=1,draftMethod,draftTokens,...request}) {
         if (!Object.hasOwn(MODEL_PRESETS,model) || !Object.hasOwn(DEVICE_TEMPLATES,hardware) ||
             hardware==='Custom') throw Error('Use exact preset keys from search_catalog.');
+        if (draftTokens && !draftMethod) throw Error('Select a draft method with draftTokens.');
+        if (draftMethod) request.speculation={method:draftMethod,tokens:draftTokens};
         const result=predict({...request,model,hardware:{template:hardware,count:cards}});
         const {fits,config,strategy,decode,prefill,ceiling,memory,bottleneck,warnings}=result;
         return {kind:'estimate',model,hardware,cards,fits,config,strategy,decode,prefill,ceiling,memory,bottleneck,warnings};
@@ -102,7 +104,9 @@
             {query:string('Model or device name')},['query'],search),
         register('forecast_inference','Estimate memory, speed and bottleneck for a setup without changing the plan.',{
             model:string('Model preset key'),hardware:string('Hardware preset key'),cards:integer('Identical devices',16),
-            quantization:string('Weight format such as q4, Q4_K_M or BF16'),runtime:choice(Object.keys(FRAMEWORK_PROFILES)),
+            quantization:string('Weight format such as q4, Q4_K_M or BF16'),runtime:choice(SDK_RUNTIMES),
+            draftMethod:choice(Object.keys(SPECULATION_METHODS)),draftTokens:integer('Draft tokens per step',16),
+            draftWorkload:choice(['auto','code','math','prose']),
             promptTokens:integer('Input tokens per user',4194304),outputTokens:integer('Output tokens per user',4194304),
             batchSize:integer('Concurrent users',1024),strategy:choice(['auto','tensor','pipeline']),
             kvCacheCompression:choice(Object.keys(KV_CACHE_COMPRESSION_PROFILES)),transferMode:choice(['auto','host','p2p'])

@@ -1,0 +1,45 @@
+name: Forecast review
+
+on:
+  schedule:
+    - cron: '23 10 * * 2'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/monitor-evidence.mjs', '.github/workflows/monitor-evidence.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      UV_THREADPOOL_SIZE: '2'
+      NODE_OPTIONS: --v8-pool-size=2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare incoming measurements with the published SDK
+        run: |
+          cp data/localmaxxing-snapshot.js "$RUNNER_TEMP/before.js"
+          node scripts/refresh-localmaxxing.mjs
+          node scripts/report-snapshot-change.mjs "$RUNNER_TEMP/before.js" data/localmaxxing-snapshot.js > "$RUNNER_TEMP/changes.json"
+          node scripts/monitor-evidence.mjs "$RUNNER_TEMP/changes.json" "$RUNNER_TEMP/forecasts.json"
+      - name: Audit candidate physics
+        run: |
+          node scripts/audit-gold-cases.mjs | tee "$RUNNER_TEMP/candidate.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forecast-review
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/changes.json
+            ${{ runner.temp }}/forecasts.json
+            ${{ runner.temp }}/candidate.log
