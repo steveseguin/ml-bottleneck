@@ -9083,7 +9083,7 @@ function percentile(values, fraction) {
 }
 
 
-function calculateGoldCaseProjection(reference) {
+function goldCaseSetup(reference) {
     const preset = MODEL_PRESETS[reference.presetKey];
     const template = DEVICE_TEMPLATES[reference.hardwareTemplate];
     if (!preset || !template || !DTYPE_SIZES[reference.quantKey]) return null;
@@ -9163,6 +9163,13 @@ function calculateGoldCaseProjection(reference) {
         ...(cpuMoeLayers ? { cpuMoeLayers } : {}),
         ...(residentWeightsGB ? { residentWeightsGB } : {})
     });
+    return {modelConfig, caseDevices, strategy, kvCacheDtype, kvCacheCompression};
+}
+
+function calculateGoldCaseProjection(reference) {
+    const setup = goldCaseSetup(reference);
+    if (!setup) return null;
+    const {modelConfig, caseDevices, strategy, kvCacheDtype, kvCacheCompression} = setup;
     const coordinationSeconds = calculateDecodeCoordinationTimeSeconds(modelConfig, caseDevices);
     const genericRates = [];
     const physicalRates = [];

@@ -55,7 +55,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js" integrity="sha384-4mFQWIqZrcfYZkFPEgIoT//zTEU64gEoH2tGV72Koyhoa9Fxz43YgroFUGj4/RAx" crossorigin="anonymous"></script>
 	<script src="data/localmaxxing-snapshot.js?v=20261205193704"></script>
 	<script src="data/lab-evidence.js?v=fa5bb4de7d6a"></script>
-	<script src="engine.js?v=fd6b8caddcb2"></script>
+	<script src="engine.js?v=873c603d4af6"></script>
     <script src="sdk/benchmarks.js?v=79e4e4ee95ce"></script>
 	<script src="data/model-blueprints.js?v=f556fa44959c"></script>
     <script src="sdk/experiments.js?v=011f7d5a9814"></script>
@@ -3018,7 +3018,7 @@ details[open] > .mobile-execution-summary .planner-input-summary-action::after {
 .workspace-heading {
     margin-bottom: 1.7rem;
 }
-.workspace-heading h1, #workspace-plan .app-header h1, #workspace-runs .bench-head h1 {
+.workspace-heading h1, #workspace-plan .app-header h1, :is(#workspace-runs,#workspace-community) .bench-head h1 {
     font-size: clamp(1.55rem, 2.65vw, 2.1rem);
     font-weight: 690;
     line-height: 1.16;
@@ -3805,13 +3805,12 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 #workspace-runs,#workspace-value { max-width:1030px; margin:auto; }
 @media(min-width:1024px) { .narrow-setup { display:none; } }
 .bench-head,.run-row { justify-content:space-between; }
-#workspace-runs .bench-head { min-height:0; flex-direction:row; align-items:center; text-align:left; margin:0; padding:0; border-bottom:0; }
-#workspace-runs .bench-head h1 { font-size:clamp(1.25rem,5vw,2rem); margin:0; }
+:is(#workspace-runs,#workspace-community) .bench-head { min-height:0; flex-direction:row; align-items:center; text-align:left; margin:0; padding:0; border-bottom:0; }
+:is(#workspace-runs,#workspace-community) .bench-head h1 { font-size:clamp(1.25rem,5vw,2rem); margin:0; }
 .run-card,.run-summary { overflow-wrap:anywhere; }
 .price-row a { color:var(--primary); }
-#workspace-value [hidden], #workspace-runs [hidden] { display:none !important; }
-.run-card pre { max-height:15rem; white-space:pre-wrap; overflow:auto; overflow-wrap:anywhere; }
-#workspace-runs .selected-run { border-color:var(--primary); }
+#workspace-value [hidden], #workspace-runs [hidden], #workspace-community [hidden] { display:none !important; }
+#workspace-community .selected-run { border-color:var(--primary); }
 .run-summary .preview-foot span:nth-child(2):before { border-color:#f59e0b; }
 .run-summary .comparison-row { font-size:.84rem; }
 #extraNav summary:after { content:none; }
@@ -3819,9 +3818,6 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 #priceOptions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr)); }
 @media(max-width:640px) { #priceOptions {grid-template-columns:repeat(auto-fit,minmax(min(8.5rem,100%),1fr));} }
 .run-bar { padding:.25rem 0 .75rem; border-bottom:1px solid var(--border); margin:1rem 0; }
-.run-bar button[aria-pressed] { padding:.65rem .85rem; border-radius:var(--radius); border:none; background:none; color:var(--text-secondary); font-size:.95rem; font-weight:600; cursor:pointer; }
-.run-bar button[aria-pressed="true"] { box-shadow: inset 0 -2px var(--primary); color:var(--primary); }
-.run-bar button[aria-pressed="false"]:hover { background:var(--surface-muted); color:var(--text); }
 #hubAccount { margin-left:auto; }
 .journal-controls { align-items:end; padding-block:.7rem; }
 .journal-controls label { flex:1 1 auto; min-width:0; }
@@ -3876,7 +3872,6 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 .run-card .run-actions [data-remove] { color:var(--destructive); border-color:transparent; }
 .run-card .run-actions [data-remove]:hover { background:color-mix(in srgb,var(--destructive) 8%,var(--card)); border-color:currentColor; }
 .run-card .run-actions a { margin-inline:.35rem; font-size:.84rem; }
-.run-card pre { padding:.8rem; background:var(--surface-muted); border-radius:var(--radius); font-size:.8rem; }
 .run-actions button,.run-actions a,.run-bar .link-button { font-size:.9rem; min-height:2.35rem; display:inline-flex; align-items:center; }
 .run-date { color:var(--text-secondary); font-size:.84rem; }
 dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; border-radius:var(--radius); border:1px solid var(--border); background:var(--card); color:var(--text); }
@@ -4005,9 +4000,9 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
     .catalog-toolbar select.input, .journal-controls select.input { padding-inline:.4rem; font-size:.86rem; }
     .preview-numbers { gap:.28rem; font-size:.76rem; }
     .preview-numbers span { font-size:.7rem; padding:.2rem .35rem; }
-    #workspace-runs .bench-head .button { padding-inline:.6rem; font-size:.8rem; }
-    #workspace-runs .bench-head { gap:.3rem; }
-    #workspace-runs .bench-head h1 { font-size:1.12rem; }
+    :is(#workspace-runs,#workspace-community) .bench-head .button { padding-inline:.6rem; font-size:.8rem; }
+    :is(#workspace-runs,#workspace-community) .bench-head { gap:.3rem; }
+    :is(#workspace-runs,#workspace-community) .bench-head h1 { font-size:1.12rem; }
     .home-links { gap:.45rem; font-size:.79rem; }
     .home-links .ui-icon { display:none; }
     .run-bar { gap:.4rem; }
@@ -4033,7 +4028,7 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
 }
 .interpreter-output,.journal-empty { background:transparent; }
 .journal-empty > .ui-icon,.empty-result > .ui-icon { display:none; }
-.workspace-heading h1,#workspace-plan .app-header h1,#workspace-runs .bench-head h1 { font-weight:630; letter-spacing:-.036em; }
+.workspace-heading h1,#workspace-plan .app-header h1,:is(#workspace-runs,#workspace-community) .bench-head h1 { font-weight:630; letter-spacing:-.036em; }
 .product-main .button { font-weight:580; }
 .product-main .button:hover { transform:none; }
 @media(max-width:860px){
@@ -4120,7 +4115,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
 .plan-progress .plan-step-button.is-active { background:var(--tint); box-shadow:inset 0 -3px var(--primary); }
 .plan-progress .plan-step-number { width:1.55rem; height:1.55rem; border-radius:3px; }
 .plan-progress .plan-step-copy small { display:block; font-size:.75rem; margin-top:.18rem; color:var(--text-secondary); }
-.workspace-heading h1,#workspace-plan .app-header h1,#workspace-runs .bench-head h1 { font-size:clamp(1.75rem,3vw,2.35rem); line-height:1.12; letter-spacing:-.045em; }
+.workspace-heading h1,#workspace-plan .app-header h1,:is(#workspace-runs,#workspace-community) .bench-head h1 { font-size:clamp(1.75rem,3vw,2.35rem); line-height:1.12; letter-spacing:-.045em; }
 .catalog-row,.price-row { padding:1.15rem 1.25rem; }
 .catalog-row .catalog-name,.price-row a { text-decoration:none; }
 .catalog-row .catalog-name:hover,.price-row a:hover { text-decoration:underline; }
@@ -4185,12 +4180,135 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
     .qs-row .qs-bar { grid-column:1/-1; grid-row:2; }
     .catalog-row,.price-row,.catalog-controls,.value-controls { padding:.9rem; }
     .evidence-stat { padding:.85rem .55rem; }
-    #workspace-runs .bench-head h1 { font-size:1.3rem; }
+    :is(#workspace-runs,#workspace-community) .bench-head h1 { font-size:1.3rem; }
 }
 @media(max-width:480px) {
     #hubQuick .hf-import-row { display:grid; grid-template-columns:minmax(0,1fr); }
     #hubQuick .input { height:2.7rem; }
     #hubQuick .button { min-height:2.6rem; }
+}
+
+/* Benchmark browser and saved runs */
+.result-step-footer { flex-wrap:wrap; }
+.product-nav #extraNav > summary { background:transparent; }
+#runFilters { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 8rem auto auto; padding:1rem 0 1.4rem; border-bottom:1px solid var(--border); scroll-margin-top:5rem; }
+#runFilters label { font-size:.84rem; }
+#runFilters button { min-height:2.8rem; }
+#channelForm,.community-head,.run-by,.run-overview,.time-title,.test-gain,.reference-rate { display:flex; align-items:center; flex-wrap:wrap; gap:.7rem; }
+.community-head,.run-overview,.time-title,.reference-rate { justify-content:space-between; }
+.community-head { margin:1.4rem 0 .75rem; }
+.community-head h2,.run-overview h2 { font-size:1.18rem; letter-spacing:-.025em; line-height:1.35; margin:0; }
+.community-head .input { margin:0; width:auto; min-height:2.35rem; font-size:.84rem; padding-block:.35rem; }
+#channelName { width:13rem; }
+#communityNotice:empty { display:none; }
+.community-share { text-align:right; font-size:.86rem; margin:.7rem 0 1.2rem; }
+.community-share a,#runHistory footer a,.reference-rate a,.run-actions a { color:var(--primary); text-underline-offset:.21em; }
+#referenceRuns { border-top:1px solid var(--border); }
+#referenceRows > .link-button { display:block; margin:.5rem 0; max-width:100%; overflow-wrap:anywhere; }
+#runCommunity { scroll-margin-top:5rem; }
+.reference-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.25rem 1rem; align-items:start; border-bottom:1px solid var(--border); padding:.9rem 0; overflow-wrap:anywhere; }
+.reference-row > div:first-child > span,.run-overview h2 > span { color:var(--text-secondary); font-weight:400; }
+.reference-row small,.reference-rate a { display:block; margin-top:.2rem; color:var(--text-secondary); font-size:.82rem; }
+.reference-rate { flex-direction:column; gap:0; align-items:end; font-variant-numeric:tabular-nums; }
+.reference-rate a:hover { color:var(--primary); }
+.reference-row details { grid-column:1/-1; }
+.reference-row summary,.run-more summary { cursor:pointer; width:fit-content; color:var(--primary); font-size:.85rem; padding:.3rem 0; }
+.more-runs { margin-block:1rem; }
+button.run-filter-link { background:none; border:0; border-radius:0; color:inherit; font:inherit; font-weight:630; padding:0; cursor:pointer; text-align:left; letter-spacing:inherit; line-height:inherit; overflow-wrap:anywhere; }
+button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--primary); text-decoration:underline; text-underline-offset:.22em; }
+.catalog-identity .run-filter-link,.price-row .run-filter-link { font-size:.81rem; font-weight:540; color:var(--primary); margin-top:.3rem; }
+.run-overview { column-gap:1.4rem; }
+.run-by,.run-meta,.run-speed span,.run-projection,.run-diagnostic small { font-size:.82rem; color:var(--text-secondary); }
+.run-by { font-size:.78rem; margin-bottom:.35rem; }
+.run-by button.link-button { font-weight:620; font-size:.9rem; padding:0; }
+.run-meta { margin-top:.3rem; }
+.run-speed { margin-left:auto; text-align:right; font-variant-numeric:tabular-nums; }
+.run-speed strong { display:block; font-size:1.65rem; letter-spacing:-.04em; line-height:1.25; }
+.run-diagnostic,.run-detail-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:2rem; margin:1rem 0 .6rem; }
+.run-diagnostic { border-top:1px solid var(--border); padding-top:1rem; font-size:.86rem; font-variant-numeric:tabular-nums; }
+.run-diagnostic .budget-track { height:.85rem; margin:.6rem 0; gap:2px; background:none; }
+.run-diagnostic .is-workspace { background:#168078; }
+.run-diagnostic .is-weights { background:var(--primary); }
+.run-diagnostic .is-kv { background:#d68719; }
+.run-diagnostic .is-coordination { background:#b74b58; }
+.run-diagnostic .is-draft { background:#6992b2; }
+.run-diagnostic .is-compute { background:#8b62be; }
+.time-title span,.time-row span:nth-child(3) { color:var(--text-secondary); }
+.time-row { display:grid; gap:.6rem; grid-template-columns:.6rem auto 5.6rem 3rem; align-items:center; padding:.16rem 0; }
+.time-row span:nth-child(3),.time-row b { text-align:right; }
+.time-row i { width:.6rem; height:.6rem; }
+.run-test { border-left:1px solid var(--border); padding-left:1.6rem; }
+.run-test > span { color:var(--text-secondary); font-weight:540; font-size:.8rem; }
+.run-test h3,.run-detail-grid h3,.run-diagnostic h3 { margin:.12rem 0; line-height:1.3; font-size:1.12rem; letter-spacing:-.02em; }
+.run-diagnostic p,.run-more p { font-size:.87rem; line-height:1.5; margin:.32rem 0 .6rem; }
+.test-gain { color:var(--text-secondary); font-size:.82rem; flex-wrap:nowrap; gap:.5rem; line-height:1.3; }
+.test-gain b { color:var(--primary); font-size:1.28rem; white-space:nowrap; }
+.test-gain span { min-width:0; }
+.test-gain strong { font-size:.86rem; font-weight:550; color:var(--text); }
+.run-projection { display:flex; flex-wrap:wrap; gap:.2rem .9rem; }
+.run-projection b { font-weight:600; }
+.run-more [data-export] { margin-left:1rem; }
+.channel-tools { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .8rem; }
+.channel-tools h2 { margin:0; }
+.channel-tools #trustCount { font-size:.8rem; }
+#showContributor { display:none; }
+.run-overview .run-filter-link,.reference-row .run-filter-link { text-decoration:underline dotted color-mix(in srgb,var(--text-secondary) 50%,transparent); text-underline-offset:.21em; }
+.run-overview .run-filter-link:hover,.reference-row .run-filter-link:hover { text-decoration:underline; }
+#runHistory footer { margin-top:1.5rem; }
+.run-projection { padding-bottom:.9rem; border-bottom:1px solid var(--border); }
+.run-detail-grid dl { display:grid; align-content:start; grid-template-columns:auto minmax(0,1fr); gap:.55rem 1rem; font-size:.85rem; margin:0; }
+.run-detail-grid dt { color:var(--text-secondary); }
+.run-detail-grid dd { margin:0; white-space:pre-wrap; }
+.run-more { margin-top:.45rem; }
+.run-more[open] { padding-bottom:1rem; }
+.run-card .run-actions { margin:.35rem 0 0; }
+.run-card .run-actions [data-remove] { margin-left:auto; }
+#workspace-runs .journal-empty { padding-inline:1rem; }
+#workspace-runs .journal-empty p { margin-inline:auto; max-width:35rem; }
+@media(max-width:900px) {
+    #runFilters { grid-template-columns:minmax(0,1fr) minmax(0,1fr) 7rem; padding:.8rem 0; }
+    #matchPlan { grid-column:1/3; }
+    #runFilters button { min-height:2.2rem; }
+    #runFilters .input { min-height:2.6rem; }
+    .community-head { margin-top:1rem; }
+    .community-head h2 { font-size:1.04rem; }
+    #showContributor { display:inline-flex; }
+    #showContributor[aria-expanded="false"] + form { display:none; }
+}
+@media(max-width:580px) {
+    #runFilters label:first-child { grid-column:1/-1; }
+    #runFilters label:nth-child(2) { grid-column:1/3; }
+    .run-detail-grid dl { display:block; }
+    .run-detail-grid dt { font-weight:600; margin-top:.65rem; }
+    .run-detail-grid dd { margin-top:.15rem; }
+    .home-intro .home-links { display:grid; grid-template-columns:1fr 1fr; gap:0 .7rem; }
+    .home-intro .home-links a { justify-content:start; }
+    .run-diagnostic,.run-detail-grid { gap:1.1rem; }
+    .run-test { padding-left:1rem; }
+}
+@media(max-width:720px) {
+    .run-diagnostic,.run-detail-grid { grid-template-columns:minmax(0,1fr); gap:.8rem; }
+    .run-test { border:none; padding:0; }
+    .run-speed { display:flex; margin:0; align-items:baseline; text-align:left; flex-wrap:wrap; gap:.25rem .7rem; }
+    .run-speed strong { font-size:1.3rem; }
+    .run-overview h2 { font-size:1.06rem; }
+    #channelForm { display:grid; grid-template-columns:minmax(0,1fr) auto; width:100%; }
+    #channelForm #channelName { width:100%; }
+    #channelOrder { grid-column:1/-1; }
+    .run-projection { gap:.15rem .65rem; font-size:.79rem; }
+    .run-projection span:first-child { flex-basis:100%; font-weight:600; }
+    .run-diagnostic { margin-top:.75rem; padding-top:.75rem; }
+    #communityAccount { font-size:.81rem; }
+    .run-test h3 { font-size:1.02rem; }
+    .run-by .link-button { min-height:1.6rem; }
+    #referenceSource { max-width:100%; }
+    #runFilters { gap:.5rem; }
+    #runFilters .input { padding-inline:.45rem; margin-top:.2rem; }
+    .reference-row { font-size:.9rem; }
+    .reference-row small,.reference-rate a { font-size:.78rem; }
+    .run-card .run-actions button { font-size:.8rem; padding-inline:.6rem; }
+    .run-by { gap:.5rem; }
+    .run-overview { gap:.5rem; }
 }
 </style>
 </head>
@@ -4202,6 +4320,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
         <path id="icon-evidence" d="M3 3v18h18M8 15v-4m5 4V5m5 10V8"/>
         <path id="icon-explain" d="M19 10.5a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM17 16l5 5M7 11h2l2-4 2 7 1-3h1"/>
         <path id="icon-value" d="M4 5h16a1 1 0 0 1 1 1v11H3V6a1 1 0 0 1 1-1Zm12 6a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM6 20h9M1 4v15"/>
+        <path id="icon-community" d="M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM3 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2M18 4a4 4 0 0 1 0 7m1 3c2 .8 3 2.5 3 5v2"/>
         <path id="icon-runs" d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/>
         <path id="icon-search" d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5"/>
         <path id="icon-next" d="M4 12h16m-6-6 6 6-6 6"/>
@@ -4220,9 +4339,10 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
             <button class="workspace-tab" type="button" data-workspace="evidence"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-evidence"/></svg>Evidence</button>
             <button class="workspace-tab" type="button" data-workspace="explain"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-explain"/></svg>Explain</button>
             <button class="workspace-tab wide-tab" type="button" data-workspace="value"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-value"/></svg>GPU value</button>
+            <button class="workspace-tab wide-tab" id="publicRuns" type="button" data-workspace="community"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-community"/></svg>Community runs</button>
             <button class="workspace-tab wide-tab" type="button" data-workspace="runs"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-runs"/></svg>My runs</button>
             <details id="extraNav"><summary aria-label="More pages"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M3 6H21 M3 12H21 M3 18H21" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
-                <div><a href="#value" data-workspace-link="value"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-value"/></svg>GPU value</a><a href="#runs" data-workspace-link="runs"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-runs"/></svg>My runs</a></div>
+                <div><a href="#value" data-workspace-link="value"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-value"/></svg>GPU value</a><a href="#community" data-workspace-link="community"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-community"/></svg>Community runs</a><a href="#runs" data-workspace-link="runs"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-runs"/></svg>My runs</a></div>
             </details>
         </nav>
     </header>
@@ -4244,6 +4364,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                 <div class="home-links">
                     <a href="#plan" data-workspace-link="plan"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-plan"/></svg>Plan your setup</a>
                     <a href="#value" data-workspace-link="value"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-value"/></svg>Compare GPUs</a>
+                    <a href="#community" data-workspace-link="community"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-community"/></svg>Community runs</a>
                     <a href="#runs" data-workspace-link="runs"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-runs"/></svg>Track runs</a>
                 </div>
             </div>
@@ -4878,6 +4999,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
         <div class="result-step-footer">
             <button class="button plan-back-button" type="button" data-plan-back="3">Adjust run mode</button>
             <button class="button button-secondary" type="button" data-workspace-link="explain">Compare a run</button>
+            <button class="button button-secondary" type="button" data-community-plan>Community runs</button>
             <button class="button button-secondary" type="button" id="pinForecast" aria-controls="forecastForm" aria-expanded="false" title="Save today's forecast in My runs for comparison with future measurements">Save forecast</button>
             <details class="plan-export">
                 <summary>Export plan or ask AI</summary>
@@ -4974,6 +5096,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
             </div>
         </header>
         <nav class="jump-links" aria-label="Evidence sections">
+            <a href="#community" data-workspace-link="community">Community runs</a>
             <button type="button" class="link-button" data-jump="goldSection">Reference runs</button>
             <button type="button" class="link-button" data-jump="labStudy">B70 analysis</button>
             <button type="button" class="link-button" data-jump="labEvidenceSection">Lab runs</button>
@@ -5071,14 +5194,52 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
     </details>
     </section>
 
+    <section id="workspace-community" class="workspace-view" data-workspace-view="community" hidden>
+        <header class="workspace-heading bench-head">
+            <h1>Community runs</h1>
+            <button class="link-button" type="button" id="communityAccount">Sign in with Hugging Face</button>
+        </header>
+        <div class="journal-controls" id="runFilters">
+            <label>Model<select class="input" id="communityModel"><option value="">All models</option></select></label>
+            <label>Hardware<select class="input" id="communityHardware"><option value="">All hardware</option></select></label>
+            <label>Devices<select class="input" id="communityCount"><option value="">Any count</option></select></label>
+            <button type="button" class="button button-secondary" id="matchPlan" title="Match model and device count, plus hardware for a single device type">Use my plan</button>
+            <button type="button" class="link-button" id="clearCommunity">Reset</button>
+        </div>
+        <section id="runCommunity" aria-labelledby="sharedHeading">
+            <div class="inline-tools community-head">
+                <h2 id="sharedHeading">Contributor runs</h2>
+                <button class="link-button" type="button" id="showContributor" aria-controls="channelForm" aria-expanded="false">Find or sort</button>
+                <form id="channelForm">
+                    <label class="visually-hidden" for="channelName">Hugging Face username</label>
+                    <input class="input" id="channelName" placeholder="Hugging Face username" maxlength="96" autocapitalize="off" spellcheck="false">
+                    <button class="link-button" type="submit">Find contributor</button>
+                    <button class="link-button" type="button" id="allChannels" hidden>All contributors</button>
+                    <select class="input" id="channelOrder" aria-label="Sort shared runs"><option value="new">Newest</option><option value="likes">Most liked</option></select>
+                </form>
+            </div>
+            <p id="communityNotice" class="bench-caption" role="status"></p>
+            <div id="communityCards"></div>
+            <div class="community-share"><a href="#runs" data-workspace-link="runs">Share a benchmark from My runs &#8594;</a></div>
+        </section>
+        <section id="referenceRuns" aria-labelledby="referenceHeading">
+            <div class="inline-tools community-head"><h2 id="referenceHeading">Published benchmarks</h2>
+                <select class="input" id="referenceSource" aria-label="Benchmark source">
+                    <option value="">All sources</option><option>Community archive</option><option>B70 lab</option>
+                </select>
+            </div>
+            <p id="referenceCount" class="bench-caption" role="status"></p>
+            <div id="referenceRows"></div>
+        </section>
+    </section>
+
     <section id="workspace-runs" class="workspace-view" data-workspace-view="runs" hidden>
         <header class="workspace-heading bench-head">
-            <h1>Benchmark journal</h1>
+            <h1>My runs</h1>
             <button type="button" class="button" data-workspace-link="explain">+ Add a run</button>
         </header>
         <div class="run-bar">
-            <button type="button" id="myRuns" aria-pressed="true">My runs</button>
-            <button type="button" id="publicRuns" aria-pressed="false">Community</button>
+            <span>Private to this browser until you share a run.</span>
             <button class="link-button" type="button" id="hubAccount">Sign in with Hugging Face</button>
         </div>
         <p id="runNotice" role="status"></p>
@@ -5092,17 +5253,9 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
             <label class="journal-field" for="runSetup">Setup<select class="input" id="runSetup"></select></label>
             <div id="personalChart"></div>
             <div id="transferResults"></div><div id="runCards"></div>
-            <footer class="run-actions"><button type="button" class="link-button" id="importRun">Import run or backup</button>
+            <footer class="run-actions"><a href="#community" data-workspace-link="community">Browse community runs</a><button type="button" class="link-button" id="importRun">Import run or backup</button>
                 <button type="button" class="link-button" data-run-prompt>Copy AI prompt</button>
                 <button type="button" class="link-button" id="backupRuns">Back up journal</button><input type="file" accept=".json,application/json" id="runFile" hidden></footer>
-        </section>
-        <section id="runCommunity" hidden>
-            <form class="journal-controls" id="channelForm">
-                <label>Hugging Face channel<input class="input" placeholder="All public channels" id="channelName" maxlength="96"></label>
-                <label>Order<select class="input" id="channelOrder"><option value="likes">Most liked</option><option value="new">Newest</option></select></label>
-                <button class="button" type="submit">Browse</button>
-            </form>
-            <div id="communityCards"></div>
         </section>
         <dialog id="shareDialog" aria-labelledby="shareTitle">
             <h2 id="shareTitle">Share this run?</h2>
@@ -7686,6 +7839,14 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                 </section>`;
         }
 
+        function decodeBands(time) {
+            return [
+                ['Read weights', time.weightReadMs, 'is-weights'], ['Read KV cache', time.kvReadMs, 'is-kv'],
+                ['Compute', time.computeMs, 'is-compute'], ['Runtime', time.runtimeMs, 'is-workspace'],
+                ['Coordination', time.coordinationMs, 'is-coordination'], ['Draft', time.draftMs, 'is-draft']
+            ].filter(([, value]) => Number.isFinite(value) && value > 0);
+        }
+
         function buildResultVisuals(modelConfig, metrics, workflow, parallelism) {
             if (!workflow || !metrics.length || metrics[0].isImageGen) return '';
             const config = { ...modelConfig, parallelismStrategy: parallelism };
@@ -7720,11 +7881,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                    </div>` : '';
             const worst = metrics.reduce((a, b) => (b.decodeTimeBreakdown?.totalMs || 0) > (a.decodeTimeBreakdown?.totalMs || 0) ? b : a);
             const time = worst.decodeTimeBreakdown || {};
-            const bands = [
-                ['Read weights', time.weightReadMs, 'is-weights'], ['Read KV cache', time.kvReadMs, 'is-kv'],
-                ['Compute', time.computeMs, 'is-compute'], ['Runtime', time.runtimeMs, 'is-workspace'],
-                ['Coordination', time.coordinationMs, 'is-coordination'], ['Draft', time.draftMs, 'is-draft']
-            ].filter(([, value]) => Number.isFinite(value) && value > 0);
+            const bands = decodeBands(time);
             const budgetTotal = bands.reduce((sum, [, value]) => sum + value, 0);
             const decodeBudget = budgetTotal > 0 ? `<div class="decode-budget">
                 <div class="budget-row-heading"><span>Where token time goes</span><strong>${budgetTotal.toFixed(2)} ms</strong></div>
@@ -8359,8 +8516,8 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
             return Number.isInteger(value) ? String(value) : value.toFixed(1);
         }
 
-        function switchWorkspace(name, { updateHash = true, focus = false } = {}) {
-            const allowed = new Set(['home', 'plan', 'models', 'evidence', 'explain', 'value', 'runs']);
+        function switchWorkspace(name, { updateHash = true, focus = false, filters = null } = {}) {
+            const allowed = new Set(['home', 'plan', 'models', 'evidence', 'explain', 'value', 'community', 'runs']);
             const next = allowed.has(name) ? name : 'home';
             document.querySelectorAll('[data-workspace-view]').forEach(view => {
                 view.hidden = view.dataset.workspaceView !== next;
@@ -8371,7 +8528,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                 button.setAttribute('aria-current', selected ? 'page' : 'false');
             });
             if (updateHash && window.history?.replaceState) {
-                const clean = next==='runs' || next==='value' || window.location?.hash==='#runs';
+                const clean = ['community','runs','value'].includes(next) || ['#runs','#community'].includes(window.location?.hash);
                 window.history.replaceState(null, '', (clean ? window.location.pathname : '') + '#' + next);
             }
             const extras = document.getElementById('extraNav');
@@ -8385,6 +8542,8 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
             if (next === 'plan') updatePlanPreview();
             if (next === 'value') renderHardwareValue();
             if (next === 'runs') renderRunHistory();
+            if (next === 'community') openCommunity(new URLSearchParams(updateHash ? filters || {} : location.search));
+            else browseGeneration++;
             if (next === 'evidence') renderEvidenceWorkspace();
             if (next === 'models') renderModelCatalog();
             if (next === 'explain') {
@@ -8671,7 +8830,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
             if (incoming.length) selectedSetup=setupKey(incoming[0]);
             switchWorkspace('runs',{focus:true});
             journalMessage(backup ? 'Restored '+added+' runs.'+(addedForecasts?' '+addedForecasts+' forecasts.':'')+' Skipped '+(incoming.length-added)+' duplicates.' :
-                'Saved in this browser. Only you can see this copy.');
+                'Run saved.');
             updateSystemAnalysis();
         }
         document.getElementById('importRun')?.addEventListener('click',()=>document.getElementById('runFile').click());
@@ -8742,43 +8901,150 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                 ]
             });
             return '<div class="run-summary"><div><h2>Latest run</h2><div class="run-value">'+scoreText(last)+
-                '</div>of the optimized target <strong>'+runRate(last.targetTokS)+' tok/s</strong><p>'+
+                '</div>of the saved target <strong>'+runRate(last.targetTokS)+' tok/s</strong><p>'+
                 (sorted.length>1 ? (change>0?'+':'')+change.toFixed(1)+'% since first run · Best '+runRate(best)+' tok/s' : 'One run on this setup.')+
-                '</p>'+reference+changed+'<p>'+escapeHtml(last.suggestion)+'</p></div><div>'+
+                '</p>'+reference+changed+'</div><div>'+
                 (chart ? chart+'<div class="preview-foot"><span>Measured</span><span>Target</span><span>'+(dates?'Date':'Run order')+'</span></div>' :
                     buildMeasuredComparison(last.decodeTokS,{expectedTokS:last.expectedTokS,optimizedTokS:last.targetTokS}))+'</div></div>';
         }
 
-        function runCard(run, owner='', likes=0, liked=false) {
-            const {setup:s,id} = run;
-            const optional = [[run.prefillTokS,' tok/s prefill'],[run.ttftMs,' ms TTFT'],[run.peakGB,' GB peak']]
-                .filter(([v])=>Number.isFinite(v)).map(([v,unit])=>runRate(v)+unit);
-            const url = owner ? '?channel='+encodeURIComponent(owner)+'&run='+encodeURIComponent(id)+'#runs' : '';
-            return '<article class="run-card" data-id="'+id+'"><div class="run-row"><strong>'+runRate(run.decodeTokS)+
-                ' tok/s <span class="run-date"> / '+scoreText(run)+' of target</span></strong><span class="run-date">'+
-                escapeHtml(new Date(run.time).toLocaleString())+'</span></div>'+
-                (owner?'<p>'+escapeHtml(setupTitle(s))+'</p>':'')+
-                (run.build||run.technique||run.source||optional.length?'<p>'+escapeHtml([run.source,run.build,run.technique,...optional].filter(Boolean).join(' · '))+'</p>':'')+
-                (run.notes?'<p>'+escapeHtml(run.notes)+'</p>':'')+
-                '<details><summary>Run details</summary><p>Expected '+runRate(run.expectedTokS)+' · Target '+runRate(run.targetTokS)+
-                ' · Physical ceiling '+runRate(run.physicalTokS)+' tok/s</p><p>'+escapeHtml(run.suggestion)+'</p><pre>'+escapeHtml(JSON.stringify(s,null,2))+'</pre></details>'+
-                '<div class="run-actions">'+(owner?
-                    '<button type="button" class="link-button" data-owner="'+owner+'">@'+owner+'</button>'+
-                    '<button type="button" class="link-button" data-like="'+owner+'" aria-pressed="'+liked+'">'+(liked?'Liked':'Like')+' ('+likes+')</button>'+
-                    '<a href="'+url+'">Permalink</a>' :
-                    '<button type="button" class="link-button" data-share>Share run</button><button type="button" class="link-button" data-export>Export JSON</button>'+
-                    '<button type="button" class="link-button" data-remove>Delete</button>')+
-                (run.github ? '<a href="'+escapeHtml(run.github)+'" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>' : '')+'</div></article>';
+        const runModelIds = new Map();
+        for (const [key,model] of Object.entries(MODEL_PRESETS)) {
+            for (const id of [key,model.hfId,...(model.aliases||[])]) if (id) runModelIds.set(id.toLowerCase(),key);
+        }
+        function runModelKey(id) { return runModelIds.get(id.toLowerCase()) || id; }
+        function runModelLabel(key) { return Object.hasOwn(MODEL_PRESETS,key) ? getModelPresetLabel(key) : key; }
+
+        function labRunTrial(row,saved) {
+            const {request,measurement}=parseBenchmark(row);
+            const native=Object.hasOwn(XE_PROFILES,row.runtime);
+            const original=saved || !native ? sdkTrial(request) : null;
+            if (saved) {
+                const recorded=benchmarkSetup(original.config,original.devices,saved);
+                if (measurement.referenceRuntime) recorded.runtime=measurement.referenceRuntime;
+                if (stableJson(recorded)!==stableJson(saved)) return null;
+            }
+            const trial=native ? sdkTrial({...request,runtime:row.runtime,draftWorkload:row.workload||'auto'}) : original;
+            return {...trial,qualityStatus:row.qualityStatus,savedProxy:Boolean(saved && measurement.referenceRuntime)};
         }
 
-        function journalMessage(text) { document.getElementById('runNotice').textContent=text; }
-        function journalTab(personal) {
-            document.getElementById('runHistory').hidden=!personal;
-            document.getElementById('runCommunity').hidden=personal;
-            document.getElementById('myRuns').setAttribute('aria-pressed',String(personal));
-            document.getElementById('publicRuns').setAttribute('aria-pressed',String(!personal));
-            journalMessage('');
+        // Rebuild only setups whose saved blueprint and device specs still match.
+        function savedRunTrial(run) {
+            const s=run.setup, model=runModelKey(s.model), hardware=s.hardware.map(d=>d[0]);
+            if (!Object.hasOwn(MODEL_PRESETS,model) || hardware.length>64 ||
+                !hardware.every(key=>Object.hasOwn(DEVICE_TEMPLATES,key))) return null;
+            try {
+                if (run.source==='B70 lab') {
+                    const row=labWorkloads().find(r=>run.notes.split(' / ').includes(r.id+' '+r.qualityStatus));
+                    const lab=row && labRunTrial(row,s);
+                    if (lab) return lab;
+                }
+                const request={model,hardware,promptTokens:s.prompt,outputTokens:s.output,
+                    quantization:s.quantization,strategy:s.strategy,runtime:s.runtime,batchSize:s.users,
+                    kvCacheCompression:s.kv,optimization:s.optimization,transferMode:s.transfer,
+                    lookupPlacement:s.lookup,pleFormat:s.ple||undefined,cpuMoeLayers:s.offload,
+                    speculation:s.draft ? {method:s.draft[0],tokens:s.draft[1],draftModel:s.draft[2],
+                        acceptance:s.draft[3],draftRatio:s.draft[5]} : null};
+                const matches=trial=>{
+                    const replay=benchmarkSetup(trial.config,trial.devices,s);
+                    return stableJson({...replay,model})===stableJson({...s,model});
+                };
+                // Older records store effective acceptance even when the runtime chose it.
+                if (s.draft) {
+                    const automatic=sdkTrial({...request,speculation:{...request.speculation,acceptance:null}});
+                    if (matches(automatic) && Math.abs(automatic.forecast.optimizedTokS/run.targetTokS-1)<1e-6) return automatic;
+                }
+                const trial=sdkTrial(request);
+                return matches(trial) ? trial : null;
+            } catch { return null; }
         }
+
+        function runDiagnostic(trial,run) {
+            if (!trial) {
+                const comparison=buildMeasuredComparison(run.decodeTokS,{expectedTokS:run.expectedTokS,optimizedTokS:run.targetTokS});
+                return `<div class="run-diagnostic">${comparison}<div><h3>Check the setup</h3>
+                    <p>The current SDK can't reproduce this setup. Compare a repeat run with the saved forecast and profile a decode step to locate the bottleneck.</p></div></div>`;
+            }
+            const {metrics,devices:hw,forecast}=trial;
+            const slow=metrics.reduce((a,b)=>b.decodeTimeBreakdown.totalMs>a.decodeTimeBreakdown.totalMs?b:a);
+            const bands=decodeBands(slow.decodeTimeBreakdown).sort((a,b)=>b[1]-a[1]);
+            const total=bands.reduce((sum,[,ms])=>sum+ms,0);
+            const stages={runtime:'Runtime overhead',weights:'Weight reads',kv:'KV cache reads',coordination:'Device transfers',
+                gemm:'Matrix math',attention:'Attention',draft:'Drafting'};
+            const top=optimizationCandidate(trial,{decodeTokS:run.decodeTokS});
+            let test;
+            if (trial.qualityStatus==='unresolved') {
+                test='<h3>Verify output quality first</h3><p>Compare generated tokens against a reference run before investing in speed improvements.</p>';
+            } else if (top.reason==='Above physical ceiling') {
+                test='<h3>Check measurement units</h3><p>This exceeds the modeled ceiling. Verify per-user speed, device count and draft acceptance.</p>';
+            } else if (top.reason==='Memory spill') {
+                test='<h3>Check memory spill</h3><p>Measure host transfers during decode. Try a smaller quant or a shorter context to fit the working set on device.</p>';
+            } else if (top.reason==='Target reached') {
+                test='<h3>Verify the result</h3><p>This meets the current SDK target. Check output quality and repeat with the same cache state before tuning further.</p>';
+            } else if (!top.stage || top.gainPercent<.5) {
+                test='<h3>Profile a decode step</h3><p>Halving one stage has little modeled benefit. Check overlapping work and verify the output against a reference.</p>';
+            } else {
+                test=`<h3>${stages[top.stage]}</h3><p>${top.action}</p>
+                    <div class="test-gain"><b>+${top.gainPercent.toFixed(1)}%</b> <span>Modeled at half the stage time<br><strong>${runRate(top.baselineTokS)} &#8594; ${runRate(top.estimatedTokS)} tok/s</strong></span></div>`;
+            }
+            const percent=ms=>100*ms/total;
+            const target=forecast.optimizedTokS;
+            return `<div class="run-diagnostic"><div>
+                <div class="time-title"><b>Modeled decode time</b><span>${total.toFixed(2)} ms/token</span></div>
+                <div class="budget-track" aria-hidden="true">${bands.map(([,ms,kind])=>`<i class="${kind}" style="width:${percent(ms)}%"></i>`).join('')}</div>
+                ${bands.map(([label,ms,kind])=>`<div class="time-row"><i class="${kind}"></i><span>${label}</span>
+                    <span>${ms<0.01?'&lt;0.01':ms.toFixed(2)} ms</span><b>${percent(ms)<1?'&lt;1':Math.round(percent(ms))}%</b></div>`).join('')}
+                ${hw.length>1?`<small>Slowest device · ${escapeHtml(slow.name)}</small>`:''}</div>
+                <div class="run-test"><span>What to test first</span>${test}</div></div>
+                <div class="run-projection"><span>SDK forecast${Object.hasOwn(XE_PROFILES,trial.config.runtimeFramework)?' · Xe2 preview':''}</span><span>Expected <b>${runRate(forecast.expectedTokS)}</b> tok/s</span><span>Target <b>${runRate(target)}</b> tok/s</span></div>`;
+        }
+
+        function filterButton(type,key,label) {
+            return `<button type="button" class="run-filter-link" data-community-${type}="${escapeHtml(key)}" title="Browse community runs for ${escapeHtml(label)}">${escapeHtml(label)}</button>`;
+        }
+        function runCard(run, owner='', likes=0, liked=false, trial=savedRunTrial(run)) {
+            const {setup:s,id}=run, model=runModelKey(s.model);
+            const hardware=s.hardware.map(d=>d[0]);
+            const names=[...new Set(hardware)].map(name=>{
+                const count=hardware.filter(k=>k===name).length;
+                return filterButton('hardware',name,(count>1?count+'× ':'')+name);
+            });
+            const info=[s.quantization,FRAMEWORK_PROFILES[s.runtime]?.label||s.runtime,s.task==='General'?'':s.task,
+                s.prompt+' in / '+s.output+' out',s.users>1?s.users+' users':''].filter(Boolean).join(' · ');
+            const specs=[...new Set(s.hardware.filter(d=>Number.isFinite(d[1]) && Number.isFinite(d[2]))
+                .map(d=>d[0]+' · '+runRate(d[1])+' GB · '+runRate(d[2])+' GB/s'))];
+            const details=[['Setup',setupTitle(s)],['Per device',specs.join('\n')],['Build',run.build],['Technique',run.technique],['Source',run.source],
+                ['Prefill',run.prefillTokS && runRate(run.prefillTokS)+' tok/s'],['First token',run.ttftMs && runRate(run.ttftMs)+' ms'],
+                ['Peak memory',run.peakGB && runRate(run.peakGB)+' GB'],['Notes',run.notes],['Saved suggestion',run.suggestion]];
+            const by=owner?`<button type="button" class="link-button" data-owner="${escapeHtml(owner)}">@${escapeHtml(owner)}</button>`:'';
+            return `<article class="run-card" data-id="${id}">
+                <div class="run-overview"><div><div class="run-by">${by}<time datetime="${escapeHtml(run.time)}">${escapeHtml(new Date(run.time).toLocaleString())}</time></div>
+                <h2>${filterButton('model',model,runModelLabel(model))} <span>on</span> ${names.join(' + ')}</h2>
+                <div class="run-meta">${escapeHtml(info)}</div></div>
+                <div class="run-speed"><strong>${runRate(run.decodeTokS)} tok/s${s.users>1?' per user':''}</strong><span>${scoreText(run)} of saved ${trial?.savedProxy || run.notes.includes('Target uses a llama.cpp proxy.')?'llama.cpp ':''}target</span></div></div>
+                ${runDiagnostic(trial,run)}
+                <details class="run-more"><summary>Run details</summary>
+                    <div class="run-detail-grid"><div><h3>At the time of the run</h3>
+                    ${trial?buildMeasuredComparison(run.decodeTokS,{expectedTokS:run.expectedTokS,optimizedTokS:run.targetTokS}):''}
+                    <p>Physical ceiling · ${runRate(run.physicalTokS)} tok/s</p></div>
+                    <dl>${details.filter(([,value])=>value).map(([key,value])=>`<dt>${key}</dt><dd>${escapeHtml(value)}</dd>`).join('')}</dl></div>
+                    ${trial?'<p>The SDK models stage times from the saved setup. It applies the simulated speedup to the measured rate, capped at the current target.</p>':''}
+                    <button type="button" class="link-button" data-copy-run>Copy run JSON</button> <span role="status"></span>
+                    ${owner?'':'<button type="button" class="link-button" data-export>Download run</button>'}
+                </details><div class="run-actions">${owner?
+                    `<button type="button" class="link-button" data-like="${escapeHtml(owner)}" aria-pressed="${liked}" title="Thank the contributor with a public like">${liked?'Liked':'Like'} (${likes})</button>
+                    <a href="${escapeHtml(communityURL({channel:owner,run:id}))}">Permalink</a>` :
+                    `<button type="button" class="link-button" data-share>Share run</button>
+                    <button type="button" class="link-button" data-remove>Delete</button>`}
+                ${run.github?`<a href="${escapeHtml(run.github)}" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>`:''}</div></article>`;
+        }
+
+        function copyRun(button,run) {
+            if (run) copyPlanText(JSON.stringify(run,null,2),'Copied',button.nextElementSibling);
+        }
+
+        function communityOpen() { return !document.getElementById('workspace-community').hidden; }
+        function journalMessage(text) { document.getElementById(communityOpen()?'communityNotice':'runNotice').textContent=text; }
         function showGrouped(runs,select,chart,cards,preferred,card) {
             const keys=[...new Set(runs.map(setupKey))];
             select.parentElement.hidden=keys.length<2;
@@ -8789,10 +9055,16 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                 const key=keys[Number(select.value)];
                 if (select.id==='runSetup') selectedSetup=key;
                 const matches=runs.filter(r=>setupKey(r)===key);
-                const caption=keys.length===1 ? 'bench-caption' : 'bench-caption narrow-setup';
-                chart.innerHTML=matches.length ? '<p class="'+caption+'">'+escapeHtml(setupTitle(matches[0].setup))+'</p>'+runChart(matches) : '';
+                const setup=matches[0]?.setup;
+                const firstTrial=setup && savedRunTrial(matches[0]);
+                chart.innerHTML=matches.length>1 ? runChart(matches) : '';
+                if (setup && matches.length===1 && (matches[0].notes.includes('Target uses a llama.cpp proxy.') ||
+                    firstTrial?.savedProxy)) {
+                    chart.innerHTML='<p class="bench-caption">'+escapeHtml(setup.runtime)+' run · The saved target used llama.cpp.</p>';
+                }
                 if (select.id==='runSetup' && matches.length) showRunComparisons(chart,matches[0],runs);
-                cards.innerHTML=matches.map(card).join('');
+                const shared=setup && !setup.draft && !matches.some(r=>r.source==='B70 lab');
+                cards.innerHTML=matches.map((r,i)=>card(r,!i || shared ? firstTrial : undefined)).join('');
             }
             select.onchange=draw;
             draw();
@@ -8824,7 +9096,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
             chart.append(box);
         }
         function renderRunHistory() {
-            journalTab(true);
+            journalMessage('');
             const runs = savedBenchmarks();
             const select=document.getElementById('runSetup');
             const chart=document.getElementById('personalChart');
@@ -8835,20 +9107,19 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
             document.getElementById('backupRuns').hidden=!runs.length && !savedForecasts().length;
             if (!runs.length) {
                 chart.innerHTML='';
-                cards.innerHTML='<div class="journal-empty"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-runs"/></svg><h2>Track your first optimization</h2><p>Save a run to compare it with your target. Matching setups share a trend chart in this browser.</p><button class="link-button" type="button" data-log>Measure against my plan &#8594;</button></div>';
+                cards.innerHTML='<div class="journal-empty"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-runs"/></svg><h2>Track your first optimization</h2><p>Save a speed to see likely bottlenecks. Repeat the same setup to track changes.</p><button class="link-button" type="button" data-log>Measure against my plan &#8594;</button></div>';
                 return;
             }
-            showGrouped(runs,select,chart,cards,selectedSetup,r=>runCard(r));
+            showGrouped(runs,select,chart,cards,selectedSetup,(r,trial)=>runCard(r,'',0,false,trial));
             const transfer=optimizationHistory(runs).techniques.filter(t=>t.models.length>1 || t.hardware.length>1);
             document.getElementById('transferResults').innerHTML=transfer.length ?
                 '<details class="compact-options"><summary>Optimizations across setups</summary>'+
                 transfer.map(t=>'<p>'+escapeHtml(t.name)+' improved '+t.improved+' of '+t.comparisons+
                     ' same-build comparisons. Median change '+t.medianPercent.toFixed(1)+'% across '+t.models.length+' models and '+
                     t.hardware.length+' device types.</p>').join('')+'</details>' : '';
-            journalMessage('Private to this browser. Select a run to share it.');
+
         }
 
-        document.getElementById('myRuns')?.addEventListener('click',renderRunHistory);
         document.getElementById('runCards')?.addEventListener('click',event=>{
             const button=event.target.closest('button');
             if (!button) return;
@@ -8861,6 +9132,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                 renderRunHistory();
                 updateSystemAnalysis();
             }
+            if (button.hasAttribute('data-copy-run')) copyRun(button,run);
             if (button.hasAttribute('data-export')) {
                 downloadJournal('benchmark-'+run.id,run);
             }
@@ -8910,7 +9182,8 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                 const state=crypto.randomUUID();
                 const verifier=url64(crypto.getRandomValues(new Uint8Array(48)));
                 const challenge=url64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));
-                sessionStorage.setItem(oauthStateKey,JSON.stringify({state,verifier,started:Date.now(),shareId}));
+                const destination=communityOpen() ? {community} : {shareId};
+                sessionStorage.setItem(oauthStateKey,JSON.stringify({state,verifier,started:Date.now(),...destination}));
                 location.assign(HUB_ORIGIN+'/oauth/authorize?'+new URLSearchParams({
                     client_id:hubClient,redirect_uri:hubCallback,response_type:'code',state,
                     scope:'openid profile contribute-repos',code_challenge_method:'S256',code_challenge:challenge
@@ -8932,30 +9205,36 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                 const {access_token:token,scope}=await r.json();
                 const owner=await benchmarkUser(token);
                 hubSession={token,owner};
-                document.getElementById('hubAccount').textContent='@'+owner+' / Sign out';
+                document.getElementById('communityAccount').textContent=document.getElementById('hubAccount').textContent='@'+owner+' / Sign out';
                 const profile=document.getElementById('hfUser');
                 if (!profile.value) profile.value=owner;
                 const hasWrite=typeof scope!=='string' || scope.split(/\s+/).some(s=>['contribute-repos','write-repos','manage-repos'].includes(s));
+                if (pending.community && hasWrite) {
+                    switchWorkspace('community',{focus:true,filters:pending.community});
+                    return;
+                }
                 journalMessage(hasWrite ? 'Signed in. Select a local run to preview it before publishing.' :
                     'Signed in without dataset access. Sign out and allow the app to create its own repositories to publish.');
                 const selected=pending.shareId && savedBenchmarks().find(r=>r.id===pending.shareId);
                 if (selected && hasWrite) previewShare(selected);
             } catch { journalMessage('Sign-in was canceled or expired. Nothing was published.'); }
         }
+        document.getElementById('communityAccount')?.addEventListener('click',()=>document.getElementById('hubAccount').click());
         document.getElementById('hubAccount')?.addEventListener('click',()=>{
             if (!hubSession) return signIntoHub();
             if (fieldValue('hfUser')===hubSession.owner) document.getElementById('hfUser').value='';
             hubSession=null;
             shareId='';
             journalMessage('Signed out.');
-            document.getElementById('hubAccount').textContent='Sign in with Hugging Face';
-            renderRunHistory();
+            document.getElementById('communityAccount').textContent=document.getElementById('hubAccount').textContent='Sign in with Hugging Face';
+            if (communityOpen()) renderChannels();
+            else renderRunHistory();
         });
         function showHubFailure(error) {
             journalMessage(error.message);
             const draft=error.channelDraft;
             if (!draft || draft.owner!==hubSession?.owner) return;
-            const notice=document.getElementById('runNotice');
+            const notice=document.getElementById(communityOpen()?'communityNotice':'runNotice');
             if (draft.sha) notice.textContent='Hugging Face declined the update. Standard sign-in can only edit datasets this app created.';
             const help=document.createElement('span');
             help.className='hub-export';
@@ -8991,7 +9270,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                     }
                     journalMessage('Public file verified. ');
                     const link=document.createElement('a');
-                    link.href='?channel='+encodeURIComponent(draft.owner)+'#runs';
+                    link.href=communityURL({channel:draft.owner});
                     link.textContent='View public channel';
                     notice.appendChild(link);
                 } catch(e) { status.textContent=e.message; }
@@ -9026,32 +9305,211 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
             journalMessage('Publishing the selected result...');
             try {
                 const {owner}=await publishBenchmark(run,hubSession.token);
-                const url='?channel='+encodeURIComponent(owner)+'&run='+run.id+'#runs';
+                const url=escapeHtml(communityURL({channel:owner,run:run.id}));
                 document.getElementById('runNotice').innerHTML='Published. <a href="'+url+'">View public result</a>';
             } catch(error) { showHubFailure(error); }
             finally { event.target.disabled=false; }
         });
 
-        function communityCard(run, author) {
+        function communityURL(fields) {
+            const query=new URLSearchParams();
+            for (const [key,value] of Object.entries(fields)) if (value) query.set(key,value);
+            return (query.size?'?'+query:'')+'#community';
+        }
+        let community={}, references, channelsReady=false;
+        function referenceBenchmarks() {
+            if (!references) {
+                const lab=labWorkloads().map(row=>({source:'B70 lab',row,model:row.model,device:row.hardware,
+                    count:row.cards,rate:row.decodeTokS,url:row.url}));
+                const gold=getGoldValidationRows().map(row=>({source:'Community archive',row,model:row.presetKey,
+                    device:row.hardwareTemplate,count:row.deviceCount,rate:row.observedTokS,url:row.source}));
+                references=[...lab,...gold].sort((a,b)=>runModelLabel(a.model).localeCompare(runModelLabel(b.model)) ||
+                    a.device.localeCompare(b.device) || a.count-b.count);
+            }
+            return references;
+        }
+        function matchesFilters(model,hardware,count) {
+            return (!community.cmModel || community.cmModel===model) &&
+                (!community.cmHardware || hardware.includes(community.cmHardware)) &&
+                (!community.cmCount || String(count)===community.cmCount);
+        }
+        function matchesRun({setup:s}) {
+            return matchesFilters(runModelKey(s.model),s.hardware.map(d=>d[0]),s.hardware.length);
+        }
+        function setCommunityOptions() {
+            const options=referenceBenchmarks().map(r=>({model:r.model,hardware:[r.device],count:r.count}));
+            for (const channel of channels) for (const {setup:s} of channel.runs)
+                options.push({model:runModelKey(s.model),hardware:s.hardware.map(d=>d[0]),count:s.hardware.length});
+            function populate(id,all,values,selected,label=String) {
+                const select=document.getElementById(id);
+                const keys=[...new Set([...values,selected].filter(Boolean))];
+                keys.sort((a,b)=>label(a).localeCompare(label(b),undefined,{numeric:true}));
+                select.replaceChildren(new Option(all,''),...keys.map(key=>new Option(label(key),key)));
+                select.value=selected||'';
+            }
+            const matching=options.filter(r=>!community.cmModel || r.model===community.cmModel);
+            populate('communityModel','All models',options.map(r=>r.model),community.cmModel,runModelLabel);
+            populate('communityHardware','All hardware',matching.flatMap(r=>r.hardware),community.cmHardware);
+            populate('communityCount','Any count',matching.filter(r=>!community.cmHardware || r.hardware.includes(community.cmHardware))
+                .map(r=>String(r.count)),community.cmCount);
+        }
+
+        function referenceAnalysis(item) {
+            const {row,source,rate}=item;
+            let trial;
+            if (source==='B70 lab') {
+                trial=labRunTrial(row);
+            } else {
+                const {modelConfig:config,caseDevices:hw}=goldCaseSetup(row);
+                const metrics=calculateMetricsForConfig(config,hw);
+                const rate=getSystemDecodeRateForMetrics(config,metrics,hw,config.parallelismStrategy);
+                trial={config,devices:hw,metrics,forecast:calculateCurrentCalibration(config,metrics,rate,config.parallelismStrategy,hw)};
+            }
+            return runDiagnostic(trial,{decodeTokS:rate});
+        }
+        function renderReferences() {
+            const box=document.getElementById('referenceRows'), source=fieldValue('referenceSource');
+            const rows=referenceBenchmarks().filter(r=>(!source || r.source===source) && matchesFilters(r.model,[r.device],r.count));
+            document.getElementById('referenceCount').textContent=rows.length ?
+                rows.length+' published measurement'+(rows.length===1?'':'s')+' · Decode per user' : 'No published benchmarks match these filters.';
+            box.replaceChildren();
+            if (!rows.length) {
+                const {cmModel,cmHardware,cmCount}=community;
+                const available=referenceBenchmarks().filter(r=>!source || r.source===source);
+                function offer(label,choices,filters) {
+                    if (!choices.length) return;
+                    const button=document.createElement('button');
+                    button.type='button';button.className='link-button';
+                    button.textContent=label+' ('+choices.length+')';
+                    button.onclick=()=>applyCommunity({...filters,run:''});
+                    box.append(button);
+                }
+                if (cmCount) offer('Any device count',available.filter(r=>(!cmModel || r.model===cmModel) &&
+                    (!cmHardware || r.device===cmHardware)),{cmCount:''});
+                if (cmModel && cmHardware && !box.childElementCount) {
+                    offer(runModelLabel(cmModel)+' on any hardware',available.filter(r=>r.model===cmModel),{cmHardware:'',cmCount:''});
+                    offer('Other models on '+cmHardware,available.filter(r=>r.device===cmHardware),{cmModel:'',cmCount:''});
+                }
+                if (!box.childElementCount) {
+                    const reset=document.createElement('button');
+                    reset.type='button';reset.className='link-button';reset.textContent='Browse all benchmarks';
+                    reset.onclick=()=>document.getElementById('clearCommunity').click();
+                    box.append(reset);
+                }
+                return;
+            }
+            let start=0;
+            function more() {
+                box.querySelector('.more-runs')?.remove();
+                for (const item of rows.slice(start,start+12)) {
+                    const {row,model,device,count,source,rate,url}=item;
+                    const entry=document.createElement('article');
+                    entry.className='reference-row';
+                    const meta=[row.quantization,row.engine||FRAMEWORK_PROFILES[row.runtime]?.label||row.runtime,
+                        row.workload||row.suite,row.speculation?.method,row.mode,row.qualityStatus==='unresolved'?'Quality unresolved':''].filter(Boolean);
+                    const context=[row.version||row.engineVersion,row.stack,row.promptTokens!=null?row.promptTokens+' in':'',
+                        row.outputTokens?row.outputTokens+' out':'',row.batchSize+' user'+(row.batchSize===1?'':'s'),row.kvCacheDtype && row.kvCacheDtype+' KV',
+                        row.qualityStatus,row.createdAt?.slice(0,10)].filter(Boolean);
+                    entry.innerHTML=`<div>${filterButton('model',model,runModelLabel(model))}
+                        <span>on</span> ${filterButton('hardware',device,(count>1?count+'× ':'')+device)}
+                        <small>${escapeHtml(meta.join(' · '))}</small></div>
+                        <div class="reference-rate"><b>${runRate(rate)} tok/s</b>
+                        <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${source} &#8599;</a></div>
+                        <details><summary>View bottlenecks</summary><div></div><p class="bench-caption">${escapeHtml(context.join(' · '))}</p></details>`;
+                    const details=entry.querySelector('details');
+                    details.ontoggle=()=>{
+                        if (!details.open) return;
+                        details.ontoggle=null;
+                        const output=details.querySelector('div');
+                        try { output.innerHTML=referenceAnalysis(item); }
+                        catch { output.textContent='Stage estimates unavailable for this configuration.'; }
+                    };
+                    box.append(entry);
+                    start++;
+                }
+                if (start<rows.length) {
+                    const button=document.createElement('button');
+                    button.className='link-button more-runs';button.type='button';button.textContent='More benchmarks';
+                    button.onclick=more;box.append(button);
+                }
+            }
+            more();
+        }
+
+        function applyCommunity(filters,fetchChannels=false) {
+            community={...community,...filters};
+            history.replaceState(null,'',location.pathname+communityURL(community));
+            const name=document.getElementById('channelName');
+            name.value=community.channel || '';
+            document.getElementById('showContributor').setAttribute('aria-expanded',String(Boolean(community.channel)));
+            document.getElementById('channelOrder').hidden=Boolean(community.channel);
+            document.getElementById('allChannels').hidden=!community.channel;
+            setCommunityOptions();
+            renderReferences();
+            if (fetchChannels) browseChannels(community.channel);
+            else if (channelsReady) renderChannels();
+        }
+        function openCommunity(params) {
+            community={};
+            document.getElementById('referenceSource').value='';
+            document.getElementById('channelOrder').value='new';
+            for (const key of ['cmModel','cmHardware','cmCount','channel','run']) {
+                const value=params?.get(key);
+                if (value) community[key]=value;
+            }
+            if (community.cmModel) community.cmModel=runModelKey(community.cmModel);
+            applyCommunity({},true);
+        }
+        function communityFor(filters) {
+            if (communityOpen()) applyCommunity({...filters,run:''});
+            else switchWorkspace('community',{focus:true,filters});
+        }
+        document.getElementById('communityModel').onchange=e=>applyCommunity({cmModel:e.target.value,cmHardware:'',cmCount:'',run:''});
+        document.getElementById('communityHardware').onchange=e=>applyCommunity({cmHardware:e.target.value,cmCount:'',run:''});
+        document.getElementById('communityCount').onchange=e=>applyCommunity({cmCount:e.target.value,run:''});
+        document.getElementById('referenceSource').onchange=renderReferences;
+        document.getElementById('clearCommunity').onclick=()=>{
+            document.getElementById('referenceSource').value='';
+            document.getElementById('channelOrder').value='new';
+            applyCommunity({cmModel:'',cmHardware:'',cmCount:'',channel:'',run:''},!channelsReady);
+        };
+        document.addEventListener('click',event=>{
+            const button=event.target.closest('[data-community-model],[data-community-hardware],[data-community-plan],#matchPlan');
+            if (!button) return;
+            if (button.dataset.communityModel) communityFor({cmModel:runModelKey(button.dataset.communityModel)});
+            else if (button.dataset.communityHardware) communityFor({cmHardware:button.dataset.communityHardware});
+            else {
+                const config=buildEffectiveModelConfig();
+                const setup=benchmarkSetup(config,devices);
+                const hardware=[...new Set(setup.hardware.map(d=>d[0]))];
+                communityFor({cmModel:runModelKey(setup.model),cmHardware:hardware.length===1?hardware[0]:'',
+                    cmCount:devices.length?String(devices.length):''});
+            }
+            if (button.closest('.reference-row,.run-card')) document.getElementById('runFilters').scrollIntoView({block:'start'});
+        });
+
+        function communityCard(run, author, trial) {
             const key=author.toLowerCase()+'/'+run.id;
             const fans=channels.filter(c=>c.likes.includes(key));
-            return runCard(run,author,fans.length,fans.some(c=>c.owner===hubSession?.owner));
+            return runCard(run,author,fans.length,fans.some(c=>c.owner===hubSession?.owner),trial);
         }
-        function renderChannels(owner='',id='') {
+        function renderChannels() {
+            const {channel:owner='',run:id=''}=community;
             const box=document.getElementById('communityCards');
             const channel=channels.find(c=>c.owner.toLowerCase()===owner.toLowerCase());
-            const sorted=c=>[...c.runs].sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
+            const sorted=c=>c.runs.filter(matchesRun).sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
             if (owner && !channel?.runs.length) { box.textContent='No shared runs found for this channel.'; return; }
             if (channel) {
                 const runs=sorted(channel), picked=runs.find(r=>r.id===id);
+                if (!runs.length) { box.textContent='No matching runs from this contributor.';return; }
                 if (id && !picked) { box.textContent='This run is unavailable.';return; }
                 const chosen=calibrationChannels.has(channel.owner.toLowerCase());
-                box.innerHTML='<h2>@'+escapeHtml(channel.owner)+'</h2>'+
+                box.innerHTML='<div class="channel-tools"><h2>@'+escapeHtml(channel.owner)+'</h2>'+
                     '<button class="link-button" type="button" id="trustChannel" aria-pressed="'+chosen+'" title="Use the median of at least three agreeing channels for matching plans until you reload.">'+
-                    (chosen?'Remove from estimates':'Use for estimates')+'</button> <span class="bench-caption" id="trustCount"></span><label class="journal-field">Setup<select class="input"></select></label><div class="trend"></div><div class="feed"></div>';
+                    (chosen?'Remove from estimates':'Use for estimates')+'</button> <span class="bench-caption" id="trustCount"></span></div><label class="journal-field">Setup<select class="input"></select></label><div class="trend"></div><div class="feed"></div>';
                 const toggle=box.querySelector('#trustChannel');
                 function refreshCount() {
-                    box.querySelector('#trustCount').textContent=calibrationChannels.size+' selected. Estimates need three agreeing channels for the same setup.';
+                    box.querySelector('#trustCount').textContent=calibrationChannels.size+' selected · Requires three agreeing contributors';
                 }
                 refreshCount();
                 toggle.onclick=()=>{
@@ -9065,20 +9523,20 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                     updateSystemAnalysis();
                 };
                 showGrouped(runs,box.querySelector('select'),box.querySelector('.trend'),box.querySelector('.feed'),
-                    setupKey(picked||runs[0]),r=>communityCard(r,channel.owner));
+                    setupKey(picked||runs[0]),(r,trial)=>communityCard(r,channel.owner,trial));
                 if (picked) {
                     const article=box.querySelector('[data-id="'+picked.id+'"]');
                     article.classList.add('selected-run');
-                    article.querySelector('details').open=true;
+                    article.parentElement.prepend(article);
                 }
                 return;
             }
             const counts=new Map();
             for (const c of channels) for (const k of c.likes) counts.set(k,1+(counts.get(k)||0));
-            const all=channels.flatMap(c=>c.runs.map(run=>({run,owner:c.owner,likes:counts.get(c.owner.toLowerCase()+'/'+run.id)||0})));
+            const all=channels.flatMap(c=>c.runs.filter(matchesRun).map(run=>({run,owner:c.owner,likes:counts.get(c.owner.toLowerCase()+'/'+run.id)||0})));
             const likes=fieldValue('channelOrder')==='likes';
             all.sort((a,b)=>(likes && b.likes-a.likes)||Date.parse(b.run.time)-Date.parse(a.run.time));
-            box.innerHTML=all.length?'':'<div class="journal-empty">No shared runs yet. Share a run from your journal to start a channel.</div>';
+            box.innerHTML=all.length?'':'<div class="journal-empty">No contributor runs match these filters.</div>';
             let start=0;
             function more() {
                 const chunk=all.slice(start,start+24);
@@ -9093,10 +9551,9 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
             }
             more();
         }
-        async function browseChannels(owner='',id='') {
+        async function browseChannels(owner='') {
             const version=++browseGeneration;
-            journalTab(false);
-            document.getElementById('channelName').value=owner;
+            channelsReady=false;
             document.getElementById('communityCards').textContent='';
             journalMessage('Loading public Hugging Face channels...');
             try {
@@ -9116,28 +9573,48 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                     }
                 }
                 await Promise.all([readNext(),readNext(),readNext()]);
-                if (version!==browseGeneration || document.getElementById('runCommunity').hidden) return;
+                if (version!==browseGeneration || !communityOpen()) return;
+
                 channels=found;
-                journalMessage('Self-reported results. Likes from '+found.length+' channel'+(found.length===1?'':'s')+' (up to 40 recent search matches).'+(skipped?' Skipped '+skipped+' unavailable channels.':''));
-                renderChannels(owner,id);
-            } catch(error) { if (version===browseGeneration) journalMessage(error.message); }
+                channelsReady=true;
+                journalMessage(skipped ? skipped+' unavailable channels.' : '');
+                setCommunityOptions();
+                renderChannels();
+            } catch(error) {
+                if (version!==browseGeneration) return;
+                journalMessage(owner && !HUB_OWNER.test(owner) ? 'Enter a Hugging Face username.' : 'Could not load shared runs from Hugging Face.');
+                const retry=document.createElement('button');
+                retry.type='button';retry.className='link-button';retry.textContent='Retry';
+                retry.onclick=()=>browseChannels(community.channel);
+                document.getElementById('communityNotice').append(' ',retry);
+            }
         }
-        document.getElementById('publicRuns')?.addEventListener('click',()=>browseChannels());
+        document.getElementById('showContributor').onclick=event=>{
+            const button=event.currentTarget;
+            const open=button.getAttribute('aria-expanded')!=='true';
+            button.setAttribute('aria-expanded',String(open));
+            if (open) document.getElementById('channelName').focus();
+        };
         document.getElementById('channelForm')?.addEventListener('submit',event=>{
-            event.preventDefault();browseChannels(fieldValue('channelName'));
+            event.preventDefault();
+            applyCommunity({channel:fieldValue('channelName'),run:''},true);
         });
-        document.getElementById('channelOrder')?.addEventListener('change',()=>{
-            document.getElementById('channelName').value='';renderChannels();
-        });
+        document.getElementById('allChannels').onclick=()=>applyCommunity({channel:'',run:''},!channelsReady);
+        document.getElementById('channelOrder')?.addEventListener('change',()=>{if (channelsReady) renderChannels();});
         document.getElementById('communityCards')?.addEventListener('click',async event=>{
             const button=event.target.closest('button');
             if (button?.dataset.owner) {
-                renderChannels(button.dataset.owner);
-                document.getElementById('channelName').value=button.dataset.owner;
-                document.getElementById('channelName').focus();
+                applyCommunity({channel:button.dataset.owner,run:''});
+                document.getElementById('runCommunity').scrollIntoView({block:'start'});
+                return;
+            }
+            if (button?.hasAttribute('data-copy-run')) {
+                const article=button.closest('article');
+                const channel=channels.find(c=>c.owner===article.querySelector('[data-owner]').dataset.owner);
+                return copyRun(button,channel?.runs.find(r=>r.id===article.dataset.id));
             }
             if (!button?.dataset.like) return;
-            if (!hubSession) { journalMessage('Sign in with Hugging Face to like a result.');document.getElementById('hubAccount').focus();return; }
+            if (!hubSession) { journalMessage('Sign in with Hugging Face to like a result.');document.getElementById('communityAccount').focus();return; }
             const key=button.dataset.like.toLowerCase()+'/'+button.closest('article').dataset.id;
             if (!confirm('Update your public likes in '+hubSession.owner+'/'+HUB_RUN_REPO+' on Hugging Face?')) return;
             button.disabled=true;
@@ -9149,7 +9626,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                     return data;
                 });
                 channels=channels.filter(c=>c.owner!==owner).concat({...result,owner});
-                renderChannels(fieldValue('channelName'));
+                if (communityOpen()) renderChannels();
             } catch(error) { showHubFailure(error); }
             finally { button.disabled=false; }
         });
@@ -9346,7 +9823,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                 const quote=market && marketRows.get(r.template);
                 const sourceLink=quote ? ' / <a href="https://gputrend.com/gpu/'+quote.slug+'" target="_blank" rel="noopener">'+quote.date+'</a>' : priceId ? ' / <a href="https://gpueconomy.com/gpu/'+priceId+'" target="_blank" rel="noopener">Source</a>' : '';
                 return '<div class="price-row"><div><a href="'+escapeHtml(href)+'">'+escapeHtml(r.template)+'</a><small>'+
-                    cards+' card'+(cards>1?'s':'')+' / $'+r.costUSD.toLocaleString('en-US')+' total'+sourceLink+'</small></div>'+
+                    cards+' card'+(cards>1?'s':'')+' / $'+r.costUSD.toLocaleString('en-US')+' total'+sourceLink+'</small>'+filterButton('hardware',r.template,'Community runs')+'</div>'+
                     '<div class="price-bar"><i style="width:'+(r.fits?100*rate(r)/best:0)+'%"></i></div><div class="price-score">'+
                     (r.fits ? '<strong>'+formatCompactRate(rate(r))+'</strong> tok/s '+(budgetUSD?rankBy:'per $1k')+
                         '<small>'+formatCompactRate(r.idealTokS)+' ideal / '+formatCompactRate(r.expectedTokS)+' expected</small>' : 'Does not fit')+
@@ -9622,13 +10099,14 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                             <strong translate="no" dir="auto">${escapeHtml(model.name)}</strong>
                             <span translate="no" dir="auto">${escapeHtml(model.organization)} · ${escapeHtml(model.hfId)}</span>
                             <div class="catalog-tags"><span class="catalog-tag">${catalogIsMoE ? 'MoE' : 'Dense'}</span><span class="catalog-tag">${escapeHtml(preset.hasVision ? 'Image + text' : model.modality || 'text')}</span>${model.baseHfId ? '<span class="catalog-tag">Variant</span>' : '<span class="catalog-tag">Base</span>'}${specTag}</div>
+                            ${filterButton('model',model.presetKey||model.hfId,'Community runs')}
                         </div>
                         <div class="catalog-cell"><strong>${params}</strong><span>${active}${preset.contextLength ? ' · ' + formatTokenCount(preset.contextLength) + ' context' : ''}</span></div>
                         ${synthetic ? `
                         <div class="catalog-cell"><strong>${model.traffic.checkpointGB.toFixed(2)} GB</strong><span>+ ${model.traffic.residentKvGB.toFixed(2)} GB KV</span></div>
                         <div class="catalog-cell"><strong>${formatCompactRate(model.traffic.tokensPerTB)} tok/TB</strong><span>${model.traffic.decodeGFlops.toFixed(1)} GFLOP/token</span></div>
                         ` : `
-                        <div class="catalog-cell"><strong>${model.benchmarkCount.toLocaleString()} runs</strong><span>community runs</span></div>
+                        <div class="catalog-cell"><strong>${model.benchmarkCount.toLocaleString()} runs</strong><span>catalog results</span></div>
                         <div class="catalog-cell" title="Community rates span hardware, batch sizes, cache types and speculation settings."><strong>${model.bestTokS ? `${formatCompactRate(model.bestTokS)} tok/s peak` : 'No speed yet'}</strong><span>${model.medianTokS ? `${formatCompactRate(model.medianTokS)} median` : model.format || '—'}</span></div>
                         `}
                         <button class="catalog-use" type="button" data-use-model="${escapeHtml(model.hfId)}" data-preset-key="${escapeHtml(model.presetKey || '')}">Use in plan</button>
@@ -10595,7 +11073,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
         }));
 
         async function copyPlanText(textValue, successMessage, statusId='planExportStatus') {
-            const status = document.getElementById(statusId);
+            const status = typeof statusId==='string' ? document.getElementById(statusId) : statusId;
             try {
                 if (navigator.clipboard?.writeText) {
                     await navigator.clipboard.writeText(textValue);
@@ -10614,6 +11092,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
             } catch (error) {
                 if (status) {
                     if (statusId==='planExportStatus') status.className='plan-export-status is-error';
+                    if (typeof statusId!=='string') { status.textContent='Clipboard unavailable. Allow copying in your browser.'; return; }
                     status.textContent='Copy failed. Select and copy the text below.';
                     const field=document.createElement('textarea');
                     field.className='input';
@@ -12763,19 +13242,18 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
 	    });
 	    const initialWorkspace = typeof window.location?.hash === 'string' ? window.location.hash.replace('#', '') : 'home';
 	    const hfPage = window.location?.search && new URLSearchParams(window.location.search).get('hf');
-        const deepLinked = !hfPage && applyPlanFromQuery();
+        const publicLink = initialWorkspace==='community' || (initialWorkspace==='runs' && window.location?.search && new URLSearchParams(window.location.search).has('channel'));
+        const deepLinked = !publicLink && !hfPage && applyPlanFromQuery();
         if (hfPage) {
             document.getElementById('hubQuickId').value = hfPage;
             importHuggingFaceModel(null, true);
         }
-	    switchWorkspace(hfPage ? 'home' : deepLinked ? 'plan' : (initialWorkspace || 'home'), { updateHash: false });
+	    switchWorkspace(publicLink ? 'community' : hfPage ? 'home' : deepLinked ? 'plan' : (initialWorkspace || 'home'), { updateHash: false });
         if (window.location?.search && typeof URLSearchParams !== 'undefined') {
             const params = new URLSearchParams(window.location.search);
             if (params.has('state') && (params.has('code') || params.has('error'))) {
                 switchWorkspace('runs',{updateHash:false});
                 completeHubLogin(params);
-            } else if (params.has('channel') && initialWorkspace==='runs') {
-                browseChannels(params.get('channel'), params.get('run'));
             }
         }
 	    
