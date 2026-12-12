@@ -14,6 +14,9 @@ Author: Steve Seguin
 - Evidence (https://mlbottleneck.com/#evidence): calibration scatter of measured vs predicted and the reproducible gold reference runs.
 - Explain (https://mlbottleneck.com/#explain): paste a measured result to see how it compares with the projected, optimized, and physical rates.
 
+- [My runs](https://mlbottleneck.com/#runs) tracks personal benchmarks against the optimized target. Choose one result for public sharing.
+- [GPU value](https://mlbottleneck.com/#value) ranks hardware by ideal decode per dollar or by speed within a GPU budget.
+
 ## Deep links
 
 https://mlbottleneck.com/?model=qwen3.8_27b&hardware=Intel%20Arc%20Pro%20B70&count=2&quant=q4&format=Q4_K_M&runtime=vllm&prompt=4096&output=512&spec=mtp:3
@@ -22,6 +25,8 @@ Parameters: model (preset key, label, or Hugging Face id), hardware (template na
 ## SDK
 
 The same engine ships as a dependency-free JavaScript library: https://mlbottleneck.com/dist/mlbottleneck-engine.umd.js (script tag, window.MLBottleneck) and https://mlbottleneck.com/dist/mlbottleneck-engine.mjs (ES module), with TypeScript types and the benchmark evidence snapshot. Documentation: https://github.com/steveseguin/ml-bottleneck/blob/main/docs/sdk.md
+
+Use the [SDK benchmark methods](https://mlbottleneck.com/docs/sdk.md#choose-the-next-experiment) to import measured output, call adviseBenchmark for the next experiment and compareBenchmarks to evaluate it. predictPersonal accepts earlier runs and selected public channels. shopHardware filters priced GPU layouts by budget. Keep public writes separate from measurement.
 
 ## Related
 

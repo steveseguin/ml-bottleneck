@@ -226,7 +226,7 @@ const run = engine.createBenchmark({
 console.log(run.targetPercent, run.suggestion);
 ```
 
-Only `decodeTokS` is required for the measurement. Add `github` for a public GitHub link. Save the returned JSON file and choose **My runs > Import run JSON** in the browser, or publish a reviewed result from an authorized script.
+Only `decodeTokS` is required for the measurement. Add `github` for a public GitHub link. Save the returned JSON file and choose **My runs > Import run or backup** in the browser, or publish a reviewed result from an authorized script.
 
 For repeated measurements, pass distinct results for one setup to `engine.summarizeBenchmarks(runs)`. After three runs within the physical ceiling, `expectedRatio` gives the median measured speed divided by each run's expected speed. A ratio of 0.8 means the typical run reached 80% of its forecast.
 
@@ -239,6 +239,40 @@ const matches = channel.runs.filter(r => JSON.stringify(r.setup) === JSON.string
 
 Use a [Hugging Face OAuth](https://huggingface.co/docs/hub/oauth) access token with `openid profile contribute-repos`. Use the same OAuth app for future writes to its dataset. Keep tokens out of URLs, public scripts and files. Publishing creates or updates `<username>/mlbottleneck-runs`. Notes and likes are public in the dataset's Git history. Deleting a browser copy leaves the published record in place. Public results do not automatically change engine calibration.
 
+### Choose the next experiment
+
+Collect results with the same model, hardware, runtime, quantization, cache, workload and token counts. Keep one journal per user. Pass only earlier runs to the advisor.
+
+```js
+const request = {
+  model: 'qwen4_35b_a3b', hardware: 'Intel Arc Pro B70', runtime: 'llama_cpp',
+  quantization: 'XeBit4', promptTokens: 4096, outputTokens: 128
+};
+const runs = []; // Load the runs array from your journal backup.
+const report = engine.adviseBenchmark(request, {
+  decodeTokS: 95, task: 'coding', build: 'build 12', technique: 'graph capture'
+}, { runs });
+console.log(report.experiment.action, report.experiment.estimatedTokS);
+runs.push(report.run);
+const forecast = engine.predictPersonal(request, { runs, task: 'coding' });
+console.log(forecast.source, forecast.predictedTokS, forecast.targetTokS);
+```
+
+The advisor applies the modeled benefit of doubling one stage to your measured speed, capped at the optimized target. Repeat the trial and verify output quality. Call `evaluateExperiment(report, after)` with the original advice and the new benchmark to measure prediction error. Use `compareBenchmarks(before, after)` to compare two saved configurations. Check `comparable` before attributing a gain to one change. Use `optimizationHistory(runs)` to summarize build transitions. For cross-model comparisons, record a baseline without a technique and then the named technique on the same build.
+
+Personal speed uses the median of the last nine eligible exact matches, starting at three. To include trusted contributors, pass `channels` from `getBenchmarkChannel` alongside `runs`. Each author contributes one median. At least three authors must agree within a factor of 1.25 of the group median. Personal evidence takes priority. Lab references, duplicate IDs and observations above the physical ceiling are excluded. The original SDK target stays fixed.
+
+### Import benchmark output
+
+```js
+const parsed = engine.parseBenchmark(output); // JSON, JSON lines or llama.cpp timings
+const result = engine.importBenchmark(output, request); // Supply any missing plan fields.
+console.log(result.warnings, result.run.decodeTokS);
+const reference = engine.importBenchmark(engine.listLabRuns()[0]); // Requires the snapshot.
+```
+
+Select one generation-only row from llama-bench. Ollama durations are nanoseconds. For vLLM use time per output token and confirm the user count. Aggregate throughput cannot determine per-user speed on its own. Arcane and Inkling retain the recorded runtime and use a llama.cpp comparison estimate.
+
 ## Compare hardware prices
 
 Pass current USD prices per card, keyed by `listHardware()` template. Choose `dense`, `moe`, `large` or `vision`. The score is ideal single-user decode per $1,000 of GPUs, including all cards. Use `predict` to check expected performance.
@@ -250,6 +284,10 @@ const offers = engine.rankHardwareValue({
 });
 console.table(offers.filter(row => row.fits));
 ```
+
+Use `engine.shopHardware({ prices, workload: 'large', budgetUSD: 2500, maxCards: 4, rankBy: 'expected' })` to rank affordable setups. The default ranking is `ideal`. The search compares 1, 2, 4, 6 and 8 identical GPUs up to the card limit. Include room for the host and power supply when setting the GPU budget.
+
+[GPU value](https://mlbottleneck.com/#value) separates [GPU Trend](https://gputrend.com/) daily US lows from [GPU Economy](https://gpueconomy.com/data) retail medians, launch prices and saved quotes. Each low links to its source and date. Run `npm run refresh:prices` from the source checkout to update the dated snapshot.
 
 Each workload uses a fixed model, 128 output tokens and FP16 KV. Missing VRAM gives a null score. Image + text includes one 1024 x 1024 image's tokens and projector memory. It excludes image encoding time.
 

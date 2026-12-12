@@ -53,7 +53,7 @@
 	<script src="data/localmaxxing-snapshot.js?v=20261205193704"></script>
 	<script src="data/lab-evidence.js?v=fa5bb4de7d6a"></script>
 	<script src="engine.js?v=cf57cdd98c32"></script>
-    <script src="sdk/benchmarks.js?v=a888cacbdf1a"></script>
+    <script src="sdk/benchmarks.js?v=51fc09c4d9cd"></script>
 	<script src="data/model-blueprints.js?v=f556fa44959c"></script>
 	<!-- Structured Data for Google -->
     <script type="application/ld+json">
@@ -3702,6 +3702,15 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 .run-summary .scaling-chart { max-height:15rem; }
 .run-summary .preview-foot { font-size:.8rem; }
 #runHistory footer { padding:.5rem 0; }
+#resultInterpreterForm #labImport[hidden],#outputFile[hidden] { display:none; }
+#resultInterpreterForm #labImport { max-width:100%; width:100%; min-width:0; }
+#resultInterpreterForm .run-actions { margin:0; }
+#resultInterpreterForm .run-actions button { color:var(--primary); }
+#trustChannel { min-height:2.7rem; }
+#budgetForm { margin:0 0 .8rem; padding:.45rem 0; }
+#budgetForm > label { flex:1; }
+#budgetForm button { min-height:2.75rem; }
+@media(max-width:640px) { #budgetForm > label { flex:1 1 44%; } }
 #runHistory footer button { font-size:.9rem; min-height:2.7rem; }
 .run-card > summary { cursor:pointer; font-size:.88rem; }
 .run-actions { margin-top:.6rem; gap:1.25rem; }
@@ -4588,8 +4597,9 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
         <section id="runHistory">
             <label class="journal-field" for="runSetup">Setup<select class="input" id="runSetup"></select></label>
             <div id="personalChart"></div>
-            <div id="runCards"></div>
-            <footer><button type="button" class="link-button" id="importRun">Import run JSON</button><input type="file" accept=".json,application/json" id="runFile" hidden></footer>
+            <div id="transferResults"></div><div id="runCards"></div>
+            <footer class="run-actions"><button type="button" class="link-button" id="importRun">Import run or backup</button>
+                <button type="button" class="link-button" id="backupRuns">Back up journal</button><input type="file" accept=".json,application/json" id="runFile" hidden></footer>
         </section>
         <section id="runCommunity" hidden>
             <form class="journal-controls" id="channelForm">
@@ -4616,11 +4626,17 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
         </header>
         <div class="journal-controls" id="priceOptions">
             <label>Workload<select class="input" id="valueTask"><option value="dense">Dense</option><option value="moe">Mixture of experts</option><option value="vision">Image + text</option><option value="large">Large dense</option></select></label>
-            <label>Price source<select class="input" id="priceSource"><option value="launch">Launch USD</option><option value="retail">Retail medians</option><option value="custom">My prices</option></select></label>
-            <label>Cards<select class="input" id="valueCards"><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
+            <label>Price source<select class="input" id="priceSource"><option value="launch">Launch USD</option><option value="market">US daily lows</option><option value="retail">Retail medians</option><option value="custom">My prices</option></select></label>
+            <label><span id="valueCardLabel">Cards</span><select class="input" id="valueCards"><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
             <label>Weights<select class="input" id="valueQuant"><option value="q4">4-bit</option><option value="int8">INT8</option><option value="bfloat16">BF16</option></select></label>
             <label>Prompt<select class="input" id="valuePrompt"><option>512</option><option selected>4096</option><option>8192</option><option>32768</option></select></label>
         </div>
+        <form class="journal-controls" id="budgetForm">
+            <label>GPU budget (USD)<input id="gpuBudget" class="input" type="number" min="1" max="100000000" step="any" placeholder="No limit"></label>
+            <label>Speed goal<select id="budgetSpeed" class="input"><option value="ideal">Highest theoretical</option><option value="expected">Highest expected</option></select></label>
+            <button type="submit" class="button">Find setups</button>
+            <button type="button" class="link-button" id="clearBudget" hidden>Clear</button>
+        </form>
         <form class="journal-controls" id="quoteForm" hidden>
             <label>Hardware<select class="input" id="quoteDevice"></select></label>
             <label>USD per card<input class="input" type="number" id="quotePrice" min="0.01" max="100000000" step="0.01" required></label>
@@ -4641,9 +4657,15 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
             <form class="interpreter-form" id="resultInterpreterForm">
                 <div class="interpreter-plan" id="interpreterPlanSummary"></div>
                 <label for="measuredTokS">Measured decode <span>tok/s per user</span></label>
-                <input class="input" id="measuredTokS" type="number" min="0.01" step="0.01" placeholder="32.2" required>
-                <label for="resultJson">Optional measured-result JSON</label>
-                <textarea class="input" id="resultJson" rows="3" placeholder='{"tokSOut": 32.2}'></textarea>
+                <input class="input" id="measuredTokS" type="number" min="0.000001" step="any" placeholder="32.2" required>
+                <label for="resultJson">Benchmark output</label>
+                <textarea class="input" id="resultJson" rows="3" placeholder="Paste llama.cpp, Ollama, vLLM or result JSON"></textarea>
+                <div class="run-actions">
+                    <button class="link-button" type="button" id="openOutput">Load file</button>
+                    <input type="file" id="outputFile" accept=".json,.jsonl,.txt,.log" hidden>
+                    <button class="link-button" type="button" id="chooseLab">B70 lab results</button>
+                </div>
+                <select id="labImport" class="input" aria-label="B70 lab workload" hidden></select>
                 <div id="resultImportStatus" class="result-import-status" role="status"></div>
                 <label id="resultImportOption" class="result-import-option" hidden>
                     <input id="useImportedConfiguration" type="checkbox" checked>
@@ -4653,6 +4675,7 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
                     <summary>Benchmark details</summary>
                     <div class="detail-grid">
                         <label>Workload<input id="runTask" maxlength="64" class="input" placeholder="General"></label>
+                        <label>Optimization<input id="runTechnique" class="input" maxlength="80" placeholder="e.g. graph capture"></label>
                         <label>Runtime / driver build<input id="runBuild" maxlength="100" class="input"></label>
                         <label>Prefill (tok/s)<input class="input" id="runPrefill" type="number" min="0.001" step="any"></label>
                         <label>First token (ms)<input class="input" id="runTTFT" type="number" min="0.001" step="any"></label>
@@ -7502,6 +7525,7 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
                 const plainRate = currentCalibration?.withoutSpeculation?.expectedTokS;
                 const speculationOn = plainRate > 0;
                 const specMultiplier = speculationOn ? currentCalibration.expectedTokS / plainRate : 1;
+                const localForecast = currentCalibration && !isImageGen ? planForecastHtml({...modelConfig,parallelismStrategy:parallelism},currentCalibration) : '';
                 const calibrationSummaryHtml = currentCalibration ? (() => {
                     const expectedWithoutSpec = plainRate;
                     const rungValues = [
@@ -7603,6 +7627,7 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
                         <div><dt>Full response</dt><dd>${formatDuration(workflowSummary.totalSeconds)}<small>${formatTokenCount(workflowSummary.outputTokens)} output tokens</small></dd></div>
                     </dl>` : ''}
                     ${!isImageGen && modelConfig.contextLength && modelConfig.seqLength > modelConfig.contextLength ? '<p class="scaling-summary"><strong>Over context limit.</strong> Reduce input and output to ' + modelConfig.contextLength.toLocaleString() + ' tokens or less.</p>' : ''}
+                    ${localForecast}
                     ${buildArcaneComparisonHtml(arcane)}
                     ${buildDraftSweepHtml(drafts)}
                     ${buildResultVisuals(modelConfig, metrics, workflowSummary, parallelism)}
@@ -7882,34 +7907,67 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
             const data = readSaved(journalKey,[]);
             return Array.isArray(data) ? data.filter(validBenchmark) : [];
         }
-        function addJournalRun(run) {
+        function downloadJournal(name,data) {
+            const link=document.createElement('a');
+            link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+            link.download=name+'.json';link.click();
+            setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+        }
+        document.getElementById('backupRuns')?.addEventListener('click',()=>{
             const runs=savedBenchmarks();
-            if (runs.some(r=>r.id===run.id)) throw Error('This run is already in your journal.');
-            runs.push(run);
+            if (!runs.length) return journalMessage('No saved runs to back up.');
+            downloadJournal('mlbottleneck-journal-'+new Date().toISOString().slice(0,10),
+                {schema:'mlbottleneck.journal.v1',runs});
+        });
+        function addJournalRun(input) {
+            const backup=input?.schema==='mlbottleneck.journal.v1';
+            const incoming=backup ? input.runs : [input];
+            if (!Array.isArray(incoming) || !incoming.length || !incoming.every(validBenchmark))
+                throw Error('Choose a valid journal backup or single SDK run.');
+            const runs=savedBenchmarks();
+            const ids=new Map(runs.map(run=>[run.id,run]));
+            let added=0;
+            for (const entry of incoming) {
+                const run=selectBenchmark(entry);
+                if (ids.has(run.id)) {
+                    if (JSON.stringify(selectBenchmark(ids.get(run.id)))!==JSON.stringify(run))
+                        throw Error('A run ID has conflicting data. Nothing was restored.');
+                    continue;
+                }
+                ids.set(run.id,run);
+                runs.push(run);
+                added++;
+            }
+            if (!added) throw Error(backup?'All runs are already in your journal.':'This run is already in your journal.');
             runs.sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
             localStorage.setItem(journalKey,JSON.stringify(runs));
-            selectedSetup=setupKey(run);
+            selectedSetup=setupKey(incoming[0]);
             switchWorkspace('runs',{focus:true});
-            journalMessage('Saved in this browser. Only you can see this copy.');
+            journalMessage(backup ? 'Restored '+added+' runs. Skipped '+(incoming.length-added)+' duplicates.' :
+                'Saved in this browser. Only you can see this copy.');
+            updateSystemAnalysis();
         }
         document.getElementById('importRun')?.addEventListener('click',()=>document.getElementById('runFile').click());
         document.getElementById('runFile')?.addEventListener('change',async event=>{
             const file=event.target.files[0];
             if (!file) return;
             try {
-                if (file.size>2000000) throw Error('Select a single run JSON file under 2 MB.');
-                addJournalRun(selectBenchmark(JSON.parse(await file.text())));
+                if (file.size>32000000) throw Error('Select a journal file under 32 MB.');
+                addJournalRun(JSON.parse(await file.text()));
             } catch (error) {
                 journalMessage(error instanceof SyntaxError ? 'Choose a JSON export from My runs or the SDK.' : error.message);
                 document.getElementById('runNotice').scrollIntoView({block:'nearest'});
             } finally { event.target.value=''; }
         });
-        function saveBenchmark(plan, hardware, decodeTokS) {
+        function saveBenchmark(plan, hardware, decodeTokS, imported) {
             const status = document.getElementById('runSaveStatus');
             try {
                 const run = benchmarkRecord(plan.modelConfig,hardware,{
-                    decodeTokS, task:fieldValue('runTask'), build:fieldValue('runBuild'), notes:fieldValue('runNotes'),
-                    prefillTokS:optionalNumber('runPrefill'), ttftMs:optionalNumber('runTTFT'),
+                    decodeTokS, task:fieldValue('runTask') || imported?.task, build:fieldValue('runBuild') || imported?.build,
+                    technique:fieldValue('runTechnique'), source:imported?.source, referenceRuntime:imported?.referenceRuntime,
+                    notes:[fieldValue('runNotes'),imported?.notes,imported?.referenceRuntime && 'Target uses a llama.cpp proxy.'].filter(Boolean).join(' / '),
+                    prefillTokS:optionalNumber('runPrefill') ?? imported?.prefillTokS,
+                    ttftMs:optionalNumber('runTTFT') ?? imported?.ttftMs,
                     peakGB:optionalNumber('runPeak'), github:fieldValue('runGithub')
                 },plan.calibration,plan.metrics);
                 addJournalRun(run);
@@ -7937,6 +7995,11 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
             const {sorted,latest:last,changePercent:change,bestTokS:best,usableRuns,medianTokS,expectedRatio}=summarizeBenchmarks(runs);
             const reference = expectedRatio!=null ? '<p>Across '+usableRuns+' runs, median speed was <strong>'+
                 runRate(medianTokS)+' tok/s</strong> ('+Math.round(100*expectedRatio)+'% of expected).</p>' : '';
+            const changeLog=optimizationHistory(runs).changes;
+            const pair=changeLog.at(-1);
+            const changed=pair ? '<p>'+escapeHtml([pair.fromBuild || 'Baseline',pair.previousTechnique].filter(Boolean).join(' / '))+
+                ' &#8594; '+escapeHtml([pair.toBuild || 'Baseline',pair.technique].filter(Boolean).join(' / '))+
+                ' <strong>'+(pair.changePercent>0?'+':'')+pair.changePercent.toFixed(1)+'%</strong> ('+pair.beforeRuns+' vs '+pair.afterRuns+' runs)</p>' : '';
             const times=sorted.map(r=>Date.parse(r.time));
             const dates=times[0]>0 && times.at(-1)-times[0]>=86400000;
             const chart = buildScalingChartSvg({
@@ -7951,7 +8014,7 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
             return '<div class="run-summary"><div><h2>Latest run</h2><div class="run-value">'+scoreText(last)+
                 '</div>of the optimized target <strong>'+runRate(last.targetTokS)+' tok/s</strong><p>'+
                 (sorted.length>1 ? (change>0?'+':'')+change.toFixed(1)+'% since first run · Best '+runRate(best)+' tok/s' : 'One run on this setup.')+
-                '</p>'+reference+'<p>'+escapeHtml(last.suggestion)+'</p></div><div>'+
+                '</p>'+reference+changed+'<p>'+escapeHtml(last.suggestion)+'</p></div><div>'+
                 (chart ? chart+'<div class="preview-foot"><span>Measured</span><span>Target</span><span>'+(dates?'Date':'Run order')+'</span></div>' :
                     buildMeasuredComparison(last.decodeTokS,{expectedTokS:last.expectedTokS,optimizedTokS:last.targetTokS}))+'</div></div>';
         }
@@ -7965,7 +8028,7 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
                 ' tok/s <span class="run-date"> / '+scoreText(run)+' of target</span></strong><span class="run-date">'+
                 escapeHtml(new Date(run.time).toLocaleString())+'</span></div>'+
                 (owner?'<p>'+escapeHtml(setupTitle(s))+'</p>':'')+
-                (run.build||optional.length?'<p>'+escapeHtml([run.build,...optional].filter(Boolean).join(' · '))+'</p>':'')+
+                (run.build||run.technique||run.source||optional.length?'<p>'+escapeHtml([run.source,run.build,run.technique,...optional].filter(Boolean).join(' · '))+'</p>':'')+
                 (run.notes?'<p>'+escapeHtml(run.notes)+'</p>':'')+
                 '<details><summary>Run details</summary><p>Expected '+runRate(run.expectedTokS)+' · Target '+runRate(run.targetTokS)+
                 ' · Physical ceiling '+runRate(run.physicalTokS)+' tok/s</p><p>'+escapeHtml(run.suggestion)+'</p><pre>'+escapeHtml(JSON.stringify(s,null,2))+'</pre></details>'+
@@ -7998,10 +8061,37 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
                 const matches=runs.filter(r=>setupKey(r)===key);
                 const caption=keys.length===1 ? 'bench-caption' : 'bench-caption narrow-setup';
                 chart.innerHTML=matches.length ? '<p class="'+caption+'">'+escapeHtml(setupTitle(matches[0].setup))+'</p>'+runChart(matches) : '';
+                if (select.id==='runSetup' && matches.length) showRunComparisons(chart,matches[0],runs);
                 cards.innerHTML=matches.map(card).join('');
             }
             select.onchange=draw;
             draw();
+        }
+        function showRunComparisons(chart,latest,runs) {
+            const alternatives=[];
+            for (const prior of runs) {
+                if (prior.id===latest.id || Date.parse(prior.time)>Date.parse(latest.time)) continue;
+                const diff=compareBenchmarks(prior,latest);
+                if (!diff.comparable || !diff.changes.length) continue;
+                const key=diff.changes[0];
+                const value=r=>String(r.setup[key] ?? r[key] ?? 'baseline');
+                alternatives.push({prior,diff,label:key+' / '+value(prior)+' to '+value(latest)});
+            }
+            if (!alternatives.length) return;
+            const box=document.createElement('details');
+            box.className='compact-options';
+            box.innerHTML='<summary>Compare one change</summary><label class="journal-field">Earlier run<select class="input">'+
+                alternatives.map(({prior,label},i)=>'<option value="'+i+'">'+escapeHtml(label+' / '+runRate(prior.decodeTokS)+' tok/s / '+
+                    new Date(prior.time).toLocaleString())+'</option>').join('')+'</select></label><p></p>';
+            const picker=box.querySelector('select');
+            picker.onchange=()=>{
+                const {diff}=alternatives[Number(picker.value)];
+                const signed=n=>(n>0?'+':'')+n.toFixed(1)+'%';
+                box.querySelector('p').textContent='Measured '+signed(diff.measuredPercent)+' / SDK '+signed(diff.predictedPercent)+
+                    ' / '+Math.abs(diff.savedMsPerToken).toFixed(2)+' ms '+(diff.savedMsPerToken>=0?'saved':'added')+' per token.';
+            };
+            picker.onchange();
+            chart.append(box);
         }
         function renderRunHistory() {
             journalTab(true);
@@ -8010,12 +8100,20 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
             const chart=document.getElementById('personalChart');
             const cards=document.getElementById('runCards');
             select.parentElement.hidden=!runs.length;
+            document.getElementById('transferResults').innerHTML='';
+            document.getElementById('backupRuns').hidden=!runs.length;
             if (!runs.length) {
                 chart.innerHTML='';
                 cards.innerHTML='<div class="journal-empty"><h2>Track your first optimization</h2><p>Save a measured speed to compare with the SDK target. Matching setups share one trend. Your journal stays in this browser.</p><button class="link-button" type="button" data-log>Measure against my plan &#8594;</button></div>';
                 return;
             }
             showGrouped(runs,select,chart,cards,selectedSetup,r=>runCard(r));
+            const transfer=optimizationHistory(runs).techniques.filter(t=>t.models.length>1 || t.hardware.length>1);
+            document.getElementById('transferResults').innerHTML=transfer.length ?
+                '<details class="compact-options"><summary>Optimizations across setups</summary>'+
+                transfer.map(t=>'<p>'+escapeHtml(t.name)+' improved '+t.improved+' of '+t.comparisons+
+                    ' same-build comparisons. Median change '+t.medianPercent.toFixed(1)+'% across '+t.models.length+' models and '+
+                    t.hardware.length+' device types.</p>').join('')+'</details>' : '';
             journalMessage('Private to this browser. Select a run to share it.');
         }
 
@@ -8030,12 +8128,10 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
             if (button.hasAttribute('data-remove') && confirm('Delete this local run? Public copies will remain.')) {
                 localStorage.setItem(journalKey,JSON.stringify(runs.filter(r=>r.id!==run.id)));
                 renderRunHistory();
+                updateSystemAnalysis();
             }
             if (button.hasAttribute('data-export')) {
-                const link=document.createElement('a');
-                link.href=URL.createObjectURL(new Blob([JSON.stringify(run,null,2)],{type:'application/json'}));
-                link.download='benchmark-'+run.id+'.json';link.click();
-                setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+                downloadJournal('benchmark-'+run.id,run);
             }
             if (button.hasAttribute('data-share')) previewShare(run);
         });
@@ -8046,6 +8142,29 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
         let hubSession = null;
         let shareId = '';
         let channels = [];
+        // Public channels are an explicit, per-page opt-in. No remote reads when opening a plan.
+        const calibrationChannels=new Map();
+        function planForecastHtml(config,forecast) {
+            const runs=savedBenchmarks();
+            if (!runs.length && !calibrationChannels.size) return '';
+            const channels=[...calibrationChannels.values()];
+            const setup=benchmarkSetup(config,devices);
+            const same=setupKey({setup});
+            const tasks=new Set();
+            for (const run of [...runs,...channels.flatMap(c=>c.runs)]) {
+                if (setupKey({setup:{...run.setup,task:setup.task}})===same) tasks.add(run.setup.task);
+            }
+            const estimates=[];
+            for (const task of tasks) {
+                const p=calibrateSetup({...setup,task},forecast,{runs,channels});
+                if (p.source==='engine') continue;
+                const detail=p.personalTokS ? 'your last '+p.personalRuns+' eligible runs' : p.contributors+' selected channels';
+                estimates.push('<p class="scaling-summary"><strong>'+escapeHtml(task)+' forecast &middot; '+runRate(p.predictedTokS)+
+                    ' tok/s</strong> per user from '+detail+'. SDK estimate '+runRate(p.expectedTokS)+' tok/s.'+
+                    (p.personalTokS && p.communityTokS ? ' Selected channels '+runRate(p.communityTokS)+' tok/s.' : '')+'</p>');
+            }
+            return estimates.join('');
+        }
         let browseGeneration = 0;
         const hubCallback = 'https://mlbottleneck.com/';
         const hubClient = hubCallback+'oauth-client.json';
@@ -8134,7 +8253,25 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
             if (channel) {
                 const runs=sorted(channel), picked=runs.find(r=>r.id===id);
                 if (id && !picked) { box.textContent='This run is unavailable.';return; }
-                box.innerHTML='<h2>@'+escapeHtml(channel.owner)+'</h2><label class="journal-field">Setup<select class="input"></select></label><div class="trend"></div><div class="feed"></div>';
+                const chosen=calibrationChannels.has(channel.owner.toLowerCase());
+                box.innerHTML='<h2>@'+escapeHtml(channel.owner)+'</h2>'+
+                    '<button class="link-button" type="button" id="trustChannel" aria-pressed="'+chosen+'" title="Use the median of at least three agreeing channels for matching plans until you reload.">'+
+                    (chosen?'Remove from estimates':'Use for estimates')+'</button> <span class="bench-caption" id="trustCount"></span><label class="journal-field">Setup<select class="input"></select></label><div class="trend"></div><div class="feed"></div>';
+                const toggle=box.querySelector('#trustChannel');
+                function refreshCount() {
+                    box.querySelector('#trustCount').textContent=calibrationChannels.size+' selected. Estimates need three agreeing channels for the same setup.';
+                }
+                refreshCount();
+                toggle.onclick=()=>{
+                    const key=channel.owner.toLowerCase();
+                    if (calibrationChannels.has(key)) calibrationChannels.delete(key);
+                    else calibrationChannels.set(key,channel);
+                    const active=calibrationChannels.has(key);
+                    toggle.setAttribute('aria-pressed',String(active));
+                    toggle.textContent=active?'Remove from estimates':'Use for estimates';
+                    refreshCount();
+                    updateSystemAnalysis();
+                };
                 showGrouped(runs,box.querySelector('select'),box.querySelector('.trend'),box.querySelector('.feed'),
                     setupKey(picked||runs[0]),r=>communityCard(r,channel.owner));
                 if (picked) {
@@ -8189,7 +8326,7 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
                 await Promise.all([readNext(),readNext(),readNext()]);
                 if (version!==browseGeneration || document.getElementById('runCommunity').hidden) return;
                 channels=found;
-                journalMessage('Self-reported results. Likes from '+found.length+' loaded channels (up to 40 recent search matches).'+(skipped?' Skipped '+skipped+' unavailable channels.':''));
+                journalMessage('Self-reported results. Likes from '+found.length+' channel'+(found.length===1?'':'s')+' (up to 40 recent search matches).'+(skipped?' Skipped '+skipped+' unavailable channels.':''));
                 renderChannels(owner,id);
             } catch(error) { if (version===browseGeneration) journalMessage(error.message); }
         }
@@ -8287,6 +8424,18 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
             return snapshot;
         }
 
+        let marketRows, budgetUSD=0;
+        document.getElementById('budgetForm')?.addEventListener('submit',event=>{
+            event.preventDefault();
+            budgetUSD=optionalNumber('gpuBudget') || 0;
+            renderHardwareValue();
+        });
+        document.getElementById('budgetSpeed')?.addEventListener('change',()=>{ if (budgetUSD) renderHardwareValue(); });
+        document.getElementById('clearBudget')?.addEventListener('click',()=>{
+            budgetUSD=0;
+            document.getElementById('gpuBudget').value='';
+            renderHardwareValue();
+        });
         async function renderHardwareValue() {
             const source = fieldValue('priceSource');
             const status = document.getElementById('valueStatus');
@@ -8297,6 +8446,25 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
             const device = document.getElementById('quoteDevice');
             if (!device.options.length) device.innerHTML = Object.keys(DEVICE_TEMPLATES).filter(k=>!DEVICE_TEMPLATES[k].hidden &&
                 DEVICE_TEMPLATES[k].type==='GPU').sort().map(k=>'<option>'+escapeHtml(k)+'</option>').join('');
+            const market=source==='market';
+            if (market && !marketRows) {
+                status.textContent='Loading US prices...';
+                credit.textContent=list.textContent='';
+                try {
+                    const marketUrl=location.protocol==='file:'?'https://mlbottleneck.com/data/gpu-prices.json':'data/gpu-prices.json';
+                    const response=await fetch(marketUrl,{cache:'no-cache',credentials:'omit'});
+                    if (!response.ok) throw Error();
+                    const data=await response.json();
+                    const rows=data.rows.filter(r=>Object.hasOwn(DEVICE_TEMPLATES,r.template) && /^[a-z0-9-]+$/.test(r.slug) &&
+                        /^\d{4}-\d{2}-\d{2}$/.test(r.date) && Number.isFinite(r.usd) && r.usd>=0.01 && r.usd<100000);
+                    if (data.currency!=='USD' || !rows.length) throw Error();
+                    marketRows=new Map(rows.map(row=>[row.template,row]));
+                } catch {
+                    if (fieldValue('priceSource')==='market') status.textContent='Price snapshot unavailable. Try retail medians or enter a quote.';
+                    return;
+                }
+                if (fieldValue('priceSource')!=='market') return;
+            }
             const retail = source==='retail';
             if (retail && !(retailFeed?.fetched>Date.now()-3600000 && retailFeed?.prices &&
                     Object.entries(retailFeed.prices).every(([key,usd])=>Object.values(retailTemplates).includes(key) && Number.isFinite(usd) && usd>0 && usd<=1e8))) {
@@ -8314,6 +8482,7 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
             }
             const quotes = readSaved(priceKey,{});
             const prices = custom ? Object.fromEntries(Object.entries(quotes).filter(([k,v])=>Object.hasOwn(DEVICE_TEMPLATES,k)&&Number.isFinite(v)&&v>0&&v<=1e8))
+                : market ? Object.fromEntries([...marketRows].map(([key,r])=>[key,r.usd]))
                 : retail ? retailFeed.prices : launchPrices;
             const workload = fieldValue('valueTask');
             const cards = Number(fieldValue('valueCards'));
@@ -8321,27 +8490,39 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
             const quantization = fieldValue('valueQuant');
             const model = VALUE_WORKLOADS[workload].model;
             const preset = MODEL_PRESETS[model];
-            const result = rankHardwareValue({workload,cards,promptTokens,quantization,prices});
-            const best = result[0]?.perThousandUSD || 0;
+            const rankBy=fieldValue('budgetSpeed');
+            document.getElementById('valueCardLabel').textContent=budgetUSD?'Max cards':'Cards';
+            document.getElementById('clearBudget').hidden=!budgetUSD;
+            const options={workload,promptTokens,quantization,prices};
+            const result=budgetUSD ? shopHardware({...options,maxCards:cards,budgetUSD,rankBy}) : rankHardwareValue({...options,cards});
+            const metric=budgetUSD ? (rankBy==='ideal'?'idealTokS':'expectedTokS') : 'perThousandUSD';
+            const best=result[0]?.[metric] || 0;
             const visual = result[0]?.visualTokens;
             status.textContent = getModelPresetLabel(model) + ' / 128 out / FP16 KV' +
                 (retail ? ' / GPU Economy feed dated '+retailFeed.date : '') +
                 (visual ? ' / 1024 x 1024 image, '+visual+' visual tokens. Includes projector storage. Excludes image encoding.' : '') +
                 (preset.lookupPlacement==='ram'?' Lookup table in host RAM.':'') +
-                (!result.length ? ' Add your first price above.' : !best ? ' No fits. Try more cards or lower precision.' : '');
+                (!Object.keys(prices).length ? ' Add your first price above.' :
+                    budgetUSD ? (!result.length ? ' No setup fits this budget and memory requirement.' :
+                        ' / Fastest under $'+budgetUSD.toLocaleString('en-US')+' by '+(rankBy==='ideal'?'theoretical':'expected')+' speed') :
+                    !best ? ' No fits. Try more cards or lower precision.' : '');
             credit.innerHTML = retail ? 'New-card price medians from at least three sellers. <a href="https://gpueconomy.com/gpus.json" target="_blank" rel="noopener">GPU Economy</a> / '+escapeHtml(retailFeed.date)+' / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Matched by GPU and memory size.'
-                : custom ? 'Your quotes are saved in this browser.' :
+                : market ? 'Lowest tracked new US offers from <a href="https://gputrend.com/">GPU Trend</a>. Check the date and availability on each card.' :
+                custom ? 'Your quotes are saved in this browser.' :
                 'US launch prices. <a href="https://nvidianews.nvidia.com/news/nvidia-blackwell-geforce-rtx-50-series-opens-new-world-of-ai-computer-graphics">RTX 50</a> / <a href="https://nvidianews.nvidia.com/news/nvidia-delivers-quantum-leap-in-performance-introduces-new-era-of-neural-rendering-with-geforce-rtx-40-series">RTX 40</a> / <a href="https://www.amd.com/en/newsroom/press-releases/2022-11-3-amd-unveils-world-s-most-advanced-gaming-graphics-.html">AMD</a> / <a href="https://www.intel.com/content/www/us/en/newsroom/news/intel-launches-arc-b-series-graphics-cards.html">B580</a> / <a href="https://www.intel.com/content/www/us/en/newsroom/news/client-computing/intel-core-ultra-series-3-with-vpro-powers-next-gen-pcs-on-18a.html">B70</a>';
-            credit.innerHTML += ' Assumes ideal utilization with zero runtime and link overhead. Excludes the rest of the system.';
+            credit.innerHTML += ' Ideal assumes zero runtime and link overhead. Expected uses the SDK estimate. Only GPU costs are included.';
             list.innerHTML = result.map(r=>{
+                const cards=r.cards;
                 const href='?'+new URLSearchParams({from:'value',model,hardware:r.template,count:cards,quant:quantization,prompt:promptTokens+(visual||0),
                     output:128,batch:1,kv:'none',strategy:cards>1?'tensor':'pipeline',runtime:'llama_cpp',lookup:preset.lookupPlacement||'device'})+'#plan';
                 const priceId=retail && Object.keys(retailTemplates).find(id=>retailTemplates[id]===r.template);
-                const sourceLink=priceId ? ' / <a href="https://gpueconomy.com/gpu/'+priceId+'" target="_blank" rel="noopener">Source</a>' : '';
+                const quote=market && marketRows.get(r.template);
+                const sourceLink=quote ? ' / <a href="https://gputrend.com/gpu/'+quote.slug+'" target="_blank" rel="noopener">'+quote.date+'</a>' : priceId ? ' / <a href="https://gpueconomy.com/gpu/'+priceId+'" target="_blank" rel="noopener">Source</a>' : '';
                 return '<div class="price-row"><div><a href="'+escapeHtml(href)+'">'+escapeHtml(r.template)+'</a><small>'+
                     cards+' card'+(cards>1?'s':'')+' / $'+r.costUSD.toLocaleString('en-US')+' total'+sourceLink+'</small></div>'+
-                    '<div class="price-bar"><i style="width:'+(r.fits?100*r.perThousandUSD/best:0)+'%"></i></div><div class="price-score">'+
-                    (r.fits ? '<strong>'+formatCompactRate(r.perThousandUSD)+'</strong> tok/s per $1k<small>'+formatCompactRate(r.idealTokS)+' tok/s ideal</small>' : 'Does not fit')+
+                    '<div class="price-bar"><i style="width:'+(r.fits?100*r[metric]/best:0)+'%"></i></div><div class="price-score">'+
+                    (r.fits ? '<strong>'+formatCompactRate(r[metric])+'</strong> tok/s '+(budgetUSD?rankBy:'per $1k')+
+                        '<small>'+formatCompactRate(r.idealTokS)+' ideal / '+formatCompactRate(r.expectedTokS)+' expected</small>' : 'Does not fit')+
                     (custom?'<button class="link-button" data-remove-price="'+escapeHtml(r.template)+'">Remove</button>':'')+'</div></div>';
             }).join('');
         }
@@ -8444,6 +8625,7 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
                 updateModelConfigFromPreset();
             }
             if (params.get('from')==='value' && presetKey && templateKey) {
+                setStoredControlValue('architectureType',inferArchitectureType(MODEL_PRESETS[presetKey]));
                 for (const key of ['quantFormat','decodeBytesPerPassGB','decodeOverheadMs','residentWeightsGB','cpuMoeLayers'])
                     setStoredControlValue(key,'');
                 setStoredControlValue('transferMode','auto');
@@ -8827,9 +9009,23 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
             return null;
         }
 
+        function readBenchmarkText(raw) {
+            try { return JSON.parse(raw); }
+            catch (error) {
+                if (/eval time\s*=/.test(raw) || raw.includes('avg_ts')) return raw;
+                throw error;
+            }
+        }
         function parseMeasuredResultPayload(payload) {
+            if (Array.isArray(payload) && !payload.some(row=>row?.n_gen!=null))
+                throw Error('The result JSON must be an object or a llama-bench array.');
+            const parsed=payload && !payload.schemaVersion && !payload.setup ? parseBenchmark(payload) : null;
+            if (parsed) {
+                const base=typeof payload==='object' && !Array.isArray(payload) ? payload : {};
+                payload={...base,...parsed.request, observedTokS:parsed.measurement.decodeTokS};
+            }
             if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new Error('The result JSON must be an object.');
-            if (validBenchmark(payload)) throw new Error('Use Import run JSON in My runs to keep the original setup and target.');
+            if (validBenchmark(payload)) throw new Error('Use Import run or backup in My runs to keep the original setup and target.');
             const isPlanExport = /^mlbottleneck\.plan\.v[12]$/.test(payload.schemaVersion || '');
             const exportedProfile = isPlanExport ? payload.execution?.profile : null;
             // Estimated fields document the plan that produced this export.
@@ -8856,16 +9052,17 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
                 command: typeof engineFlags === 'string' ? engineFlags : (engineFlags?.commandSnippet || ''),
                 kvCacheDtype: engineFlags?.kvCacheDtype || payload.kvCacheDtype
             });
-            const kvMode = isPlanExport ? payload.workload?.kvCacheCompression : evidenceKVMode(cacheType);
+            const kvMode = isPlanExport ? payload.workload?.kvCacheCompression : parsed?.request.kvCacheCompression || evidenceKVMode(cacheType);
             const specMethod = engineFlags?.specMethod || (engineFlags?.mtpEnabled ? 'mtp' : null);
-            const recordedSpec = Object.hasOwn(SPECULATION_METHODS, specMethod)
+            const recordedSpec = parsed?.request.speculation || (Object.hasOwn(SPECULATION_METHODS, specMethod)
                 ? { method: specMethod, tokens: engineFlags.specNumTokens ?? engineFlags.specDraftTokens,
                     acceptance: engineFlags.specAcceptanceRate, draftModel: engineFlags.specDraftModel }
-                : null;
+                : null);
             const hardware = normalizeImportedHardware(hardwareRaw);
             const modelPreset = findModelPresetForResult(modelRaw);
             const runtimeFramework = normalizeImportedRuntime(runtimeRaw);
-            const quantizationType = normalizeImportedQuantization(quantRaw);
+            const format=getQuantFormat(quantRaw,MODEL_PRESETS[modelPreset]);
+            const quantizationType = format?.family || normalizeImportedQuantization(quantRaw);
             const contextLength = Number(contextRaw);
             const recognizedContext = Number.isFinite(contextLength) && contextLength > 0 ? Math.round(contextLength) : null;
             // A recorded workload (plan exports, community benchmark rows) says how deep
@@ -8883,29 +9080,31 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
             if (runtimeRaw && !runtimeFramework) unmatched.push(`runtime "${resultValueText(runtimeRaw)}"`);
             if (quantRaw && !quantizationType) unmatched.push(`quantization "${resultValueText(quantRaw)}"`);
             return {
-                observedTokS: Number.isFinite(observedTokS) && observedTokS > 0 ? observedTokS : null,
+                measurement:parsed?.measurement,
+                warnings:parsed?.warnings,
+                observedTokS: parsed?.measurement.decodeTokS || (Number.isFinite(observedTokS) && observedTokS > 0 ? observedTokS : null),
                 modelPreset,
                 modelRaw: resultValueText(modelRaw),
                 hardware: hardware.devices,
                 runtimeFramework,
                 quantizationType,
-                quantFormat: isPlanExport ? (payload.model?.quantFormat || '') : (getQuantFormat(quantRaw) ? String(quantRaw) : ''),
+                quantFormat: isPlanExport ? (payload.model?.quantFormat || '') : (format ? String(quantRaw) : ''),
                 kvCacheCompression: Object.hasOwn(KV_CACHE_COMPRESSION_PROFILES, kvMode) ? kvMode : 'none',
                 batchSize: isPlanExport ? payload.workload?.batchSize : payload.batchSize,
                 optimizationMode: isPlanExport ? payload.execution?.optimization
-                    : (recordedSpec ? 'speculative' : engineFlags?.specDecoding === false ? 'none' : null),
+                    : parsed?.request.optimization || (recordedSpec ? 'speculative' : engineFlags?.specDecoding === false ? 'none' : null),
                 speculation: isPlanExport ? (payload.execution?.speculation || { method: payload.execution?.speculativeMethod }) : recordedSpec,
                 contextLength: recognizedContext,
                 promptTokens: recognizedPrompt,
                 outputTokens: recognizedOutput,
-                parallelismStrategy: isPlanExport ? payload.execution?.parallelism : null,
+                parallelismStrategy: isPlanExport ? payload.execution?.parallelism : parsed?.request.strategy || null,
                 decodeBytesPerPassGB: hasExplicitExportedProfile ? Number(exportedProfile.aggregateBytesPerDecodePassGB) || null : null,
                 residentWeightsGB: hasExplicitExportedProfile ? Number(exportedProfile.aggregateResidentWeightsGB) || null : null,
                 decodeOverheadMs: hasExplicitExportedProfile && exportedProfile.exposedNonMemoryOverheadMsPerPass !== null && exportedProfile.exposedNonMemoryOverheadMsPerPass !== undefined && Number.isFinite(Number(exportedProfile.exposedNonMemoryOverheadMsPerPass))
                     ? Number(exportedProfile.exposedNonMemoryOverheadMsPerPass)
                     : null,
                 executionProfileName: hasExplicitExportedProfile ? exportedProfile.name || '' : '',
-                lookupPlacement: exportedProfile?.lookupPlacement === 'ram' ? 'ram' : 'device',
+                lookupPlacement: parsed?.request.lookupPlacement || (exportedProfile?.lookupPlacement === 'ram' ? 'ram' : 'device'),
                 transferMode: exportedProfile?.transferMode || 'auto',
                 pleFormat: exportedProfile?.pleFormat || '',
                 layerLoop: exportedProfile?.layerLoop,
@@ -8935,7 +9134,9 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
             const prefix = parts.length
                 ? `${imported.isPlanExport ? 'Plan JSON recognized' : 'Recognized'} ${parts.join(' / ')}.`
                 : 'No configuration fields were recognized; the active Plan will be used.';
-            return imported.unmatched.length ? `${prefix} Could not match ${imported.unmatched.join(' or ')}.` : prefix;
+            const meta=imported.measurement;
+            return [prefix,meta?.source,meta?.prefillTokS && runRate(meta.prefillTokS)+' tok/s prefill',meta?.ttftMs && runRate(meta.ttftMs)+' ms TTFT',
+                ...(imported.warnings||[]),imported.unmatched.length ? 'Could not match '+imported.unmatched.join(' or ')+'.' : ''].filter(Boolean).join(' ');
         }
 
         function updateResultImportPreview() {
@@ -8948,9 +9149,9 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
                 return null;
             }
             try {
-                const parsed = JSON.parse(raw);
+                const parsed = readBenchmarkText(raw);
                 const imported = parseMeasuredResultPayload(parsed);
-                if (imported.observedTokS) document.getElementById('measuredTokS').value = Number(imported.observedTokS.toFixed(3));
+                if (imported.observedTokS) document.getElementById('measuredTokS').value = imported.observedTokS;
                 if (status) { status.className = `result-import-status${imported.hasConfiguration ? ' is-ready' : ''}`; status.textContent = describeMeasuredResultImport(imported); }
                 if (option) option.hidden = !imported.hasConfiguration;
                 return { parsed, imported };
@@ -8985,6 +9186,10 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
         }
 
         function applyImportedResultForCalculation(imported) {
+            if (imported.measurement?.source==='B70 lab') {
+                for (const key of ['decodeBytesPerPassGB','residentWeightsGB','decodeOverheadMs','cpuMoeLayers','specAcceptance','specDraftRatio','specDraftModel'])
+                    setStoredControlValue(key,'');
+            }
             if (imported.modelPreset && MODEL_PRESETS[imported.modelPreset]) {
                 const currentConfig = getModelConfig();
                 const preset = buildEffectiveModelConfig({
@@ -9000,7 +9205,8 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
                     parallelismStrategy: currentConfig.parallelismStrategy,
                     optimizationMode: currentConfig.optimizationMode,
                     runtimeFramework: imported.runtimeFramework || currentConfig.runtimeFramework,
-                    architectureType: 'transformer', routingType: 'auto', attentionMechanism: 'auto'
+                    architectureType: imported.measurement ? inferArchitectureType(MODEL_PRESETS[imported.modelPreset]) : 'transformer',
+                    routingType: 'auto', attentionMechanism: 'auto'
                 }, { preferUserOverrides: false });
                 for (const [key, value] of Object.entries(preset)) {
                     const element = document.getElementById(key);
@@ -9465,6 +9671,17 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
             if (efficiency < calibration.realityFactor * 0.72) recommendations.push('This run is below comparable peers. Verify warmup, greedy sampling, GPU offload, flash attention, and the exact kernel/backend build.');
             if (planDevices.length > 1 && plan.metrics.some(metric => (metric.decodeCoordinationTimeMs || 0) > 1)) recommendations.push('Inter-device coordination is material. Prefer a faster fabric, reduce tensor-parallel degree, or place more work on each device.');
             if ((plan.modelConfig.optimizationMode || 'none') === 'none' && (plan.modelConfig.batchSize || 1) === 1) recommendations.push('Test MTP, EAGLE, or a draft model; interactive decode is the strongest speculative-decoding use case.');
+            if (useImported && imported.warnings?.length) recommendations.push(...imported.warnings);
+            if (plan.metrics.every(m=>m.decodeTimeBreakdown)) {
+                const task=fieldValue('runTask') || (useImported && imported.measurement?.task) || 'General';
+                const setup=benchmarkSetup(plan.modelConfig,planDevices,{task});
+                const recent=savedBenchmarks();
+                const prediction=calibrateSetup(setup,calibration,{runs:recent,channels:[...calibrationChannels.values()]});
+                if (prediction.source!=='engine') recommendations.push('Matching '+prediction.source+' forecast '+runRate(prediction.predictedTokS)+' tok/s per user.');
+                const next=nextExperiment(plan.modelConfig,planDevices,{setup,decodeTokS:measuredTokS,targetTokS:calibration.optimizedTokS,
+                    physicalTokS:calibration.physicalTokS},plan.metrics,recent);
+                if (next.stage) recommendations.unshift(next.action+' Doubling this stage models up to '+runRate(next.estimatedTokS)+' tok/s from this run. Repeat with the same input and verify output quality.');
+            }
             if (useImported && imported.unmatched.length) recommendations.push(`Review the unrecognized input fields (${imported.unmatched.join(', ')}); the active Plan supplied those missing assumptions.`);
             if (!recommendations.length) recommendations.push('The run is already near the expected envelope; gains now depend on fused kernels, custom quantization, or a faster memory subsystem.');
             const modelLabel = getSelectedModelLabel(plan.modelConfig);
@@ -9496,7 +9713,7 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
                 engineFlags: imported?.engineFlags || null,
                 recommendations
             }, null, 2))}</code>`;
-            if (save) saveBenchmark(plan, planDevices, measuredTokS);
+            if (save) saveBenchmark(plan, planDevices, measuredTokS,useImported ? imported?.measurement : {source:imported?.measurement?.source});
         }
 
         let importGeneration = 0;
@@ -11322,6 +11539,33 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
         document.getElementById('catalogMore')?.addEventListener('click', () => { catalogVisibleCount += 12; renderModelCatalog(); });
         document.getElementById('goldMore')?.addEventListener('click', () => { goldVisibleCount += 12; renderGoldTable(); });
         document.getElementById('labMore')?.addEventListener('click', () => { labVisibleCount += 12; renderLabTable(); });
+        document.getElementById('openOutput')?.addEventListener('click',()=>document.getElementById('outputFile').click());
+        document.getElementById('outputFile')?.addEventListener('change',async event=>{
+            const file=event.target.files[0];
+            if (!file) return;
+            try {
+                if (file.size>8000000) throw Error('Choose a benchmark file under 8 MB.');
+                document.getElementById('resultJson').value=await file.text();
+                updateResultImportPreview();
+            } catch(error) {document.getElementById('resultImportStatus').textContent=error.message;}
+            finally {event.target.value='';}
+        });
+        document.getElementById('chooseLab')?.addEventListener('click',()=>{
+            const list=document.getElementById('labImport');
+            list.hidden=!list.hidden;
+            if (list.hidden) return;
+            const rows=labWorkloads();
+            list.innerHTML='<option value="">Choose a measurement</option>'+rows.map((r,i)=>
+                '<option value="'+i+'">'+escapeHtml([getModelPresetLabel(r.model),r.cards+'x '+r.hardware,r.quantization,r.runtime,r.version,
+                r.workload,r.mode,r.batchSize+' users',runRate(r.decodeTokS)+' tok/s'].filter(Boolean).join(' / '))+'</option>').join('');
+            list.onchange=()=>{
+                if (!list.value) return;
+                document.getElementById('resultJson').value=JSON.stringify(rows[Number(list.value)],null,2);
+                document.getElementById('useImportedConfiguration').checked=true;
+                updateResultImportPreview();
+            };
+            list.focus();
+        });
         document.getElementById('resultJson')?.addEventListener('input', updateResultImportPreview);
         document.getElementById('resultInterpreterForm')?.addEventListener('submit', event => {
             event.preventDefault();
@@ -11329,7 +11573,7 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
             const raw = document.getElementById('resultJson').value.trim();
             if (raw) {
                 try {
-                    parsed = JSON.parse(raw);
+                    parsed = readBenchmarkText(raw);
                     parseMeasuredResultPayload(parsed);
                 } catch (error) {
                     updateResultImportPreview();

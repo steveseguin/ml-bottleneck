@@ -340,26 +340,58 @@ export interface OptimizationTrial {
 
 export interface Measurement {
   decodeTokS: number; prefillTokS?: number; peakGB?: number; ttftMs?: number;
-  task?: string; build?: string; github?: string; notes?: string;
+  task?: string; build?: string; technique?: string; github?: string; notes?: string;
 }
 export interface Benchmark {
   id: string; time: string; setup: { model: string; hardware: unknown[][]; quantization: string; kv: string;
     prompt: number; output: number; users: number; runtime: string; strategy: string; task: string };
   decodeTokS: number; prefillTokS: number | null; peakGB: number | null; ttftMs: number | null;
   build: string; notes: string; github: string; expectedTokS: number; physicalTokS: number;
-  targetTokS: number; targetPercent: number; suggestion: string;
+  targetTokS: number; targetPercent: number; suggestion: string; technique?: string; source?: string;
+}
+export interface ValueOptions {
+  workload?: 'dense' | 'moe' | 'large' | 'vision'; prices: Record<string,number>;
+  promptTokens?: number; quantization?: 'q4' | 'int8' | 'bfloat16';
+}
+export interface ValueOffer {
+  template: string; cards: number; costUSD: number; model: string; fits: boolean;
+  visualTokens: number; projectorGB: number; idealTokS: number | null; expectedTokS: number | null; perThousandUSD: number | null;
+}
+export interface BenchmarkChannel { owner: string; sha: string; runs: Benchmark[]; likes: string[] }
+export interface PersonalEvidence { runs?: Benchmark[]; channels?: BenchmarkChannel[]; task?: string }
+export interface PersonalForecast {
+  expectedTokS: number; targetTokS: number; physicalTokS: number; predictedTokS: number;
+  source: 'personal' | 'community' | 'engine'; personalTokS: number | null;
+  communityTokS: number | null; personalRuns: number; contributors: number;
+}
+export interface ParsedBenchmark {
+  source: string; request: Partial<PredictRequest>; measurement: Measurement & {source: string; referenceRuntime?: string};
+  warnings: string[];
 }
 export interface Engine {
-  rankHardwareValue(options: { workload?: 'dense' | 'moe' | 'large' | 'vision'; prices: Record<string,number>;
-    cards?: 1 | 2 | 4 | 6 | 8; promptTokens?: number; quantization?: 'q4' | 'int8' | 'bfloat16' }): Array<{
-      template: string; cards: number; costUSD: number; model: string; fits: boolean;
-      visualTokens: number; projectorGB: number; idealTokS: number | null; perThousandUSD: number | null;
-    }>;
+  rankHardwareValue(options: ValueOptions & {cards?: 1 | 2 | 4 | 6 | 8}): ValueOffer[];
+  shopHardware(options: ValueOptions & {budgetUSD: number; maxCards?: number; rankBy?: 'ideal' | 'expected'}): ValueOffer[];
+  predictPersonal(request: PredictRequest, evidence?: PersonalEvidence): PersonalForecast;
+  adviseBenchmark(request: PredictRequest, measurement: Measurement, evidence?: PersonalEvidence): {
+    run: Benchmark; forecast: PersonalForecast; experiment: { previousBestTokS: number | null; remainingTokS: number;
+      stage: string | null; action: string; estimatedGainPercent: number | null; estimatedTokS: number | null };
+  };
+  parseBenchmark(input: unknown): ParsedBenchmark | null;
+  importBenchmark(input: unknown, fallback?: Partial<PredictRequest>): ParsedBenchmark & {run: Benchmark};
+  evaluateExperiment(report: ReturnType<Engine['adviseBenchmark']>, after: Benchmark):
+    ReturnType<Engine['compareBenchmarks']> & {predictedTokS:number; actualTokS:number; errorPercent:number};
+  compareBenchmarks(before: Benchmark, after: Benchmark): {comparable: boolean; changes: string[];
+    measuredPercent: number; predictedPercent: number; savedMsPerToken: number};
+  optimizationHistory(runs: Benchmark[]): {
+    changes: Array<{fromId: string; toId: string; model: string; hardware: string[]; fromBuild: string; toBuild: string;
+      technique: string; previousTechnique: string; fromTokS: number; toTokS: number; beforeRuns: number; afterRuns: number; changePercent: number}>;
+    techniques: Array<{name: string; comparisons: number; improved: number; medianPercent: number; models: string[]; hardware: string[]}>;
+  };
   createBenchmark(request: PredictRequest, measurement: Measurement): Benchmark;
   summarizeBenchmarks(runs: Benchmark[]): { sorted: Benchmark[]; latest: Benchmark; bestTokS: number;
     changePercent: number; usableRuns: number; medianTokS: number | null; expectedRatio: number | null };
   publishBenchmark(run: Benchmark, accessToken: string): Promise<{owner: string; repo: string; result: string}>;
-  getBenchmarkChannel(owner: string): Promise<{owner: string; sha: string; runs: Benchmark[]; likes: string[]} | null>;
+  getBenchmarkChannel(owner: string): Promise<BenchmarkChannel | null>;
   version: string;
   evidenceGeneratedAt: string | null;
   predict(request: PredictRequest): Prediction;

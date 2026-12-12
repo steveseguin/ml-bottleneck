@@ -415,30 +415,19 @@ function listHardware() {
     }));
 }
 
-// Preserve the individual workloads. A chart mean is not another run.
 function listLabRuns({ model } = {}) {
-    const key = model == null ? null : sdkResolveModel(model).modelPreset;
-    return getLabEvidenceRows().filter(row => !key || row.presetKey === key).flatMap(row =>
-        (row.samples || [null]).map(sample => ({
-            id: row.id + (sample ? '/' + sample.workload : ''),
-            model: row.presetKey, hardware: row.hardwareTemplate, cards: row.deviceCount,
-            runtime: row.runtimeKey, version: row.engineVersion, stack: row.stack,
-            strategy: row.strategy, quantization: row.quantization, lookupPlacement: row.lookupPlacement,
-            kvCacheDtype: row.kvCacheDtype, kvCacheCompression: row.kvCacheCompression,
-            speculation: row.speculation ? { ...row.speculation } : null,
-            suite: row.suite, mode: row.mode, qualityStatus: row.qualityStatus, qualityNote: row.qualityNote,
-            workload: sample?.workload ?? null, batchSize: row.batchSize,
-            promptTokens: sample?.promptTokens ?? row.promptTokens,
-            outputTokens: sample?.outputTokens ?? row.outputTokens,
-            prefillTokS: sample?.prefillTokS ?? row.prefillTokS,
-            decodeTokS: sample?.decodeTokS ?? row.observedTokS,
-            aggregateTokS: sample?.decodeTokS ?? row.aggregateTokS,
-            tokensPerStep: sample?.tokensPerStep ?? null,
-            steps: sample?.steps ?? null, decodeMs: sample?.decodeMs ?? null,
-            stepMs: sample?.steps && sample.decodeMs ? sample.decodeMs / sample.steps : null,
-            accepted: sample?.accepted ?? null, proposed: sample?.proposed ?? null,
-            url: row.url, note: row.note
-        })));
+    return labWorkloads(model == null ? null : sdkResolveModel(model).modelPreset);
+}
+
+function sdkTrial(request,measurement) {
+    const devices=sdkResolveDevices(request.hardware);
+    const config=fixedStrategy(sdkBuildConfig(request),devices);
+    const metrics=calculateMetricsForConfig(config,devices);
+    const rate=getSystemDecodeRateForMetrics(config,metrics,devices,config.parallelismStrategy);
+    const forecast=calculateCurrentCalibration(config,metrics,rate,config.parallelismStrategy,devices);
+    if (!forecast || !metrics.every(m=>m.decodeTimeBreakdown)) throw sdkError('Choose a language model.');
+    return {config,devices,metrics,forecast,
+        run:measurement===undefined ? null : benchmarkRecord(config,devices,measurement,forecast,metrics)};
 }
 
 function createApi() {
@@ -447,14 +436,35 @@ function createApi() {
         sweep,
         inspectPleFile,
         rankHardwareValue,
-        createBenchmark(request, measurement) {
-            const devices = sdkResolveDevices(request.hardware);
-            const config = fixedStrategy(sdkBuildConfig(request), devices);
-            const metrics = calculateMetricsForConfig(config, devices);
-            const rate = getSystemDecodeRateForMetrics(config, metrics, devices, config.parallelismStrategy);
-            const forecast = calculateCurrentCalibration(config, metrics, rate, config.parallelismStrategy, devices);
-            return benchmarkRecord(config, devices, measurement, forecast, metrics);
+        shopHardware,
+        createBenchmark: (request,measurement)=>sdkTrial(request,measurement || {}).run,
+        parseBenchmark,
+        importBenchmark(input, fallback={}) {
+            const parsed=parseBenchmark(input);
+            if (!parsed) throw sdkError('Unrecognized benchmark format.');
+            const request=parsed.source==='B70 lab' ? parsed.request : {...fallback,...parsed.request};
+            const run=sdkTrial(request,parsed.measurement).run;
+            return {...parsed,request,run};
         },
+        predictPersonal(request, evidence={}) {
+            const {devices, config, forecast}=sdkTrial(request);
+            return calibrateSetup(benchmarkSetup(config,devices,evidence),forecast,evidence);
+        },
+        adviseBenchmark(request,measurement,evidence={}) {
+            const {run,config,devices,metrics,forecast}=sdkTrial(request,measurement || {});
+            return {run, forecast:calibrateSetup(run.setup,forecast,evidence),
+                experiment:nextExperiment(config,devices,run,metrics,evidence.runs)};
+        },
+        evaluateExperiment({run,experiment}, after) {
+            const comparison=compareBenchmarks(run,after);
+            if (!comparison.comparable || !Number.isFinite(experiment?.estimatedTokS) || !(experiment.estimatedTokS>0))
+                throw sdkError('Choose a single-change trial with an estimated speed.');
+            return {...comparison, predictedPercent:100*(experiment.estimatedTokS/run.decodeTokS-1),
+                predictedTokS:experiment.estimatedTokS, actualTokS:after.decodeTokS,
+                errorPercent:100*(after.decodeTokS/experiment.estimatedTokS-1)};
+        },
+        optimizationHistory,
+        compareBenchmarks,
         summarizeBenchmarks,
         publishBenchmark,
         getBenchmarkChannel,

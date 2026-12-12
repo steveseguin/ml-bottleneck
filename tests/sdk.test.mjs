@@ -200,6 +200,110 @@ test('lab runs preserve measured steps, distinct workloads and independent quant
   assert.equal(b.synthetic.mixedReads.total,5704595456);
 });
 
+test('private calibration is scoped, ignores duplicates and keeps the optimized target fixed', () => {
+  const e=sdk.createEngine();
+  const req={model:'llama3_8b',hardware:'RTX 5090',quantization:'q4'};
+  const runs=[100,110,120].map(decodeTokS=>e.createBenchmark(req,{decodeTokS,task:'code'}));
+  const advice=e.adviseBenchmark(req,{decodeTokS:124,task:'code'},{runs});
+  assert.equal(advice.forecast.predictedTokS,110);
+  assert.equal(advice.forecast.source,'personal');
+  assert.equal(advice.experiment.previousBestTokS,120);
+  assert.ok(advice.experiment.estimatedTokS>124);
+  assert.equal(advice.forecast.targetTokS,advice.run.targetTokS);
+  const after=e.createBenchmark(req,{decodeTokS:135,task:'code',technique:'fused dequant'});
+  const checked=e.evaluateExperiment(advice,after);
+  assert.equal(checked.actualTokS,135);
+  assert.equal(checked.predictedTokS,advice.experiment.estimatedTokS);
+  assert.ok(checked.errorPercent<0);
+  assert.throws(()=>e.evaluateExperiment(advice,e.createBenchmark(req,{decodeTokS:135,task:'prose'})),/single-change/);
+  assert.equal(e.predictPersonal(req,{runs}).source,'engine');
+  assert.equal(e.predictPersonal({...req,outputTokens:128},{runs,task:'code'}).source,'engine');
+  const bad=e.createBenchmark(req,{decodeTokS:999999,task:'code'});
+  assert.equal(e.predictPersonal(req,{task:'code',runs:[runs[0],runs[1],runs[0],bad]}).source,'engine');
+  assert.equal(e.adviseBenchmark(req,{decodeTokS:999999}).experiment.stage,null);
+  assert.throws(()=>e.createBenchmark(req),/positive/);
+  const channels=runs.map((r,i)=>({owner:'lab'+i,runs:[r]}));
+  const forecast=selected=>e.predictPersonal(req,{channels:selected,task:'code'});
+  assert.equal(forecast(channels).communityTokS,110);
+  assert.equal(forecast([...channels,channels[0]]).contributors,3);
+  assert.equal(forecast([channels[0],channels[1],{owner:'LAB0',runs:[runs[2]]}]).source,'engine');
+  assert.equal(forecast([channels[0],channels[1],{owner:'x',runs:[runs[0]]}]).source,'engine');
+  assert.equal(forecast([channels[0],channels[1],{owner:'x',runs:[{...runs[2],decodeTokS:5}]}]).source,'engine');
+});
+
+test('one-change comparisons separate quantization from unrelated changes and summarize cross-model trials', () => {
+  const e=sdk.createEngine(), runs=[];
+  for (const model of ['llama3_8b','granite4.1_8b']) {
+    const req={model,hardware:'RTX 5090',quantization:'q4'};
+    const a=e.createBenchmark(req,{decodeTokS:80,build:'a'});
+    const b=e.createBenchmark(req,{decodeTokS:100,build:'a',technique:'capture'});
+    const c=e.createBenchmark({...req,quantization:'int8'},{decodeTokS:70,build:'a'});
+    assert.equal(e.compareBenchmarks(a,b).measuredPercent,25);
+    assert.deepEqual(e.compareBenchmarks(a,c).changes,['quantization']);
+    assert.equal(e.compareBenchmarks(b,c).comparable,false);
+    runs.push(a,b);
+  }
+  const {changes,techniques}=e.optimizationHistory([...runs,...runs]);
+  assert.equal(changes.length,2);
+  assert.equal(techniques[0].models.length,2);
+  assert.equal(techniques[0].improved,2);
+  assert.equal(techniques[0].medianPercent,25);
+});
+
+test('automatic benchmark formats retain per-user units and distinguish generation from prompt rate', () => {
+  const e=sdk.createEngine();
+  const fallback={model:'llama3_8b',hardware:'RTX 5090'};
+  const llama=e.importBenchmark([{n_prompt:512,n_gen:0,avg_ts:1250},
+    {n_prompt:0,n_gen:128,avg_ts:126,model_filename:'weights-Q4_K_M.gguf'}],fallback);
+  assert.equal(llama.run.decodeTokS,126);
+  assert.equal(llama.run.setup.quantization,'Q4_K_M');
+  assert.throws(()=>e.parseBenchmark({n_prompt:128,n_gen:64,avg_ts:180}),/generation only/);
+  const timings=e.parseBenchmark('prompt eval time = 40 ms / 256 tokens ( 6400 tokens per second)\neval time = 2000 ms / 128 runs ( 64 tokens per second)');
+  assert.equal(timings.measurement.decodeTokS,64);
+  assert.equal(timings.measurement.prefillTokS,6400);
+  const ollama=e.importBenchmark({eval_count:120,eval_duration:2000000000,prompt_eval_count:80,prompt_eval_duration:40000000},fallback);
+  assert.equal(ollama.run.decodeTokS,60);
+  assert.equal(ollama.run.prefillTokS,2000);
+  assert.equal(ollama.run.setup.runtime,'ollama');
+  assert.throws(()=>e.parseBenchmark({output_throughput:700}), /Aggregate/);
+  const vllm=e.importBenchmark({mean_tpot_ms:20,mean_ttft_ms:60,output_throughput:700,output_lens:[64,64]},fallback);
+  assert.equal(vllm.run.decodeTokS,50);
+  assert.equal(vllm.run.ttftMs,60);
+  assert.equal(vllm.run.setup.output,64);
+  assert.throws(()=>e.parseBenchmark({eval_count:12,eval_duration:0}),/positive/);
+});
+
+test('all bundled lab samples import independently without becoming personal training data', () => {
+  const e=sdk.createEngine({snapshot:JSON.parse(fs.readFileSync(path.join(distDir,'localmaxxing-snapshot.json'),'utf8'))});
+  const rows=e.listLabRuns();
+  assert.ok(rows.length>100);
+  for (const row of rows) {
+    const {run,request,warnings}=e.importBenchmark(row);
+    assert.equal(run.setup.runtime,row.runtime);
+    assert.equal(run.setup.hardware.length,row.cards);
+    assert.equal(run.setup.prompt,row.promptTokens);
+    assert.equal(run.setup.users,row.batchSize);
+    assert.equal(run.decodeTokS,row.decodeTokS);
+    assert.equal(run.source,'B70 lab');
+    if (request.runtime!==row.runtime) assert.match(warnings[0],/estimate/);
+    assert.equal(e.summarizeBenchmarks([run]).usableRuns,0);
+  }
+});
+
+test('shopping uses a hard price and memory limit with separate ideal and realistic rankings', () => {
+  const e=sdk.createEngine();
+  const options={workload:'large',budgetUSD:2000,maxCards:4,prices:{'Intel Arc Pro B70':949,'RTX 5090':1999}};
+  const offers=e.shopHardware(options);
+  assert.equal(offers.length,1);
+  assert.equal(offers[0].costUSD,1898);
+  assert.ok(offers[0].expectedTokS>0 && offers[0].expectedTokS<=offers[0].idealTokS);
+  assert.equal(e.shopHardware({...options,maxCards:1}).length,0);
+  assert.equal(e.shopHardware({...options,budgetUSD:1897}).length,0);
+  const fastest=e.shopHardware({...options,workload:'dense',rankBy:'expected'});
+  assert.ok(fastest.length>=2 && fastest.every((r,i)=>!i || r.expectedTokS<=fastest[i-1].expectedTokS));
+  assert.throws(()=>e.shopHardware({...options,budgetUSD:-1}),/budget/);
+});
+
 test('GPU value uses the physical ceiling, total price and resident memory for each workload', () => {
   const engine = sdk.createEngine();
   const prices = { 'Intel Arc Pro B70': 949, 'RTX 5090': 1999 };

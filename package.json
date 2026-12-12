@@ -1,11 +1,12 @@
 {
   "name": "ml-bottleneck",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "sdkName": "@mlbottleneck/engine",
   "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
+    "refresh:prices": "node scripts/refresh-prices.mjs",
     "refresh:localmaxxing": "node scripts/refresh-localmaxxing.mjs",
     "test": "node scripts/stamp-engine.mjs && node scripts/build-sdk.mjs && node --test --test-concurrency=2 tests/*.test.mjs",
     "stamp:engine": "node scripts/stamp-engine.mjs",

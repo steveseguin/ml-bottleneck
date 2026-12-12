@@ -1,0 +1,138 @@
+{
+  "source": "https://gputrend.com/",
+  "currency": "USD",
+  "rows": [
+    {
+      "template": "Intel Arc B580",
+      "slug": "arc-b580",
+      "date": "2026-12-12",
+      "usd": 599.99
+    },
+    {
+      "template": "Intel Arc A770",
+      "slug": "arc-a770-16gb",
+      "date": "2026-12-12",
+      "usd": 772.95
+    },
+    {
+      "template": "Intel Arc A750",
+      "slug": "arc-a750",
+      "date": "2026-12-12",
+      "usd": 338.99
+    },
+    {
+      "template": "Arc A380",
+      "slug": "arc-a380",
+      "date": "2026-12-12",
+      "usd": 182
+    },
+    {
+      "template": "RX 9070 XT",
+      "slug": "rx-9070-xt",
+      "date": "2026-12-12",
+      "usd": 982.99
+    },
+    {
+      "template": "RX 9060 XT",
+      "slug": "rx-9060-xt-16gb",
+      "date": "2026-12-12",
+      "usd": 689.95
+    },
+    {
+      "template": "RX 7900 XTX",
+      "slug": "rx-7900-xtx",
+      "date": "2026-12-12",
+      "usd": 1899
+    },
+    {
+      "template": "RX 7900 XT",
+      "slug": "rx-7900-xt",
+      "date": "2026-12-12",
+      "usd": 1580.51
+    },
+    {
+      "template": "RX 7600",
+      "slug": "rx-7600",
+      "date": "2026-12-12",
+      "usd": 399.97
+    },
+    {
+      "template": "RX 6700 XT",
+      "slug": "rx-6700-xt",
+      "date": "2026-12-12",
+      "usd": 449.99
+    },
+    {
+      "template": "RX 6600",
+      "slug": "rx-6600",
+      "date": "2026-12-12",
+      "usd": 325
+    },
+    {
+      "template": "RTX 5090",
+      "slug": "rtx-5090",
+      "date": "2026-12-12",
+      "usd": 7179.99
+    },
+    {
+      "template": "RTX 5080",
+      "slug": "rtx-5080",
+      "date": "2026-12-12",
+      "usd": 1675
+    },
+    {
+      "template": "RTX 5070 Ti",
+      "slug": "rtx-5070-ti",
+      "date": "2026-12-12",
+      "usd": 1007.98
+    },
+    {
+      "template": "RTX 5070",
+      "slug": "rtx-5070",
+      "date": "2026-12-12",
+      "usd": 899
+    },
+    {
+      "template": "RTX 5060 Ti 16GB",
+      "slug": "rtx-5060-ti-16gb",
+      "date": "2026-12-12",
+      "usd": 617.99
+    },
+    {
+      "template": "RTX 5060 Ti 8GB",
+      "slug": "rtx-5060-ti-8gb",
+      "date": "2026-12-12",
+      "usd": 480
+    },
+    {
+      "template": "RTX 4090",
+      "slug": "rtx-4090",
+      "date": "2026-12-12",
+      "usd": 4017.46
+    },
+    {
+      "template": "RTX 4080 Super",
+      "slug": "rtx-4080-super",
+      "date": "2026-12-12",
+      "usd": 2668.79
+    },
+    {
+      "template": "RTX 4070",
+      "slug": "rtx-4070",
+      "date": "2026-12-12",
+      "usd": 569.99
+    },
+    {
+      "template": "RTX 4060",
+      "slug": "rtx-4060",
+      "date": "2026-12-12",
+      "usd": 319.99
+    },
+    {
+      "template": "RTX 3090",
+      "slug": "rtx-3090",
+      "date": "2026-12-12",
+      "usd": 2050
+    }
+  ]
+}

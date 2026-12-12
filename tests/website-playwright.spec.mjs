@@ -67,6 +67,72 @@ test('mobile journal keeps matching runs together, gates sharing and survives re
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
 
+test('journal backup restores complete history atomically and updates the plan forecast', async ({page})=>{
+  await loadApp(page);
+  for (const value of [100,110,120]) {
+    await page.click('[data-workspace="explain"]');
+    await page.fill('#measuredTokS',String(value));
+    await page.click('#recordRun');
+  }
+  const download = page.waitForEvent('download');
+  await page.click('#backupRuns');
+  const data=JSON.parse(await fs.readFile(await (await download).path(),'utf8'));
+  expect(data.runs).toHaveLength(3);
+  await page.evaluate(()=>localStorage.removeItem('mlBottleneck:runs:1'));
+  await page.reload();
+  await expect(page.locator('#runCards article')).toHaveCount(0);
+  const restore=backup=>page.setInputFiles('#runFile',{name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
+  await restore({...data,runs:[data.runs[0],null]});
+  await expect(page.locator('#runNotice')).toContainText('valid journal');
+  await expect(page.locator('#runCards article')).toHaveCount(0);
+  await restore(data);
+  await expect(page.locator('#runCards article')).toHaveCount(3);
+  await restore(data);
+  await expect(page.locator('#runNotice')).toContainText('already');
+  await page.click('[data-workspace="plan"]');
+  await expect(page.locator('#systemAnalysis')).toContainText('General forecast · 110 tok/s');
+});
+
+test('measured output imports preserve fractional rates and B70 reference identity', async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await loadApp(page);
+  await page.click('[data-workspace="explain"]');
+  await page.fill('#resultJson',JSON.stringify({eval_count:100,eval_duration:3000000000,prompt_eval_count:64,prompt_eval_duration:80000000}));
+  await expect(page.locator('#resultImportStatus')).toContainText('800 tok/s prefill');
+  await page.click('#recordRun');
+  await expect(page.locator('#runCards')).toContainText('33.33 tok/s');
+  await page.click('[data-workspace="explain"]');
+  await page.click('#chooseLab');
+  const option=page.locator('#labImport option').filter({hasText:'arcane'}).first();
+  await page.selectOption('#labImport',await option.getAttribute('value'));
+  await expect(page.locator('#resultImportStatus')).toContainText('llama.cpp estimate');
+  await page.click('#recordRun');
+  await expect(page.locator('#runCards')).toContainText('B70 lab');
+  await expect(page.locator('#personalChart')).toContainText('arcane');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('dated US prices and budget ranking preserve affordable card counts on mobile', async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.route('**/data/gpu-prices.json',route=>route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{currency:'USD',rows:[
+    {template:'Intel Arc B580',slug:'arc-b580',date:'2026-12-10',usd:300},
+    {template:'RX 7900 XT',slug:'rx-7900-xt',date:'2026-12-10',usd:850}
+  ]}}));
+  await loadApp(page);
+  await page.click('#extraNav summary');
+  await page.click('#extraNav [data-workspace-link="value"]');
+  await page.selectOption('#priceSource','market');
+  await page.selectOption('#valueCards','4');
+  await page.fill('#gpuBudget','650');
+  await page.click('#budgetForm [type=submit]');
+  await expect(page.locator('.price-row')).toHaveCount(2);
+  await expect(page.locator('#valueRanking')).not.toContainText('RX 7900');
+  await expect(page.locator('#valueRanking')).toContainText('2 cards / $600');
+  await page.selectOption('#budgetSpeed','expected');
+  await expect(page.locator('#valueStatus')).toContainText('expected speed');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
 test('GPU value links start a fresh standard plan with the chosen workload and card count', async ({page}) => {
   await loadApp(page);
   await page.goto(appUrl+'?model=llama3_8b&hardware=RTX+5090&spec=mtp:3#plan');
