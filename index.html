@@ -4214,25 +4214,45 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
 #runFilters { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 8rem auto auto; padding:1rem 0 1.4rem; border-bottom:1px solid var(--border); scroll-margin-top:5rem; }
 #runFilters label { font-size:.84rem; }
 #runFilters button { min-height:2.8rem; }
-#channelForm,.community-head,.run-by,.run-overview,.time-title,.reference-rate { display:flex; align-items:center; flex-wrap:wrap; gap:.7rem; }
-.community-head,.run-overview,.time-title,.reference-rate { justify-content:space-between; }
+#channelForm,.community-head,.run-by,.run-overview,.time-title { display:flex; align-items:center; flex-wrap:wrap; gap:.7rem; }
+.community-head,.run-overview,.time-title { justify-content:space-between; }
 .community-head { margin:1.4rem 0 .75rem; }
 .community-head h2,.run-overview h2 { font-size:1.18rem; letter-spacing:-.025em; line-height:1.35; margin:0; }
 .community-head .input { margin:0; width:auto; min-height:2.35rem; font-size:.84rem; padding-block:.35rem; }
 #channelName { width:13rem; }
 #communityNotice:empty { display:none; }
 .community-share { text-align:right; font-size:.86rem; margin:.7rem 0 1.2rem; }
-.community-share a,#runHistory footer a,.reference-rate a,.run-actions a { color:var(--primary); text-underline-offset:.21em; }
+.community-share a,#runHistory footer a,.reference-row a,.run-actions a { color:var(--primary); text-underline-offset:.21em; }
 #referenceRuns { border-top:1px solid var(--border); }
 #referenceRows > .link-button { display:block; margin:.5rem 0; max-width:100%; overflow-wrap:anywhere; }
 #runCommunity { scroll-margin-top:5rem; }
-.reference-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.25rem 1rem; align-items:start; border-bottom:1px solid var(--border); padding:.9rem 0; overflow-wrap:anywhere; }
-.reference-row > div:first-child > span,.run-overview h2 > span { color:var(--text-secondary); font-weight:400; }
-.reference-row small,.reference-rate a { display:block; margin-top:.2rem; color:var(--text-secondary); font-size:.82rem; }
-.reference-rate { flex-direction:column; gap:0; align-items:end; font-variant-numeric:tabular-nums; }
-.reference-rate a:hover { color:var(--primary); }
-.reference-row details { grid-column:1/-1; }
-.reference-row summary,.run-more summary { cursor:pointer; width:fit-content; color:var(--primary); font-size:.85rem; padding:.3rem 0; }
+.run-overview h2 > span { color:var(--text-secondary); font-weight:400; }
+.reference-model { margin:1.25rem 0 .25rem; font-size:1.04rem; letter-spacing:-.02em; }
+.reference-row { border-bottom:1px solid var(--border); overflow-wrap:anywhere; font-size:.9rem; }
+.reference-header { display:grid; grid-template-columns:minmax(0,29%) minmax(0,1fr) 19rem; align-items:center; gap:.8rem; }
+.reference-header .run-filter-link { justify-self:start; min-height:2.8rem; font-weight:500; }
+.reference-toggle,.reference-measure > summary { display:grid; grid-template-columns:1fr 6rem; align-items:center; gap:.9rem; width:100%; min-height:2.8rem; padding:.55rem 0; font:inherit; font-variant-numeric:tabular-nums; background:none; color:inherit; border:none; cursor:pointer; text-align:left; }
+.reference-header small { color:var(--text-secondary); font-size:.82rem; }
+.reference-toggle b,.reference-measure b { text-align:right; font-weight:610; }
+.reference-toggle span { justify-self:end; color:var(--primary); font-size:.84rem; }
+.reference-toggle span::after,.reference-measure > summary::before { content:""; display:inline-block; width:.4rem; height:.4rem; border:solid var(--primary); border-width:0 1.5px 1.5px 0; transform:rotate(-45deg); margin:0 .25rem 0 .6rem; vertical-align:.12rem; }
+.reference-toggle[aria-expanded=true] span::after,.reference-measure[open] > summary::before { transform:rotate(45deg); }
+.reference-header:hover,.reference-measure > summary:hover { background:var(--tint); }
+.reference-panel { background:var(--card); border:1px solid var(--border); padding:.35rem 1rem; margin-bottom:.6rem; }
+.reference-panel .bench-caption { font-size:.81rem; }
+.reference-panel a { white-space:nowrap; }
+.reference-measure + .reference-measure { border-top:1px solid var(--border); }
+.reference-measure > summary { grid-template-columns:auto minmax(0,1fr) 8rem 11rem; list-style:none; font-size:.84rem; }
+.reference-measure > summary::-webkit-details-marker { display:none; }
+.reference-measure > summary::before { margin:0 .15rem; }
+.reference-prompt > summary { grid-template-columns:auto minmax(0,1fr) 12rem 6rem; }
+.reference-prompt > summary > span:last-child { text-align:right; color:var(--primary); }
+.reference-prompt[open] > summary { background:var(--tint); font-weight:560; }
+.reference-prompt > div { padding-left:1.25rem; }
+.reference-efficiency { display:grid; grid-template-columns:minmax(0,1fr) 6.7rem; align-items:center; gap:.6rem; text-align:right; }
+.reference-efficiency .ideal-track { margin:0; }
+.reference-efficiency .ideal-track i { height:.38rem; }
+.run-more summary { cursor:pointer; width:fit-content; color:var(--primary); font-size:.85rem; padding:.3rem 0; }
 .more-runs { margin-block:1rem; }
 button.run-filter-link { background:none; border:0; border-radius:0; color:inherit; font:inherit; font-weight:630; padding:0; cursor:pointer; text-align:left; letter-spacing:inherit; line-height:inherit; overflow-wrap:anywhere; }
 button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--primary); text-decoration:underline; text-underline-offset:.22em; }
@@ -4275,8 +4295,8 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
 .channel-tools h2 { margin:0; }
 .channel-tools #trustCount { font-size:.8rem; }
 #showContributor { display:none; }
-.run-overview .run-filter-link,.reference-row .run-filter-link { text-decoration:underline dotted color-mix(in srgb,var(--text-secondary) 50%,transparent); text-underline-offset:.21em; }
-.run-overview .run-filter-link:hover,.reference-row .run-filter-link:hover { text-decoration:underline; }
+.run-overview .run-filter-link,#referenceRows .run-filter-link { text-decoration:underline dotted color-mix(in srgb,var(--text-secondary) 50%,transparent); text-underline-offset:.21em; }
+.run-overview .run-filter-link:hover,#referenceRows .run-filter-link:hover { text-decoration:underline; }
 #runHistory footer { margin-top:1.5rem; }
 .run-detail-grid dl { display:grid; align-content:start; grid-template-columns:auto minmax(0,1fr); gap:.55rem 1rem; font-size:.85rem; margin:0; }
 .run-detail-grid dt { color:var(--text-secondary); }
@@ -4322,8 +4342,19 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
     #referenceSource { max-width:100%; }
     #runFilters { gap:.5rem; }
     #runFilters .input { padding-inline:.45rem; margin-top:.2rem; }
-    .reference-row { font-size:.9rem; }
-    .reference-row small,.reference-rate a { font-size:.78rem; }
+    .reference-model { font-size:.98rem; }
+    .reference-header { grid-template-columns:minmax(0,1fr) fit-content(52%); gap:.1rem .5rem; padding:.5rem 0; }
+    .reference-header .run-filter-link { min-height:1.5rem; }
+    .reference-header small { grid-column:1; font-size:.78rem; }
+    .reference-toggle { grid-column:2; grid-row:1/3; grid-template-columns:1fr; padding:0; gap:.1rem; font-size:.84rem; }
+    .reference-toggle span { font-size:.8rem; }
+    .reference-panel { padding:.25rem .7rem; }
+    .reference-measure > summary { grid-template-columns:auto minmax(0,1fr) auto; gap:.1rem .55rem; font-size:.8rem; }
+    .reference-measure > summary::before,.reference-measure > summary > span:first-child { grid-row:span 2; }
+    .reference-measure > summary b,.reference-efficiency { grid-column:3; }
+    .reference-prompt > div { padding-left:.4rem; }
+    .reference-efficiency { font-size:.77rem; text-align:right; display:block; color:var(--text-secondary); }
+    .reference-efficiency .ideal-track { display:none; }
     .run-card .run-actions button { font-size:.8rem; padding-inline:.6rem; }
     .run-by { gap:.5rem; }
     .run-overview { gap:.5rem; }
@@ -9406,25 +9437,129 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 .map(r=>String(r.count)),community.cmCount);
         }
 
-        function referenceAnalysis(item) {
-            const {row,source,rate}=item;
-            let trial;
-            if (source==='B70 lab') {
-                trial=labRunTrial(row);
-            } else {
-                const {modelConfig:config,caseDevices:hw}=goldCaseSetup(row);
-                const metrics=calculateMetricsForConfig(config,hw);
-                const rate=getSystemDecodeRateForMetrics(config,metrics,hw,config.parallelismStrategy);
-                trial={config,devices:hw,metrics,forecast:calculateCurrentCalibration(config,metrics,rate,config.parallelismStrategy,hw)};
+        function referenceTrial({row,source}) {
+            if (source==='B70 lab') return labRunTrial(row);
+            const {modelConfig:config,caseDevices:hw}=goldCaseSetup(row);
+            const metrics=calculateMetricsForConfig(config,hw);
+            const rate=getSystemDecodeRateForMetrics(config,metrics,hw,config.parallelismStrategy);
+            return {config,devices:hw,metrics,forecast:calculateCurrentCalibration(config,metrics,rate,config.parallelismStrategy,hw)};
+        }
+        const referenceEngine=row=>row.engine || FRAMEWORK_PROFILES[row.runtime]?.label || row.runtime;
+        const referenceBackend=row=>({rocm:'ROCm',cuda:'CUDA',xpu:'XPU',cpu:'CPU',vulkan:'Vulkan',metal:'Metal'})[row.backend] || row.backend;
+        function referenceFields({row}) {
+            const draft=row.speculation;
+            return [row.quantization,referenceEngine(row),referenceBackend(row),row.workload || row.suite,
+                runRate(row.promptTokens)+' in',row.outputTokens?runRate(row.outputTokens)+' out':'',
+                row.batchSize+' user'+(row.batchSize===1?'':'s'),row.kvCacheDtype && row.kvCacheDtype.toUpperCase()+' KV',
+                row.decodeDepthTokens!=null?'Depth '+runRate(row.decodeDepthTokens):'',
+                row.cpuMoeLayers!=null?row.cpuMoeLayers+' CPU layers':'',row.strategy,
+                draft && draft.method+' K'+draft.tokens,row.mode,row.stack,row.version || row.engineVersion];
+        }
+        function referenceAnalysis(item,trial) {
+            const {source,url,rate,row}=item;
+            const context=[...referenceFields(item),row.qualityStatus,row.hfId,row.createdAt?.slice(0,10)].filter(Boolean);
+            const link=`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${source} &#8599;</a>`;
+            let html='';
+            try {
+                if (trial===undefined) trial=referenceTrial(item);
+                if (!trial) throw Error('Missing setup');
+                const analysis=runDiagnostic(trial,{decodeTokS:rate});
+                html=analysis.summary+'<details class="run-more"><summary>Forecast details</summary>'+analysis.details+'</details>';
+            } catch { html='<p>Stage estimates unavailable for this configuration.</p>'; }
+            return html+`<p class="bench-caption">${escapeHtml(context.join(' · '))} · ${link}</p>`;
+        }
+
+        function groupMeasurements(items,fields) {
+            const groups=new Map();
+            for (const item of items) {
+                const key=JSON.stringify(fields(item));
+                if (!groups.has(key)) groups.set(key,[]);
+                groups.get(key).push(item);
             }
-            const analysis=runDiagnostic(trial,{decodeTokS:rate});
-            return analysis.summary+'<details class="run-more"><summary>Forecast details</summary>'+analysis.details+'</details>';
+            return [...groups.values()];
+        }
+        function referenceSpeed(items) {
+            const rates=items.map(r=>r.rate), min=runRate(Math.min(...rates)), max=runRate(Math.max(...rates));
+            return min+(min===max?'':'&ndash;'+max)+' tok/s';
+        }
+        function referenceDisclosure(panel,label,speed,info,show,isPrompt=false) {
+            const details=document.createElement('details');
+            details.className=isPrompt?'reference-measure reference-prompt':'reference-measure';
+            details.innerHTML=`<summary><span>${escapeHtml(label)}</span><b>${speed}</b>${info}</summary><div></div>`;
+            details.ontoggle=()=>{
+                if (!details.open) return;
+                details.ontoggle=null;
+                show(details.querySelector('div'));
+            };
+            panel.append(details);
+        }
+        function showReferenceRuns(panel,items) {
+            if (items.length>12) {
+                const prompts=groupMeasurements(items,({row})=>[row.workload || row.suite,row.promptTokens]);
+                if (prompts.length>1) {
+                    prompts.sort((a,b)=>a[0].row.promptTokens-b[0].row.promptTokens);
+                    for (const group of prompts) {
+                        const {row}=group[0];
+                        const label=[row.workload || row.suite,runRate(row.promptTokens)+' in',
+                            group.every(r=>r.row.quantization===row.quantization)?row.quantization:''].filter(Boolean).join(' · ');
+                        referenceDisclosure(panel,label,referenceSpeed(group),'<span>'+group.length+' run'+(group.length===1?'':'s')+'</span>',
+                            child=>showReferenceRuns(child,group),true);
+                    }
+                    return;
+                }
+            }
+            if (items.length===1) {
+                panel.innerHTML=referenceAnalysis(items[0]);
+                return;
+            }
+            // Put the differences beside the speeds. The full setup stays with each measurement.
+            const fields=items.map(referenceFields);
+            const varies=fields[0].map((value,i)=>fields.some(f=>f[i]!==value));
+            const labels=fields.map(f=>f.filter((value,i)=>value && varies[i]).join(' · '));
+            items.forEach((item,i)=>{
+                let trial;
+                try { trial=referenceTrial(item); } catch { trial=null; }
+                const pct=100*item.rate/trial?.forecast?.physicalTokS;
+                const efficiency=Number.isFinite(pct)?`<span class="ideal-track" aria-hidden="true"><i style="width:${Math.min(100,pct)}%"></i></span>${pct.toFixed(1)}% of ideal`:'';
+                const repeat=!labels[i] || labels.indexOf(labels[i])!==labels.lastIndexOf(labels[i]);
+                const label=[repeat?'Run '+(i+1):'',labels[i],item.row.qualityStatus==='unresolved'?'Quality unresolved':''].filter(Boolean).join(' · ');
+                referenceDisclosure(panel,label,runRate(item.rate)+' tok/s',`<span class="reference-efficiency">${efficiency}</span>`,
+                    child=>{child.innerHTML=referenceAnalysis(item,trial);});
+            });
+        }
+
+        function referenceGroup(items,index) {
+            const {model,device,count}=items[0];
+            const hardware=(count>1?count+'× ':'')+device;
+            const speed=referenceSpeed(items);
+            const quants=new Set(items.map(r=>r.row.quantization)), engines=new Set(items.map(r=>referenceEngine(r.row)));
+            const meta=[quants.size===1?items[0].row.quantization:quants.size+' quants',
+                engines.size===1?referenceEngine(items[0].row):engines.size+' engines',
+                items.some(r=>r.row.qualityStatus==='unresolved')?'Quality unresolved':''].filter(Boolean);
+            const label=items.length===1?'Details':items.length+' runs';
+            const entry=document.createElement('article');
+            entry.className='reference-row';
+            entry.innerHTML=`<div class="reference-header">
+                ${filterButton('hardware',device,hardware)}
+                <small>${escapeHtml(meta.join(' · '))}</small>
+                <button type="button" class="reference-toggle" aria-expanded="false" aria-controls="measurements-${index}"
+                    aria-label="${label} for ${escapeHtml(runModelLabel(model)+' on '+hardware)}, ${speed}. Efficiency and bottlenecks">
+                    <b>${speed}</b><span>${label}</span></button></div>
+                <div id="measurements-${index}" class="reference-panel" hidden></div>`;
+            const toggle=entry.querySelector('.reference-toggle'), panel=entry.querySelector('.reference-panel');
+            toggle.onclick=()=>{
+                if (!panel.childElementCount) showReferenceRuns(panel,items);
+                panel.hidden=!panel.hidden;
+                toggle.setAttribute('aria-expanded',String(!panel.hidden));
+            };
+            return entry;
         }
         function renderReferences() {
             const box=document.getElementById('referenceRows'), source=fieldValue('referenceSource');
             const rows=referenceBenchmarks().filter(r=>(!source || r.source===source) && matchesFilters(r.model,[r.device],r.count));
+            const groups=groupMeasurements(rows,r=>[r.model,r.device,r.count]);
             document.getElementById('referenceCount').textContent=rows.length ?
-                rows.length+' published measurement'+(rows.length===1?'':'s')+' · Decode per user' : 'No published benchmarks match these filters.';
+                rows.length+' measurement'+(rows.length===1?'':'s')+' · '+groups.length+' setup'+(groups.length===1?'':'s')+' · Decode per user' : 'No published benchmarks match these filters.';
             box.replaceChildren();
             if (!rows.length) {
                 const {cmModel,cmHardware,cmCount}=community;
@@ -9454,35 +9589,21 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             let start=0;
             function more() {
                 box.querySelector('.more-runs')?.remove();
-                for (const item of rows.slice(start,start+12)) {
-                    const {row,model,device,count,source,rate,url}=item;
-                    const entry=document.createElement('article');
-                    entry.className='reference-row';
-                    const meta=[row.quantization,row.engine||FRAMEWORK_PROFILES[row.runtime]?.label||row.runtime,
-                        row.workload||row.suite,row.speculation?.method,row.mode,row.qualityStatus==='unresolved'?'Quality unresolved':''].filter(Boolean);
-                    const context=[row.version||row.engineVersion,row.stack,row.promptTokens!=null?row.promptTokens+' in':'',
-                        row.outputTokens?row.outputTokens+' out':'',row.batchSize+' user'+(row.batchSize===1?'':'s'),row.kvCacheDtype && row.kvCacheDtype+' KV',
-                        row.qualityStatus,row.createdAt?.slice(0,10)].filter(Boolean);
-                    entry.innerHTML=`<div>${filterButton('model',model,runModelLabel(model))}
-                        <span>on</span> ${filterButton('hardware',device,(count>1?count+'× ':'')+device)}
-                        <small>${escapeHtml(meta.join(' · '))}</small></div>
-                        <div class="reference-rate"><b>${runRate(rate)} tok/s</b>
-                        <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${source} &#8599;</a></div>
-                        <details><summary>Efficiency and bottlenecks</summary><div></div><p class="bench-caption">${escapeHtml(context.join(' · '))}</p></details>`;
-                    const details=entry.querySelector('details');
-                    details.ontoggle=()=>{
-                        if (!details.open) return;
-                        details.ontoggle=null;
-                        const output=details.querySelector('div');
-                        try { output.innerHTML=referenceAnalysis(item); }
-                        catch { output.textContent='Stage estimates unavailable for this configuration.'; }
-                    };
-                    box.append(entry);
-                    start++;
+                for (const items of groups.slice(start,start+12)) {
+                    const model=items[0].model;
+                    if (!start || groups[start-1][0].model!==model) {
+                        const heading=document.createElement('h3');
+                        heading.className='reference-model';
+                        heading.innerHTML=filterButton('model',model,runModelLabel(model));
+                        box.append(heading);
+                    }
+                    items.sort((a,b)=>a.row.quantization.localeCompare(b.row.quantization) ||
+                        a.row.promptTokens-b.row.promptTokens || a.row.batchSize-b.row.batchSize);
+                    box.append(referenceGroup(items,start++));
                 }
-                if (start<rows.length) {
+                if (start<groups.length) {
                     const button=document.createElement('button');
-                    button.className='link-button more-runs';button.type='button';button.textContent='More benchmarks';
+                    button.className='link-button more-runs';button.type='button';button.textContent='More setups ('+(groups.length-start)+' left)';
                     button.onclick=more;box.append(button);
                 }
             }
@@ -9538,7 +9659,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 communityFor({cmModel:runModelKey(setup.model),cmHardware:hardware.length===1?hardware[0]:'',
                     cmCount:devices.length?String(devices.length):''});
             }
-            if (button.closest('.reference-row,.run-card')) document.getElementById('runFilters').scrollIntoView({block:'start'});
+            if (button.closest('.reference-model,.reference-row,.run-card')) document.getElementById('runFilters').scrollIntoView({block:'start'});
         });
 
         function communityCard(run, author, trial) {
