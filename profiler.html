@@ -4,16 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hardware profiler | ML Bottleneck</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJNTCBCb3R0bGVuZWNrIj4KICA8cmVjdCB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHJ4PSIxIiBmaWxsPSIjMzE1ZWYyIi8+CiAgPHBhdGggZD0iTTYgOGg1bDUgOC01IDhINm0yMC0xNmgtNWwtNSA4IDUgOGg1IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTYgMTJoMi44bDIuNSA0LTIuNSA0SDZtMjAtOGgtMi44bC0yLjUgNCAyLjUgNEgyNiIgc3Ryb2tlPSIjYTlkZGZmIiBzdHJva2Utd2lkdGg9IjEuNyIgZmlsbD0ibm9uZSIvPgo8L3N2Zz4K">
 <style>
 *{box-sizing:border-box} body{font:16px/1.5 system-ui,sans-serif;color:#e5edff;background:#0a142b;margin:0 auto;padding:clamp(1rem,6vw,5rem) 1.25rem;max-width:46rem}
 header{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid #344463;padding-bottom:1.2rem;font-weight:600}
 a{color:#91c4ff} h1{font-size:clamp(2rem,6vw,3rem);letter-spacing:-.045em;line-height:1.1;margin-bottom:1rem}
 p,small{color:#bdcbe5}label{display:block;font-weight:600}input{display:block;border:1px solid #435476;width:100%;background:#122143;padding:.85rem;margin:.5rem 0 1rem;color:inherit}
+form{display:flex;flex-wrap:wrap;gap:.6rem}form label{min-width:0;width:100%}
 button,input::file-selector-button{border:0;border-radius:3px;font:inherit;font-weight:600;padding:.75rem 1rem;background:#3860ed;color:white;cursor:pointer}
 input::file-selector-button{background:#2a3e66;padding:.4rem .8rem}button:disabled{opacity:.6;cursor:default}
 button:focus-visible,a:focus-visible{outline:2px solid #94d4ff;outline-offset:4px}#save{background:#d6e5ff;color:#0a142b}
 dl{margin:1rem 0}dl div{display:flex;justify-content:space-between;border-top:1px solid #32466a;padding:.85rem 0;gap:.4rem}
-dd{font-variant-numeric:tabular-nums;font-weight:650;margin:0}#status{color:#91c4ff}small{display:block;line-height:1.6}footer{margin-top:2rem}form{margin-top:2rem}
+dd{text-align:right;font-variant-numeric:tabular-nums;font-weight:650;margin:0}#status{color:#91c4ff}small{display:block;line-height:1.6}footer{margin-top:2rem}form{margin-top:2rem}
 </style>
 </head>
 <body>
