@@ -333,6 +333,7 @@ export function loadApp(options = {}) {
   vm.createContext(sandbox);
   vm.runInContext(engineSource, sandbox, { filename: 'engine.js' });
   vm.runInContext(fs.readFileSync(path.join(repoRoot, 'data', 'model-blueprints.js'), 'utf8'), sandbox, { filename: 'model-blueprints.js' });
+  vm.runInContext(fs.readFileSync(path.join(repoRoot, 'sdk', 'benchmarks.js'), 'utf8'), sandbox, { filename: 'benchmarks.js' });
   vm.runInContext(script, sandbox, { filename: 'index.html.inline.js' });
   domReadyHandlers.forEach(handler => handler());
 

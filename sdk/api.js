@@ -446,6 +446,18 @@ function createApi() {
         predict,
         sweep,
         inspectPleFile,
+        rankHardwareValue,
+        createBenchmark(request, measurement) {
+            const devices = sdkResolveDevices(request.hardware);
+            const config = fixedStrategy(sdkBuildConfig(request), devices);
+            const metrics = calculateMetricsForConfig(config, devices);
+            const rate = getSystemDecodeRateForMetrics(config, metrics, devices, config.parallelismStrategy);
+            const forecast = calculateCurrentCalibration(config, metrics, rate, config.parallelismStrategy, devices);
+            return benchmarkRecord(config, devices, measurement, forecast, metrics);
+        },
+        summarizeBenchmarks,
+        publishBenchmark,
+        getBenchmarkChannel,
         compareMemoryPaths: request => compareMemoryPaths(sdkBuildConfig(request), sdkResolveDevices(request.hardware)),
         compareStorage: (request, options) => compareStorage(sdkBuildConfig(request), sdkResolveDevices(request.hardware), options),
         analyzeVision: (request, image) => analyzeVision(sdkBuildConfig(request), image),

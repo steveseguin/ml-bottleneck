@@ -53,6 +53,7 @@
 	<script src="data/localmaxxing-snapshot.js?v=20261205193704"></script>
 	<script src="data/lab-evidence.js?v=fa5bb4de7d6a"></script>
 	<script src="engine.js?v=cf57cdd98c32"></script>
+    <script src="sdk/benchmarks.js?v=a888cacbdf1a"></script>
 	<script src="data/model-blueprints.js?v=f556fa44959c"></script>
 	<!-- Structured Data for Google -->
     <script type="application/ld+json">
@@ -3608,6 +3609,166 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
     .hardware-preset-line select { flex: 1 1 10rem; min-width: 0; }
     input.input, select.input, textarea.input, .planner-input-body .input { font-size: 1rem; }
 }
+/* Plan preview and benchmark workspaces */
+.home-hero { display:grid; grid-template-columns:1.07fr 1fr; align-items:center; gap:clamp(1.6rem,5vw,5rem); max-width:none; margin:3.6rem auto; text-align:left; }
+.home-intro,.home-hero > * { min-width:0; }
+.home-hero h1 { font-size:clamp(2.25rem,3.9vw,3.65rem); line-height:1.04; letter-spacing:-.05em; font-weight:700; text-wrap:balance; }
+.home-hero h1 span { color:var(--primary); }
+.home-hero p { margin:1rem 0; max-width:46ch; font-size:1.05rem; line-height:1.5; }
+.home-hero .hub-quick { margin:1.5rem 0 .5rem; max-width:none; }
+.hub-quick label,.journal-controls label,.journal-field { display:block; margin:0; font-size:.83rem; font-weight:600; color:var(--text); }
+.hub-quick .hf-import-row { display:flex; align-items:stretch; margin:.45rem 0; gap:.5rem; }
+.hub-quick .input { margin:0; flex:1; min-width:0; font-size:.94rem; padding:.87rem; color:var(--text); background:var(--card); }
+.hub-quick .button { margin:0; flex:none; min-height:3rem; padding-inline:1rem; font-size:.9rem; }
+.home-links,.run-bar,.journal-controls,.preview-head,.preview-foot,.bench-head,.run-actions,.run-row { display:flex; gap:.8rem; flex-wrap:wrap; align-items:center; }
+.home-links { margin-top:1.05rem; gap:.85rem 1.3rem; font-size:.88rem; font-weight:600; }
+.home-links a { color:var(--primary); }
+.home-links a:first-child span { font-size:1.12em; margin-left:.1em; }
+#homePreview { --background:#092737; --border:#2a4753; --primary:#59efd3; --text-secondary:#b0c9d1; background:radial-gradient(ellipse at top right,#16494c 0,transparent 70%),#092434; color:#f8ffff; padding:1.55rem 1.9rem; border-radius:1.35rem; box-shadow:0 10px 27px #13283e14; font-variant-numeric:tabular-nums; }
+.preview-head,.preview-foot { font-size:.78rem; color:var(--text-secondary); }
+.preview-head { justify-content:space-between; }
+.preview-head > span { font-size:.72rem; font-weight:650; text-transform:uppercase; letter-spacing:.11em; }
+.preview-head button { color:var(--primary); font-size:.84rem; }
+#homePreview h2 { margin:1rem 0 .15rem; color:inherit; font-size:1.35rem; line-height:1.25; letter-spacing:-.025em; }
+.preview-hardware { font-size:.9rem; color:var(--text-secondary); }
+.preview-numbers { display:flex; align-items:baseline; gap:.45rem; flex-wrap:wrap; font-size:.87rem; color:#c9dde3; margin:.8rem 0 .4rem; }
+.preview-numbers strong { color:white; font-size:2.65rem; letter-spacing:-.05em; line-height:1.15; }
+.preview-numbers span { margin-left:auto; align-self:center; color:#dbfff9; border:1px solid #ffffff42; border-radius:.42rem; padding:.25rem .5rem; font-size:.75rem; }
+#homePreview .series { stroke-width:2.5px; }
+#homePreview .is-engine.series { stroke:#ffc573; stroke-width:1.7px; }
+#homePreview .is-engine.point { fill:#ffc573; }
+#homePreview .scaling-chart text { font-size:12px; }
+.preview-foot { margin:.45rem 0 0; }
+.preview-foot span:first-child:before,.preview-foot span:nth-child(2):before { content:""; display:inline-block; width:1.15rem; border-top:2px solid var(--primary); vertical-align:middle; margin-right:.35rem; }
+.preview-foot span:nth-child(2):before { border-top:dashed 2px #ffc573; }
+.preview-foot span:last-child { margin-left:auto; }
+#workspace-home .quickstart-section { max-width:none; margin:0 auto 2rem; padding-top:1.45rem; border-top:1px solid var(--border); }
+.quickstart-head { justify-content:space-between; padding-bottom:.4rem; }
+.quickstart-head h2 { font-size:1.25rem; letter-spacing:-.03em; }
+.quickstart-head span,.qs-label span,.qs-legend .map-legend-item,.qs-value { font-size:.8rem; }
+.qs-label { gap:.18rem; }
+.qs-label strong,.qs-value strong { font-size:.97rem; }
+.qs-row { grid-template-columns:minmax(0,35fr) minmax(0,55fr) minmax(6.8rem,10fr); padding:.77rem .85rem; gap:1.25rem; background:var(--card); border-radius:.5rem; }
+.qs-label span,.qs-label strong { white-space:normal; overflow-wrap:anywhere; }
+.qs-row:hover { border-color:var(--primary); }
+.qs-bar { height:12px; }
+.qs-track { inset-block:0; background:color-mix(in srgb,var(--primary) 18%,var(--card)); }
+.qs-legend { margin-block:1rem; }
+#extraNav { display:none; }
+.workspace-tab.is-active { color:var(--primary); background:color-mix(in srgb,var(--primary) 10%,transparent); }
+.catalog-summary { flex-wrap:wrap; gap:.25rem .8rem; }
+.calibration-plot-svg { min-height:0; }
+.interpreter-output { min-height:13rem; }
+.run-details summary { cursor:pointer; margin:.7rem 0; font-size:.92rem; font-weight:600; }
+.detail-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr)); gap:.65rem; }
+#runSaveStatus:not(:empty),#runNotice:not(:empty),#valueStatus { margin:1rem 0; }
+#workspace-runs,#workspace-value { max-width:1030px; margin:auto; }
+@media(min-width:1024px) { .narrow-setup { display:none; } }
+.bench-head,.run-row { justify-content:space-between; }
+#workspace-runs .bench-head { min-height:0; flex-direction:row; align-items:center; text-align:left; margin:1.4rem 0 0; padding:0; border-bottom:0; }
+#workspace-runs .bench-head h1 { font-size:clamp(1.25rem,5vw,2rem); margin:0; }
+.run-card,.run-summary { overflow-wrap:anywhere; }
+.price-row a { color:var(--primary); }
+#workspace-value [hidden], #workspace-runs [hidden] { display:none !important; }
+.run-card pre { max-height:15rem; white-space:pre-wrap; overflow:auto; overflow-wrap:anywhere; }
+.selected-run { border-color:var(--primary); }
+.run-summary .preview-foot span:nth-child(2):before { border-color:#f59e0b; }
+.run-summary .comparison-row { font-size:.84rem; }
+#extraNav summary:after { content:none; }
+#valueStatus { font-size:.95rem; }
+#priceOptions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr)); }
+@media(max-width:640px) { #priceOptions {grid-template-columns:repeat(auto-fit,minmax(min(8.5rem,100%),1fr));} }
+.run-bar { padding:.25rem 0 .75rem; border-bottom:1px solid var(--border); margin:1rem 0; }
+.run-bar button[aria-pressed] { padding:.65rem .85rem; border-radius:.5rem; border:none; background:none; color:var(--text-secondary); font-size:.95rem; font-weight:600; cursor:pointer; }
+.run-bar button[aria-pressed="true"] { background:var(--primary); color:var(--on-primary); }
+#hubAccount { margin-left:auto; }
+.journal-controls { align-items:end; padding-block:.7rem; }
+.journal-controls label { flex:1 1 auto; min-width:0; }
+.journal-controls .input,.journal-field .input { margin:.42rem 0 0; min-height:2.8rem; font-weight:400; }
+.price-row,.run-card,.run-summary,.journal-empty { padding:1.15rem 1.35rem; border:1px solid var(--border); background:var(--card); margin:.55rem 0; border-radius:.85rem; }
+.price-row { display:grid; grid-template-columns:minmax(0,16rem) 1fr minmax(0,11.5rem); gap:1rem; align-items:center; }
+.price-row a { font-weight:650; }
+.price-score { text-align:right; font-size:.86rem; }
+.price-score strong { font-size:1.2rem; }
+.price-score button { margin-left:.6rem; }
+.price-row small { display:block; margin-top:.2rem; color:var(--text-secondary); font-size:.84rem; }
+.price-bar { background:var(--surface-muted); border-radius:.35rem; }
+.price-bar i { display:block; height:.8rem; background:var(--primary); border-radius:inherit; }
+.bench-caption,.run-card p,.run-summary p,.journal-empty p { font-size:.92rem; color:var(--text-secondary); margin:.6rem 0; }
+.run-card strong { font-size:1.05rem; }
+.run-summary { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:2rem; align-items:center; margin:1rem 0; }
+.run-summary h2 { margin:0; font-size:1.15rem; }
+.run-summary .run-value { font-size:2.2rem; line-height:1.3; letter-spacing:-.035em; font-weight:650; color:var(--primary); }
+.run-summary .scaling-chart { max-height:15rem; }
+.run-summary .preview-foot { font-size:.8rem; }
+#runHistory footer { padding:.5rem 0; }
+#runHistory footer button { font-size:.9rem; min-height:2.7rem; }
+.run-card > summary { cursor:pointer; font-size:.88rem; }
+.run-actions { margin-top:.6rem; gap:1.25rem; }
+.run-actions button,.run-actions a,.run-bar .link-button { font-size:.9rem; min-height:2.35rem; display:inline-flex; align-items:center; }
+.run-date { color:var(--text-secondary); font-size:.84rem; }
+dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; border-radius:1rem; border:1px solid var(--border); background:var(--card); color:var(--text); }
+#shareDialog pre { background:var(--surface-muted); white-space:pre-wrap; overflow-wrap:anywhere; max-height:42vh; padding:.9rem; overflow:auto; }
+#shareDialog::backdrop { background:#05172999; }
+@media(max-width:980px) {
+    .home-hero { gap:1.5rem; margin:2.3rem auto; }
+    #homePreview { padding:1.35rem; }
+    .hub-quick .hf-import-row { flex-wrap:wrap; }
+    .hub-quick .input { flex-basis:13rem; }
+}
+@media(max-width:820px) {
+    .home-hero { grid-template-columns:minmax(0,1fr); max-width:38rem; }
+    .home-hero h1 { font-size:clamp(2rem,7.5vw,3rem); }
+    .home-hero p { font-size:.98rem; margin:.8rem 0; }
+    .home-hero .hub-quick { margin-top:1.2rem; }
+    .run-summary { grid-template-columns:minmax(0,1fr); gap:.5rem; }
+    .price-row { grid-template-columns:minmax(0,1fr) auto; gap:.5rem; }
+    .price-bar { grid-column:1/-1; grid-row:2; }
+    .price-score { max-width:42vw; }
+}
+@media(max-width:640px) {
+    .workspace-tab.wide-tab { display:none; }
+    #extraNav { display:block; margin-left:auto; }
+    #extraNav summary { display:grid; place-items:center; width:2.3rem; min-height:2.5rem; cursor:pointer; list-style:none; }
+    #extraNav summary::-webkit-details-marker { display:none; }
+    #extraNav > div { position:absolute; top:100%; right:0; z-index:5; width:min(14rem,82vw); background:var(--card); border:1px solid var(--border); box-shadow:0 .75rem 2rem #1023371a; padding:.4rem; border-radius:.6rem; }
+    #extraNav a { display:block; padding:.8rem; font-weight:600; }
+    .home-hero { margin-top:1.45rem; gap:1.35rem; }
+    .hub-quick .hf-import-row { display:grid; grid-template-columns:minmax(0,1fr); }
+    .hub-quick .input { font-size:1rem; }
+    .hub-quick .button { width:100%; min-height:2.75rem; }
+    .home-links { justify-content:space-between; gap:.7rem; font-size:.82rem; }
+    #homePreview { padding:1.15rem; border-radius:1rem; }
+    #homePreview h2 { font-size:1.12rem; margin-top:.7rem; }
+    .preview-numbers strong { font-size:2.1rem; }
+    .preview-foot { font-size:.73rem; gap:.55rem; }
+    #homePreview .scaling-chart text { font-size:14px; }
+    .qs-row { grid-template-columns:minmax(0,1fr) auto; gap:.65rem; padding:.85rem; }
+    .qs-bar { grid-column:1/-1; grid-row:2; }
+    .qs-value { text-align:right; }
+    .qs-label span,.qs-value { font-size:.75rem; }
+    .catalog-summary span { display:block; }
+    .catalog-summary { font-size:.8rem; }
+    .catalog-cell { overflow-wrap:anywhere; }
+    .evidence-stats { grid-template-columns:repeat(auto-fit,minmax(min(6.25rem,100%),1fr)); gap:.55rem; }
+    .evidence-stat { padding:.65rem .1rem; }
+    .evidence-stat strong { font-size:1.25rem; }
+    .evidence-stat span { font-size:.73rem; }
+    .app-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    #workspace-plan > .app-header { margin-bottom:.3rem; }
+    .journal-controls label { flex:1 1 40%; }
+    .journal-controls .input { font-size:1rem; }
+    .run-card,.run-summary,.price-row { padding:1rem; }
+    #hubAccount { margin-left:0; }
+}
+@media(max-width:380px) {
+    .workspace-tab { padding-inline:.23rem; }
+    #workspace-runs .bench-head .button { padding-inline:.65rem; }
+    .home-links { gap:.45rem; font-size:.77rem; }
+    .run-bar { gap:.4rem; }
+    .journal-controls label { flex-basis:100%; }
+}
+
 </style>
 </head>
 <body>
@@ -3623,31 +3784,42 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             <button class="workspace-tab" type="button" data-workspace="models">Models</button>
             <button class="workspace-tab" type="button" data-workspace="evidence">Evidence</button>
             <button class="workspace-tab" type="button" data-workspace="explain">Explain</button>
+            <button class="workspace-tab wide-tab" type="button" data-workspace="value">GPU value</button>
+            <button class="workspace-tab wide-tab" type="button" data-workspace="runs">My runs</button>
+            <details id="extraNav"><summary aria-label="More pages"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M3 6H21 M3 12H21 M3 18H21" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+                <div><a href="#value" data-workspace-link="value">GPU value</a><a href="#runs" data-workspace-link="runs">My runs</a></div>
+            </details>
         </nav>
     </header>
 
     <main class="product-main" id="main-content" tabindex="-1">
     <section id="workspace-home" class="workspace-view" data-workspace-view="home">
         <div class="home-hero">
-            <h1>How fast will a model run on your hardware?</h1>
-            <p>Choose a model and your hardware. See whether it fits and how fast it could run.</p>
-            <p class="home-trust">Free · runs entirely in your browser · nothing to install</p>
-            <form class="hub-quick" id="hubQuick">
-                <div class="hf-import-row">
-                    <input class="input" id="hubQuickId" type="text" aria-label="Hugging Face model URL or ID" placeholder="Hugging Face model URL or org/model" spellcheck="false" required>
-                    <button class="button" type="submit">Analyze model</button>
+            <div class="home-intro">
+                <h1>How fast will a model run on <span>your hardware?</span></h1>
+                <p>Estimate memory, speed and bottlenecks before you download the weights.</p>
+                <form class="hub-quick" id="hubQuick">
+                    <label for="hubQuickId">Hugging Face model</label>
+                    <div class="hf-import-row">
+                        <input class="input" id="hubQuickId" type="text" aria-label="Hugging Face model URL or ID" placeholder="Paste a model URL or org/model" autocomplete="off" spellcheck="false" required>
+                        <button class="button" type="submit">Analyze model</button>
+                    </div>
+                    <div id="hubQuickStatus" class="import-status" role="status"></div>
+                </form>
+                <div class="home-links">
+                    <a href="#plan" data-workspace-link="plan">Plan your setup <span aria-hidden="true">&#8594;</span></a>
+                    <a href="#value" data-workspace-link="value">Compare GPUs</a>
+                    <a href="#runs" data-workspace-link="runs">Track runs</a>
                 </div>
-                <div id="hubQuickStatus" class="import-status" role="status"></div>
-            </form>
-            <div class="home-cta">
-                <a class="home-cta-button" href="#plan" data-workspace-link="plan">Plan your setup</a>
             </div>
+            <section id="homePreview" aria-label="Active plan estimate"></section>
         </div>
+
 
         <section class="quickstart-section" id="quickstartSection" hidden aria-label="Popular setups with predicted and measured decode rates">
             <div class="quickstart-head">
-                <h2>Or try an example</h2>
-                <span>Estimated speed. Select a setup to explore it.</span>
+                <h2>Explore example setups</h2>
+                <span>Estimated decode speed</span>
             </div>
             <div class="quickstart-grid" id="quickstartGrid"></div>
             <div class="qs-legend" aria-hidden="true">
@@ -4247,6 +4419,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
         <div id="systemAnalysis"></div>
         <div class="result-step-footer">
             <button class="button plan-back-button" type="button" data-plan-back="3">Adjust run mode</button>
+            <button class="button button-secondary" type="button" data-workspace-link="explain">Compare a run</button>
             <details class="plan-export">
                 <summary>Export this plan</summary>
                 <div class="plan-export-menu">
@@ -4401,25 +4574,96 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
     </details>
     </section>
 
+    <section id="workspace-runs" class="workspace-view" data-workspace-view="runs" hidden>
+        <header class="workspace-heading bench-head">
+            <h1>Benchmark journal</h1>
+            <button type="button" class="button" data-workspace-link="explain">+ Add a run</button>
+        </header>
+        <div class="run-bar">
+            <button type="button" id="myRuns" aria-pressed="true">My runs</button>
+            <button type="button" id="publicRuns" aria-pressed="false">Community</button>
+            <button class="link-button" type="button" id="hubAccount">Sign in with Hugging Face</button>
+        </div>
+        <p id="runNotice" role="status"></p>
+        <section id="runHistory">
+            <label class="journal-field" for="runSetup">Setup<select class="input" id="runSetup"></select></label>
+            <div id="personalChart"></div>
+            <div id="runCards"></div>
+            <footer><button type="button" class="link-button" id="importRun">Import run JSON</button><input type="file" accept=".json,application/json" id="runFile" hidden></footer>
+        </section>
+        <section id="runCommunity" hidden>
+            <form class="journal-controls" id="channelForm">
+                <label>Hugging Face channel<input class="input" placeholder="All public channels" id="channelName" maxlength="96"></label>
+                <label>Order<select class="input" id="channelOrder"><option value="likes">Most liked</option><option value="new">Newest</option></select></label>
+                <button class="button" type="submit">Browse</button>
+            </form>
+            <div id="communityCards"></div>
+        </section>
+        <dialog id="shareDialog" aria-labelledby="shareTitle">
+            <h2 id="shareTitle">Share this run?</h2>
+            <p>Publish only this result to your public Hugging Face dataset. The metadata and notes below will be visible in Git history.</p>
+            <pre id="sharePreview"></pre>
+            <div class="home-links"><button type="button" class="button" id="publishRun">Publish run</button>
+                <button type="button" class="link-button" id="cancelShare">Cancel</button></div>
+        </dialog>
+    </section>
+
+    <section id="workspace-value" class="workspace-view" data-workspace-view="value" hidden>
+        <header class="workspace-heading">
+            <span class="eyebrow">Hardware value</span>
+            <h1>How much speed can a dollar buy?</h1>
+            <p>Compare theoretical decode per $1,000 for the same workload. Only setups that fit in VRAM get a score.</p>
+        </header>
+        <div class="journal-controls" id="priceOptions">
+            <label>Workload<select class="input" id="valueTask"><option value="dense">Dense</option><option value="moe">Mixture of experts</option><option value="vision">Image + text</option><option value="large">Large dense</option></select></label>
+            <label>Price source<select class="input" id="priceSource"><option value="launch">Launch USD</option><option value="retail">Retail medians</option><option value="custom">My prices</option></select></label>
+            <label>Cards<select class="input" id="valueCards"><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
+            <label>Weights<select class="input" id="valueQuant"><option value="q4">4-bit</option><option value="int8">INT8</option><option value="bfloat16">BF16</option></select></label>
+            <label>Prompt<select class="input" id="valuePrompt"><option>512</option><option selected>4096</option><option>8192</option><option>32768</option></select></label>
+        </div>
+        <form class="journal-controls" id="quoteForm" hidden>
+            <label>Hardware<select class="input" id="quoteDevice"></select></label>
+            <label>USD per card<input class="input" type="number" id="quotePrice" min="0.01" max="100000000" step="0.01" required></label>
+            <button class="button" type="submit">Set price</button>
+        </form>
+        <div id="valueStatus" role="status"></div>
+        <div id="valueRanking"></div>
+        <p class="bench-caption" id="valueCredit"></p>
+    </section>
+
     <section id="workspace-explain" class="workspace-view" data-workspace-view="explain" hidden>
         <header class="workspace-heading">
             <span class="eyebrow">Result interpreter</span>
-            <h1>Compare a measured run with the plan.</h1>
-            <p>Paste a result or enter its speed to compare it with the projected result, an attainable optimized target, and the changes most likely to help.</p>
+            <h1>Compare a run with your target</h1>
+            <p>Enter your speed or paste benchmark JSON. <a href="#runs" data-workspace-link="runs">View saved runs</a></p>
         </header>
         <div class="interpreter-layout">
             <form class="interpreter-form" id="resultInterpreterForm">
                 <div class="interpreter-plan" id="interpreterPlanSummary"></div>
-                <label for="measuredTokS">Measured output speed <span>tok/s</span></label>
+                <label for="measuredTokS">Measured decode <span>tok/s per user</span></label>
                 <input class="input" id="measuredTokS" type="number" min="0.01" step="0.01" placeholder="32.2" required>
                 <label for="resultJson">Optional measured-result JSON</label>
-                <textarea class="input" id="resultJson" rows="8" placeholder='Paste a result object; tokSOut, model, hardware, engine, and engineFlags will be recognized.'></textarea>
+                <textarea class="input" id="resultJson" rows="3" placeholder='{"tokSOut": 32.2}'></textarea>
                 <div id="resultImportStatus" class="result-import-status" role="status"></div>
                 <label id="resultImportOption" class="result-import-option" hidden>
                     <input id="useImportedConfiguration" type="checkbox" checked>
                     <span>Use the recognized model, hardware, runtime, quantization, and context for this explanation. Your saved Plan will not be changed.</span>
                 </label>
-                <button class="button" type="submit">Explain this run</button>
+                <details class="run-details">
+                    <summary>Benchmark details</summary>
+                    <div class="detail-grid">
+                        <label>Workload<input id="runTask" maxlength="64" class="input" placeholder="General"></label>
+                        <label>Runtime / driver build<input id="runBuild" maxlength="100" class="input"></label>
+                        <label>Prefill (tok/s)<input class="input" id="runPrefill" type="number" min="0.001" step="any"></label>
+                        <label>First token (ms)<input class="input" id="runTTFT" type="number" min="0.001" step="any"></label>
+                        <label>Peak memory (GB)<input class="input" id="runPeak" type="number" min="0.001" step="any"></label>
+                        <label>GitHub link<input class="input" id="runGithub" type="url" maxlength="240" placeholder="https://github.com/..."></label>
+                    </div>
+                    <label>What changed?<textarea class="input" id="runNotes" rows="2" maxlength="500"></textarea></label>
+                </details>
+                <div class="home-links"><button class="button" type="submit">Explain this run</button>
+                <button class="button button-secondary" type="submit" id="recordRun" title="Save in this browser only">Save run</button></div>
+                <div id="runSaveStatus" role="status"></div>
             </form>
             <section class="interpreter-output" id="interpreterOutput" aria-live="polite">
                 <span class="empty-kicker">Waiting for a measurement</span>
@@ -6511,17 +6755,18 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
         // Compact log-x line chart used by the scaling section. All values
         // are pre-computed; the SVG carries titles per point and the caller
         // renders a table alternative for assistive technology.
-        function buildScalingChartSvg({ xValues, series, xFormat = formatTokensAxis, yFormat = formatCompactRate, yLabel = '', marker = null, unfitFrom = null, logY = false, ariaLabel = '' }) {
+        function buildScalingChartSvg({ xValues, series, xFormat = formatTokensAxis, yFormat = formatCompactRate, yLabel = '', marker = null, unfitFrom = null, logY = false, ariaLabel = '', compact = false, linearX = false }) {
             const width = 420;
-            const height = 230;
-            const margin = { left: 46, right: 12, top: 14, bottom: 34 };
+            const height = compact ? 138 : 230;
+            const margin = { left: compact ? 36 : 46, right: linearX ? 30 : compact ? 22 : 12, top: 14, bottom: compact ? 24 : 34 };
             const plotW = width - margin.left - margin.right;
             const plotH = height - margin.top - margin.bottom;
             const xs = xValues.filter(value => value > 0);
             if (xs.length < 2) return '';
             const minLog = Math.log2(xs[0]);
             const maxLog = Math.log2(xs[xs.length - 1]);
-            const x = value => margin.left + ((Math.log2(Math.max(value, xs[0])) - minLog) / Math.max(maxLog - minLog, 1e-9)) * plotW;
+            const x = value => margin.left + plotW * (linearX ? (value-xs[0])/Math.max(1,xs[xs.length-1]-xs[0])
+                : (Math.log2(Math.max(value, xs[0])) - minLog) / Math.max(maxLog - minLog, 1e-9));
             const allY = series.flatMap(item => item.values).filter(value => Number.isFinite(value) && value > 0);
             if (!allY.length) return '';
             const maxY = Math.max(...allY);
@@ -6540,7 +6785,13 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 ? [0.001, 0.01, 0.1, 1, 10, 100, 1000, 10000, 100000].filter(value => value >= minY && value <= maxY * 1.15)
                 : Array.from({ length: Math.floor((maxY * 1.12) / niceStep) + 1 }, (_, index) => index * niceStep);
             const grid = yTicks.map(value => `<line class="gridline" x1="${margin.left}" y1="${y(value).toFixed(1)}" x2="${width - margin.right}" y2="${y(value).toFixed(1)}"/><text x="${margin.left - 6}" y="${(y(value) + 4).toFixed(1)}" text-anchor="end">${yFormat(value)}</text>`).join('');
-            const xTicks = xs.filter((value, index) => xs.length <= 7 || index % Math.ceil(xs.length / 7) === 0 || index === xs.length - 1)
+            let previousTick = -Infinity;
+            const xTicks = xs.filter((v,i) => {
+                if (!compact && !linearX) return true;
+                if (i===xs.length-1) return true;
+                if (x(v)-previousTick< 65 || x(xs.at(-1))-x(v)< 65) return false;
+                previousTick=x(v); return true;
+            }).filter((value, index) => compact || linearX || xs.length <= 7 || index % Math.ceil(xs.length / 7) === 0 || index === xs.length - 1)
                 .map(value => `<text x="${x(value).toFixed(1)}" y="${height - margin.bottom + 14}" text-anchor="middle">${xFormat(value)}</text>`).join('');
             const unfit = unfitFrom !== null && unfitFrom <= xs[xs.length - 1]
                 ? `<rect class="unfit-zone" x="${x(unfitFrom).toFixed(1)}" y="${margin.top}" width="${(width - margin.right - x(unfitFrom)).toFixed(1)}" height="${plotH}"/><text class="unfit-label" x="${(width - margin.right - 4).toFixed(1)}" y="${margin.top + 11}" text-anchor="end">exceeds memory</text>`
@@ -6553,7 +6804,9 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                     const unfitPoint = item.fits && item.fits[xValues.indexOf(vx)] === false;
                     return `<circle class="point ${unfitPoint ? 'is-unfit' : item.className}" cx="${x(vx).toFixed(1)}" cy="${y(vy).toFixed(1)}" r="3.2"><title>${escapeHtml(`${item.label}: ${yFormat(vy)} at ${xFormat(vx)}${unfitPoint ? ' (exceeds memory)' : ''}`)}</title></circle>`;
                 }).join('');
-                return `<path class="series ${item.className}" d="${d}"/>${dots}`;
+                const area = compact && item.className==='is-expected' ?
+                    `<defs><linearGradient id="areaTint" x2="0%" y2="100%"><stop stop-color="#41e6cb" stop-opacity=".35"/><stop offset="1" stop-color="#41e6cb" stop-opacity=".03"/></linearGradient></defs><path d="${d} L${x(pts.at(-1)[0])} ${y(0)} L${x(pts[0][0])} ${y(0)} Z" fill="url(#areaTint)"/>` : '';
+                return `${area}<path class="series ${item.className}" d="${d}"/>${dots}`;
             }).join('');
             const markerHtml = marker && marker.x >= xs[0] && marker.x <= xs[xs.length - 1]
                 ? `<line class="marker" x1="${x(marker.x).toFixed(1)}" y1="${margin.top}" x2="${x(marker.x).toFixed(1)}" y2="${margin.top + plotH}"/><text class="marker-label" x="${(x(marker.x) + (x(marker.x) > width * 0.6 ? -4 : 4)).toFixed(1)}" y="${margin.top + 10}" text-anchor="${x(marker.x) > width * 0.6 ? 'end' : 'start'}">${escapeHtml(marker.label)}</text>`
@@ -7449,7 +7702,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
         }
 
         function switchWorkspace(name, { updateHash = true, focus = false } = {}) {
-            const allowed = new Set(['home', 'plan', 'models', 'evidence', 'explain']);
+            const allowed = new Set(['home', 'plan', 'models', 'evidence', 'explain', 'value', 'runs']);
             const next = allowed.has(name) ? name : 'home';
             document.querySelectorAll('[data-workspace-view]').forEach(view => {
                 view.hidden = view.dataset.workspaceView !== next;
@@ -7459,7 +7712,15 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 button.classList.toggle('is-active', selected);
                 button.setAttribute('aria-current', selected ? 'page' : 'false');
             });
-            if (updateHash && window.history?.replaceState) window.history.replaceState(null, '', `#${next}`);
+            if (updateHash && window.history?.replaceState) {
+                const clean = next==='runs' || next==='value' || window.location?.hash==='#runs';
+                window.history.replaceState(null, '', (clean ? window.location.pathname : '') + '#' + next);
+            }
+            const extras = document.getElementById('extraNav');
+            if (extras) extras.open = false;
+            if (next === 'home') renderHomePreview();
+            if (next === 'value') renderHardwareValue();
+            if (next === 'runs') renderRunHistory();
             if (next === 'evidence') renderEvidenceWorkspace();
             if (next === 'models') renderModelCatalog();
             if (next === 'explain') {
@@ -7615,6 +7876,490 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             return varied;
         }
 
+        const journalKey = 'mlBottleneck:runs:1';
+        let selectedSetup = '';
+        function savedBenchmarks() {
+            const data = readSaved(journalKey,[]);
+            return Array.isArray(data) ? data.filter(validBenchmark) : [];
+        }
+        function addJournalRun(run) {
+            const runs=savedBenchmarks();
+            if (runs.some(r=>r.id===run.id)) throw Error('This run is already in your journal.');
+            runs.push(run);
+            runs.sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
+            localStorage.setItem(journalKey,JSON.stringify(runs));
+            selectedSetup=setupKey(run);
+            switchWorkspace('runs',{focus:true});
+            journalMessage('Saved in this browser. Only you can see this copy.');
+        }
+        document.getElementById('importRun')?.addEventListener('click',()=>document.getElementById('runFile').click());
+        document.getElementById('runFile')?.addEventListener('change',async event=>{
+            const file=event.target.files[0];
+            if (!file) return;
+            try {
+                if (file.size>2000000) throw Error('Select a single run JSON file under 2 MB.');
+                addJournalRun(selectBenchmark(JSON.parse(await file.text())));
+            } catch (error) {
+                journalMessage(error instanceof SyntaxError ? 'Choose a JSON export from My runs or the SDK.' : error.message);
+                document.getElementById('runNotice').scrollIntoView({block:'nearest'});
+            } finally { event.target.value=''; }
+        });
+        function saveBenchmark(plan, hardware, decodeTokS) {
+            const status = document.getElementById('runSaveStatus');
+            try {
+                const run = benchmarkRecord(plan.modelConfig,hardware,{
+                    decodeTokS, task:fieldValue('runTask'), build:fieldValue('runBuild'), notes:fieldValue('runNotes'),
+                    prefillTokS:optionalNumber('runPrefill'), ttftMs:optionalNumber('runTTFT'),
+                    peakGB:optionalNumber('runPeak'), github:fieldValue('runGithub')
+                },plan.calibration,plan.metrics);
+                addJournalRun(run);
+                status.textContent='';
+            } catch(error) {
+                status.textContent=error.name==='QuotaExceededError' ? 'Browser storage is full. Export or remove old runs.' : error.message;
+            }
+        }
+
+        function setupTitle(s) {
+            const hardware = s.hardware.map(d=>d[0]);
+            const names = [...new Set(hardware)].map(name=>{
+                const n=hardware.filter(k=>k===name).length;
+                return (n>1?n+'x ':'')+name;
+            }).join(' + ');
+            const label = Object.hasOwn(MODEL_PRESETS,s.model) ? getModelPresetLabel(s.model) : s.model.split('/').pop();
+            return [label, names, s.quantization, FRAMEWORK_PROFILES[s.runtime]?.label || s.runtime, s.task,
+                s.prompt+' in / '+s.output+' out', s.users+' user'+(s.users===1?'':'s'),
+                s.kv==='none'?'FP16 KV':s.kv, s.strategy, s.transfer, s.draft?.[0] && (s.draft[0]+' K'+s.draft[1])].filter(Boolean).join(' · ');
+        }
+        const scoreText = r => (r.decodeTokS / r.targetTokS * 100).toFixed(1)+'%';
+        const runRate = n => n.toLocaleString('en-US',{maximumFractionDigits:2});
+        function runChart(runs) {
+            if (!runs.length) return '';
+            const {sorted,latest:last,changePercent:change,bestTokS:best,usableRuns,medianTokS,expectedRatio}=summarizeBenchmarks(runs);
+            const reference = expectedRatio!=null ? '<p>Across '+usableRuns+' runs, median speed was <strong>'+
+                runRate(medianTokS)+' tok/s</strong> ('+Math.round(100*expectedRatio)+'% of expected).</p>' : '';
+            const times=sorted.map(r=>Date.parse(r.time));
+            const dates=times[0]>0 && times.at(-1)-times[0]>=86400000;
+            const chart = buildScalingChartSvg({
+                xValues: dates ? times : sorted.map((r,i)=>i+1), linearX:true,
+                xFormat: dates ? n=>new Date(n).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : n=>'#'+n,
+                yLabel:'tok/s per user',ariaLabel:'Measured speed and optimized target by run, oldest first',
+                series:[
+                    {label:'Target',className:'is-ttft',values:sorted.map(r=>r.targetTokS)},
+                    {label:'Measured',className:'is-expected',values:sorted.map(r=>r.decodeTokS)}
+                ]
+            });
+            return '<div class="run-summary"><div><h2>Latest run</h2><div class="run-value">'+scoreText(last)+
+                '</div>of the optimized target <strong>'+runRate(last.targetTokS)+' tok/s</strong><p>'+
+                (sorted.length>1 ? (change>0?'+':'')+change.toFixed(1)+'% since first run · Best '+runRate(best)+' tok/s' : 'One run on this setup.')+
+                '</p>'+reference+'<p>'+escapeHtml(last.suggestion)+'</p></div><div>'+
+                (chart ? chart+'<div class="preview-foot"><span>Measured</span><span>Target</span><span>'+(dates?'Date':'Run order')+'</span></div>' :
+                    buildMeasuredComparison(last.decodeTokS,{expectedTokS:last.expectedTokS,optimizedTokS:last.targetTokS}))+'</div></div>';
+        }
+
+        function runCard(run, owner='', likes=0, liked=false) {
+            const {setup:s,id} = run;
+            const optional = [[run.prefillTokS,' tok/s prefill'],[run.ttftMs,' ms TTFT'],[run.peakGB,' GB peak']]
+                .filter(([v])=>Number.isFinite(v)).map(([v,unit])=>runRate(v)+unit);
+            const url = owner ? '?channel='+encodeURIComponent(owner)+'&run='+encodeURIComponent(id)+'#runs' : '';
+            return '<article class="run-card" data-id="'+id+'"><div class="run-row"><strong>'+runRate(run.decodeTokS)+
+                ' tok/s <span class="run-date"> / '+scoreText(run)+' of target</span></strong><span class="run-date">'+
+                escapeHtml(new Date(run.time).toLocaleString())+'</span></div>'+
+                (owner?'<p>'+escapeHtml(setupTitle(s))+'</p>':'')+
+                (run.build||optional.length?'<p>'+escapeHtml([run.build,...optional].filter(Boolean).join(' · '))+'</p>':'')+
+                (run.notes?'<p>'+escapeHtml(run.notes)+'</p>':'')+
+                '<details><summary>Run details</summary><p>Expected '+runRate(run.expectedTokS)+' · Target '+runRate(run.targetTokS)+
+                ' · Physical ceiling '+runRate(run.physicalTokS)+' tok/s</p><p>'+escapeHtml(run.suggestion)+'</p><pre>'+escapeHtml(JSON.stringify(s,null,2))+'</pre></details>'+
+                '<div class="run-actions">'+(owner?
+                    '<button type="button" class="link-button" data-owner="'+owner+'">@'+owner+'</button>'+
+                    '<button type="button" class="link-button" data-like="'+owner+'" aria-pressed="'+liked+'">'+(liked?'Liked':'Like')+' ('+likes+')</button>'+
+                    '<a href="'+url+'">Permalink</a>' :
+                    '<button type="button" class="link-button" data-share>Share run</button><button type="button" class="link-button" data-export>Export JSON</button>'+
+                    '<button type="button" class="link-button" data-remove>Delete</button>')+
+                (run.github ? '<a href="'+escapeHtml(run.github)+'" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>' : '')+'</div></article>';
+        }
+
+        function journalMessage(text) { document.getElementById('runNotice').textContent=text; }
+        function journalTab(personal) {
+            document.getElementById('runHistory').hidden=!personal;
+            document.getElementById('runCommunity').hidden=personal;
+            document.getElementById('myRuns').setAttribute('aria-pressed',String(personal));
+            document.getElementById('publicRuns').setAttribute('aria-pressed',String(!personal));
+            journalMessage('');
+        }
+        function showGrouped(runs,select,chart,cards,preferred,card) {
+            const keys=[...new Set(runs.map(setupKey))];
+            select.parentElement.hidden=keys.length<2;
+            const index=Math.max(0,keys.indexOf(preferred));
+            select.innerHTML=keys.map((key,i)=>'<option value="'+i+'">'+(i+1)+'. '+escapeHtml(setupTitle(JSON.parse(key)))+'</option>').join('');
+            select.value=String(index);
+            function draw() {
+                const key=keys[Number(select.value)];
+                if (select.id==='runSetup') selectedSetup=key;
+                const matches=runs.filter(r=>setupKey(r)===key);
+                const caption=keys.length===1 ? 'bench-caption' : 'bench-caption narrow-setup';
+                chart.innerHTML=matches.length ? '<p class="'+caption+'">'+escapeHtml(setupTitle(matches[0].setup))+'</p>'+runChart(matches) : '';
+                cards.innerHTML=matches.map(card).join('');
+            }
+            select.onchange=draw;
+            draw();
+        }
+        function renderRunHistory() {
+            journalTab(true);
+            const runs = savedBenchmarks();
+            const select=document.getElementById('runSetup');
+            const chart=document.getElementById('personalChart');
+            const cards=document.getElementById('runCards');
+            select.parentElement.hidden=!runs.length;
+            if (!runs.length) {
+                chart.innerHTML='';
+                cards.innerHTML='<div class="journal-empty"><h2>Track your first optimization</h2><p>Save a measured speed to compare with the SDK target. Matching setups share one trend. Your journal stays in this browser.</p><button class="link-button" type="button" data-log>Measure against my plan &#8594;</button></div>';
+                return;
+            }
+            showGrouped(runs,select,chart,cards,selectedSetup,r=>runCard(r));
+            journalMessage('Private to this browser. Select a run to share it.');
+        }
+
+        document.getElementById('myRuns')?.addEventListener('click',renderRunHistory);
+        document.getElementById('runCards')?.addEventListener('click',event=>{
+            const button=event.target.closest('button');
+            if (!button) return;
+            if (button.hasAttribute('data-log')) return switchWorkspace('explain',{focus:true});
+            const runs=savedBenchmarks();
+            const run=runs.find(r=>r.id===button.closest('article')?.dataset.id);
+            if (!run) return renderRunHistory();
+            if (button.hasAttribute('data-remove') && confirm('Delete this local run? Public copies will remain.')) {
+                localStorage.setItem(journalKey,JSON.stringify(runs.filter(r=>r.id!==run.id)));
+                renderRunHistory();
+            }
+            if (button.hasAttribute('data-export')) {
+                const link=document.createElement('a');
+                link.href=URL.createObjectURL(new Blob([JSON.stringify(run,null,2)],{type:'application/json'}));
+                link.download='benchmark-'+run.id+'.json';link.click();
+                setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+            }
+            if (button.hasAttribute('data-share')) previewShare(run);
+        });
+
+        // Use a public Hugging Face client. Keep the access token in memory.
+        // A sign-in callback never publishes a measurement or likes a post.
+        const oauthStateKey = 'mlBottleneck:hf:pending';
+        let hubSession = null;
+        let shareId = '';
+        let channels = [];
+        let browseGeneration = 0;
+        const hubCallback = 'https://mlbottleneck.com/';
+        const hubClient = hubCallback+'oauth-client.json';
+
+        async function signIntoHub() {
+            if (location.origin !== new URL(hubCallback).origin) {
+                journalMessage('Hugging Face sign-in requires the hosted app on mlbottleneck.com. Your local journal works offline.');
+                return;
+            }
+            try {
+                const url64 = bytes=>btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+                const state=crypto.randomUUID();
+                const verifier=url64(crypto.getRandomValues(new Uint8Array(48)));
+                const challenge=url64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));
+                sessionStorage.setItem(oauthStateKey,JSON.stringify({state,verifier,started:Date.now()}));
+                location.assign(HUB_ORIGIN+'/oauth/authorize?'+new URLSearchParams({
+                    client_id:hubClient,redirect_uri:hubCallback,response_type:'code',state,
+                    scope:'openid profile contribute-repos',code_challenge_method:'S256',code_challenge:challenge
+                }));
+            } catch { journalMessage('Sign-in requires browser session storage and a secure connection.'); }
+        }
+        async function completeHubLogin(params) {
+            history.replaceState(null,'',location.pathname+'#runs');
+            try {
+                const pending=JSON.parse(sessionStorage.getItem(oauthStateKey));
+                sessionStorage.removeItem(oauthStateKey);
+                if (!pending || params.get('state')!==pending.state || !params.get('code') ||
+                    Date.now()-pending.started>600000) throw Error();
+                journalMessage('Signing in...');
+                const r=await fetch(HUB_ORIGIN+'/oauth/token',{method:'POST',redirect:'error',
+                    body:new URLSearchParams({grant_type:'authorization_code',client_id:hubClient,redirect_uri:hubCallback,
+                        code_verifier:pending.verifier,code:params.get('code')})});
+                if (!r.ok) throw Error();
+                const {access_token:token}=await r.json();
+                const owner=await benchmarkUser(token);
+                hubSession={token,owner};
+                document.getElementById('hubAccount').textContent='@'+owner+' / Sign out';
+                const profile=document.getElementById('hfUser');
+                if (!profile.value) profile.value=owner;
+                journalMessage('Signed in. Select a local run to preview it before publishing.');
+            } catch { journalMessage('Sign-in was canceled or expired. Nothing was published.'); }
+        }
+        document.getElementById('hubAccount')?.addEventListener('click',()=>{
+            if (!hubSession) return signIntoHub();
+            if (fieldValue('hfUser')===hubSession.owner) document.getElementById('hfUser').value='';
+            hubSession=null;
+            document.getElementById('hubAccount').textContent='Sign in with Hugging Face';
+            renderRunHistory();
+        });
+        function previewShare(run) {
+            if (!hubSession) {
+                journalMessage('Sign in with Hugging Face to share a result. Your journal stays private.');
+                document.getElementById('hubAccount').focus();
+                return;
+            }
+            shareId=run.id;
+            document.getElementById('sharePreview').textContent=hubSession.owner+'/'+HUB_RUN_REPO+'\n\n'+JSON.stringify(run,null,2);
+            document.getElementById('shareDialog').showModal();
+        }
+        document.getElementById('cancelShare')?.addEventListener('click',()=>document.getElementById('shareDialog').close());
+        document.getElementById('publishRun')?.addEventListener('click',async event=>{
+            const run=savedBenchmarks().find(r=>r.id===shareId);
+            if (!hubSession || !run || document.getElementById('sharePreview').textContent!==
+                hubSession.owner+'/'+HUB_RUN_REPO+'\n\n'+JSON.stringify(run,null,2)) return;
+            document.getElementById('shareDialog').close();
+            event.target.disabled=true;
+            journalMessage('Publishing the selected result...');
+            try {
+                const {owner}=await publishBenchmark(run,hubSession.token);
+                const url='?channel='+encodeURIComponent(owner)+'&run='+run.id+'#runs';
+                document.getElementById('runNotice').innerHTML='Published. <a href="'+url+'">View public result</a>';
+            } catch(error) { journalMessage(error.message); }
+            finally { event.target.disabled=false; }
+        });
+
+        function communityCard(run, author) {
+            const key=author.toLowerCase()+'/'+run.id;
+            const fans=channels.filter(c=>c.likes.includes(key));
+            return runCard(run,author,fans.length,fans.some(c=>c.owner===hubSession?.owner));
+        }
+        function renderChannels(owner='',id='') {
+            const box=document.getElementById('communityCards');
+            const channel=channels.find(c=>c.owner.toLowerCase()===owner.toLowerCase());
+            const sorted=c=>[...c.runs].sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
+            if (owner && !channel?.runs.length) { box.textContent='No shared runs found for this channel.'; return; }
+            if (channel) {
+                const runs=sorted(channel), picked=runs.find(r=>r.id===id);
+                if (id && !picked) { box.textContent='This run is unavailable.';return; }
+                box.innerHTML='<h2>@'+escapeHtml(channel.owner)+'</h2><label class="journal-field">Setup<select class="input"></select></label><div class="trend"></div><div class="feed"></div>';
+                showGrouped(runs,box.querySelector('select'),box.querySelector('.trend'),box.querySelector('.feed'),
+                    setupKey(picked||runs[0]),r=>communityCard(r,channel.owner));
+                if (picked) {
+                    const article=box.querySelector('[data-id="'+picked.id+'"]');
+                    article.classList.add('selected-run');
+                    article.querySelector('details').open=true;
+                }
+                return;
+            }
+            const counts=new Map();
+            for (const c of channels) for (const k of c.likes) counts.set(k,1+(counts.get(k)||0));
+            const all=channels.flatMap(c=>c.runs.map(run=>({run,owner:c.owner,likes:counts.get(c.owner.toLowerCase()+'/'+run.id)||0})));
+            const likes=fieldValue('channelOrder')==='likes';
+            all.sort((a,b)=>(likes && b.likes-a.likes)||Date.parse(b.run.time)-Date.parse(a.run.time));
+            box.innerHTML=all.length?'':'<div class="journal-empty">No shared runs yet. Share a run from your journal to start a channel.</div>';
+            let start=0;
+            function more() {
+                const chunk=all.slice(start,start+24);
+                box.querySelector('.more-runs')?.remove();
+                box.insertAdjacentHTML('beforeend',chunk.map(r=>communityCard(r.run,r.owner)).join(''));
+                start+=chunk.length;
+                if (start<all.length) {
+                    const button=document.createElement('button');
+                    button.type='button';button.className='button more-runs';button.textContent='More results';
+                    button.onclick=more;box.append(button);
+                }
+            }
+            more();
+        }
+        async function browseChannels(owner='',id='') {
+            const version=++browseGeneration;
+            journalTab(false);
+            document.getElementById('channelName').value=owner;
+            document.getElementById('communityCards').textContent='';
+            journalMessage('Loading public Hugging Face channels...');
+            try {
+                if (owner && !HUB_OWNER.test(owner)) throw Error('Enter a Hugging Face username.');
+                const r=await fetch(HUB_ORIGIN+'/api/datasets?search='+HUB_RUN_REPO+'&limit=40&sort=lastModified&direction=-1');
+                if (!r.ok) throw Error('Community search unavailable. Try again later.');
+                const names=(await r.json()).map(d=>d.id?.split('/')).filter(p=>p?.length===2 && HUB_OWNER.test(p[0]) && p[1]===HUB_RUN_REPO).map(p=>p[0]);
+                const queue=[...new Set([owner,hubSession?.owner,...names].filter(Boolean).map(s=>s.toLowerCase()))];
+                const found=[];
+                let skipped=0;
+                async function readNext() {
+                    while (queue.length && version===browseGeneration) {
+                        try {
+                            const c=await getBenchmarkChannel(queue.shift());
+                            if (c) found.push(c);
+                        } catch { skipped++; }
+                    }
+                }
+                await Promise.all([readNext(),readNext(),readNext()]);
+                if (version!==browseGeneration || document.getElementById('runCommunity').hidden) return;
+                channels=found;
+                journalMessage('Self-reported results. Likes from '+found.length+' loaded channels (up to 40 recent search matches).'+(skipped?' Skipped '+skipped+' unavailable channels.':''));
+                renderChannels(owner,id);
+            } catch(error) { if (version===browseGeneration) journalMessage(error.message); }
+        }
+        document.getElementById('publicRuns')?.addEventListener('click',()=>browseChannels());
+        document.getElementById('channelForm')?.addEventListener('submit',event=>{
+            event.preventDefault();browseChannels(fieldValue('channelName'));
+        });
+        document.getElementById('channelOrder')?.addEventListener('change',()=>{
+            document.getElementById('channelName').value='';renderChannels();
+        });
+        document.getElementById('communityCards')?.addEventListener('click',async event=>{
+            const button=event.target.closest('button');
+            if (button?.dataset.owner) {
+                renderChannels(button.dataset.owner);
+                document.getElementById('channelName').value=button.dataset.owner;
+                document.getElementById('channelName').focus();
+            }
+            if (!button?.dataset.like) return;
+            if (!hubSession) { journalMessage('Sign in with Hugging Face to like a result.');document.getElementById('hubAccount').focus();return; }
+            const key=button.dataset.like.toLowerCase()+'/'+button.closest('article').dataset.id;
+            if (!confirm('Update your public likes in '+hubSession.owner+'/'+HUB_RUN_REPO+' on Hugging Face?')) return;
+            button.disabled=true;
+            try {
+                const {owner,result}=await updateBenchmarkChannel(hubSession.token,data=>{
+                    const add=button.getAttribute('aria-pressed')!=='true';
+                    data.likes=data.likes.filter(k=>k!==key);
+                    if (add) data.likes.push(key);
+                    return data;
+                });
+                channels=channels.filter(c=>c.owner!==owner).concat({...result,owner});
+                renderChannels(fieldValue('channelName'));
+            } catch(error) { journalMessage(error.message); }
+            finally { button.disabled=false; }
+        });
+
+        function renderHomePreview() {
+            const box = document.getElementById('homePreview');
+            if (!box) return;
+            if (!devices.length) { box.hidden=true; return; }
+            const plan = getActivePlanOutcome();
+            const { modelConfig:config, strategy, calibration } = plan;
+            if (!calibration || !plan.metrics[0]?.decodeTimeBreakdown) {
+                box.hidden = true;
+                return;
+            }
+            box.hidden = false;
+            const points = calculateContextSweep(config, devices, { strategy, calibrate:true }).points.filter(p=>!p.exceedsModelLimit);
+            const current = points.find(p=>p.isCurrent);
+            const chart = buildScalingChartSvg({
+                xValues: points.map(p=>p.promptTokens), compact:true,
+                series: [
+                    { label:'Target', className:'is-engine', values:points.map(p=>p.optimizedDecodeTokS) },
+                    { label:'Expected', className:'is-expected', values:points.map(p=>p.expectedDecodeTokS) }
+                ], ariaLabel:'Expected and optimized decode tokens per second by prompt length'
+            });
+            const hardware = [...new Set(devices.map(d=>d.template || d.name))].join(' + ');
+            box.innerHTML = '<div class="preview-head"><span>Current plan</span><button class="link-button" type="button" id="previewOpen">Open prediction &#8599;</button></div>' +
+                '<h2>'+escapeHtml(getSelectedModelLabel(config))+'</h2><div class="preview-hardware">'+escapeHtml(
+                    (devices.length>1 ? devices.length+' devices / ' : '') + hardware+' / '+(config.quantFormat || config.quantizationType.toUpperCase())+' / '+runRate(config.promptTokens)+' in') +'</div>'+
+                '<div class="preview-numbers"><strong>'+formatCompactRate(calibration.expectedTokS)+'</strong> tok/s per user <span>'+
+                (!current ? 'Over context limit' : current.fits ? 'Fits in memory' : 'Memory spill')+'</span></div>'+
+                (chart ? chart + '<div class="preview-foot"><span>Expected</span><span>Target</span><span>Prompt tokens</span></div>' : '');
+            document.getElementById('previewOpen')?.addEventListener('click',()=>{
+                switchWorkspace('plan'); showPlanStep(4,{unlock:true});
+            });
+        }
+
+        const fieldValue = id => document.getElementById(id)?.value?.trim() || '';
+        const optionalNumber = id => fieldValue(id) ? Number(fieldValue(id)) : null;
+        function readSaved(key, fallback) {
+            try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+        }
+
+        const launchPrices = { 'Intel Arc B580':249, 'Intel Arc Pro B70':949, 'RX 7900 XTX':999, 'RX 7900 XT':899,
+            'RTX 5070':549,'RTX 5070 Ti':749,'RTX 5080':999,'RTX 5090':1999,'RTX 4090':1599 };
+        const priceKey = 'mlBottleneck:quotes:1';
+        const retailTemplates = { 'rtx-4090':'RTX 4090','rtx-5090':'RTX 5090','rtx-6000-ada':'RTX 6000',
+            'rtx-pro-6000':'RTX PRO 6000 Blackwell','a100-80':'A100' };
+        const retailKey = 'mlBottleneck:retail:1';
+        let retailRequest, retailFeed = readSaved(retailKey,null);
+        async function fetchRetailPrices() {
+            const response = await fetch('https://gpueconomy.com/gpus.json',{credentials:'omit'});
+            if (!response.ok) throw Error('Price feed unavailable.');
+            const feed = await response.json();
+            const prices = {};
+            for (const row of feed.gpus) {
+                const template = retailTemplates[row.id];
+                const usd = row.retail_median_new_usd;
+                if (template && DEVICE_TEMPLATES[template]?.memoryGB===row.vram_gb && row.retail_sellers>=3 &&
+                    Number.isFinite(usd) && usd>0 && usd<=1e8) prices[template]=usd;
+            }
+            if (!Object.keys(prices).length) throw Error('No matching prices.');
+            const snapshot={prices, date:new Date(feed.data_updated_at).toISOString().slice(0,10), fetched:Date.now()};
+            try { localStorage.setItem(retailKey,JSON.stringify(snapshot)); } catch { /* Keep the in-memory copy. */ }
+            return snapshot;
+        }
+
+        async function renderHardwareValue() {
+            const source = fieldValue('priceSource');
+            const status = document.getElementById('valueStatus');
+            const credit = document.getElementById('valueCredit');
+            const list = document.getElementById('valueRanking');
+            const custom = source==='custom';
+            document.getElementById('quoteForm').hidden=!custom;
+            const device = document.getElementById('quoteDevice');
+            if (!device.options.length) device.innerHTML = Object.keys(DEVICE_TEMPLATES).filter(k=>!DEVICE_TEMPLATES[k].hidden &&
+                DEVICE_TEMPLATES[k].type==='GPU').sort().map(k=>'<option>'+escapeHtml(k)+'</option>').join('');
+            const retail = source==='retail';
+            if (retail && !(retailFeed?.fetched>Date.now()-3600000 && retailFeed?.prices &&
+                    Object.entries(retailFeed.prices).every(([key,usd])=>Object.values(retailTemplates).includes(key) && Number.isFinite(usd) && usd>0 && usd<=1e8))) {
+                status.textContent='Loading US retail medians...';
+                credit.textContent=list.textContent='';
+                try {
+                    if (!retailRequest) retailRequest=fetchRetailPrices().finally(()=>{retailRequest=null;});
+                    retailFeed=await retailRequest;
+                }
+                catch {
+                    if (fieldValue('priceSource')==='retail') status.textContent='Retail feed unavailable. Select launch prices or add a quote.';
+                    return;
+                }
+                if (fieldValue('priceSource')!=='retail') return;
+            }
+            const quotes = readSaved(priceKey,{});
+            const prices = custom ? Object.fromEntries(Object.entries(quotes).filter(([k,v])=>Object.hasOwn(DEVICE_TEMPLATES,k)&&Number.isFinite(v)&&v>0&&v<=1e8))
+                : retail ? retailFeed.prices : launchPrices;
+            const workload = fieldValue('valueTask');
+            const cards = Number(fieldValue('valueCards'));
+            const promptTokens = Number(fieldValue('valuePrompt'));
+            const quantization = fieldValue('valueQuant');
+            const model = VALUE_WORKLOADS[workload].model;
+            const preset = MODEL_PRESETS[model];
+            const result = rankHardwareValue({workload,cards,promptTokens,quantization,prices});
+            const best = result[0]?.perThousandUSD || 0;
+            const visual = result[0]?.visualTokens;
+            status.textContent = getModelPresetLabel(model) + ' / 128 out / FP16 KV' +
+                (retail ? ' / GPU Economy feed dated '+retailFeed.date : '') +
+                (visual ? ' / 1024 x 1024 image, '+visual+' visual tokens. Includes projector storage. Excludes image encoding.' : '') +
+                (preset.lookupPlacement==='ram'?' Lookup table in host RAM.':'') +
+                (!result.length ? ' Add your first price above.' : !best ? ' No fits. Try more cards or lower precision.' : '');
+            credit.innerHTML = retail ? 'New-card price medians from at least three sellers. <a href="https://gpueconomy.com/gpus.json" target="_blank" rel="noopener">GPU Economy</a> / '+escapeHtml(retailFeed.date)+' / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Matched by GPU and memory size.'
+                : custom ? 'Your quotes are saved in this browser.' :
+                'US launch prices. <a href="https://nvidianews.nvidia.com/news/nvidia-blackwell-geforce-rtx-50-series-opens-new-world-of-ai-computer-graphics">RTX 50</a> / <a href="https://nvidianews.nvidia.com/news/nvidia-delivers-quantum-leap-in-performance-introduces-new-era-of-neural-rendering-with-geforce-rtx-40-series">RTX 40</a> / <a href="https://www.amd.com/en/newsroom/press-releases/2022-11-3-amd-unveils-world-s-most-advanced-gaming-graphics-.html">AMD</a> / <a href="https://www.intel.com/content/www/us/en/newsroom/news/intel-launches-arc-b-series-graphics-cards.html">B580</a> / <a href="https://www.intel.com/content/www/us/en/newsroom/news/client-computing/intel-core-ultra-series-3-with-vpro-powers-next-gen-pcs-on-18a.html">B70</a>';
+            credit.innerHTML += ' Assumes ideal utilization with zero runtime and link overhead. Excludes the rest of the system.';
+            list.innerHTML = result.map(r=>{
+                const href='?'+new URLSearchParams({from:'value',model,hardware:r.template,count:cards,quant:quantization,prompt:promptTokens+(visual||0),
+                    output:128,batch:1,kv:'none',strategy:cards>1?'tensor':'pipeline',runtime:'llama_cpp',lookup:preset.lookupPlacement||'device'})+'#plan';
+                const priceId=retail && Object.keys(retailTemplates).find(id=>retailTemplates[id]===r.template);
+                const sourceLink=priceId ? ' / <a href="https://gpueconomy.com/gpu/'+priceId+'" target="_blank" rel="noopener">Source</a>' : '';
+                return '<div class="price-row"><div><a href="'+escapeHtml(href)+'">'+escapeHtml(r.template)+'</a><small>'+
+                    cards+' card'+(cards>1?'s':'')+' / $'+r.costUSD.toLocaleString('en-US')+' total'+sourceLink+'</small></div>'+
+                    '<div class="price-bar"><i style="width:'+(r.fits?100*r.perThousandUSD/best:0)+'%"></i></div><div class="price-score">'+
+                    (r.fits ? '<strong>'+formatCompactRate(r.perThousandUSD)+'</strong> tok/s per $1k<small>'+formatCompactRate(r.idealTokS)+' tok/s ideal</small>' : 'Does not fit')+
+                    (custom?'<button class="link-button" data-remove-price="'+escapeHtml(r.template)+'">Remove</button>':'')+'</div></div>';
+            }).join('');
+        }
+        document.getElementById('priceOptions')?.addEventListener('change',renderHardwareValue);
+        function setQuote(template, usd) {
+            const prices = readSaved(priceKey,{});
+            if (usd) prices[template]=usd;
+            else delete prices[template];
+            try { localStorage.setItem(priceKey, JSON.stringify(prices)); renderHardwareValue(); }
+            catch { document.getElementById('valueStatus').textContent='Browser storage unavailable.'; }
+        }
+        document.getElementById('quoteForm')?.addEventListener('submit',event=>{
+            event.preventDefault();setQuote(fieldValue('quoteDevice'),optionalNumber('quotePrice'));
+        });
+        document.getElementById('valueRanking')?.addEventListener('click',event=>{
+            if (event.target.dataset.removePrice) setQuote(event.target.dataset.removePrice,null);
+        });
+
         function renderQuickStart() {
             const section = document.getElementById('quickstartSection');
             const grid = document.getElementById('quickstartGrid');
@@ -7697,6 +8442,13 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             if (presetKey) {
                 document.getElementById('modelPreset').value = presetKey;
                 updateModelConfigFromPreset();
+            }
+            if (params.get('from')==='value' && presetKey && templateKey) {
+                for (const key of ['quantFormat','decodeBytesPerPassGB','decodeOverheadMs','residentWeightsGB','cpuMoeLayers'])
+                    setStoredControlValue(key,'');
+                setStoredControlValue('transferMode','auto');
+                setStoredControlValue('optimizationMode','none');
+                updateSpeculativeControls();
             }
             const quant = params.get('quant');
             if (quant && DTYPE_SIZES[quant]) document.getElementById('quantizationType').value = quant;
@@ -8077,6 +8829,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 
         function parseMeasuredResultPayload(payload) {
             if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new Error('The result JSON must be an object.');
+            if (validBenchmark(payload)) throw new Error('Use Import run JSON in My runs to keep the original setup and target.');
             const isPlanExport = /^mlbottleneck\.plan\.v[12]$/.test(payload.schemaVersion || '');
             const exportedProfile = isPlanExport ? payload.execution?.profile : null;
             // Estimated fields document the plan that produced this export.
@@ -8678,7 +9431,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             return `<figure class="measured-comparison"><figcaption>Output speed <span>tok/s &middot; higher is faster</span></figcaption>${rows.map(([label, value, kind]) => `<div class="comparison-row"><span>${label}</span><span class="comparison-track" aria-hidden="true"><i class="${kind}" style="width:${(value / scale * 100).toFixed(2)}%"></i></span><strong>${value.toFixed(1)}</strong></div>`).join('')}</figure>`;
         }
 
-        function renderResultInterpretation(measuredTokS, parsed = null) {
+        function renderResultInterpretation(measuredTokS, parsed = null, save = false) {
             const output = document.getElementById('interpreterOutput');
             let imported = null;
             try { if (parsed) imported = parseMeasuredResultPayload(parsed); } catch { imported = null; }
@@ -8743,6 +9496,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 engineFlags: imported?.engineFlags || null,
                 recommendations
             }, null, 2))}</code>`;
+            if (save) saveBenchmark(plan, planDevices, measuredTokS);
         }
 
         let importGeneration = 0;
@@ -10589,7 +11343,7 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
                 if (status) { status.className = 'result-import-status is-error'; status.textContent = 'Enter a measured output speed greater than zero.'; }
                 return;
             }
-            renderResultInterpretation(measured, parsed);
+            renderResultInterpretation(measured, parsed, event.submitter?.id === 'recordRun');
         });
 
 	    renderModelCatalog();
@@ -10606,6 +11360,15 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
             importHuggingFaceModel(null, true);
         }
 	    switchWorkspace(hfPage ? 'home' : deepLinked ? 'plan' : (initialWorkspace || 'home'), { updateHash: false });
+        if (window.location?.search && typeof URLSearchParams !== 'undefined') {
+            const params = new URLSearchParams(window.location.search);
+            if (params.has('state') && (params.has('code') || params.has('error'))) {
+                switchWorkspace('runs',{updateHash:false});
+                completeHubLogin(params);
+            } else if (params.has('channel') && initialWorkspace==='runs') {
+                browseChannels(params.get('channel'), params.get('run'));
+            }
+        }
 	    
 	    renderTable(data);
 	    updateSystemAnalysis();

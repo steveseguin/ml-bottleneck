@@ -338,7 +338,28 @@ export interface OptimizationTrial {
   expectedTokS: number; savedMsPerToken: number;
 }
 
+export interface Measurement {
+  decodeTokS: number; prefillTokS?: number; peakGB?: number; ttftMs?: number;
+  task?: string; build?: string; github?: string; notes?: string;
+}
+export interface Benchmark {
+  id: string; time: string; setup: { model: string; hardware: unknown[][]; quantization: string; kv: string;
+    prompt: number; output: number; users: number; runtime: string; strategy: string; task: string };
+  decodeTokS: number; prefillTokS: number | null; peakGB: number | null; ttftMs: number | null;
+  build: string; notes: string; github: string; expectedTokS: number; physicalTokS: number;
+  targetTokS: number; targetPercent: number; suggestion: string;
+}
 export interface Engine {
+  rankHardwareValue(options: { workload?: 'dense' | 'moe' | 'large' | 'vision'; prices: Record<string,number>;
+    cards?: 1 | 2 | 4 | 6 | 8; promptTokens?: number; quantization?: 'q4' | 'int8' | 'bfloat16' }): Array<{
+      template: string; cards: number; costUSD: number; model: string; fits: boolean;
+      visualTokens: number; projectorGB: number; idealTokS: number | null; perThousandUSD: number | null;
+    }>;
+  createBenchmark(request: PredictRequest, measurement: Measurement): Benchmark;
+  summarizeBenchmarks(runs: Benchmark[]): { sorted: Benchmark[]; latest: Benchmark; bestTokS: number;
+    changePercent: number; usableRuns: number; medianTokS: number | null; expectedRatio: number | null };
+  publishBenchmark(run: Benchmark, accessToken: string): Promise<{owner: string; repo: string; result: string}>;
+  getBenchmarkChannel(owner: string): Promise<{owner: string; sha: string; runs: Benchmark[]; likes: string[]} | null>;
   version: string;
   evidenceGeneratedAt: string | null;
   predict(request: PredictRequest): Prediction;

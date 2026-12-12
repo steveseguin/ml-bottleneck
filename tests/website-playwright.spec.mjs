@@ -30,6 +30,81 @@ for (const saved of ['{}', 'null', '[null, {}, 42]', '{broken']) {
   });
 }
 
+test('mobile journal keeps matching runs together, gates sharing and survives reload', async ({page}) => {
+  await page.setViewportSize({width:375,height:812});
+  await loadApp(page);
+  for (const rate of [120,130,140]) {
+    await page.click('[data-workspace="explain"]');
+    await page.fill('#measuredTokS',String(rate));
+    await page.click('#recordRun');
+    await expect(page.locator('#workspace-runs')).toBeVisible();
+  }
+  await page.reload();
+  await expect(page.locator('#runCards article')).toHaveCount(3);
+  await expect(page.locator('#personalChart svg')).toBeVisible();
+  await expect(page.locator('#personalChart')).toContainText('median speed was 130 tok/s');
+  const snapshot = await page.evaluate(()=>JSON.parse(localStorage.getItem('mlBottleneck:runs:1'))[0]);
+  const importFile = data=>page.setInputFiles('#runFile',{name:'run.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+  await importFile(snapshot);
+  await expect(page.locator('#runNotice')).toContainText('already in your journal');
+  await importFile({...snapshot,id:'10000000-0000-4000-8000-000000000000',time:'2026-01-03T00:00:00Z'});
+  await expect(page.locator('#runCards article')).toHaveCount(4);
+  page.once('dialog', d=>d.accept());
+  await page.locator('[data-id="10000000-0000-4000-8000-000000000000"] [data-remove]').click();
+  await expect(page.locator('#runCards article')).toHaveCount(3);
+  await page.locator('[data-share]').first().click();
+  await expect(page.locator('#runNotice')).toContainText('Sign in');
+  await expect(page.locator('#shareDialog')).toBeHidden();
+  await page.click('.bench-head [data-workspace-link="explain"]');
+  await page.click('.run-details summary');
+  await page.fill('#runTask','Long document');
+  await page.fill('#measuredTokS','100');
+  await page.click('#recordRun');
+  await expect(page.locator('#runSetup option')).toHaveCount(2);
+  await expect(page.locator('#runCards article')).toHaveCount(1);
+  await page.selectOption('#runSetup','1');
+  await expect(page.locator('#runCards article')).toHaveCount(3);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
+test('GPU value links start a fresh standard plan with the chosen workload and card count', async ({page}) => {
+  await loadApp(page);
+  await page.goto(appUrl+'?model=llama3_8b&hardware=RTX+5090&spec=mtp:3#plan');
+  await expect(page.locator('#optimizationMode')).toHaveValue('speculative');
+  await page.click('[data-workspace="value"]');
+  await expect(page.locator('#quoteForm')).toBeHidden();
+  let reads=0;
+  await page.route('https://gpueconomy.com/gpus.json',route=>{
+    reads++;
+    return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{data_updated_at:'2026-10-01',gpus:[
+      {id:'rtx-5090',vram_gb:32,retail_median_new_usd:2125,retail_sellers:5},
+      {id:'rtx-4090',vram_gb:24,retail_median_new_usd:1234,retail_sellers:1}
+    ]}});
+  });
+  for (let i=0;i<2;i++) {
+    await page.selectOption('#priceSource','retail');
+    await expect(page.locator('#valueRanking .price-row')).toHaveCount(1);
+    await expect(page.locator('#valueRanking')).toContainText('$2,125');
+    await expect(page.locator('#valueRanking a').last()).toHaveAttribute('href','https://gpueconomy.com/gpu/rtx-5090');
+    if (!i) await page.reload();
+  }
+  expect(reads).toEqual(1);
+  await page.selectOption('#priceSource','custom');
+  await page.selectOption('#quoteDevice','Intel Arc Pro B70');
+  await page.fill('#quotePrice','899');
+  await page.click('#quoteForm button');
+  await page.selectOption('#valueTask','large');
+  await expect(page.locator('#valueRanking')).toContainText('Does not fit');
+  await page.selectOption('#valueCards','2');
+  await expect(page.locator('#valueRanking')).toContainText('$1,798');
+  await page.click('#valueRanking a');
+  await expect(page.locator('#modelPreset')).toHaveValue('llama3.3_70b');
+  await expect(page.locator('#parallelismStrategy')).toHaveValue('tensor');
+  await expect(page.locator('#optimizationMode')).toHaveValue('none');
+  await expect(page.locator('#outputTokens')).toHaveValue('128');
+  expect(await page.evaluate(()=>window.__mlBottleneckTestHooks.getDevices().length)).toBe(2);
+});
+
 test('valid saved devices survive invalid library entries and remain selectable', async ({ page }) => {
   await loadApp(page);
   await page.evaluate(() => {

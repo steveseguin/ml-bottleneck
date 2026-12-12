@@ -1,0 +1,11 @@
+{
+  "client_id": "https://mlbottleneck.com/oauth-client.json",
+  "client_name": "ML Bottleneck",
+  "redirect_uris": [
+    "https://mlbottleneck.com/"
+  ],
+  "token_endpoint_auth_method": "none",
+  "client_uri": "https://mlbottleneck.com/",
+  "logo_uri": "https://mlbottleneck.com/logo.png",
+  "scope": "openid profile contribute-repos"
+}

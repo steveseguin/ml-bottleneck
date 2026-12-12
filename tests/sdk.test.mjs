@@ -200,6 +200,102 @@ test('lab runs preserve measured steps, distinct workloads and independent quant
   assert.equal(b.synthetic.mixedReads.total,5704595456);
 });
 
+test('GPU value uses the physical ceiling, total price and resident memory for each workload', () => {
+  const engine = sdk.createEngine();
+  const prices = { 'Intel Arc Pro B70': 949, 'RTX 5090': 1999 };
+  const rows = engine.rankHardwareValue({prices});
+  assert.ok(rows[0].perThousandUSD >= rows[1].perThousandUSD);
+  for (const r of rows) {
+    const p = engine.predict({model:r.model, hardware:r.template, quantization:'q4', runtime:'llama_cpp',
+      strategy:'pipeline', promptTokens:4096, outputTokens:128});
+    assert.equal(+r.idealTokS.toFixed(2), p.ceiling.physicalTokensPerSecond);
+    assert.equal(r.perThousandUSD, r.idealTokS * 1000 / prices[r.template]);
+  }
+  const large = {workload:'large', prices:{'Intel Arc Pro B70':949}};
+  const [single] = engine.rankHardwareValue(large);
+  assert.equal(single.fits,false);
+  assert.equal(single.perThousandUSD,null);
+  const [dual] = engine.rankHardwareValue({...large,cards:2});
+  assert.ok(dual.fits && dual.idealTokS>0);
+  assert.equal(dual.costUSD,1898);
+  const [vision] = engine.rankHardwareValue({prices, workload:'vision'});
+  assert.equal(vision.visualTokens,1024);
+  assert.ok(vision.projectorGB>0);
+  assert.throws(()=>engine.rankHardwareValue({prices:{'RTX 4090':0}}), /positive/);
+  assert.throws(()=>engine.rankHardwareValue({prices,promptTokens:99999999}), /context/);
+});
+
+test('journal compares per-user decode to the prediction and isolates setup changes from build notes', () => {
+  const engine = sdk.createEngine();
+  const req = {model:'llama3_8b',hardware:'RTX 5090',runtime:'llama_cpp',quantization:'q4',batchSize:2};
+  const m = {decodeTokS:80, task:'prose',ttftMs:131,github:'https://github.com/example/run?ignored'};
+  const run = engine.createBenchmark(req,m);
+  const {ceiling} = engine.predict(req);
+  assert.equal(+run.targetTokS.toFixed(2),ceiling.optimizedTokensPerSecond);
+  assert.equal(+run.expectedTokS.toFixed(2),ceiling.expectedTokensPerSecond);
+  assert.equal(run.targetPercent,8000/run.targetTokS);
+  assert.equal(run.github,'https://github.com/example/run');
+  assert.deepEqual(run.setup,engine.createBenchmark(req,{...m,decodeTokS:90,build:'v2'}).setup);
+  for (const change of [{promptTokens:123},{quantization:'int8'},{hardware:'RTX 4090'},
+      {transferMode:'host'}, {hardware:{template:'RTX 5090',sustainedBandwidthGBps:900}},
+      {model:{preset:'llama3_8b',decodeOverheadMs:0.3}}]) {
+    assert.notDeepEqual(engine.createBenchmark({...req,...change},m).setup,run.setup);
+  }
+  const matches = [0.6,0.9,0.8,2].map(factor=>engine.createBenchmark(req,{...m,decodeTokS:run.expectedTokS*factor}));
+  const stats = engine.summarizeBenchmarks(matches);
+  assert.equal(stats.usableRuns,3);
+  assert.ok(Math.abs(stats.expectedRatio-0.8)<1e-6);
+  assert.equal(engine.summarizeBenchmarks(matches.slice(0,2)).expectedRatio,null);
+  assert.throws(()=>engine.summarizeBenchmarks([run,run]), /distinct/);
+  assert.throws(()=>engine.summarizeBenchmarks([run,engine.createBenchmark(req,{...m,task:'code'})]), /single setup/);
+  const privateHardware = {name:'private host', memoryGB:32,localBandwidthGBps:800};
+  const custom = engine.createBenchmark({...req, hardware:privateHardware,
+    speculation:{method:'draft_model',draftModel:'/private/model.gguf'}},m);
+  assert.doesNotMatch(JSON.stringify(custom.setup),/private/);
+  assert.throws(()=>engine.createBenchmark(req,{decodeTokS:-1}),/positive/);
+  assert.throws(()=>engine.createBenchmark(req,{...m,github:'https://example.com/'}),/github/);
+});
+
+test('publishing sends one selected run, preserves channel history and respects a revision conflict', async () => {
+  const engine = sdk.createEngine();
+  const req = {model:'llama3_8b',hardware:'RTX 5090'};
+  const run = engine.createBenchmark(req,{decodeTokS:120,notes:'selected'});
+  const other = engine.createBenchmark(req,{decodeTokS:115,notes:'private'});
+  const owner = 'demo', repo = owner+'/mlbottleneck-runs', sha = 'a'.repeat(40);
+  let channel, writes=0;
+  async function mock(url, options={}) {
+    const route = new URL(url).pathname;
+    if (route==='/oauth/userinfo') return Response.json({preferred_username:owner});
+    if (route==='/api/datasets/'+repo) return channel ? Response.json({id:repo,sha}) : new Response(null,{status:404});
+    if (route==='/datasets/'+repo+'/raw/'+sha+'/runs.json') return Response.json(channel);
+    assert.equal(options.method,'POST');
+    assert.equal(options.headers.Authorization,'Bearer test');
+    writes++;
+    if (route==='/api/repos/create') {
+      const body=JSON.parse(options.body);
+      assert.equal(body.private,false);
+      assert.equal(body.type,'dataset');
+      channel=JSON.parse(Buffer.from(body.files[0].content,'base64'));
+      return Response.json({});
+    }
+    assert.equal(route,'/api/datasets/'+repo+'/commit/main');
+    const [header,file]=options.body.trim().split('\n').map(line=>JSON.parse(line));
+    assert.equal(header.value.parentCommit,sha);
+    const candidate=JSON.parse(Buffer.from(file.value.content,'base64'));
+    assert.deepEqual(candidate.runs,[run,other]);
+    assert.deepEqual(candidate.likes,channel.likes);
+    return new Response(null,{status:409});
+  }
+  await assert.rejects(engine.publishBenchmark(run,'',mock),/Sign in/);
+  await engine.publishBenchmark({...run,internal:other},'test',mock);
+  assert.deepEqual(channel.runs,[run]);
+  channel.likes.push('demo/'+run.id);
+  await assert.rejects(engine.publishBenchmark(run,'test',mock),/already public/);
+  await assert.rejects(engine.publishBenchmark(other,'test',mock),/changed/);
+  assert.equal(writes,2);
+  assert.deepEqual((await engine.getBenchmarkChannel(owner,mock)).runs,[run]);
+});
+
 test('Hub model pages load offline and GGUF pages use the base config and selected file', async () => {
   const engine = sdk.createEngine();
   const offline = () => { throw Error('Unexpected network request'); };

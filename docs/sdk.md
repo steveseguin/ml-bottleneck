@@ -211,6 +211,48 @@ The evidence snapshot carries two collections: `goldCases` (community runs, the 
 
 Measured runs report the cache type and whether the source compared outputs. A `tokens-matched` result applies to the checkpoint, settings and prompts in `qualityNote`. When a paired plain run exists, divide `tokensPerSecond` by `baselineTokensPerSecond` to compare speeds on that workload. `unchecked` marks a speed measurement without output-parity evidence. Runs with unresolved output consistency remain in the evidence table.
 
+## Track your own optimizations
+
+Use the same request as `predict`. Measure decode per user, keeping the workload name and token counts consistent across builds. The target is the SDK's optimized rate for that setup. A result above 100% beats that target.
+
+```js
+const run = engine.createBenchmark({
+  model: 'qwen4_35b_a3b', hardware: 'Intel Arc Pro B70',
+  quantization: 'XeBit4', runtime: 'llama_cpp', promptTokens: 4096, outputTokens: 128
+}, {
+  decodeTokS: 95, task: 'coding', build: 'build 12', notes: 'warm cache',
+  ttftMs: 740, prefillTokS: 5900, peakGB: 22
+});
+console.log(run.targetPercent, run.suggestion);
+```
+
+Only `decodeTokS` is required for the measurement. Add `github` for a public GitHub link. Save the returned JSON file and choose **My runs > Import run JSON** in the browser, or publish a reviewed result from an authorized script.
+
+For repeated measurements, pass distinct results for one setup to `engine.summarizeBenchmarks(runs)`. After three runs within the physical ceiling, `expectedRatio` gives the median measured speed divided by each run's expected speed. A ratio of 0.8 means the typical run reached 80% of its forecast.
+
+```js
+// Public write. Call only for a result the user chose to share.
+const { owner } = await engine.publishBenchmark(run, accessToken);
+const channel = await engine.getBenchmarkChannel(owner);
+const matches = channel.runs.filter(r => JSON.stringify(r.setup) === JSON.stringify(run.setup));
+```
+
+Use a [Hugging Face OAuth](https://huggingface.co/docs/hub/oauth) access token with `openid profile contribute-repos`. Use the same OAuth app for future writes to its dataset. Keep tokens out of URLs, public scripts and files. Publishing creates or updates `<username>/mlbottleneck-runs`. Notes and likes are public in the dataset's Git history. Deleting a browser copy leaves the published record in place. Public results do not automatically change engine calibration.
+
+## Compare hardware prices
+
+Pass current USD prices per card, keyed by `listHardware()` template. Choose `dense`, `moe`, `large` or `vision`. The score is ideal single-user decode per $1,000 of GPUs, including all cards. Use `predict` to check expected performance.
+
+```js
+const offers = engine.rankHardwareValue({
+  prices: { 'Intel Arc Pro B70': 949, 'RTX 5090': 1999 },
+  workload: 'large', cards: 2, quantization: 'q4', promptTokens: 4096
+});
+console.table(offers.filter(row => row.fits));
+```
+
+Each workload uses a fixed model, 128 output tokens and FP16 KV. Missing VRAM gives a null score. Image + text includes one 1024 x 1024 image's tokens and projector memory. It excludes image encoding time.
+
 ## Other methods
 
 - `engine.sweep(request, { levels, maxContext })` recalculates expected, optimized and physical decode rates for each input length and concurrency, along with prefill and memory fit.
