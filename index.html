@@ -4400,6 +4400,20 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
     .run-by { gap:.5rem; }
     .run-overview { gap:.5rem; }
 }
+#controlTip {
+    position:fixed; z-index:1001; width:max-content; max-width:min(20rem,calc(100vw - 1.5rem));
+    padding:.52rem .72rem; border-radius:var(--radius); box-sizing:border-box;
+    font-size:.82rem; line-height:1.45; overflow-wrap:anywhere;
+    background:var(--text); color:var(--card); box-shadow:0 3px 12px #09173722;
+}
+@media (hover:none) { #controlTip { pointer-events:none; } }
+#controlTip::after {
+    content:""; position:absolute; left:var(--tip-x); bottom:-4px;
+    width:8px; height:8px; background:inherit; transform:translateX(-50%) rotate(45deg);
+}
+#controlTip.below::after { top:-4px; bottom:auto; }
+:is(.run-score,.run-verdict,.run-test,.stage-key,.run-meta,.result-facts,.speed-key,.stage-share,.score-bars) [data-tip],
+.run-score[data-tip],.result-hero-main[data-tip],.price-score[data-tip] { cursor:help; }
 </style>
 </head>
 <body>
@@ -4432,13 +4446,13 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         </a>
         <nav class="workspace-tabs" aria-label="Primary">
             <button class="workspace-tab is-active" type="button" data-workspace="home"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-home"/></svg>Home</button>
-            <button class="workspace-tab" type="button" data-workspace="plan"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-plan"/></svg>Plan</button>
-            <button class="workspace-tab" type="button" data-workspace="models"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-models"/></svg>Models</button>
-            <button class="workspace-tab" type="button" data-workspace="evidence"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-evidence"/></svg>Evidence</button>
-            <button class="workspace-tab" type="button" data-workspace="explain"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-explain"/></svg>Explain</button>
-            <button class="workspace-tab wide-tab" type="button" data-workspace="value"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-value"/></svg>GPU value</button>
-            <button class="workspace-tab wide-tab" id="publicRuns" type="button" data-workspace="community"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-community"/></svg>Community runs</button>
-            <button class="workspace-tab wide-tab" type="button" data-workspace="runs"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-runs"/></svg>My runs</button>
+            <button class="workspace-tab" type="button" data-workspace="plan" data-tip="Choose a model and hardware to estimate speed, memory use and bottlenecks."><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-plan"/></svg>Plan</button>
+            <button class="workspace-tab" type="button" data-workspace="models" data-tip="Compare model sizes, memory traffic and published benchmark speeds."><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-models"/></svg>Models</button>
+            <button class="workspace-tab" type="button" data-workspace="evidence" data-tip="Check forecast accuracy against measured runs and explore the B70 lab results."><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-evidence"/></svg>Evidence</button>
+            <button class="workspace-tab" type="button" data-workspace="explain" data-tip="Compare a measured speed with the hardware ideal and see what to test next."><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-explain"/></svg>Explain</button>
+            <button class="workspace-tab wide-tab" type="button" data-workspace="value" data-tip="Compare GPU speed per dollar or find a setup within your budget."><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-value"/></svg>GPU value</button>
+            <button class="workspace-tab wide-tab" id="publicRuns" type="button" data-workspace="community" data-tip="Browse public runs by model, hardware or contributor."><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-community"/></svg>Community runs</button>
+            <button class="workspace-tab wide-tab" type="button" data-workspace="runs" data-tip="Review runs and forecasts saved in this browser. Choose individual runs to share."><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-runs"/></svg>My runs</button>
             <details id="extraNav"><summary aria-label="More pages"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M3 6H21 M3 12H21 M3 18H21" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
                 <div><a href="#value" data-workspace-link="value"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-value"/></svg>GPU value</a><a href="#community" data-workspace-link="community"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-community"/></svg>Community runs</a><a href="#runs" data-workspace-link="runs"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-runs"/></svg>My runs</a></div>
             </details>
@@ -4454,8 +4468,8 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 <form class="hub-quick" id="hubQuick">
                     <div class="inline-tools"><label for="hubQuickId">Hugging Face model</label><a href="#models" data-workspace-link="models">Browse models</a></div>
                     <div class="hf-import-row">
-                        <div class="model-lookup"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"/></svg><input class="input" id="hubQuickId" type="text" aria-label="Hugging Face model URL or ID" placeholder="Model URL or org/model" autocomplete="off" spellcheck="false" required></div>
-                        <button class="button" type="submit">Analyze model<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-next"/></svg></button>
+                        <div class="model-lookup"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"/></svg><input class="input" id="hubQuickId" data-tip="Paste a public Hugging Face model page or an owner/model ID." type="text" aria-label="Hugging Face model URL or ID" placeholder="Model URL or org/model" autocomplete="off" spellcheck="false" required></div>
+                        <button class="button" type="submit" data-tip="Read the model blueprint and open a plan. The weights stay on Hugging Face.">Analyze model<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-next"/></svg></button>
                     </div>
                     <div id="hubQuickStatus" class="import-status" role="status"></div>
                 </form>
@@ -4495,7 +4509,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         </div>
         <div class="plan-header-actions">
             <button class="plan-reset-button" id="resetPlanButton" type="button" title="Restore the factory model, hardware, and run-mode defaults"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-reset"/></svg>Reset plan</button>
-            <div class="header-result" id="headerResult" aria-live="polite" hidden>
+            <div class="header-result" id="headerResult" data-tip="Projected speed uses the current runtime. Optimized speed is the tuning target after reducing overhead." aria-live="polite" hidden>
                 <span class="header-result-label">Current plan · projected / optimized</span>
                 <strong id="headerResultRate">Calculating…</strong>
                 <span id="headerResultMeta">Choose a model and hardware</span>
@@ -4539,7 +4553,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             </div>
             <div id="modelConfigContent">
                 <div class="inline-tools"><label for="modelPreset">Model</label><a href="#models" data-workspace-link="models">Browse models</a></div>
-                    <select id="modelPreset" class="input">
+                    <select id="modelPreset" data-tip="Choose a blueprint to fill in the model dimensions. Select Custom to enter your own." class="input">
                         <option value="">Custom</option>
                         <optgroup label="Llama">
                             <option value="llama3_8b" selected>Llama 3 8B</option>
@@ -4595,7 +4609,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                     <summary>Search or import a model</summary>
                     <div class="compact-options-content">
                     <label for="modelSearch">Search built-in models</label>
-                    <input id="modelSearch" class="input" type="search" list="modelSearchOptions" placeholder="Model name" autocomplete="off" aria-describedby="modelSearchStatus">
+                    <input id="modelSearch" data-tip="Find a model by its name, family or Hugging Face ID." class="input" type="search" list="modelSearchOptions" placeholder="Model name" autocomplete="off" aria-describedby="modelSearchStatus">
                     <datalist id="modelSearchOptions"></datalist>
                     <p id="modelSearchStatus" class="field-help" role="status"></p>
                 <div class="recent-models" aria-label="Recent model releases">
@@ -4611,7 +4625,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                     <label for="hfModelId">Hugging Face page or model ID</label>
                     <p>Imports its public config, parameter count, attention shape, and MoE routing fields.</p>
                     <div class="hf-import-row">
-                        <input id="hfModelId" class="input" type="text" placeholder="URL or org/model" spellcheck="false">
+                        <input id="hfModelId" data-tip="Read a Hugging Face model configuration without downloading the weights." class="input" type="text" placeholder="URL or org/model" spellcheck="false">
                         <button id="hfImportButton" class="button" type="button">Load model</button>
                     </div>
                     <div id="hfImportStatus" class="import-status" role="status"></div>
@@ -4622,7 +4636,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 <input id="hfId" type="hidden" value="">
 
                 <label for="quantizationType">Quantization</label>
-                <select id="quantizationType" class="input">
+                <select id="quantizationType" data-tip="Set the precision of the model weights. Lower bit widths usually need less memory." class="input">
                     <option value="q4" selected>4-bit (recommended)</option>
                     <option value="q5">5-bit · Q5_K</option>
                     <option value="q6">6-bit · Q6_K</option>
@@ -4639,26 +4653,26 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 <div class="compact-options-content">
                 <div id="modelSpecNotice" class="model-spec-notice" hidden></div>
                 <label for="quantFormat">Exact format <span class="optional">optional</span></label>
-                <input id="quantFormat" class="input" type="text" list="quantFormatOptions" placeholder="e.g. Q4_K_M, IQ4_XS, NVFP4, UD-Q4_K_XL" autocomplete="off" spellcheck="false">
+                <input id="quantFormat" data-tip="Use a specific weight format or enter the average number of bits per weight." class="input" type="text" list="quantFormatOptions" placeholder="e.g. Q4_K_M, IQ4_XS, NVFP4, UD-Q4_K_XL" autocomplete="off" spellcheck="false">
                 <div id="checkpointOptions" hidden>
                     <label for="checkpointQuant">Published checkpoint sizes</label>
-                    <select id="checkpointQuant" class="input"><option value="">Use the format above</option></select>
+                    <select id="checkpointQuant" data-tip="Use the weight format of a particular model file." class="input"><option value="">Use the format above</option></select>
                 </div>
                 <div id="lookupOptions" hidden>
                     <label for="lookupPlacement">Lookup table placement</label>
-                    <select id="lookupPlacement" class="input">
+                    <select id="lookupPlacement" data-tip="Choose where to store the lookup tables that supply per-token embeddings." class="input">
                         <option value="device">Device memory · include the whole checkpoint</option>
                         <option value="ram">Host RAM · sparse lookup offload</option>
                     </select>
                     <div id="pleOptions" hidden>
                         <label for="pleFormat">PLE / n-gram table</label>
-                        <select id="pleFormat" class="input">
+                        <select id="pleFormat" data-tip="Set the precision of per-layer embeddings separately from the main weights." class="input">
                             <option value="">Checkpoint default</option>
                             <option>BF16</option><option>F16</option><option>Q8_0</option>
                             <option>Q5_1</option><option id="pleQ5K" value="Q5_K">Q5_K</option><option id="pleQ6K" value="Q6_K">Q6_K</option><option>IQ4_NL</option><option id="pleRow128" value="INT8_ROW128">INT8_ROW128</option>
                         </select>
                         <label for="pleFile">Check a local PLE file</label>
-                        <input id="pleFile" class="input" type="file" accept=".gguf,.gguf_file,.bin">
+                        <input id="pleFile" data-tip="Read the embedding table locally and use its format if it matches this model." class="input" type="file" accept=".gguf,.gguf_file,.bin">
                         <small id="pleStatus" class="field-help" role="status"></small>
                     </div>
                     <small class="field-help">Requires lookup offload support in the chosen runtime. Experts are planned separately. Unified-memory devices still need space for both.</small>
@@ -4677,7 +4691,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                         <div class="tuning-section" id="distributionTuningSection">
                             <span class="tuning-section-title">Distribution &amp; optimization</span>
                             <label for="parallelismStrategy">Distribution across devices</label>
-                            <select id="parallelismStrategy" class="input">
+                            <select id="parallelismStrategy" data-tip="Pipeline splits layers across devices. Tensor splits each layer and needs more communication." class="input">
                                 <option value="auto">AUTO &mdash; pick the best strategy</option>
                                 <option value="pipeline">Pipeline (layers split across devices)</option>
                                 <option value="tensor">Tensor (each layer split across devices)</option>
@@ -4689,7 +4703,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                                 <option value="hybrid_tp_dp">Hybrid TP+DP</option>
                             </select>
                             <label for="transferMode">GPU transfers</label>
-                            <select id="transferMode" class="input">
+                            <select id="transferMode" data-tip="Direct transfers move data between GPUs. Host staging routes it through system memory." class="input">
                                 <option value="auto">Use configured link</option>
                                 <option value="p2p">Direct GPU to GPU (P2P)</option>
                                 <option value="host">Through host RAM (no P2P)</option>
@@ -4698,16 +4712,16 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                                 <summary>Repeat a block of layers</summary>
                                 <div class="nested-details-content">
                                     <div class="decode-profile-fields">
-                                        <div><label for="loopStart">First layer</label><input class="input" id="loopStart" type="number" min="1" step="1" value="1"></div>
-                                        <div><label for="loopLayers">Layers in block</label><input class="input" id="loopLayers" type="number" min="1" step="1" placeholder="All remaining"></div>
-                                        <div><label for="loopPasses">Total passes</label><input class="input" id="loopPasses" type="number" min="1" max="64" step="1" placeholder="Model default"></div>
+                                        <div><label for="loopStart">First layer</label><input class="input" id="loopStart" data-tip="The first layer to repeat. Layer numbering starts at 1." type="number" min="1" step="1" value="1"></div>
+                                        <div><label for="loopLayers">Layers in block</label><input class="input" id="loopLayers" data-tip="Number of consecutive layers to repeat. The same weights are reused on each pass." type="number" min="1" step="1" placeholder="All remaining"></div>
+                                        <div><label for="loopPasses">Total passes</label><input class="input" id="loopPasses" data-tip="How many times the selected layers run for each token, including the first pass." type="number" min="1" max="64" step="1" placeholder="Model default"></div>
                                     </div>
                                     <small id="loopStatus" role="status" class="field-help"></small>
                                 </div>
                             </details>
 
                             <label for="optimizationMode">Inference optimization</label>
-                            <select id="optimizationMode" class="input">
+                            <select id="optimizationMode" data-tip="Choose how the engine generates tokens, including whether it uses a draft." class="input">
                                 <option value="none">Standard inference</option>
                                 <option value="speculative">Speculative decoding</option>
                                 <option value="continuous_batching">Continuous batching</option>
@@ -4724,7 +4738,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                                 <div class="speculative-control-grid">
                                     <div>
                                         <label for="specMethod">Method</label>
-                                        <select id="specMethod" class="input">
+                                        <select id="specMethod" data-tip="Choose how candidate tokens are proposed for the main model to verify." class="input">
                                             <option value="mtp">Native MTP head (Qwen 3.5+, Gemma 4, DeepSeek, GLM)</option>
                                             <option value="dflash">DFlash / DFlash2 block draft</option>
                                             <option value="dspark">DSpark block draft</option>
@@ -4736,24 +4750,24 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                                     </div>
                                     <div>
                                         <label for="specTokens">Draft tokens / step</label>
-                                        <input id="specTokens" class="input" type="number" value="" placeholder="method default" min="1" max="16" step="1">
+                                        <input id="specTokens" data-tip="How many tokens to propose at once. Longer drafts also take more work to verify." class="input" type="number" value="" placeholder="method default" min="1" max="16" step="1">
                                     </div>
                                     <div>
                                         <label for="specAcceptance">First-token acceptance (%)</label>
-                                        <input id="specAcceptance" class="input" type="number" value="" placeholder="method default" min="5" max="100" step="1">
+                                        <input id="specAcceptance" data-tip="Chance the main model accepts the first proposed token in a step." class="input" type="number" value="" placeholder="method default" min="5" max="100" step="1">
                                     </div>
                                     <div>
                                         <label for="specDraftRatio">Draft size vs target (%)</label>
-                                        <input id="specDraftRatio" class="input" type="number" value="" placeholder="5" min="0.2" max="100" step="0.5">
+                                        <input id="specDraftRatio" data-tip="Size of the draft model as a percentage of the main model." class="input" type="number" value="" placeholder="5" min="0.2" max="100" step="0.5">
                                     </div>
                                 </div>
                                 <label for="specDraftModel">Draft / speculator model <span class="optional">optional</span></label>
-                                <input id="specDraftModel" class="input" type="text" placeholder="e.g. Qwen/Qwen3-0.6B for a separate draft">
+                                <input id="specDraftModel" data-tip="The smaller model that proposes tokens for the main model to check." class="input" type="text" placeholder="e.g. Qwen/Qwen3-0.6B for a separate draft">
                                 <div class="spec-support" id="specSupportNote" aria-live="polite"></div>
                             </div>
 
                             <label for="kvCacheCompression">KV cache compression</label>
-                            <select id="kvCacheCompression" class="input">
+                            <select id="kvCacheCompression" data-tip="The KV cache stores attention data from earlier tokens. Smaller formats reduce memory use on long prompts." class="input">
                                 <option value="none" selected>None (fp16 KV)</option>
                                 <option value="bf16_kv">BF16 KV</option>
                                 <option value="q8_kv">Q8_0 KV (llama.cpp)</option>
@@ -4769,7 +4783,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                         <div class="tuning-section" id="runtimeTuningSection">
                             <span class="tuning-section-title">Runtime</span>
                             <label for="runtimeFramework">Runtime framework</label>
-                            <select id="runtimeFramework" class="input">
+                            <select id="runtimeFramework" data-tip="The engine that runs the model. Kernel support and overhead affect the expected speed." class="input">
                                 <option translate="no" value="auto" selected>AUTO &mdash; match hardware</option>
                                 <option translate="no" value="llama_cpp">llama.cpp</option>
                                 <option translate="no" value="mlx">MLX / MLX-LM</option>
@@ -4783,7 +4797,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                             </select>
                             <div id="draftWorkloadBox" hidden>
                                 <label for="draftWorkload">Draft workload</label>
-                                <select id="draftWorkload" class="input"><option value="auto">Method default</option><option value="code">Code</option><option value="math">Math</option><option value="prose">Prose</option></select>
+                                <select id="draftWorkload" data-tip="Code, math and prose can have different draft acceptance rates." class="input"><option value="auto">Method default</option><option value="code">Code</option><option value="math">Math</option><option value="prose">Prose</option></select>
                                 <div id="xeNotice" class="field-help" role="status"></div>
                             </div>
                             <details class="runtime-guides"><summary>Specialized engines &amp; measured results</summary>
@@ -4796,19 +4810,19 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                                     <div class="decode-profile-fields">
                                         <div>
                                             <label for="decodeBytesPerPassGB">Aggregate bytes / decode pass (GB)</label>
-                                            <input id="decodeBytesPerPassGB" class="input" type="number" min="0" step="0.01" placeholder="Model estimate">
+                                            <input id="decodeBytesPerPassGB" data-tip="Total data read across devices during one decode pass, including any additional traffic you measured." class="input" type="number" min="0" step="0.01" placeholder="Model estimate">
                                         </div>
                                         <div>
                                             <label for="residentWeightsGB">Aggregate resident weights (GB)</label>
-                                            <input id="residentWeightsGB" class="input" type="number" min="0" step="0.01" placeholder="Model estimate">
+                                            <input id="residentWeightsGB" data-tip="The total weight memory that stays allocated across devices." class="input" type="number" min="0" step="0.01" placeholder="Model estimate">
                                         </div>
                                         <div>
                                             <label for="decodeOverheadMs">Supplied non-memory time (ms/pass)</label>
-                                            <input id="decodeOverheadMs" class="input" type="number" min="0" step="0.01" placeholder="Estimated from runtime">
+                                            <input id="decodeOverheadMs" data-tip="Time per pass outside memory reads. A supplied value replaces the modeled overhead." class="input" type="number" min="0" step="0.01" placeholder="Estimated from runtime">
                                         </div>
                                         <div>
                                             <label for="cpuMoeLayers">Expert layers on CPU (<code translate="no" dir="ltr">--n-cpu-moe</code>)</label>
-                                            <input id="cpuMoeLayers" class="input" type="number" min="0" step="1" placeholder="Only what memory forces">
+                                            <input id="cpuMoeLayers" data-tip="Keep experts for this many layers on the CPU to save GPU memory." class="input" type="number" min="0" step="1" placeholder="Only what memory forces">
                                         </div>
                                         <div>
                                             <label for="executionProfileName">Profile label</label>
@@ -4871,19 +4885,19 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                             <summary>Model internals (override preset)</summary>
                             <div class="nested-details-content">
                                 <label for="totalParamsB">Total parameters (B)</label>
-                                <input type="number" id="totalParamsB" class="input" value="400">
+                                <input type="number" id="totalParamsB" data-tip="All model weights, in billions of parameters, including experts that may be idle for a token." class="input" value="400">
 
                                 <label for="hiddenSize">Hidden size</label>
-                                <input type="number" id="hiddenSize" class="input" value="16384">
+                                <input type="number" id="hiddenSize" data-tip="Number of values used to represent each token between layers." class="input" value="16384">
 
                                 <label for="numLayers">Number of layers</label>
-                                <input type="number" id="numLayers" class="input" value="120">
+                                <input type="number" id="numLayers" data-tip="Number of blocks in the model before any extra passes through repeated layers." class="input" value="120">
 
                                 <label for="numHeads">Number of heads</label>
-                                <input type="number" id="numHeads" class="input" value="128">
+                                <input type="number" id="numHeads" data-tip="Number of query heads working in parallel in each attention layer." class="input" value="128">
 
                                 <label for="architectureType">Architecture family</label>
-                                <select id="architectureType" class="input">
+                                <select id="architectureType" data-tip="The model structure determines which operations the planner estimates." class="input">
                                     <option value="transformer">Transformer</option>
                                     <option value="dense_transformer">Dense Transformer</option>
                                     <option value="moe_transformer">MoE Transformer</option>
@@ -4898,31 +4912,31 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                                 <div class="device-grid">
                                     <div>
                                         <label for="numKVHeads">KV heads</label>
-                                        <input type="number" id="numKVHeads" class="input" value="8" min="1">
+                                        <input type="number" id="numKVHeads" data-tip="Number of key and value heads. Sharing them across query heads reduces cache size." class="input" value="8" min="1">
                                     </div>
                                     <div>
                                         <label for="headDim">Head dim</label>
-                                        <input type="number" id="headDim" class="input" value="" min="1" placeholder="hidden ÷ heads">
+                                        <input type="number" id="headDim" data-tip="Number of values in one attention head. Leave blank to use hidden size divided by query heads." class="input" value="" min="1" placeholder="hidden ÷ heads">
                                     </div>
                                     <div>
                                         <label for="intermediateSize">Intermediate size</label>
-                                        <input type="number" id="intermediateSize" class="input" value="32768" min="1">
+                                        <input type="number" id="intermediateSize" data-tip="Width of the intermediate representation inside the feed-forward network." class="input" value="32768" min="1">
                                     </div>
                                     <div>
                                         <label for="activeParamsB">Active params (B)</label>
-                                        <input type="number" id="activeParamsB" class="input" value="400" min="0" step="0.1">
+                                        <input type="number" id="activeParamsB" data-tip="Billions of parameters used for one token. This can be much smaller than the total for a mixture of experts." class="input" value="400" min="0" step="0.1">
                                     </div>
                                     <div>
                                         <label for="numExperts">Experts</label>
-                                        <input type="number" id="numExperts" class="input" value="1" min="1">
+                                        <input type="number" id="numExperts" data-tip="Number of experts available in each mixture-of-experts layer." class="input" value="1" min="1">
                                     </div>
                                     <div>
                                         <label for="activeExperts">Active experts</label>
-                                        <input type="number" id="activeExperts" class="input" value="1" min="1">
+                                        <input type="number" id="activeExperts" data-tip="How many experts the router selects per token in each expert layer." class="input" value="1" min="1">
                                     </div>
                                     <div>
                                         <label for="routingType">Routing</label>
-                                        <select id="routingType" class="input">
+                                        <select id="routingType" data-tip="Dense layers use the full network. Mixture-of-experts layers select experts for each token." class="input">
                                             <option value="auto">Auto</option>
                                             <option value="dense">Dense</option>
                                             <option value="moe">MoE</option>
@@ -4930,7 +4944,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                                     </div>
                                     <div>
                                         <label for="attentionMechanism">Attention</label>
-                                        <select id="attentionMechanism" class="input">
+                                        <select id="attentionMechanism" data-tip="How query heads share keys and values, which affects cache memory and read traffic." class="input">
                                             <option value="auto">Auto</option>
                                             <option value="standard">Standard</option>
                                             <option value="grouped_query">Grouped-Query</option>
@@ -4992,7 +5006,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 <summary>Use hardware from Hugging Face</summary>
                 <div class="compact-options-content">
                     <form class="hf-import-row" id="hfHardwareForm">
-                        <input id="hfUser" type="text" class="input" aria-label="Public Hugging Face username" placeholder="Username or profile URL" required spellcheck="false">
+                        <input id="hfUser" data-tip="Look for hardware listed on a public Hugging Face profile." type="text" class="input" aria-label="Public Hugging Face username" placeholder="Username or profile URL" required spellcheck="false">
                         <button type="submit" class="button">Find devices</button>
                     </form>
                     <div class="import-status" role="status" id="hfHardwareStatus"></div>
@@ -5059,12 +5073,12 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 <div class="token-split-grid">
                     <div class="token-input-group">
                         <label for="promptTokens">Input tokens</label>
-                        <input type="number" id="promptTokens" class="input" value="16384" min="1" step="256">
+                        <input type="number" id="promptTokens" data-tip="Input tokens processed before the reply starts. Longer prompts usually increase memory and first-token time." class="input" value="16384" min="1" step="256">
                         <small class="field-help">Prompt tokens processed before generation.</small>
                     </div>
                     <div class="token-input-group">
                         <label for="outputTokens">Output tokens</label>
-                        <input type="number" id="outputTokens" class="input" value="4096" min="1" step="256">
+                        <input type="number" id="outputTokens" data-tip="Tokens to generate per reply. This affects response time and cache growth." class="input" value="4096" min="1" step="256">
                         <small class="field-help">Generated tokens decoded autoregressively.</small>
                     </div>
                 </div>
@@ -5072,7 +5086,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 <small class="field-help token-total-help">Memory uses the combined context window; timing is split into prompt processing and decode.</small>
 
                 <div class="workload-users"><label for="batchSize">Concurrent users</label>
-                <select id="batchSize" class="input">
+                <select id="batchSize" data-tip="Simultaneous requests sharing this setup. Total speed and speed per user can differ." class="input">
                     <option value="1">1 user</option>
                     <option value="2">2 users</option>
                     <option value="4">4 users</option>
@@ -5097,14 +5111,14 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         <div class="result-step-footer">
             <button class="button plan-back-button" type="button" data-plan-back="3">Adjust run mode</button>
             <button class="button button-secondary" type="button" data-workspace-link="explain">Compare a run</button>
-            <button class="button button-secondary" type="button" data-community-plan>Community runs</button>
+            <button class="button button-secondary" type="button" data-community-plan data-tip="Find community results for the model and devices in this plan.">Community runs</button>
             <button class="button button-secondary" type="button" id="pinForecast" aria-controls="forecastForm" aria-expanded="false" title="Save today's forecast in My runs for comparison with future measurements">Save forecast</button>
             <details class="plan-export">
                 <summary>Export plan or ask AI</summary>
                 <div class="plan-export-menu">
-                    <button class="button" id="copyAiHandoffButton" type="button">Copy AI handoff</button>
-                    <button class="button" type="button" data-run-prompt>Copy benchmark prompt</button>
-                    <button class="button" id="copyPlanJsonButton" type="button">Copy Plan JSON</button>
+                    <button class="button" id="copyAiHandoffButton" data-tip="Copy the current setup and analysis to discuss with an AI assistant." type="button">Copy AI handoff</button>
+                    <button class="button" type="button" data-run-prompt data-tip="Copy instructions for an AI assistant to turn your benchmark log into a result you can review.">Copy benchmark prompt</button>
+                    <button class="button" id="copyPlanJsonButton" data-tip="Copy the current plan and estimates as structured data." type="button">Copy Plan JSON</button>
                     <button class="button" id="downloadPlanJsonButton" type="button">Download JSON</button>
                     <div class="plan-export-status" id="planExportStatus" role="status" aria-live="polite"></div>
                 </div>
@@ -5112,7 +5126,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         </div>
         <form id="forecastForm" hidden>
             <div class="journal-controls">
-                <label>Workload<input class="input" id="forecastTask" maxlength="64" placeholder="General"></label>
+                <label>Workload<input class="input" id="forecastTask" data-tip="Name the workload so you can compare future measurements with this forecast." maxlength="64" placeholder="General"></label>
                 <button class="button" type="submit">Save to My runs</button>
                 <button class="link-button" type="button" id="cancelForecast">Cancel</button>
             </div>
@@ -5177,9 +5191,9 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         <div class="catalog-toolbar" role="search">
             <label class="catalog-search"><span>Search model or organization</span><input class="input" id="catalogSearch" type="search" placeholder="Gemma, Qwen, MiniMax…"></label>
             <label><span>Family</span><select class="input" id="catalogFamily"><option value="">All families</option></select></label>
-            <label><span>Architecture</span><select class="input" id="catalogArchitecture"><option value="">Dense + MoE</option><option value="moe">MoE only</option><option value="dense">Dense only</option></select></label>
+            <label><span>Architecture</span><select class="input" id="catalogArchitecture" data-tip="Dense models use all their main weights for each token. MoE models select a subset of experts."><option value="">Dense + MoE</option><option value="moe">MoE only</option><option value="dense">Dense only</option></select></label>
             <label><span>Size</span><select class="input" id="catalogSize"><option value="">Any size</option><option value="edge">Under 10B</option><option value="workstation">10–70B</option><option value="frontier">70B+</option></select></label>
-            <label><span>Sort</span><select class="input" id="catalogSort"><option value="benchmarks">Most measured</option><option value="speed">Fastest observed</option><option value="traffic" title="Synthetic score in tokens per TB">Synthetic score</option><option value="name">Name</option><option value="size">Parameter size</option></select></label>
+            <label><span>Sort</span><select class="input" id="catalogSort" data-tip="Synthetic score compares data read per token. Observed speeds come from submitted benchmarks."><option value="benchmarks">Most measured</option><option value="speed">Fastest observed</option><option value="traffic" title="Synthetic score in tokens per TB">Synthetic score</option><option value="name">Name</option><option value="size">Parameter size</option></select></label>
         </div>
         <div class="catalog-summary" id="catalogSummary" aria-live="polite"></div>
         <div class="model-catalog" id="modelCatalog"></div>
@@ -5220,16 +5234,16 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 <p><a href="b70/2026-12-12/index.html">B70 efficiency by model and card count</a> · 12 Dec 2026</p>
                 <div class="goal-controls">
                     <label>Xe2 forecast<select id="studyXe" class="input"><option value="native">Runtime preview</option><option value="baseline">llama.cpp proxy</option></select></label>
-                    <label>Compare with<select class="input" id="studyBasis"><option value="expected">Expected speed</option><option value="target">Optimized target</option></select></label>
+                    <label>Compare with<select class="input" id="studyBasis" data-tip="Compare measured speed with the SDK prediction or the target for a tuned runtime."><option value="expected">Expected speed</option><option value="target">Optimized target</option></select></label>
                     <label>Model<select class="input" id="studyModel"><option value="">All models</option></select></label>
                     <label>Runtime<select class="input" id="studyRuntime"><option value="">All runtimes</option><option value="direct">No proxies</option></select></label>
-                    <label>Output check<select class="input" id="studyQuality"><option value="">All results</option><option value="tokens-matched">Tokens matched</option><option value="unchecked">Unchecked</option><option value="unresolved">Unresolved</option></select></label>
+                    <label>Output check<select class="input" id="studyQuality" data-tip="Limit the analysis to runs with a particular output verification status."><option value="">All results</option><option value="tokens-matched">Tokens matched</option><option value="unchecked">Unchecked</option><option value="unresolved">Unresolved</option></select></label>
                     <label>Group by<select class="input" id="studyGroup"><option value="runtime">Runtime</option><option value="model">Model</option><option value="architecture">Dense / MoE</option><option value="architectureType">Architecture</option><option value="quantization">Weight format</option><option value="cards">GPU count</option><option value="stack">Software stack</option><option value="mode">Mode</option><option value="batchSize">Users</option></select></label>
                 </div>
                 <div id="studyStats" role="status"></div>
                 <div id="studyGroups"></div>
                 <div id="studyDetail"></div>
-                <div class="inline-tools"><h3>Experiments to prioritize</h3><select id="studyRank" class="input" aria-label="Rank experiments by"><option value="priority">Gain per effort</option><option value="savedMs">ms saved</option><option value="gainPercent">Speed gain</option></select></div>
+                <div class="inline-tools"><h3>Experiments to prioritize</h3><select id="studyRank" data-tip="Order experiments by estimated time saved, speed gain or gain relative to the estimated work." class="input" aria-label="Rank experiments by"><option value="priority">Gain per effort</option><option value="savedMs">ms saved</option><option value="gainPercent">Speed gain</option></select></div>
                 <div id="studyRanks"></div>
                 <details class="study-method"><summary>How to read these estimates</summary>
                     <p>Errors compare each prediction with measured decode per user. Positive bias means overprediction. The middle 80% shows measured speed divided by forecast across at least ten prompts. The model comparison takes the median absolute error per model. Its 90% interval uses a sign test with at least five models and assumes independent models. Shared runtimes and related models can make it too narrow.</p>
@@ -5295,14 +5309,14 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
     <section id="workspace-community" class="workspace-view" data-workspace-view="community" hidden>
         <header class="workspace-heading bench-head">
             <h1>Community runs</h1>
-            <button class="link-button" type="button" id="communityAccount">Sign in with Hugging Face</button>
+            <button class="link-button" type="button" id="communityAccount" data-tip="Sign in to like a run or publish a benchmark. Browsing is public.">Sign in with Hugging Face</button>
         </header>
         <div class="journal-controls" id="runFilters">
-            <label>Model<select class="input" id="communityModel"><option value="">All models</option></select></label>
-            <label>Hardware<select class="input" id="communityHardware"><option value="">All hardware</option></select></label>
-            <label>Devices<select class="input" id="communityCount"><option value="">Any count</option></select></label>
+            <label>Model<select class="input" id="communityModel" data-tip="Filter both contributor runs and published benchmarks by model."><option value="">All models</option></select></label>
+            <label>Hardware<select class="input" id="communityHardware" data-tip="Show results that used this hardware. Use Devices to narrow the count."><option value="">All hardware</option></select></label>
+            <label>Devices<select class="input" id="communityCount" data-tip="Match the number of devices used together for a run."><option value="">Any count</option></select></label>
             <button type="button" class="button button-secondary" id="matchPlan" title="Match model and device count, plus hardware for a single device type">Use my plan</button>
-            <button type="button" class="link-button" id="clearCommunity">Reset</button>
+            <button type="button" class="link-button" id="clearCommunity" data-tip="Show all contributors and benchmarks and clear the current filters.">Reset</button>
         </div>
         <section id="runCommunity" aria-labelledby="sharedHeading">
             <div class="inline-tools community-head">
@@ -5310,10 +5324,10 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 <button class="link-button" type="button" id="showContributor" aria-controls="channelForm" aria-expanded="false">Find or sort</button>
                 <form id="channelForm">
                     <label class="visually-hidden" for="channelName">Hugging Face username</label>
-                    <input class="input" id="channelName" placeholder="Hugging Face username" maxlength="96" autocapitalize="off" spellcheck="false">
-                    <button class="link-button" type="submit">Find contributor</button>
-                    <button class="link-button" type="button" id="allChannels" hidden>All contributors</button>
-                    <select class="input" id="channelOrder" aria-label="Sort shared runs"><option value="new">Newest</option><option value="likes">Most liked</option></select>
+                    <input class="input" id="channelName" data-tip="Enter a Hugging Face username to see that contributor&apos;s public runs." placeholder="Hugging Face username" maxlength="96" autocapitalize="off" spellcheck="false">
+                    <button class="link-button" type="submit" data-tip="Show public runs for this Hugging Face account.">Find contributor</button>
+                    <button class="link-button" type="button" id="allChannels" data-tip="Return to all contributors while keeping the model and hardware filters." hidden>All contributors</button>
+                    <select class="input" id="channelOrder" data-tip="Sort contributor runs by date or by public likes. Published benchmarks stay grouped by model." aria-label="Sort shared runs"><option value="new">Newest</option><option value="likes">Most liked</option></select>
                 </form>
             </div>
             <p id="communityNotice" class="bench-caption" role="status"></p>
@@ -5322,7 +5336,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         </section>
         <section id="referenceRuns" aria-labelledby="referenceHeading">
             <div class="inline-tools community-head"><h2 id="referenceHeading">Published benchmarks</h2>
-                <select class="input" id="referenceSource" aria-label="Benchmark source">
+                <select class="input" id="referenceSource" data-tip="Choose the community archive or the B70 lab. This only filters published benchmarks." aria-label="Benchmark source">
                     <option value="">All sources</option><option>Community archive</option><option>B70 lab</option>
                 </select>
             </div>
@@ -5338,22 +5352,22 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         </header>
         <div class="run-bar">
             <span>Private to this browser until you share a run.</span>
-            <button class="link-button" type="button" id="hubAccount">Sign in with Hugging Face</button>
+            <button class="link-button" type="button" id="hubAccount" data-tip="Sign in to share selected runs. Your other measurements stay in this browser.">Sign in with Hugging Face</button>
         </div>
         <p id="runNotice" role="status"></p>
         <section id="runHistory">
             <details class="research" id="forecastHistory" hidden>
                 <summary>Saved forecasts <span id="forecastCount"></span></summary>
-                <label class="journal-field">Original plan<select id="forecastSelect" class="input"></select></label>
+                <label class="journal-field">Original plan<select id="forecastSelect" data-tip="Compare measurements against the estimate you saved with this plan." class="input"></select></label>
                 <div id="forecastChart"></div>
-                <div class="run-actions"><button class="link-button" type="button" id="removeForecast">Delete forecast</button></div>
+                <div class="run-actions"><button class="link-button" type="button" id="removeForecast" data-tip="Remove the saved forecast from this browser. Keep the measured runs.">Delete forecast</button></div>
             </details>
-            <label class="journal-field" for="runSetup">Setup<select class="input" id="runSetup"></select></label>
+            <label class="journal-field" for="runSetup">Setup<select class="input" id="runSetup" data-tip="Select a setup to see its saved runs and speed changes over time."></select></label>
             <div id="personalChart"></div>
             <div id="transferResults"></div><div id="runCards"></div>
-            <footer class="run-actions"><a href="#community" data-workspace-link="community">Browse community runs</a><button type="button" class="link-button" id="importRun">Import run or backup</button>
-                <button type="button" class="link-button" data-run-prompt>Copy AI prompt</button>
-                <button type="button" class="link-button" id="backupRuns">Back up journal</button><input type="file" accept=".json,application/json" id="runFile" hidden></footer>
+            <footer class="run-actions"><a href="#community" data-workspace-link="community">Browse community runs</a><button type="button" class="link-button" id="importRun" data-tip="Read a benchmark JSON file or journal backup into this browser.">Import run or backup</button>
+                <button type="button" class="link-button" data-run-prompt data-tip="Copy instructions for an AI assistant to turn your benchmark log into a result you can review.">Copy AI prompt</button>
+                <button type="button" class="link-button" id="backupRuns" data-tip="Download your local measurements and saved forecasts together as JSON.">Back up journal</button><input type="file" accept=".json,application/json" id="runFile" hidden></footer>
         </section>
         <dialog id="shareDialog" aria-labelledby="shareTitle">
             <h2 id="shareTitle">Share this run?</h2>
@@ -5371,22 +5385,22 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             <p id="valueBasis">Compare GPU speed per dollar or find the fastest setup in your budget.</p>
         </header>
         <div class="journal-controls" id="priceOptions">
-            <label>Workload<select class="input" id="valueTask"><option value="dense">Dense</option><option value="moe">Mixture of experts</option><option value="vision">Image + text</option><option value="large">Large dense</option></select></label>
-            <label>Price source<select class="input" id="priceSource"><option value="launch">US launch</option><option value="market">US lows</option><option value="canada">Canada lows</option><option value="retail">Retail medians</option><option value="custom">My prices</option></select></label>
-            <label>Currency<select class="input" id="valueCurrency"><option value="USD">USD</option></select></label>
-            <label><span id="valueCardLabel">Cards</span><select class="input" id="valueCards"><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
-            <label>Weights<select class="input" id="valueQuant"><option value="q4">4-bit</option><option value="int8">INT8</option><option value="bfloat16">BF16</option></select></label>
-            <label>Prompt<select class="input" id="valuePrompt"><option>512</option><option selected>4096</option><option>8192</option><option>32768</option></select></label>
+            <label>Workload<select class="input" id="valueTask" data-tip="Choose the type of model to use for every GPU comparison."><option value="dense">Dense</option><option value="moe">Mixture of experts</option><option value="vision">Image + text</option><option value="large">Large dense</option></select></label>
+            <label>Price source<select class="input" id="priceSource" data-tip="Choose where prices come from. US and Canadian offers are separate markets."><option value="launch">US launch</option><option value="market">US lows</option><option value="canada">Canada lows</option><option value="retail">Retail medians</option><option value="custom">My prices</option></select></label>
+            <label>Currency<select class="input" id="valueCurrency" data-tip="Convert prices and the budget for display. Choose the shopping market under Price source."><option value="USD">USD</option></select></label>
+            <label><span id="valueCardLabel">Cards</span><select class="input" id="valueCards" data-tip="Compare setups of this size, or set the maximum number of cards when using a budget."><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
+            <label>Weights<select class="input" id="valueQuant" data-tip="Set the weight precision for every GPU. Smaller weights can make a model fit on fewer cards."><option value="q4">4-bit</option><option value="int8">INT8</option><option value="bfloat16">BF16</option></select></label>
+            <label>Prompt<select class="input" id="valuePrompt" data-tip="How many input tokens each GPU processes before generating the reply."><option>512</option><option selected>4096</option><option>8192</option><option>32768</option></select></label>
         </div>
         <form class="journal-controls" id="budgetForm">
-            <label>GPU budget (<span id="budgetCurrency">USD</span>)<input id="gpuBudget" class="input" type="number" min="1" max="100000000" step="any" placeholder="No limit"></label>
-            <label>Rank by<select id="budgetSpeed" class="input"><option value="ideal">Theoretical</option><option value="expected">Expected</option></select></label>
+            <label>GPU budget (<span id="budgetCurrency">USD</span>)<input id="gpuBudget" data-tip="Set the total budget for all cards. Leave blank to compare speed per unit of cost." class="input" type="number" min="1" max="100000000" step="any" placeholder="No limit"></label>
+            <label>Rank by<select id="budgetSpeed" data-tip="Theoretical uses peak hardware limits. Expected uses predicted llama.cpp performance." class="input"><option value="ideal">Theoretical</option><option value="expected">Expected</option></select></label>
             <button type="submit" class="button">Find setups</button>
             <button type="button" class="link-button" id="clearBudget" hidden>Clear budget</button>
         </form>
         <form class="journal-controls" id="quoteForm" hidden>
             <label>Hardware<select class="input" id="quoteDevice"></select></label>
-            <label><span id="quoteCurrency">USD</span> per card<input class="input" type="number" id="quotePrice" min="0.01" max="100000000" step="0.01" required></label>
+            <label><span id="quoteCurrency">USD</span> per card<input class="input" type="number" id="quotePrice" data-tip="Enter the price of one card in the selected currency. Quotes stay in this browser." min="0.01" max="100000000" step="0.01" required></label>
             <button class="button" type="submit">Set price</button>
         </form>
         <div id="valueStatus" role="status"></div>
@@ -5403,15 +5417,15 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             <form class="interpreter-form" id="resultInterpreterForm">
                 <div class="interpreter-plan" id="interpreterPlanSummary"></div>
                 <label for="measuredTokS">Measured decode <span>tok/s per user</span></label>
-                <input class="input" id="measuredTokS" type="number" min="0.000001" step="any" placeholder="32.2" required>
+                <input class="input" id="measuredTokS" data-tip="Enter generated tokens per second for one user. Exclude prompt processing time." type="number" min="0.000001" step="any" placeholder="32.2" required>
                 <div class="inline-tools result-label"><label for="resultJson">Benchmark output</label>
-                    <button class="link-button" type="button" data-run-prompt>Copy AI prompt</button>
+                    <button class="link-button" type="button" data-run-prompt data-tip="Copy instructions for an AI assistant to turn your benchmark log into a result you can review.">Copy AI prompt</button>
                 </div>
-                <textarea class="input" id="resultJson" rows="3" placeholder="Paste a log, result JSON or an AI reply"></textarea>
+                <textarea class="input" id="resultJson" data-tip="Paste benchmark output or a supported JSON result to fill in the measurement." rows="3" placeholder="Paste a log, result JSON or an AI reply"></textarea>
                 <div class="run-actions">
                     <button class="link-button" type="button" id="openOutput">Load file</button>
                     <input type="file" id="outputFile" accept=".json,.jsonl,.txt,.log,.md" hidden>
-                    <button class="link-button" type="button" id="chooseLab">B70 lab results</button>
+                    <button class="link-button" type="button" id="chooseLab" data-tip="Load a measured B70 workload and its settings for comparison.">B70 lab results</button>
                     <button class="link-button" type="reset" id="clearRun" hidden>Clear</button>
                 </div>
                 <div id="promptStatus" class="bench-caption" role="status"></div>
@@ -5424,15 +5438,15 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 <details class="run-details">
                     <summary>Benchmark details</summary>
                     <div class="detail-grid">
-                        <label>Workload<input id="runTask" maxlength="64" class="input" placeholder="General"></label>
-                        <label>Optimization<input id="runTechnique" class="input" maxlength="80" placeholder="e.g. graph capture"></label>
-                        <label>Runtime / driver build<input id="runBuild" maxlength="100" class="input"></label>
-                        <label>Prefill (tok/s)<input class="input" id="runPrefill" type="number" min="0.001" step="any"></label>
-                        <label>First token (ms)<input class="input" id="runTTFT" type="number" min="0.001" step="any"></label>
-                        <label>Peak memory (GB)<input class="input" id="runPeak" type="number" min="0.001" step="any"></label>
-                        <label>GitHub link<input class="input" id="runGithub" type="url" maxlength="240" placeholder="https://github.com/..."></label>
+                        <label>Workload<input id="runTask" data-tip="Give repeatable tests the same workload name to track changes over time." maxlength="64" class="input" placeholder="General"></label>
+                        <label>Optimization<input id="runTechnique" data-tip="Name the optimization you tried so you can compare its effect across setups." class="input" maxlength="80" placeholder="e.g. graph capture"></label>
+                        <label>Runtime / driver build<input id="runBuild" data-tip="Record the engine or driver version so you can distinguish builds later." maxlength="100" class="input"></label>
+                        <label>Prefill (tok/s)<input class="input" id="runPrefill" data-tip="Input tokens processed per second before generation starts." type="number" min="0.001" step="any"></label>
+                        <label>First token (ms)<input class="input" id="runTTFT" data-tip="Elapsed time from submitting the request to receiving the first output token." type="number" min="0.001" step="any"></label>
+                        <label>Peak memory (GB)<input class="input" id="runPeak" data-tip="Highest memory use during the run, in gigabytes." type="number" min="0.001" step="any"></label>
+                        <label>GitHub link<input class="input" id="runGithub" data-tip="Link to code, settings or logs. This link is visible if you share the run." type="url" maxlength="240" placeholder="https://github.com/..."></label>
                     </div>
-                    <label>What changed?<textarea class="input" id="runNotes" rows="2" maxlength="500"></textarea></label>
+                    <label>What changed?<textarea class="input" id="runNotes" data-tip="Record changes and test conditions. Review these notes before publishing." rows="2" maxlength="500"></textarea></label>
                 </details>
                 <div class="home-links"><button class="button" type="submit">Explain this run</button>
                 <button class="button button-secondary" type="submit" id="recordRun" title="Save in this browser only">Save run</button></div>
@@ -5474,7 +5488,95 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         </div>
     </footer>
 
+    <div role="tooltip" id="controlTip" hidden></div>
     <script>
+        // Delegate to the current control so newly rendered cards and plots work too.
+        function enableTooltips() {
+            const tip=document.getElementById('controlTip');
+            const nav=document.querySelector('.product-nav');
+            let anchor, described, timer;
+            function hide() {
+                if (!anchor) return;
+                clearTimeout(timer);
+                tip.hidden=true;
+                if (described) {
+                    const ids=(described.getAttribute('aria-describedby')||'').split(' ').filter(id=>id && id!==tip.id);
+                    if (ids.length) described.setAttribute('aria-describedby',ids.join(' '));
+                    else described.removeAttribute('aria-describedby');
+                }
+                anchor=described=null;
+            }
+            function hoverTarget(target) {
+                const node=target.closest('[data-tip],label');
+                if (node?.dataset.tip || (!node?.title && node?.control?.dataset.tip)) return node;
+            }
+            function show(node,focusTarget=null) {
+                const control=node.control || node;
+                if (!node.isConnected || !control.getClientRects().length) return hide();
+                // Keep the field and its label visible together.
+                const rect=control.getBoundingClientRect();
+                const label=control.labels?.[0]?.getBoundingClientRect();
+                const top=label?.height && label.bottom>=rect.top-24 ? Math.min(rect.top,label.top) : rect.top;
+                const expanded=node.getAttribute('aria-expanded')==='true' || (node.matches('summary') && node.parentElement.open);
+                const message=(expanded && node.dataset.tipOpen) || control.dataset.tip;
+                if (!message) return hide();
+                tip.textContent=message;
+                tip.hidden=false;
+                const center=rect.left+rect.width/2;
+                const width=tip.offsetWidth, height=tip.offsetHeight;
+                const left=Math.max(10,Math.min(center-width/2,document.documentElement.clientWidth-width-10));
+                const above=top-height-9, below=rect.bottom+9;
+                const placeBelow=below+height<innerHeight-8 &&
+                    (above<nav.getBoundingClientRect().bottom+8 || node.closest('.stage-share'));
+                tip.classList.toggle('below',Boolean(placeBelow));
+                tip.style.setProperty('--tip-x',Math.max(12,Math.min(center-left,width-12))+'px');
+                tip.style.left=left+'px';
+                tip.style.top=Math.max(8,placeBelow ? below : above)+'px';
+                if (focusTarget) {
+                    described=focusTarget;
+                    described.setAttribute('aria-describedby',[(described.getAttribute('aria-describedby')||''),tip.id].join(' ').trim());
+                }
+            }
+            document.addEventListener('pointerover',event=>{
+                if (event.pointerType==='touch') return;
+                if (event.target===tip) { clearTimeout(timer); return; }
+                const node=hoverTarget(event.target);
+                if (!node) return;
+                if (node===anchor && !tip.hidden) { clearTimeout(timer); return; }
+                hide();
+                anchor=node;
+                timer=setTimeout(()=>show(node),320);
+            });
+            document.addEventListener('pointerout',event=>{
+                if (!anchor || event.pointerType==='touch' || anchor.contains(event.relatedTarget) || event.relatedTarget===tip) return;
+                if (!anchor.contains(event.target) && event.target!==tip) return;
+                clearTimeout(timer);
+                timer=setTimeout(hide,120);
+            });
+            document.addEventListener('focusin',event=>{
+                const node=event.target.closest('[data-tip]');
+                if (!node || !event.target.matches(':focus-visible')) return;
+                hide();
+                anchor=node;
+                show(node,event.target);
+            });
+            // A tap can explain a metric. Interactive controls keep their normal first tap.
+            document.addEventListener('pointerup',event=>{
+                if (event.pointerType!=='touch' || event.target.closest('button,a,input,select,textarea,label,summary')) return;
+                const node=event.target.closest('[data-tip]');
+                if (node) { hide(); anchor=node; show(node); }
+            });
+            document.addEventListener('pointerdown',hide);
+            document.addEventListener('focusout',event=>{
+                if (event.target===described) hide();
+            });
+            document.addEventListener('keydown',hide);
+            document.addEventListener('scroll',hide,true);
+            window.addEventListener('resize',hide);
+            window.addEventListener('blur',hide);
+        }
+        enableTooltips();
+
         const LOCALMAXXING_DATA = window.LOCALMAXXING_SNAPSHOT || {
             generatedAt: null,
             source: 'https://www.localmaxxing.com',
@@ -7393,7 +7495,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 <label>Target tok/s<input class="input" name="target" type="number" min=".1" step="any" value="30" required></label>
                 <label>Weight formats<select class="input" name="formats"><option value="current">Current only</option><option value="all">Compare quants</option></select></label>
                 <label>Extra draft GPU<select name="spare" class="input"><option value="">None</option>${choices.map(k=>'<option>'+escapeHtml(k)+'</option>').join('')}</select></label>
-                <label>Stage speedup<input class="input" name="speed" type="number" min="1.01" max="100" step="any" value="2" required></label>
+                <label>Stage speedup<input class="input" name="speed" data-tip="A value of 2 simulates halving the time spent in a stage." type="number" min="1.01" max="100" step="any" value="2" required></label>
                 <button class="button" id="runSearch">Explore setups</button>
                 <button class="link-button" type="button" hidden>Stop</button>
             </form><p class="bench-caption">Check runtime support and output quality before switching. Prices use saved quotes or launch USD.</p>
@@ -7480,7 +7582,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 runtime:'Runtime overhead', coordination:'Device sync', draft:'Drafting', 'extra card':'Extra card', 'draft GPU':'Draft GPU' };
             if (panel.id === 'setupSearch') return renderSetupSearch(box,config,stages);
             if (panel.id === 'optimizationPlanner') {
-                box.innerHTML = `<form class="goal-controls"><label>Speedup per stage<input id="stageSpeedup" type="number" class="input" value="${goal.speedup}" min="1" max="100" step="any" required></label>
+                box.innerHTML = `<form class="goal-controls"><label>Speedup per stage<input id="stageSpeedup" data-tip="Test each stage separately. A value of 2 cuts the time spent in that stage in half." type="number" class="input" value="${goal.speedup}" min="1" max="100" step="any" required></label>
                     <button class="button">Simulate</button></form><div class="trial-output" aria-live="polite"></div>`;
                 function run() {
                     goal.speedup = Number(box.querySelector('input').value);
@@ -7521,9 +7623,9 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 return;
             }
             box.innerHTML = `<form class="goal-controls">
-                <label>Min tok/s per user<input id="goalRate" class="input" type="number" value="${goal.targetTokS}" min="0.01" step="any" required></label>
-                <label>First token by (s)<input id="goalLatency" class="input" type="number" min="0.001" step="any" placeholder="Any" value="${goal.deadline}"></label>
-                <label>Max devices<input id="goalCards" class="input" type="number" min="1" max="256" value="${goal.maxCards}" required></label>
+                <label>Min tok/s per user<input id="goalRate" data-tip="Minimum output speed for each simultaneous user, excluding prompt processing." class="input" type="number" value="${goal.targetTokS}" min="0.01" step="any" required></label>
+                <label>First token by (s)<input id="goalLatency" data-tip="Maximum wait in seconds from submitting the prompt to receiving the first token." class="input" type="number" min="0.001" step="any" placeholder="Any" value="${goal.deadline}"></label>
+                <label>Max devices<input id="goalCards" data-tip="Largest number of devices to consider when looking for a setup." class="input" type="number" min="1" max="256" value="${goal.maxCards}" required></label>
                 <button class="button">Find setups</button></form>
                 <div id="goalOutput" aria-live="polite"></div><div id="goalLab"></div>`;
             const output = box.querySelector('#goalOutput');
@@ -8499,7 +8601,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                     </div>
                     ${xe?'<p class="bench-caption" role="status">'+escapeHtml(message||xe.label+' preview. '+(metrics[0].speculation?.effective ? (metrics[0].speculation.tokensPerStep.toFixed(2)+' tokens/step · '+(1000*metrics[0].speculation.tokensPerStep/currentCalibration.expectedTokS).toFixed(2)+' ms/step · '+(metrics[0].speculation.yieldModels?'draft counts from other models':'assumed acceptance')):'Experimental execution assumptions.'))+'</p>':''}
                     <div class="result-hero">
-                        <div class="result-hero-main">
+                        <div class="result-hero-main" data-tip="${isImageGen?'Estimated throughput for the configured system.':'Estimated output speed after prompt processing. The engine and hardware affect this rate.'}">
                             <div class="rate-label">${isImageGen ? 'System throughput' : xe ? 'Projected decode · '+escapeHtml(xe.label) : selectedFormat?.label.startsWith('XeBit') ? 'Stock estimate · equivalent precision' : arcane ? 'Projected decode · ' + escapeHtml(resultRuntimeLabel) : 'Projected real decode'}</div>
                             <div class="rate-value"><span class="rate-number">${rateNum}</span> <span class="rate-units">${rateUnits}</span></div>
                         </div>
@@ -8510,9 +8612,9 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                         </div>
                     </div>
                     ${!isImageGen && workflowSummary ? `<dl class="result-facts">
-                        <div><dt>Device memory</dt><dd>${metrics.every(metric => !metric.hasOverflow) ? 'Fits' : 'Needs offload'}<small>${totalMemory} GB available</small></dd></div>
-                        <div><dt>Prompt processing</dt><dd>${formatDuration(workflowSummary.promptSeconds)}<small>${formatTokenCount(workflowSummary.promptTokens)} input tokens</small></dd></div>
-                        <div><dt>Full response</dt><dd>${formatDuration(workflowSummary.totalSeconds)}<small>${formatTokenCount(workflowSummary.outputTokens)} output tokens</small></dd></div>
+                        <div data-tip="Checks whether weights, cache and temporary buffers fit on each device."><dt>Device memory</dt><dd>${metrics.every(metric => !metric.hasOverflow) ? 'Fits' : 'Needs offload'}<small>${totalMemory} GB available</small></dd></div>
+                        <div data-tip="Estimated time to process the full input before generating the reply."><dt>Prompt processing</dt><dd>${formatDuration(workflowSummary.promptSeconds)}<small>${formatTokenCount(workflowSummary.promptTokens)} input tokens</small></dd></div>
+                        <div data-tip="Includes processing the input and generating all requested output tokens."><dt>Full response</dt><dd>${formatDuration(workflowSummary.totalSeconds)}<small>${formatTokenCount(workflowSummary.outputTokens)} output tokens</small></dd></div>
                     </dl>` : ''}
                     ${!isImageGen && modelConfig.contextLength && modelConfig.seqLength > modelConfig.contextLength ? '<p class="scaling-summary"><strong>Over context limit.</strong> Reduce input and output to ' + modelConfig.contextLength.toLocaleString() + ' tokens or less.</p>' : ''}
                     ${localForecast}
@@ -9001,7 +9103,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             return '<div class="run-summary"><div><h2>Latest run</h2><div class="run-value">'+runRate(last.decodeTokS)+' tok/s</div><p>'+
                 (sorted.length>1 ? (change>0?'+':'')+change.toFixed(1)+'% since first run · Best '+runRate(best)+' tok/s' : 'One run on this setup.')+
                 '</p>'+reference+changed+'</div><div>'+
-                (chart ? chart+'<div class="preview-foot"><span>Measured</span><span>Saved target</span><span>'+(dates?'Date':'Run order')+'</span></div>' :
+                (chart ? chart+'<div class="preview-foot"><span data-tip="Recorded output speed for each run, oldest first.">Measured</span><span data-tip="The tuning target calculated when each run was saved.">Saved target</span><span>'+(dates?'Date':'Run order')+'</span></div>' :
                     buildMeasuredComparison(last.decodeTokS,{expectedTokS:last.expectedTokS,optimizedTokS:last.targetTokS}))+'</div></div>';
         }
 
@@ -9079,14 +9181,22 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const pct=100*measured/ideal;
             const comparison=speedComparison(measured,ideal,expected,quality);
             const top=Math.max(measured,ideal,expected||0);
-            const bars=[['Measured',measured,'measured'],['SDK estimate',expected,'estimate'],[saved?'Saved ideal':'Hardware ideal',ideal,'ideal']];
-            return `<div class="run-score" data-pace="${comparison?.tone||''}">
+            const bars=[
+                ['Measured',measured,'measured','Output tokens generated per second for one user. Higher is faster.'],
+                ['SDK estimate',expected,'estimate','The speed the SDK predicts for this setup. Similar benchmarks inform it when available.'],
+                [saved?'Saved ideal':'Hardware ideal',ideal,'ideal','The theoretical speed at peak compute and memory bandwidth, with no runtime or transfer delays.']
+            ];
+            const paceHelp=comparison?.tone==='check'
+                ? 'Verify the speed and output quality before using this result for tuning.'
+                : 'The arrow compares the measured speed with the SDK estimate. Within 5% counts as close.';
+            return `<div class="run-score" data-pace="${comparison?.tone||''}" tabindex="0" role="group" aria-label="Run efficiency"
+                data-tip="${runRate(measured)} measured ÷ ${runRate(ideal)} ideal tok/s. This is the share of peak speed reached by the run.">
                 <span>${runIcon('gauge')}Efficiency${users>1?' per user':''}</span>
                 <div class="run-verdict"><strong>${pct.toFixed(1)}% <small>of ideal</small></strong>
-                    ${comparison?`<span>${runIcon(comparison.icon)}${comparison.label}</span>`:''}</div>
-                <div class="score-bars">${bars.filter(([,rate])=>rate>0).map(([label,rate,key])=>`
-                    <span>${label}</span><i class="score-track" aria-hidden="true"><i class="score-${key}" style="width:${rate/top*100}%"></i></i>
-                    <b>${runRate(rate)} tok/s</b>`).join('')}</div>
+                    ${comparison?`<span data-tip="${paceHelp}">${runIcon(comparison.icon)}${comparison.label}</span>`:''}</div>
+                <div class="score-bars">${bars.filter(([,rate])=>rate>0).map(([label,rate,key,hint])=>`
+                    <span data-tip="${hint}">${label}</span><i class="score-track" data-tip="${hint}" aria-hidden="true"><i class="score-${key}" style="width:${rate/top*100}%"></i></i>
+                    <b data-tip="${hint}">${runRate(rate)} tok/s</b>`).join('')}</div>
             </div>`;
         }
 
@@ -9131,9 +9241,18 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 action='Compare generated tokens with a reference run before tuning speed.';
             }
             const percent=ms=>100*ms/total;
-            const breakdown=total>0?`<div class="stage-share"><small>Estimated decode time${hw.length>1?' · '+escapeHtml(slow.name):''}</small>
-                <div class="budget-track" aria-hidden="true">${bands.map(([,ms,kind])=>`<i class="${kind}" style="width:${percent(ms)}%"></i>`).join('')}</div>
-                <div class="stage-key">${bands.map(([name,ms,kind])=>`<span><i class="${kind}"></i>${name} <b>${percent(ms)<1?'&lt;1':Math.round(percent(ms))}%</b></span>`).join('')}</div></div>`:'';
+            const stageHelp={
+                'is-workspace':'Scheduling and launching operations',
+                'is-weights':'Reading model weights from memory',
+                'is-kv':'Reading the saved attention data for earlier tokens',
+                'is-coordination':'Moving data and synchronizing work between devices',
+                'is-compute':'Time spent on model calculations',
+                'is-draft':'Generating candidate tokens for the main model to verify'
+            };
+            const stageTip=(kind,ms)=>`${stageHelp[kind]} · ${ms<.01?'&lt;0.01':ms.toFixed(2)} ms per token in the SDK model.`;
+            const breakdown=total>0?`<div class="stage-share"><small data-tip="How the SDK expects time to be divided when generating one token. A profiler can confirm the actual split.">Estimated decode time${hw.length>1?' · '+escapeHtml(slow.name):''}</small>
+                <div class="budget-track" aria-hidden="true">${bands.map(([,ms,kind])=>`<i class="${kind}" data-tip="${stageTip(kind,ms)}" style="width:${percent(ms)}%"></i>`).join('')}</div>
+                <div class="stage-key">${bands.map(([name,ms,kind])=>`<span data-tip="${stageTip(kind,ms)}"><i class="${kind}"></i>${name} <b>${percent(ms)<1?'&lt;1':Math.round(percent(ms))}%</b></span>`).join('')}</div></div>`:'';
             const stages={runtime:'runtime overhead',weights:'weight reads',kv:'KV cache reads',coordination:'device transfers',
                 gemm:'matrix math',attention:'attention',draft:'drafting'};
             const target=forecast.optimizedTokS;
@@ -9142,7 +9261,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 <p>${top.action}</p><p><b>${runRate(top.baselineTokS)} &#8594; ${runRate(top.estimatedTokS)} tok/s (+${top.gainPercent.toFixed(1)}%)</b></p>
                 <p>The SDK applies the simulated gain to measured speed, up to the tuning target.</p>`:'';
             return {
-                summary:panel(`<span>${runIcon(label==='Likely bottleneck'?'hourglass':'caution')}${label}</span><h3>${limit}</h3><p>${action}</p>${breakdown}`),
+                summary:panel(`<span data-tip="The SDK estimates the main limit from the setup. Profile a run to confirm where time goes.">${runIcon(label==='Likely bottleneck'?'hourglass':'caution')}${label}</span><h3>${limit}</h3><p>${action}</p>${breakdown}`),
                 details:`<h3>Current forecast${Object.hasOwn(XE_PROFILES,trial.config.runtimeFramework)?' · Xe2 preview':''}</h3>
                     ${explanation}<p>Speed within 5% of the SDK estimate counts as close. ${forecast.confidence==='uncalibrated'?'The estimate uses the model and hardware specifications without benchmark calibration.':''}</p>
                     <p>Expected speed <b>${runRate(forecast.expectedTokS)} tok/s</b><br>
@@ -9155,7 +9274,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         }
 
         function filterButton(type,key,label,icon) {
-            return `<button type="button" class="run-filter-link" data-community-${type}="${escapeHtml(key)}" title="Browse community runs for ${escapeHtml(label)}">${icon?runIcon(icon):''}${escapeHtml(label)}</button>`;
+            return `<button type="button" class="run-filter-link" data-community-${type}="${escapeHtml(key)}" data-tip="${icon?'Filter community runs by this '+(type==='model'?'model':'hardware')+'.':'Open community runs for this '+(type==='model'?'model':'hardware')+'.'}">${icon?runIcon(icon):''}${escapeHtml(label)}</button>`;
         }
         function runCard(run, owner='', likes=0, liked=false, trial=savedRunTrial(run)) {
             const {setup:s,id}=run, model=runModelKey(s.model);
@@ -9172,27 +9291,27 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 ['Prefill',run.prefillTokS && runRate(run.prefillTokS)+' tok/s'],['First token',run.ttftMs && runRate(run.ttftMs)+' ms'],
                 ['Peak memory',run.peakGB && runRate(run.peakGB)+' GB'],['Notes',run.notes],['Saved suggestion',run.suggestion]];
             const analysis=runDiagnostic(trial,run);
-            const by=owner?`<button type="button" class="link-button" data-owner="${escapeHtml(owner)}">@${escapeHtml(owner)}</button>`:'';
+            const by=owner?`<button type="button" class="link-button" data-owner="${escapeHtml(owner)}" data-tip="Show @${escapeHtml(owner)}&apos;s public runs and trends. Keep the model and hardware filters.">@${escapeHtml(owner)}</button>`:'';
             return `<article class="run-card" data-id="${id}">
                 <div class="run-overview"><div><div class="run-by">${by}<time datetime="${escapeHtml(run.time)}">${escapeHtml(new Date(run.time).toLocaleString())}</time></div>
                 <h2>${filterButton('model',model,runModelLabel(model),'models')} <span>on</span> ${names.join(' + ')}</h2>
-                <div class="run-meta"><span>${escapeHtml(info)}</span><span>${runIcon('io')}${escapeHtml(tokens)}</span></div></div></div>
+                <div class="run-meta"><span data-tip="The weight format and inference engine used for this run${s.task==='General'?'':', followed by the workload'}.">${escapeHtml(info)}</span><span data-tip="Input tokens are the prompt. Output tokens are the generated reply.">${runIcon('io')}${escapeHtml(tokens)}</span></div></div></div>
                 ${analysis.summary}
-                <details class="run-more"><summary>Run details</summary>
+                <details class="run-more"><summary data-tip="See timing estimates, the original forecast, setup, notes and export options." data-tip-open="Hide the full setup and forecast.">Run details</summary>
                     <div class="run-detail-grid"><div>${analysis.details}
                     <h3>At the time of the run</h3>
                     <p>Expected speed <b>${runRate(run.expectedTokS)} tok/s</b><br>
                     Saved ${trial?.savedProxy || run.notes.includes('Target uses a llama.cpp proxy.')?'llama.cpp ':''}target <b>${runRate(run.targetTokS)} tok/s</b> (${(100*run.decodeTokS/run.targetTokS).toFixed(1)}% reached)<br>
                     Hardware ideal <b>${runRate(run.physicalTokS)} tok/s</b></p></div>
                     <dl>${details.filter(([,value])=>value).map(([key,value])=>`<dt>${key}</dt><dd>${escapeHtml(value)}</dd>`).join('')}</dl></div>
-                    <button type="button" class="link-button" data-copy-run>Copy run JSON</button> <span role="status"></span>
-                    ${owner?'':'<button type="button" class="link-button" data-export>Download run</button>'}
+                    <button type="button" class="link-button" data-copy-run data-tip="Copy this measurement and its setup as JSON for import or analysis.">Copy run JSON</button> <span role="status"></span>
+                    ${owner?'':'<button type="button" class="link-button" data-export data-tip="Save this run as a JSON file you can import on another device.">Download run</button>'}
                 </details><div class="run-actions">${owner?
-                    `<button type="button" class="link-button" data-like="${escapeHtml(owner)}" aria-pressed="${liked}" title="Thank the contributor with a public like">${liked?'Liked':'Like'} (${likes})</button>
-                    <a href="${escapeHtml(communityURL({channel:owner,run:id}))}">Permalink</a>` :
-                    `<button type="button" class="link-button" data-share>Share run</button>
-                    <button type="button" class="link-button" data-remove>Delete</button>`}
-                ${run.github?`<a href="${escapeHtml(run.github)}" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>`:''}</div></article>`;
+                    `<button type="button" class="link-button" data-like="${escapeHtml(owner)}" aria-pressed="${liked}" title="${liked?'Remove this public like from your Hugging Face dataset.':'Thank the contributor with a public like on Hugging Face. You will confirm first.'}">${liked?'Liked':'Like'} (${likes})</button>
+                    <a href="${escapeHtml(communityURL({channel:owner,run:id}))}" data-tip="Open a shareable link that highlights this exact run.">Permalink</a>` :
+                    `<button type="button" class="link-button" data-share data-tip="Review just this run before publishing it on Hugging Face.">Share run</button>
+                    <button type="button" class="link-button" data-remove data-tip="Delete the local copy. Any published copies stay online.">Delete</button>`}
+                ${run.github?`<a href="${escapeHtml(run.github)}" data-tip="Open the contributor&apos;s GitHub link for this run in a new tab." target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>`:''}</div></article>`;
         }
 
         function copyRun(button,run) {
@@ -9238,7 +9357,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             if (!alternatives.length) return;
             const box=document.createElement('details');
             box.className='compact-options';
-            box.innerHTML='<summary>Compare one change</summary><label class="journal-field">Earlier run<select class="input">'+
+            box.innerHTML='<summary data-tip="Compare runs that differ by one setting and see whether the SDK predicted the change.">Compare one change</summary><label class="journal-field">Earlier run<select class="input">'+
                 alternatives.map(({prior,label},i)=>'<option value="'+i+'">'+escapeHtml(label+' / '+runRate(prior.decodeTokS)+' tok/s / '+
                     new Date(prior.time).toLocaleString())+'</option>').join('')+'</select></label><p></p>';
             const picker=box.querySelector('select');
@@ -9263,13 +9382,13 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             document.getElementById('backupRuns').hidden=!runs.length && !savedForecasts().length;
             if (!runs.length) {
                 chart.innerHTML='';
-                cards.innerHTML='<div class="journal-empty"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-runs"/></svg><h2>Track your first optimization</h2><p>Save a speed to see likely bottlenecks. Repeat the same setup to track changes.</p><button class="link-button" type="button" data-log>Measure against my plan &#8594;</button></div>';
+                cards.innerHTML='<div class="journal-empty"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-runs"/></svg><h2>Track your first optimization</h2><p>Save a speed to see likely bottlenecks. Repeat the same setup to track changes.</p><button class="link-button" type="button" data-log data-tip="Open Explain to compare a measurement with the current plan.">Measure against my plan &#8594;</button></div>';
                 return;
             }
             showGrouped(runs,select,chart,cards,selectedSetup,(r,trial)=>runCard(r,'',0,false,trial));
             const transfer=optimizationHistory(runs).techniques.filter(t=>t.models.length>1 || t.hardware.length>1);
             document.getElementById('transferResults').innerHTML=transfer.length ?
-                '<details class="compact-options"><summary>Optimizations across setups</summary>'+
+                '<details class="compact-options"><summary data-tip="See which changes helped on more than one model or hardware setup.">Optimizations across setups</summary>'+
                 transfer.map(t=>'<p>'+escapeHtml(t.name)+' improved '+t.improved+' of '+t.comparisons+
                     ' same-build comparisons. Median change '+t.medianPercent.toFixed(1)+'% across '+t.models.length+' models and '+
                     t.hardware.length+' device types.</p>').join('')+'</details>' : '';
@@ -9362,6 +9481,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 const owner=await benchmarkUser(token);
                 hubSession={token,owner};
                 document.getElementById('communityAccount').textContent=document.getElementById('hubAccount').textContent='@'+owner+' / Sign out';
+                document.getElementById('communityAccount').dataset.tip=document.getElementById('hubAccount').dataset.tip='Sign out of ML Bottleneck. Your local runs and published results remain available.';
                 const profile=document.getElementById('hfUser');
                 if (!profile.value) profile.value=owner;
                 const hasWrite=typeof scope!=='string' || scope.split(/\s+/).some(s=>['contribute-repos','write-repos','manage-repos'].includes(s));
@@ -9382,6 +9502,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             hubSession=null;
             shareId='';
             journalMessage('Signed out.');
+            document.getElementById('communityAccount').dataset.tip=document.getElementById('hubAccount').dataset.tip='Sign in to share selected runs or like public results.';
             document.getElementById('communityAccount').textContent=document.getElementById('hubAccount').textContent='Sign in with Hugging Face';
             if (communityOpen()) renderChannels();
             else renderRunHistory();
@@ -9531,11 +9652,11 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         function referenceAnalysis(item) {
             const {source,url,rate,row}=item;
             const context=[...referenceFields(item),row.qualityStatus,row.hfId,row.createdAt?.slice(0,10)].filter(Boolean);
-            const link=`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${source} &#8599;</a>`;
+            const link=`<a href="${escapeHtml(url)}" data-tip="Open the published benchmark source in a new tab." target="_blank" rel="noopener noreferrer">${source} &#8599;</a>`;
             let html='';
             try {
                 const analysis=runDiagnostic(referenceTrial(item),{decodeTokS:rate});
-                html=analysis.summary+'<details class="run-more"><summary>Forecast details</summary>'+analysis.details+'</details>';
+                html=analysis.summary+'<details class="run-more"><summary data-tip="See modeled time per token and how much speed tuning could recover." data-tip-open="Hide the forecast breakdown.">Forecast details</summary>'+analysis.details+'</details>';
             } catch { html='<p>Stage estimates unavailable for this configuration.</p>'; }
             return html+`<p class="bench-caption">${escapeHtml(context.join(' · '))} · ${link}</p>`;
         }
@@ -9571,21 +9692,21 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const sorted=items.slice().sort((a,b)=>a.rate-b.rate);
             const points=sorted.map(item=>100*item.rate/peak);
             const lo=points[0], hi=points.at(-1), dense=items.length>12;
-            return `<i class="speed-range${dense?' dense':''}" aria-hidden="true" title="Decode per user, 0 to ${runRate(peak)} tok/s">
+            return `<i class="speed-range${dense?' dense':''}" aria-hidden="true" data-tip="Each mark is one run. This model&apos;s scale goes from 0 to ${runRate(peak)} output tokens per second per user.">
                 <i style="left:${lo}%;right:${100-hi}%"></i>
                 ${sorted.map((item,i)=>{
                     const {tone,label}=referenceComparison(item);
                     // Separate nearby runs vertically without moving their speed along the scale.
                     const close=points[i]-points[i-1]<4 || points[i+1]-points[i]<4;
                     const offset=!dense && close ? (i%2 ? .28 : -.28) : 0;
-                    return `<i class="speed-dot" data-pace="${tone}" style="left:${points[i]}%;--offset:${offset}rem" title="${runRate(item.rate)} tok/s · ${label} · ${escapeHtml(item.row.quantization)} · ${runRate(item.row.promptTokens)} in"></i>`;
+                    return `<i class="speed-dot" data-pace="${tone}" style="left:${points[i]}%;--offset:${offset}rem" data-tip="${runRate(item.rate)} tok/s · ${label} · ${escapeHtml(item.row.quantization)} · ${runRate(item.row.promptTokens)} input tokens"></i>`;
                 }).join('')}
             </i>`;
         }
         function referenceDisclosure(panel,label,speed,info,show,range='') {
             const details=document.createElement('details');
             details.className=range?'reference-measure reference-prompt':'reference-measure';
-            details.innerHTML=`<summary><span>${escapeHtml(label)}</span>${range}<b>${speed}</b>${info}</summary><div></div>`;
+            details.innerHTML=`<summary data-tip="${range?'Compare runs with this prompt length.':'See this run&apos;s efficiency, likely bottleneck and original source.'}" data-tip-open="Collapse this breakdown."><span>${escapeHtml(label)}</span>${range}<b>${speed}</b>${info}</summary><div></div>`;
             details.ontoggle=()=>{
                 if (!details.open) return;
                 details.ontoggle=null;
@@ -9621,7 +9742,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 const efficiency=Number.isFinite(comparison.percent)?`<i aria-hidden="true" style="--efficiency:${Math.min(100,comparison.percent)}%"></i>${runIcon(comparison.icon)}${comparison.percent.toFixed(1)}% of ideal`:'';
                 const repeat=!labels[i] || labels.indexOf(labels[i])!==labels.lastIndexOf(labels[i]);
                 const label=[repeat?'Run '+(i+1):'',labels[i],item.row.qualityStatus==='unresolved'?'Quality unresolved':''].filter(Boolean).join(' · ');
-                referenceDisclosure(panel,label,runRate(item.rate)+' tok/s',`<span class="reference-efficiency" data-pace="${comparison.tone}" title="${comparison.label}">${efficiency}</span>`,
+                referenceDisclosure(panel,label,runRate(item.rate)+' tok/s',`<span class="reference-efficiency" data-pace="${comparison.tone}" data-tip="Percent of the hardware ideal. ${comparison.label}.">${efficiency}</span>`,
                     child=>{child.innerHTML=referenceAnalysis(item);});
             });
         }
@@ -9639,8 +9760,8 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             entry.className='reference-row';
             entry.innerHTML=`<div class="reference-header">
                 ${filterButton('hardware',device,hardware,hardwareIcon(device))}
-                <small>${escapeHtml(meta.join(' · '))}</small>
-                <button type="button" class="reference-toggle" aria-expanded="false" aria-controls="measurements-${index}"
+                <small data-tip="Weight format and inference engine. Expand the row to check individual configurations.">${escapeHtml(meta.join(' · '))}</small>
+                <button type="button" class="reference-toggle" data-tip="${items.length===1?'View this run&apos;s efficiency, likely bottleneck and source.':'Compare the '+items.length+' measurements behind this speed range.'}" data-tip-open="Collapse the measurements for this setup." aria-expanded="false" aria-controls="measurements-${index}"
                     aria-label="${label} for ${escapeHtml(runModelLabel(model)+' on '+hardware)}, ${speed}. Efficiency and bottlenecks">
                     ${speedRange(items,peak)}<b>${speed}</b><span>${label}</span></button></div>
                 <div id="measurements-${index}" class="reference-panel" hidden></div>`;
@@ -9662,12 +9783,12 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             count.textContent=rows.length ?
                 rows.length+' measurement'+(rows.length===1?'':'s')+' · '+groups.length+' setup'+(groups.length===1?'':'s')+' · Decode per user' : 'No published benchmarks match these filters.';
             if (rows.length) count.insertAdjacentHTML('beforeend',`
-                <span class="speed-key" title="Each dot is one run. Speeds share a scale within each model.">
+                <span class="speed-key" data-tip="Position shows output speed. Color compares each run with the SDK estimate for its own setup.">
                     <span>Speed vs SDK estimate</span>
-                    <span data-pace="above">${runIcon('rise')}Faster</span>
-                    <span data-pace="near">${runIcon('next')}Within 5%</span>
-                    <span data-pace="below">${runIcon('fall')}Slower</span>
-                    <span data-pace="check" title="Above the hardware ideal or output quality unresolved">${runIcon('caution')}Check</span>
+                    <span data-pace="above" data-tip="More than 5% faster than the SDK predicted for this setup.">${runIcon('rise')}Faster</span>
+                    <span data-pace="near" data-tip="Measured speed is within 5% of the SDK prediction in either direction.">${runIcon('next')}Within 5%</span>
+                    <span data-pace="below" data-tip="More than 5% slower than predicted. Open the run to see what to investigate.">${runIcon('fall')}Slower</span>
+                    <span data-pace="check" data-tip="Speed exceeds the hardware ideal or output quality is unresolved. Check the result before tuning.">${runIcon('caution')}Check</span>
                 </span>`);
             box.replaceChildren();
             if (!rows.length) {
@@ -9788,10 +9909,13 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 if (id && !picked) { box.textContent='This run is unavailable.';return; }
                 const chosen=calibrationChannels.has(channel.owner.toLowerCase());
                 box.innerHTML='<div class="channel-tools"><h2>@'+escapeHtml(channel.owner)+'</h2>'+
-                    '<button class="link-button" type="button" id="trustChannel" aria-pressed="'+chosen+'" title="Use the median of at least three agreeing channels for matching plans until you reload.">'+
-                    (chosen?'Remove from estimates':'Use for estimates')+'</button> <span class="bench-caption" id="trustCount"></span></div><label class="journal-field">Setup<select class="input"></select></label><div class="trend"></div><div class="feed"></div>';
+                    '<button class="link-button" type="button" id="trustChannel" aria-pressed="'+chosen+'">'+
+                    (chosen?'Remove from estimates':'Use for estimates')+'</button> <span class="bench-caption" id="trustCount"></span></div><label class="journal-field">Setup<select class="input" data-tip="Compare this contributor&apos;s runs on one setup over time."></select></label><div class="trend"></div><div class="feed"></div>';
                 const toggle=box.querySelector('#trustChannel');
                 function refreshCount() {
+                    toggle.title=calibrationChannels.has(channel.owner.toLowerCase())
+                        ? 'Exclude this contributor from your estimates. Their public runs stay visible.'
+                        : 'Include this contributor until reload. Matching estimates need at least three agreeing contributors.';
                     box.querySelector('#trustCount').textContent=calibrationChannels.size+' selected · Requires three agreeing contributors';
                 }
                 refreshCount();
@@ -9949,9 +10073,9 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             box.innerHTML = '<div class="preview-head"><span>Current plan</span>'+(sidebar?'':'<button class="link-button" type="button" id="previewOpen">Open prediction &#8599;</button>')+'</div>' +
                 '<h2>'+escapeHtml(getSelectedModelLabel(config))+'</h2><div class="preview-hardware">'+escapeHtml(
                     (devices.length>1 ? devices.length+' devices / ' : '') + hardware+' / '+(config.quantFormat || config.quantizationType.toUpperCase())+' / '+runRate(config.promptTokens)+' input tokens') +'</div>'+
-                '<div class="preview-numbers"><strong>'+formatCompactRate(calibration.expectedTokS)+'</strong> tok/s per user <span class="'+(current?.fits ? 'fit' : 'limit')+'">'+
+                '<div class="preview-numbers" data-tip="Estimated output speed for each user on your current plan."><strong>'+formatCompactRate(calibration.expectedTokS)+'</strong> tok/s per user <span class="'+(current?.fits ? 'fit' : 'limit')+'">'+
                 (!current ? 'Over context limit' : current.fits ? 'Fits in memory' : 'Memory spill')+'</span></div>'+
-                (chart ? chart + '<div class="preview-foot"><span>Expected</span><span>Target</span><span>Prompt tokens</span></div>' : '');
+                (chart ? chart + '<div class="preview-foot"><span data-tip="Predicted output speed with the current hardware and engine.">Expected</span><span data-tip="The speed a tuned runtime could approach after reducing overhead.">Target</span><span data-tip="Move right along the chart to see the effect of longer inputs.">Prompt tokens</span></div>' : '');
             if (sidebar) {
                 const link=document.createElement('button');
                 link.className='link-button';
@@ -10261,13 +10385,16 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                     : priceId ? '<a href="https://gpueconomy.com/gpu/'+priceId+'" target="_blank" rel="noopener">Source</a>'
                     : launch ? `<a href="${launch[2]}" target="_blank" rel="noopener">${launch[0]} · <time>${launch[1]}</time></a>`
                     : saved?.date ? 'Saved '+escapeHtml(saved.date)+' · '+escapeHtml(saved.currency) : 'Undated USD quote';
-                return '<div class="price-row"><div><a href="'+escapeHtml(href)+'">'+escapeHtml(r.template)+'</a><small>'+
+                const valueTip=!r.fits?'This workload exceeds available memory. Try more cards or smaller weights.'
+                    : budgetUSD?'Bar length compares speed with the fastest setup within your budget.'
+                    :'Bar length compares tokens per second per '+money(1000)+' with the best value shown.';
+                return '<div class="price-row"><div><a data-tip="Load this hardware and workload in Plan." href="'+escapeHtml(href)+'">'+escapeHtml(r.template)+'</a><small>'+
                     cards+' card'+(cards>1?'s':'')+' / '+money(cost(r))+' total</small><small class="price-links">'+sourceLink+
                     filterButton('hardware',r.template,'Community runs')+'</small></div>'+
-                    '<div class="price-bar"><i style="width:'+(r.fits?100*rate(r)/best:0)+'%"></i></div><div class="price-score">'+
+                    '<div class="price-bar" data-tip="'+escapeHtml(valueTip)+'"><i style="width:'+(r.fits?100*rate(r)/best:0)+'%"></i></div><div class="price-score" data-tip="'+escapeHtml(valueTip)+'">'+
                     (r.fits ? '<strong>'+score(rate(r))+'</strong> tok/s '+(budgetUSD?rankBy:perThousandShort)+
                         '<small>'+formatCompactRate(r.idealTokS)+' ideal / '+formatCompactRate(r.expectedTokS)+' expected</small>' : 'Does not fit')+
-                    (custom?'<button class="link-button" data-remove-price="'+escapeHtml(r.template)+'">Remove</button>':'')+'</div></div>';
+                    (custom?'<button class="link-button" data-tip="Remove this saved quote from your browser." data-remove-price="'+escapeHtml(r.template)+'">Remove</button>':'')+'</div></div>';
             }).join('');
         }
         document.getElementById('priceOptions')?.addEventListener('change',renderHardwareValue);
@@ -10309,13 +10436,13 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 const pct = value => Math.min(100, Math.max(0.6, (value / scaleMax) * 100)).toFixed(2);
                 const measured = Number.isFinite(combo.measuredMedianTokS) ? combo.measuredMedianTokS : null;
                 return `
-                    <button type="button" class="qs-row" data-quickstart-index="${index}"
+                    <button type="button" class="qs-row" data-quickstart-index="${index}" data-tip="Open this example model and hardware in Plan."
                         aria-label="Load ${escapeHtml(modelLabel)} on ${escapeHtml(hardwareLabel)}: projected ${formatCompactRate(combo.expectedTokS)}, optimized ${formatCompactRate(combo.optimizedTokS)}${measured ? `, measured ${formatCompactRate(measured)}` : ''} tokens per second">
                         <span class="qs-label"><strong>${escapeHtml(modelLabel)}</strong><span>${escapeHtml(hardwareLabel)} · ${escapeHtml((reference.quantKey || '').toUpperCase())}</span></span>
                         <span class="qs-bar">
-                            <span class="qs-track" style="width:${pct(combo.optimizedTokS)}%" title="optimized target ${formatCompactRate(combo.optimizedTokS)} tok/s"></span>
-                            <span class="qs-fill" style="width:${pct(combo.expectedTokS)}%" title="expected ${formatCompactRate(combo.expectedTokS)} tok/s"></span>
-                            ${measured ? `<span class="qs-tick" style="left:${pct(measured)}%" title="measured median ${formatCompactRate(measured)} tok/s · ${combo.runs} runs"></span>` : ''}
+                            <span class="qs-track" style="width:${pct(combo.optimizedTokS)}%" data-tip="Tuning target · ${formatCompactRate(combo.optimizedTokS)} tok/s"></span>
+                            <span class="qs-fill" style="width:${pct(combo.expectedTokS)}%" data-tip="Expected speed · ${formatCompactRate(combo.expectedTokS)} tok/s"></span>
+                            ${measured ? `<span class="qs-tick" style="left:${pct(measured)}%" data-tip="Measured median · ${formatCompactRate(measured)} tok/s from ${combo.runs} runs"></span>` : ''}
                         </span>
                         <span class="qs-value"><strong>${formatCompactRate(combo.expectedTokS)}</strong> tok/s</span>
                     </button>`;
@@ -10541,15 +10668,15 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                             <div class="catalog-tags"><span class="catalog-tag">${catalogIsMoE ? 'MoE' : 'Dense'}</span><span class="catalog-tag">${escapeHtml(preset.hasVision ? 'Image + text' : model.modality || 'text')}</span>${model.baseHfId ? '<span class="catalog-tag">Variant</span>' : '<span class="catalog-tag">Base</span>'}${specTag}</div>
                             ${filterButton('model',model.presetKey||model.hfId,'Community runs')}
                         </div>
-                        <div class="catalog-cell"><strong>${params}</strong><span>${active}${preset.contextLength ? ' · ' + formatTokenCount(preset.contextLength) + ' context' : ''}</span></div>
+                        <div class="catalog-cell" data-tip="Total parameters describe the full model. Active parameters are used to generate each token."><strong>${params}</strong><span>${active}${preset.contextLength ? ' · ' + formatTokenCount(preset.contextLength) + ' context' : ''}</span></div>
                         ${synthetic ? `
-                        <div class="catalog-cell"><strong>${model.traffic.checkpointGB.toFixed(2)} GB</strong><span>+ ${model.traffic.residentKvGB.toFixed(2)} GB KV</span></div>
-                        <div class="catalog-cell"><strong>${formatCompactRate(model.traffic.tokensPerTB)} tok/TB</strong><span>${model.traffic.decodeGFlops.toFixed(1)} GFLOP/token</span></div>
+                        <div class="catalog-cell" data-tip="Estimated weight storage plus the attention cache for this workload. Allow extra space for temporary buffers."><strong>${model.traffic.checkpointGB.toFixed(2)} GB</strong><span>+ ${model.traffic.residentKvGB.toFixed(2)} GB KV</span></div>
+                        <div class="catalog-cell" data-tip="Tokens generated per terabyte read. Higher scores mean less memory traffic per token."><strong>${formatCompactRate(model.traffic.tokensPerTB)} tok/TB</strong><span>${model.traffic.decodeGFlops.toFixed(1)} GFLOP/token</span></div>
                         ` : `
                         <div class="catalog-cell"><strong>${model.benchmarkCount.toLocaleString()} runs</strong><span>catalog results</span></div>
                         <div class="catalog-cell" title="Community rates span hardware, batch sizes, cache types and speculation settings."><strong>${model.bestTokS ? `${formatCompactRate(model.bestTokS)} tok/s peak` : 'No speed yet'}</strong><span>${model.medianTokS ? `${formatCompactRate(model.medianTokS)} median` : model.format || '—'}</span></div>
                         `}
-                        <button class="catalog-use" type="button" data-use-model="${escapeHtml(model.hfId)}" data-preset-key="${escapeHtml(model.presetKey || '')}">Use in plan</button>
+                        <button class="catalog-use" type="button" data-tip="Open Plan with this model selected." data-use-model="${escapeHtml(model.hfId)}" data-preset-key="${escapeHtml(model.presetKey || '')}">Use in plan</button>
                     </article>`;
             }).join('') : '<div class="catalog-empty">No models match these filters.</div>';
         }
@@ -10609,9 +10736,9 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const physicalAbove = rows.length ? rows.filter(row => row.physicalTokS >= row.observedTokS).length / rows.length * 100 : 0;
             const optimizedCoverage = rows.length ? rows.filter(row => row.optimizedTokS >= row.observedTokS).length / rows.length * 100 : 0;
             document.getElementById('evidenceStats').innerHTML = `
-                <div class="evidence-stat"><strong>${rows.length}</strong><span>reproducible community gold runs</span></div>
-                <div class="evidence-stat"><strong>${medianError.toFixed(1)}%</strong><span>median leave-one-out prediction error</span></div>
-                <div class="evidence-stat"><strong>${optimizedCoverage.toFixed(0)}%</strong><span>of held-out runs at or below optimized target</span></div>`;
+                <div class="evidence-stat" data-tip="Benchmark runs with enough setup information to reconstruct the test."><strong>${rows.length}</strong><span>reproducible community gold runs</span></div>
+                <div class="evidence-stat" data-tip="Each prediction excludes the run it is tested against. Lower errors mean closer predictions."><strong>${medianError.toFixed(1)}%</strong><span>median leave-one-out prediction error</span></div>
+                <div class="evidence-stat" data-tip="Share of measurements at or below their tuning target. A run can beat the target and still be below the hardware ideal."><strong>${optimizedCoverage.toFixed(0)}%</strong><span>of held-out runs at or below optimized target</span></div>`;
             plot.innerHTML = buildCalibrationPlot(rows);
             document.getElementById('calibrationMethodStats').innerHTML = `
                 <div><dt>Below physical roofline</dt><dd>${physicalAbove.toFixed(0)}%</dd></div>
@@ -10647,7 +10774,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 for (const key of new Set(workloads.map(r=>r.model))) box.querySelector('#studyModel').add(new Option(getModelPresetLabel(key),key));
                 for (const key of new Set(workloads.map(r=>r.runtime))) box.querySelector('#studyRuntime').add(new Option(studyRuntimeLabel(key),key));
                 box.querySelector('#studyEffort').innerHTML=Object.entries(STAGE_EFFORT).map(([stage,n])=>
-                    '<label>'+studyStages[stage]+'<input class="input" type="number" data-effort="'+stage+'" min=".1" step=".1" value="'+n+'"></label>').join('');
+                    '<label>'+studyStages[stage]+'<input class="input" type="number" data-tip="Relative work to improve this stage. Larger values lower its priority for the same speed gain." data-effort="'+stage+'" min=".1" step=".1" value="'+n+'"></label>').join('');
                 for (const row of workloads) {
                     if (rows.length%12===0) {
                         stats.textContent='Checking workloads '+rows.length+' / '+workloads.length;
@@ -10697,8 +10824,8 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 (summary.proxyCount ? summary.proxyCount+' llama.cpp proxies for Arcane or Inkling. ' : xe==='native' ? 'Xe2 previews use draft counts from other models when available. ' : '')+
                 rows.filter(r=>r.qualityStatus==='tokens-matched').length+' token-matched, '+rows.filter(r=>r.qualityStatus==='unchecked').length+
                 ' unchecked, '+rows.filter(r=>r.qualityStatus==='unresolved').length+' unresolved.</p>';
-            table.innerHTML='<div class="study-grid study-labels"><span>Group / runs</span><span>Abs. error</span><span>Bias</span><span>Middle 80%</span></div>'+
-                groups.map((g,i)=>'<button type="button" aria-expanded="false" aria-controls="studyDetail" class="study-grid" data-group="'+i+'"><span>'+
+            table.innerHTML='<div class="study-grid study-labels"><span>Group / runs</span><span data-tip="Median size of the prediction error as a percentage of measured speed.">Abs. error</span><span data-tip="Positive means the SDK typically predicted too high. Negative means it predicted too low.">Bias</span><span data-tip="The middle 80% of measured speeds divided by their forecasts. A value of 1 means a match.">Middle 80%</span></div>'+
+                groups.map((g,i)=>'<button type="button" aria-expanded="false" aria-controls="studyDetail" class="study-grid" data-tip="Inspect the runs in this group, starting with the largest errors." data-tip-open="Hide the individual runs." data-group="'+i+'"><span>'+
                 escapeHtml(name(g.key))+' <small>('+g.count+')</small></span><span style="--error:'+Math.min(g.medianAbsoluteError,100)+'%">'+
                 pct(g.medianAbsoluteError)+'</span><span>'+signed(g.medianError)+'</span><span>'+
                 (g.observedRatio?g.observedRatio.map(v=>v.toFixed(2)+'×').join(' to '):'n < 10')+'</span></button>').join('');
@@ -12300,12 +12427,12 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                                 </div>
                                 <div>
                                     <label for="dev${selectedDevice.id}-ram">Host RAM (GB/s)</label>
-                                    <input class="input" type="number" min="0" step="any" id="dev${selectedDevice.id}-ram" value="${Number(selectedDevice.ddr5BandwidthGBps)||''}" placeholder="Default"
+                                    <input class="input" type="number" min="0" step="any" id="dev${selectedDevice.id}-ram" data-tip="How fast the CPU can read system memory. Enter bandwidth in GB/s, not the amount of RAM." value="${Number(selectedDevice.ddr5BandwidthGBps)||''}" placeholder="Default"
                                            onchange="updateDevice(${selectedDevice.id}, 'ddr5BandwidthGBps', this.valueAsNumber>0 ? this.valueAsNumber : null)">
                                 </div>
                                 <div>
                                     <label for="dev${selectedDevice.id}-host">Host link (GB/s)</label>
-                                    <input class="input" type="number" min="0" step="any" id="dev${selectedDevice.id}-host" value="${Number(selectedDevice.hostLinkGBps)||''}" placeholder="Default"
+                                    <input class="input" type="number" min="0" step="any" id="dev${selectedDevice.id}-host" data-tip="Bandwidth between this device and the host, for example over PCIe. This can limit transfers through system RAM." value="${Number(selectedDevice.hostLinkGBps)||''}" placeholder="Default"
                                            onchange="updateDevice(${selectedDevice.id}, 'hostLinkGBps', this.valueAsNumber>0 ? this.valueAsNumber : null)">
                                 </div>
                                 <div>
