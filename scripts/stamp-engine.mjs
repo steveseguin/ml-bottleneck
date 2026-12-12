@@ -60,16 +60,18 @@ export function stampEngineTag({ check = false } = {}) {
   const labTag = stampTag(indexSource, /<script src="data\/lab-evidence\.js(?:\?v=[^"']*)?"><\/script>/, `<script src="data/lab-evidence.js?v=${labHash}"></script>`);
   indexSource = labTag.source;
 
-  const runsHash = contentHash(fs.readFileSync(path.join(repoRoot, 'sdk', 'benchmarks.js'), 'utf8'));
-  const runsTag = stampTag(indexSource, /<script src="sdk\/benchmarks\.js(?:\?v=[^"']*)?"><\/script>/, `<script src="sdk/benchmarks.js?v=${runsHash}"></script>`);
-  indexSource = runsTag.source;
-  const toolsHash = contentHash(fs.readFileSync(path.join(repoRoot, 'webmcp.js'), 'utf8'));
-  const toolsTag = stampTag(indexSource, /<script src="webmcp\.js(?:\?v=[^"']*)?"><\/script>/, `<script src="webmcp.js?v=${toolsHash}"></script>`);
-  indexSource = toolsTag.source;
-  const upToDate = toolsTag.upToDate && runsTag.upToDate && engineTag.upToDate && blueprintTag.upToDate && labTag.upToDate && labScriptUpToDate;
+  for (const script of ['sdk/benchmarks.js','sdk/experiments.js','sdk/api.js','webmcp.js']) {
+    const key = contentHash(fs.readFileSync(path.join(repoRoot, script), 'utf8'));
+    const pattern = new RegExp('<script src="' + script.replace('.', '\\.') + '(?:\\?v=[^"]*)?"></script>');
+    indexSource = stampTag(indexSource, pattern, `<script src="${script}?v=${key}"></script>`).source;
+  }
+  const version = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8')).version;
+  indexSource = stampTag(indexSource, /<meta name="sdk-version" content="[^"]*">/, `<meta name="sdk-version" content="${version}">`).source;
+  const pageChanged = indexSource !== fs.readFileSync(indexPath, 'utf8');
+  const upToDate = !pageChanged && labScriptUpToDate;
   if (check || upToDate) return { hash, labHash, upToDate };
   if (!labScriptUpToDate) fs.writeFileSync(labEvidenceScriptPath, labScript, 'utf8');
-  if (!toolsTag.upToDate || !runsTag.upToDate || !engineTag.upToDate || !blueprintTag.upToDate || !labTag.upToDate) fs.writeFileSync(indexPath, indexSource, 'utf8');
+  if (pageChanged) fs.writeFileSync(indexPath, indexSource, 'utf8');
   return { hash, labHash, upToDate: false };
 }
 

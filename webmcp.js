@@ -20,8 +20,8 @@
                     const spec=properties[key];
                     if (spec.enum ? !spec.enum.includes(value) : spec.type==='string' ?
                         typeof value!=='string' || !value.trim() || value.length>spec.maxLength :
-                        !Number.isFinite(value) || value<=0 || (spec.type==='integer' &&
-                            (!Number.isInteger(value) || value>spec.maximum))) throw Error('Invalid '+key+'.');
+                        !Number.isFinite(value) || value<spec.minimum || value>spec.maximum || value<=spec.exclusiveMinimum ||
+                        (spec.type==='integer' && !Number.isInteger(value))) throw Error('Invalid '+key+'.');
                 }
                 const result=await execute(args);
                 // Earlier implementations use MCP text content.
@@ -30,16 +30,10 @@
         });
     }
 
-    // Only load the standalone SDK for independent what-if requests.
-    let engine;
-    async function forecast({model,hardware,cards=1,...request}) {
+    function forecast({model,hardware,cards=1,...request}) {
         if (!Object.hasOwn(MODEL_PRESETS,model) || !Object.hasOwn(DEVICE_TEMPLATES,hardware) ||
             hardware==='Custom') throw Error('Use exact preset keys from search_catalog.');
-        if (!engine) {
-            const {createEngine}=await import('./dist/mlbottleneck-engine.mjs');
-            engine=createEngine({snapshot:window.LOCALMAXXING_SNAPSHOT});
-        }
-        const result=engine.predict({...request,model,hardware:{template:hardware,count:cards}});
+        const result=predict({...request,model,hardware:{template:hardware,count:cards}});
         const {fits,config,strategy,decode,prefill,ceiling,memory,bottleneck,warnings}=result;
         return {kind:'estimate',model,hardware,cards,fits,config,strategy,decode,prefill,ceiling,memory,bottleneck,warnings};
     }
@@ -70,6 +64,7 @@
         switchWorkspace('explain',{focus:true});
         if (!hasRunInput()) {
             field.value=text;
+            field.dataset.prepared='true';
             updateResultImportPreview();
             renderResultInterpretation(parsed.observedTokS,payload);
         }
@@ -85,6 +80,21 @@
     };
     for (const [key,limit] of Object.entries(MEASUREMENT_LIMITS))
         measurement[key]=string(key==='github'?'Public GitHub URL':'Optional run '+key,limit);
+
+    function active(planId) {
+        if (currentBenchmarkPlan().planId!==planId) throw Error('The active plan changed. Call get_plan again.');
+        return getActivePlanOutcome();
+    }
+
+    function advise({planId,decodeTokS,beforeTokS}) {
+        const {modelConfig,calibration,metrics}=active(planId);
+        const advice=rate=>nextExperiment(modelConfig,devices,{setup:benchmarkSetup(modelConfig,devices),
+            decodeTokS:rate,targetTokS:calibration.optimizedTokS,physicalTokS:calibration.physicalTokS},metrics);
+        const previous=beforeTokS && advice(beforeTokS);
+        return {planId,decodeTokS,targetTokS:calibration.optimizedTokS,experiment:advice(decodeTokS),
+            changePercent:beforeTokS?100*(decodeTokS/beforeTokS-1):null,
+            vsPriorTrialEstimatePercent:previous?.estimatedTokS?100*(decodeTokS/previous.estimatedTokS-1):null};
+    }
 
     const tools=[
         register('get_plan','Read the current hardware and model setup, plan ID and estimated decode speeds in tokens/s per user.',{},[],currentBenchmarkPlan),
@@ -102,6 +112,16 @@
                 const rows=labWorkloads().filter(r=>matches(query,[r.model,getModelPresetLabel(r.model),r.hardware,r.runtime,r.quantization,r.workload]));
                 return {matches:rows.length,runs:rows.slice(0,10)};
             }),
+        register('simulate_quant','Estimate a virtual weight format on the active plan without changing it.',{
+            planId:measurement.planId,bits:{type:'number',minimum:1,maximum:16,description:'Packed bits per weight, including scales'},
+            sharedBits:{type:'number',minimum:1,maximum:16,description:'Bits for shared MoE weights'},
+            highPercent:{type:'number',minimum:0,maximum:100,description:'Percent retained at 16 bits'},
+            overheadMs:{type:'number',minimum:0,description:'Extra exposed milliseconds per output token'}
+        },['planId','bits'],({planId,...options})=>simulateQuant(active(planId).modelConfig,devices,options)),
+        register('advise_benchmark','Suggest the next experiment from a measured per-user rate. Optionally compare one change on the identical setup. Does not save.',{
+            planId:measurement.planId,decodeTokS:measurement.decodeTokS,
+            beforeTokS:{...measurement.decodeTokS,description:'Previous measured decode tokens/s per user before the change'}
+        },['planId','decodeTokS'],advise),
         register('prepare_benchmark','Fill Explain with one measured run for the current plan. Stop for user review. Never saves or publishes.',
             measurement,['planId','decodeTokS'],prepare,false)
     ];

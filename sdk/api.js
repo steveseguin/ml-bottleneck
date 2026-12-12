@@ -430,7 +430,7 @@ function sdkTrial(request,measurement) {
         run:measurement===undefined ? null : benchmarkRecord(config,devices,measurement,forecast,metrics)};
 }
 
-function createApi() {
+function createApi(version, evidenceDate) {
     return {
         predict,
         sweep,
@@ -465,6 +465,24 @@ function createApi() {
         },
         optimizationHistory,
         compareBenchmarks,
+        evaluateLab(options) {
+            return summarizeLab(listLabRuns().map(evaluateLabWorkload),options);
+        },
+        rankOpportunities(requests, options) {
+            return rankCandidates(requests.map(({request,decodeTokS,id})=>{
+                const trial=sdkTrial(request);
+                return optimizationCandidate(trial,{id,decodeTokS});
+            }),options);
+        },
+        simulateQuant(request, options) {
+            return simulateQuant(sdkBuildConfig(request),sdkResolveDevices(request.hardware),options);
+        },
+        captureForecast(request, task) {
+            const {config,devices,forecast}=sdkTrial(request);
+            return captureForecast(config,devices,forecast,task,version,evidenceDate);
+        },
+        compareForecast,
+        runOptimizationLoop,
         summarizeBenchmarks,
         publishBenchmark,
         getBenchmarkChannel,

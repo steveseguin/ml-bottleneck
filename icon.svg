@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="ML Bottleneck">
-  <rect width="32" height="32" rx="8" fill="#285be0"/>
+  <rect width="32" height="32" rx="1" fill="#00635b"/>
   <path d="M6 8h5l5 8-5 8H6m20-16h-5l-5 8 5 8h5" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" fill="none"/>
-  <path d="M6 12h2.8l2.5 4-2.5 4H6m20-8h-2.8l-2.5 4 2.5 4H26" stroke="#adcaff" stroke-width="1.7" fill="none"/>
+  <path d="M6 12h2.8l2.5 4-2.5 4H6m20-8h-2.8l-2.5 4 2.5 4H26" stroke="#9be9d5" stroke-width="1.7" fill="none"/>
 </svg>

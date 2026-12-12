@@ -122,26 +122,34 @@ const HUB_RUN_REPO = 'mlbottleneck-runs';
 const HUB_ORIGIN = 'https://huggingface.co';
 const HUB_OWNER = /^[a-z0-9][a-z0-9_-]{0,95}$/i;
 
-function validBenchmark(run) {
+function validForecastFields(run) {
     const s = run?.setup;
     return typeof run?.id === 'string' && /^[a-f0-9-]{36}$/i.test(run.id) &&
         typeof run.time === 'string' && Number.isFinite(Date.parse(run.time)) &&
-        ['ttftMs','peakGB','prefillTokS'].every(k=>run[k]==null || (Number.isFinite(run[k]) && run[k]>0)) &&
-        [run.decodeTokS,run.targetTokS,run.expectedTokS,run.physicalTokS].every(v=>Number.isFinite(v) && v > 0) &&
+        [run.targetTokS,run.expectedTokS,run.physicalTokS].every(v=>Number.isFinite(v) && v > 0) &&
         s && typeof s.model === 'string' && typeof s.quantization === 'string' && typeof s.runtime === 'string' &&
         ['task','kv','strategy','transfer','lookup','optimization','ple'].every(k=>typeof s[k]==='string') &&
         (!s.draft || (Array.isArray(s.draft) && typeof s.draft[0]==='string' && Number.isSafeInteger(s.draft[1]))) &&
         [s.prompt,s.output,s.users].every(v=>Number.isSafeInteger(v) && v > 0) &&
-        Array.isArray(s.hardware) && s.hardware.length>0 && s.hardware.every(d=>Array.isArray(d) && typeof d[0] === 'string') &&
+        Array.isArray(s.hardware) && s.hardware.length>0 && s.hardware.every(d=>Array.isArray(d) && typeof d[0] === 'string');
+}
+
+function validBenchmark(run) {
+    return validForecastFields(run) && Number.isFinite(run.decodeTokS) && run.decodeTokS>0 &&
+        ['ttftMs','peakGB','prefillTokS'].every(k=>run[k]==null || (Number.isFinite(run[k]) && run[k]>0)) &&
         (run.technique==null || typeof run.technique==='string') && (run.source==null || typeof run.source==='string') &&
         ['notes','build','github','suggestion'].every(k=>typeof run[k] === 'string') &&
         (!run.github || /^https:\/\/github\.com\/[a-z0-9_.\/-]+$/i.test(run.github));
 }
 
-function setupKey(run) {
+function stableJson(value) {
     // JSON object field order varies across exporters.
-    return JSON.stringify(run.setup, (_,v)=>v && typeof v==='object' && !Array.isArray(v)
+    return JSON.stringify(value, (_,v)=>v && typeof v==='object' && !Array.isArray(v)
         ? Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])) : v);
+}
+
+function setupKey(run) {
+    return stableJson(run.setup);
 }
 
 // Calibration is local to an exact setup. Separate runs can have different

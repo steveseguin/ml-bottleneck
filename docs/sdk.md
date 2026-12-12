@@ -113,6 +113,22 @@ The score is `1000 / (activeWeightReadGB + kvReadGB)` in tokens per decimal TB. 
 
 For offline models, `listModels()` marks entries calculated from published configs and tensor counts as `specStatus: 'derived'`. Follow `specSourceUrl` to the pinned configuration. Use the full repository ID to distinguish releases with the same name.
 
+For a mixed format, set the effective packed widths of experts and shared tensors separately. Include scales in both widths. The fraction kept at higher precision applies to both groups.
+
+```js
+const trialPlan = {
+  model: 'qwen4_35b_a3b', hardware: 'Intel Arc Pro B70',
+  quantization: 'XeBit4', promptTokens: 4096, outputTokens: 128
+};
+const mixed = engine.simulateQuant(trialPlan, {
+  bits: 3.75, sharedBits: 8, highPercent: 2.5, overheadMs: 0.3
+});
+console.log(mixed.fits, mixed.deviceWeightsGB, mixed.expectedDecodeTokS, mixed.gainPercent);
+console.log(mixed.breakEvenMs, mixed.deltaMsPerToken);
+```
+
+`breakEvenMs` is the total budget for extra decode work. `deltaMsPerToken` is what remains after charging `overheadMs` once per output token. A negative balance means the new format needs another speedup. For dense models use `bits` alone. `highBits` defaults to 16. The estimate preserves lookup placement and uses the model's expert activation ratio.
+
 ### Check memory, transfers and images
 
 ```js
@@ -144,6 +160,22 @@ Use `layerLoop: { start: 7, count: 12, passes: 3 }` to run layers 7 through 18 t
 ### B70 lab results
 
 With the snapshot loaded, `engine.listLabRuns({ model: 'qwen4_35b_a3b' })` returns one record per measured workload. Omit the filter for all models. Compare the same precision, mode, input length and batch size. Use `decodeTokS` for one user and `aggregateTokS` for the whole batch. Exclude unresolved quality checks and keep lossy modes separate. A low `tokensPerStep` points to draft acceptance. A high `stepMs` at similar acceptance points to time spent executing the step.
+
+Open **Evidence** and choose **B70 analysis** to compare measured workloads with the SDK. In code, load the same evidence snapshot used for prediction.
+
+```js
+const study = engine.evaluateLab({
+  groupBy: 'runtime', basis: 'expected', filter: { proxy: false },
+  rankBy: 'priority', effort: { runtime: 2, weights: 4 }
+});
+console.table(study.groups);
+console.table(study.opportunities.slice(0, 5).map(({ id, action, gainPercent, savedMs }) =>
+  ({ id, action, gainPercent, savedMs })));
+```
+
+Errors are percentages of measured speed. Positive bias means the forecast was high. `observedRatio` spans the middle 80% of measured-to-predicted ratios in groups of at least ten. `modelMedian` gives each model one vote by taking the median of its absolute errors first. The 90% sign-test interval needs five models and assumes independent samples. Related models can share errors. Omit the filter to include Arcane and Inkling runs using a llama.cpp proxy.
+
+Each opportunity estimates the gain from doubling the speed of one stage, capped at the optimized target. Priority is percent gain times evidence weight divided by relative effort. For your own hardware, use `engine.rankOpportunities([{ id: 'trial', request: trialPlan, decodeTokS: 80 }])`. Omit the measured rate to start from expected speed. Verify output quality before acting on a ranking.
 
 For [DeepSeek V4.1 Flash 1017](https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1017-GGUF), use `quantization: 'UD-IQ2_XXS'` and `lookupPlacement: 'ram'` to budget 165.30 GB for the core and 135.17 GB for Engram before runtime overhead. On [six B70s](https://mlbottleneck.com/?model=deepseek_v4.1_flash&hardware=Intel%20Arc%20Pro%20B70&count=6&format=UD-IQ2_XXS&lookup=ram&strategy=expert&spec=dspark:3&batch=1#plan), `predict(request).measured.draftSweep` reports the lab's lossless FP16 KV runs by DSpark depth. Compare the three prompt classes separately. The earlier no-draft build is a reference. These summary runs have no individual prompt lengths and are separate from `listLabRuns()`.
 
@@ -261,6 +293,35 @@ console.log(forecast.source, forecast.predictedTokS, forecast.targetTokS);
 The advisor applies the modeled benefit of doubling one stage to your measured speed, capped at the optimized target. Repeat the trial and verify output quality. Call `evaluateExperiment(report, after)` with the original advice and the new benchmark to measure prediction error. Use `compareBenchmarks(before, after)` to compare two saved configurations. Check `comparable` before attributing a gain to one change. Use `optimizationHistory(runs)` to summarize build transitions. For cross-model comparisons, record a baseline without a technique and then the named technique on the same build.
 
 Personal speed uses the median of the last nine eligible exact matches, starting at three. To include trusted contributors, pass `channels` from `getBenchmarkChannel` alongside `runs`. Each author contributes one median. At least three authors must agree within a factor of 1.25 of the group median. Personal evidence takes priority. Lab references, duplicate IDs and observations above the physical ceiling are excluded. The original SDK target stays fixed.
+
+### Compare a saved forecast with later runs
+
+In the planner choose **Prediction**, **Save forecast** and enter a workload name. Use that name when saving runs in **Explain**. Open **My runs** to compare with the original target. Journal backups include saved forecasts.
+
+```js
+const original = engine.captureForecast(request, 'coding');
+// Persist original before testing. Later, load it alongside the journal.
+const { latest, points } = engine.compareForecast(original, runs);
+console.log(latest?.vsExpectedPercent, latest?.targetPercent, points.length);
+```
+
+Only runs at or after the forecast with identical setup and workload count. Lab references are excluded. Check `aboveCeiling` before interpreting a win.
+
+### Run a series of experiments
+
+Pass a measurement function to the SDK. Your runner owns the hardware, checks the output and returns the measured speed per user. Return `null` when there is no approved change to test.
+
+```js
+async function tune(engine, request, measureBuild, signal) {
+  return engine.runOptimizationLoop(request, async ({ index, experiment, signal }) => {
+    const sample = await measureBuild({ index, suggestion: experiment?.action, signal });
+    if (!sample?.qualityPassed) return null;
+    return { decodeTokS: sample.decodeTokS, task: 'coding', build: sample.build };
+  }, { maxRuns: 4, signal });
+}
+```
+
+Keep the workload fixed and change one setting per trial. Each step returns the run, comparison and next experiment. `errorPercent` compares the new measurement to the previous trial estimate when one change is comparable. The loop stops at the target, on an invalid comparison or when no useful trial remains. It never publishes a run.
 
 ### Import benchmark output
 

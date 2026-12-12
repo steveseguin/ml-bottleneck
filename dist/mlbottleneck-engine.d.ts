@@ -368,7 +368,63 @@ export interface ParsedBenchmark {
   source: string; request: Partial<PredictRequest>; measurement: Measurement & {source: string; referenceRuntime?: string};
   warnings: string[];
 }
+export interface VirtualQuant {
+  bits: number; sharedBits?: number; highPercent?: number; highBits?: number; overheadMs?: number;
+}
+export interface ForecastSnapshot {
+  schema: 'mlbottleneck.forecast.v1'; id: string; time: string; version: string | null;
+  evidenceDate: string | null; setup: Benchmark['setup']; expectedTokS: number; targetTokS: number; physicalTokS: number;
+}
+export interface ForecastPoint {
+  id: string; time: string; decodeTokS: number; build: string; aboveCeiling: boolean;
+  vsExpectedPercent: number; targetPercent: number;
+}
+export interface ExperimentRanking {
+  rankBy?: 'priority' | 'gainPercent' | 'savedMs';
+  effort?: Partial<Record<OptimizationTrial['stage'],number>>;
+}
+export interface Opportunity {
+  id: string; model: string; measured: boolean; limited: boolean; confidence: Confidence;
+  stage: OptimizationTrial['stage']; action: string; baselineTokS: number; expectedTokS: number;
+  targetTokS: number; estimatedTokS: number; savedMs: number; gainPercent: number;
+  weight: number; effort: number; priority: number;
+}
+export interface LabSummary {
+  count: number; medianError: number; medianAbsoluteError: number; within20: number;
+  models: number; modelMedian: number; modelMedianInterval: [number,number] | null;
+  proxyCount: number; observedRatio: [number,number] | null;
+}
+export interface LabProjection extends LabRun {
+  errorPercent: number; expectedTokS: number; targetTokS: number; physicalTokS: number; forecastTokS: number;
+  proxy: boolean; architecture: 'Dense' | 'MoE'; architectureType: string; family: string; forecastRuntime: string;
+  confidence: Confidence; limited: boolean; reason?: string;
+}
+export type LabGroup = 'model' | 'architecture' | 'architectureType' | 'family' | 'quantization' |
+  'runtime' | 'cards' | 'hardware' | 'stack' | 'mode' | 'qualityStatus' | 'proxy' | 'batchSize';
+export interface LabStudy extends ExperimentRanking {
+  groupBy?: LabGroup; basis?: 'expected' | 'target'; filter?: Partial<Pick<LabProjection,LabGroup>>;
+}
+export interface LoopStep {
+  run: Benchmark; experiment: ReturnType<Engine['adviseBenchmark']>['experiment'];
+  comparison: ReturnType<Engine['compareBenchmarks']> | null; errorPercent: number | null;
+}
+export interface LoopInput {
+  index: number; expectedTokS: number; targetTokS: number; previous: Benchmark | null;
+  experiment: LoopStep['experiment'] | null; signal?: AbortSignal;
+}
 export interface Engine {
+  evaluateLab(options?: LabStudy): { basis: 'expected' | 'target'; rows: LabProjection[];
+    summary: LabSummary | null; groups: Array<LabSummary & {key:string}>; opportunities: Array<Opportunity & LabProjection> };
+  rankOpportunities(requests: Array<{id:string;request:PredictRequest;decodeTokS?:number}>, options?: ExperimentRanking): Opportunity[];
+  captureForecast(request: PredictRequest, task?: string): ForecastSnapshot;
+  compareForecast(snapshot: ForecastSnapshot, runs: Benchmark[]): {
+    snapshot: ForecastSnapshot; points: ForecastPoint[]; latest: ForecastPoint | null;
+  };
+  simulateQuant(request: PredictRequest, options: VirtualQuant): QuantComparison & {
+    effectiveBits: number; baselineTokS: number; overheadMs: number; breakEvenMs: number; gainPercent: number;
+  };
+  runOptimizationLoop(request: PredictRequest, measure: (input: LoopInput)=>Measurement | null | Promise<Measurement | null>,
+    options?: {maxRuns?:number;signal?:AbortSignal}): Promise<LoopStep[]>;
   rankHardwareValue(options: ValueOptions & {cards?: 1 | 2 | 4 | 6 | 8}): ValueOffer[];
   shopHardware(options: ValueOptions & {budgetUSD: number; maxCards?: number; rankBy?: 'ideal' | 'expected'}): ValueOffer[];
   predictPersonal(request: PredictRequest, evidence?: PersonalEvidence): PersonalForecast;
