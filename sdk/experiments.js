@@ -65,7 +65,12 @@ function summarizeLab(workloads, {groupBy='model',basis='expected',filter={},...
     return {basis,rows,groups,summary:labErrorStats(rows),opportunities:rankCandidates(rows,ranking)};
 }
 
+function supportsDecodeTrial(config) {
+    return !config.isImageGen && !config.isVideoGen && !config.isAudioModel;
+}
+
 function optimizationCandidate({config,devices,metrics,forecast},{id,decodeTokS,proxy=false,uncertain=false,reason=''}) {
+    if (!supportsDecodeTrial(config)) throw Error('Choose a language model for a decode trial.');
     if (decodeTokS!==undefined && !(Number.isFinite(decodeTokS) && decodeTokS>0))
         throw Error('Supply a positive measured decode rate per user.');
     const baselineTokS=decodeTokS??forecast.expectedTokS;
@@ -100,7 +105,7 @@ function rankCandidates(rows,{effort={},rankBy='priority'}={}) {
 // A private per-call profile keeps mixed storage and active expert reads distinct.
 // The extra kernel time is exposed time per emitted token after overlap and drafting.
 function simulateQuant(config,devices,{bits,sharedBits=bits,highPercent=0,highBits=16,overheadMs=0}={}) {
-    if (config.isImageGen || config.isVideoGen || config.isAudioModel)
+    if (!supportsDecodeTrial(config))
         throw Error('Choose a language model for a virtual quant.');
     if (![bits,sharedBits,highBits].every(n=>Number.isFinite(n)&&n>=1&&n<=16) ||
         !Number.isFinite(highPercent)||highPercent<0||highPercent>100||!Number.isFinite(overheadMs)||overheadMs<0)
@@ -108,17 +113,31 @@ function simulateQuant(config,devices,{bits,sharedBits=bits,highPercent=0,highBi
     if (config.decodeBytesPerPassGB>0 || config.residentWeightsGB>0)
         throw Error('Clear fixed byte and resident weight overrides before testing a format.');
     const plan=fixedStrategy(config,devices);
-    const {denseParamsB,expertParamsB}=deriveMoEComposition(plan);
+    // Presets may report effective active parameters over an already expanded
+    // schedule. Undo the layer multiplier for storage, keeping one output head.
+    const passes=plan.uniqueLayers ? plan.numLayers/plan.uniqueLayers : 1;
+    const head=(plan.vocabSize||0)*plan.hiddenSize/1e9;
+    const once=plan.activeParamsB>head ? head : 0;
+    const storedActive=once+(plan.activeParamsB-once)/passes;
+    const {denseParamsB,expertParamsB}=deriveMoEComposition(plan.uniqueLayers ? {...plan,baseActiveParamsB:storedActive} : plan);
     const native=plan.nativeBytesPerParam>0 ? plan.nativeBytesPerParam*8 : 16;
-    const width=n=>Math.min(native,n+(highBits-n)*highPercent/100);
-    const shared=width(plan.isMoE ? sharedBits : bits);
-    const expert=width(bits);
+    const width=n=>n+(highBits-n)*highPercent/100;
+    const requested=width(bits);
+    const expert=Math.min(native,requested);
+    const shared=plan.isMoE ? Math.min(native,width(sharedBits)) : expert;
     const coreGB=(expertParamsB*expert+denseParamsB*shared)/8;
     const effectiveBits=8*coreGB/(expertParamsB+denseParamsB);
-    const family=expert>=12?'float16':expert>=7?'int8':'q'+Math.max(2,Math.floor(expert));
-    const layout=getModelWeightLayout(plan,DTYPE_SIZES[plan.quantizationType],devices);
-    const profile={label:'Virtual format',family,bitsPerWeight:effectiveBits,coreGB,lookupGB:layout.lookupGB,
-        packed:[expertParamsB*expert/8*1e9,denseParamsB*shared/8*1e9,0]};
+    const family=requested>=12?'float16':requested>=7?'int8':'q'+Math.max(2,Math.floor(requested));
+    // The lookup belongs to the shared group. An explicitly selected PLE file
+    // overrides this estimate in getModelWeightLayout, as for real profiles.
+    const lookupGB=(plan.lookupParamsB||0)*Math.max(shared,plan.lookupMinBits||0)/8;
+    const profile={label:'Virtual format',family,bitsPerWeight:effectiveBits,coreGB,lookupGB};
+    // Uniform formats must use the engine's active parameter count. Stored
+    // weights can include unused embeddings, vision towers and lookup tables.
+    if (expert!==shared && expertParamsB>0) {
+        const output=Math.min(once,denseParamsB);
+        profile.packed=[expertParamsB*expert/8*1e9,(denseParamsB-output)*shared/8*1e9,output*shared/8*1e9];
+    }
     const trial={...plan,quantProfiles:[profile,...(plan.quantProfiles || [])]};
     const [row]=calculateQuantizationSweep(trial,devices,[profile.label]);
     const withTax=rate=>1000/(1000/rate+overheadMs);
@@ -130,7 +149,8 @@ function simulateQuant(config,devices,{bits,sharedBits=bits,highPercent=0,highBi
 }
 
 function captureForecast(config,devices,forecast,task,version,evidenceDate) {
-    if (!(forecast?.expectedTokS>0 && forecast.optimizedTokS>0)) throw Error('Select a valid language model plan.');
+    if (!supportsDecodeTrial(config) || !(forecast?.expectedTokS>0 && forecast.optimizedTokS>0))
+        throw Error('Select a valid language model plan.');
     return {schema:'mlbottleneck.forecast.v1',id:globalThis.crypto.randomUUID(),time:new Date().toISOString(),
         version:version||null,evidenceDate:evidenceDate||null,setup:benchmarkSetup(config,devices,{task}),
         expectedTokS:forecast.expectedTokS,targetTokS:forecast.optimizedTokS,physicalTokS:forecast.physicalTokS};
@@ -163,6 +183,7 @@ async function runOptimizationLoop(request,measure,{maxRuns=3,signal}={}) {
     if (typeof measure!=='function' || !Number.isInteger(maxRuns) || maxRuns<1 || maxRuns>50)
         throw Error('Provide a measurement callback and a limit of 1 to 50 runs.');
     const {config,devices,forecast,metrics}=sdkTrial(request);
+    if (!supportsDecodeTrial(config)) throw Error('Choose a language model for a decode trial.');
     const history=[];
     for (let i=0;i<maxRuns;i++) {
         const previous=history.at(-1);

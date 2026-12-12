@@ -50,7 +50,7 @@
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <link rel="alternate" type="text/plain" href="https://mlbottleneck.com/llms.txt" title="llms.txt">
 
-    <meta name="sdk-version" content="0.12.0">
+    <meta name="sdk-version" content="0.12.1">
     <!-- Chart.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js" integrity="sha384-4mFQWIqZrcfYZkFPEgIoT//zTEU64gEoH2tGV72Koyhoa9Fxz43YgroFUGj4/RAx" crossorigin="anonymous"></script>
 	<script src="data/localmaxxing-snapshot.js?v=20261205193704"></script>
@@ -58,7 +58,7 @@
 	<script src="engine.js?v=cf57cdd98c32"></script>
     <script src="sdk/benchmarks.js?v=79e4e4ee95ce"></script>
 	<script src="data/model-blueprints.js?v=f556fa44959c"></script>
-    <script src="sdk/experiments.js?v=76fa585dba79"></script>
+    <script src="sdk/experiments.js?v=d4f56917de46"></script>
     <script src="sdk/api.js?v=17a828c1e613"></script>
     <!-- Structured Data for Google -->
     <script type="application/ld+json">
@@ -7621,6 +7621,12 @@ button.study-grid:hover,#studyRanks summary:hover,button.study-grid[aria-expande
                 const parallelism = isAutoMode && lastAutoResults ? lastAutoResults.strategy : (modelConfig.parallelismStrategy || 'pipeline');
                 const totalMemory = devices.reduce((sum, d) => sum + d.memoryGB, 0);
                 const isImageGen = metrics[0].isImageGen;
+                const allowForecast=!isImageGen && !modelConfig.isVideoGen && !modelConfig.isAudioModel;
+                document.getElementById('pinForecast').hidden=!allowForecast;
+                if (!allowForecast) {
+                    document.getElementById('forecastForm').hidden=true;
+                    document.getElementById('pinForecast').setAttribute('aria-expanded','false');
+                }
 
                 let systemRate, planningRate, systemRateLabel, rateExplanation, workflowSummary, currentCalibration = null;
 
