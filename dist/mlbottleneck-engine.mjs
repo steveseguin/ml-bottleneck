@@ -10171,8 +10171,20 @@ function createEngine(options = {}) {
             body:channel ? JSON.stringify(commit)+'\n'+JSON.stringify({key:'file',value:file})+'\n' :
                 JSON.stringify({name:HUB_RUN_REPO,organization:owner,type:'dataset',private:false,files:[file]})
         });
-        if (!response.ok) throw Error(response.status === 409 || response.status === 412
-            ? 'Channel changed or already exists. Refresh before retrying.' : 'Could not update the public dataset. Check Hugging Face authorization.');
+        if (!response.ok) {
+            if (response.status === 409 || response.status === 412)
+                throw Error('Channel changed or already exists. Refresh before retrying.');
+            const action = channel ? 'update' : 'create';
+            let detail = '';
+            try {
+                const {error} = await response.json();
+                if (typeof error === 'string' && error.length <= 300 && !/bearer|hf_|token|https?:/i.test(error))
+                    detail = error;
+            } catch { /* Some Hub errors have no JSON body. */ }
+            if (!detail && [401,403].includes(response.status)) detail = 'Check Hugging Face authorization.';
+            if (response.status === 429) detail = 'Wait a few minutes before trying again.';
+            throw Error(('Hugging Face could not '+action+' the public dataset (HTTP '+response.status+'). '+detail).trim());
+        }
         return {owner,repo,result};
     }
 

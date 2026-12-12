@@ -12,7 +12,10 @@ const cards = {
   'RTX 5060 Ti 16GB':'rtx-5060-ti-16gb', 'RTX 5060 Ti 8GB':'rtx-5060-ti-8gb', 'RTX 4090':'rtx-4090',
   'RTX 4080 Super':'rtx-4080-super', 'RTX 4070':'rtx-4070', 'RTX 4060':'rtx-4060', 'RTX 3090':'rtx-3090'
 };
+const file=new URL('../data/gpu-prices.json',import.meta.url);
+const previous=JSON.parse(await fs.readFile(file,'utf8')).rows;
 const rows = [];
+let limited=false;
 for (const [template,slug] of Object.entries(cards)) {
   if (!hardware.has(template)) throw Error('Missing GPU template '+template);
   const capacity = slug.match(/-(\d+)gb$/);
@@ -20,7 +23,7 @@ for (const [template,slug] of Object.entries(cards)) {
   try {
     const response = await fetch('https://gputrend.com/api/history/'+slug+'?market=us&range=30',
       {signal:AbortSignal.timeout(10000)});
-    if (response.status===429) break;
+    if (response.status===429) { limited=true; break; }
     if (!response.ok) throw Error('HTTP '+response.status);
     const data=await response.json();
     if (data.currency!=='USD' || data.market!=='us' || data.slug!==slug) throw Error('Unexpected market or card');
@@ -31,9 +34,17 @@ for (const [template,slug] of Object.entries(cards)) {
     rows.push({template,slug,date:last.d,usd:last.p});
   } catch (error) { console.warn(template,error.message); }
 }
-if (rows.length<10 || !['Intel','RX','RTX'].every(prefix=>rows.some(r=>r.template.startsWith(prefix)))) {
+if (limited || rows.length<10 || !['Intel','RX','RTX'].every(prefix=>rows.some(r=>r.template.startsWith(prefix)))) {
   throw Error('Incomplete GPU Trend response. Keeping the last snapshot.');
 }
-const file=new URL('../data/gpu-prices.json',import.meta.url);
+// A missing or lagging card should not displace a more recent observation.
+for (const old of previous) {
+  if (cards[old.template]!==old.slug || Date.now()-Date.parse(old.date)>=7*86400000) continue;
+  const i=rows.findIndex(row=>row.template===old.template);
+  if (i<0) rows.push(old);
+  else if (old.date>rows[i].date) rows[i]=old;
+}
+const order=Object.keys(cards);
+rows.sort((a,b)=>order.indexOf(a.template)-order.indexOf(b.template));
 await fs.writeFile(file,JSON.stringify({source:'https://gputrend.com/',currency:'USD',rows},null,2)+'\n');
 console.log(rows.length+' daily low prices from GPU Trend');

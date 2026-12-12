@@ -1,0 +1,44 @@
+name: Refresh GPU prices
+
+on:
+  schedule:
+    - cron: '17 11 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/refresh-prices.yml
+      - scripts/refresh-prices.mjs
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: refresh-gpu-prices
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check US prices and publish changed quotes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          npm run refresh:prices
+          if git diff --quiet -- data/gpu-prices.json; then
+            echo "Prices are already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/gpu-prices.json
+          git commit -m "data: refresh US GPU prices"
+          git push origin HEAD:main
+          # A push with GITHUB_TOKEN does not start a branch-based Pages build.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
