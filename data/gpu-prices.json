@@ -133,6 +133,348 @@
       "slug": "rtx-3090",
       "date": "2026-12-12",
       "usd": 2050
+    },
+    {
+      "template": "RTX 4080",
+      "slug": "rtx-4080",
+      "date": "2026-12-12",
+      "usd": 1400
+    },
+    {
+      "template": "RTX 4070 Ti Super",
+      "slug": "rtx-4070-ti-super",
+      "date": "2026-12-12",
+      "usd": 1595.68
+    },
+    {
+      "template": "RTX 3090 Ti",
+      "slug": "rtx-3090-ti",
+      "date": "2026-12-12",
+      "usd": 2524.47
+    },
+    {
+      "template": "RTX 3080 Ti",
+      "slug": "rtx-3080-ti",
+      "date": "2026-12-12",
+      "usd": 750
+    },
+    {
+      "template": "RTX 3080",
+      "slug": "rtx-3080-10gb",
+      "date": "2026-12-12",
+      "usd": 549
+    },
+    {
+      "template": "RTX 3070",
+      "slug": "rtx-3070",
+      "date": "2026-12-12",
+      "usd": 380
+    },
+    {
+      "template": "RTX 3060 Ti",
+      "slug": "rtx-3060-ti",
+      "date": "2026-12-12",
+      "usd": 349.99
+    },
+    {
+      "template": "RTX 3060",
+      "slug": "rtx-3060-12gb",
+      "date": "2026-12-12",
+      "usd": 418.99
+    },
+    {
+      "template": "RTX 3050",
+      "slug": "rtx-3050-8gb",
+      "date": "2026-12-12",
+      "usd": 300
+    },
+    {
+      "template": "RTX 2060",
+      "slug": "rtx-2060-6gb",
+      "date": "2026-12-12",
+      "usd": 249.99
+    }
+  ],
+  "maxMyBuild": [
+    {
+      "template": "AMD Radeon AI PRO R9700",
+      "slug": "radeon-ai-pro-r9700",
+      "date": "2026-12-12",
+      "currency": "CAD",
+      "amount": 2899.99
+    },
+    {
+      "template": "Intel Arc Pro B50",
+      "slug": "intel-arc-pro-b50",
+      "date": "2026-12-12",
+      "currency": "CAD",
+      "amount": 899.99
+    },
+    {
+      "template": "Intel Arc Pro B60",
+      "slug": "intel-arc-pro-b60",
+      "date": "2026-12-12",
+      "currency": "CAD",
+      "amount": 1499.99
+    },
+    {
+      "template": "Intel Arc Pro B70",
+      "slug": "intel-arc-pro-b70",
+      "date": "2026-12-12",
+      "currency": "CAD",
+      "amount": 2699.99
+    },
+    {
+      "template": "RTX 3050",
+      "slug": "geforce-rtx-3050-8gb",
+      "date": "2026-12-12",
+      "currency": "CAD",
+      "amount": 524.99
+    },
+    {
+      "template": "RTX 3060",
+      "slug": "geforce-rtx-3060-12-gb",
+      "date": "2026-12-12",
+      "currency": "CAD",
+      "amount": 684.99
+    },
+    {
+      "template": "RTX 5060 Ti 16GB",
+      "slug": "geforce-rtx-5060-ti-16gb",
+      "date": "2026-12-12",
+      "currency": "CAD",
+      "amount": 1179.99
+    },
+    {
+      "template": "RTX 5060 Ti 8GB",
+      "slug": "geforce-rtx-5060-ti-8-gb",
+      "date": "2026-12-12",
+      "currency": "CAD",
+      "amount": 789.99
+    },
+    {
+      "template": "RTX 5070",
+      "slug": "geforce-rtx-5070",
+      "date": "2026-12-12",
+      "currency": "CAD",
+      "amount": 1229.99
+    },
+    {
+      "template": "RTX 5070 Ti",
+      "slug": "geforce-rtx-5070-ti",
+      "date": "2026-12-12",
+      "currency": "CAD",
+      "amount": 1949.99
+    },
+    {
+      "template": "RTX 5080",
+      "slug": "geforce-rtx-5080",
+      "date": "2026-12-12",
+      "currency": "CAD",
+      "amount": 2899.99
+    },
+    {
+      "template": "RTX PRO 4500 Blackwell",
+      "slug": "rtx-pro-4500-blackwell",
+      "date": "2026-12-12",
+      "currency": "CAD",
+      "amount": 6629.99
+    },
+    {
+      "template": "RX 7600",
+      "slug": "radeon-rx-7600",
+      "date": "2026-12-12",
+      "currency": "CAD",
+      "amount": 599.99
+    },
+    {
+      "template": "RX 9060 XT",
+      "slug": "radeon-rx-9060-xt-16-gb",
+      "date": "2026-12-12",
+      "currency": "CAD",
+      "amount": 1049.99
+    },
+    {
+      "template": "RX 9070 XT",
+      "slug": "radeon-rx-9070-xt",
+      "date": "2026-12-12",
+      "currency": "CAD",
+      "amount": 1429.99
+    },
+    {
+      "template": "AMD Radeon AI PRO R9700",
+      "slug": "radeon-ai-pro-r9700",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 1943.99
+    },
+    {
+      "template": "Arc A380",
+      "slug": "intel-arc-a380",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 189.99
+    },
+    {
+      "template": "Intel Arc A770",
+      "slug": "intel-arc-a770-16gb",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 823.55
+    },
+    {
+      "template": "Intel Arc B580",
+      "slug": "intel-arc-b580",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 748.82
+    },
+    {
+      "template": "Intel Arc Pro B50",
+      "slug": "intel-arc-pro-b50",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 599.99
+    },
+    {
+      "template": "Intel Arc Pro B60",
+      "slug": "intel-arc-pro-b60",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 999.99
+    },
+    {
+      "template": "Intel Arc Pro B70",
+      "slug": "intel-arc-pro-b70",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 1799.95
+    },
+    {
+      "template": "RTX 3050",
+      "slug": "geforce-rtx-3050-8gb",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 349.99
+    },
+    {
+      "template": "RTX 3060",
+      "slug": "geforce-rtx-3060-12-gb",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 399.99
+    },
+    {
+      "template": "RTX 5060 Ti 16GB",
+      "slug": "geforce-rtx-5060-ti-16gb",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 799.99
+    },
+    {
+      "template": "RTX 5060 Ti 8GB",
+      "slug": "geforce-rtx-5060-ti-8-gb",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 499.99
+    },
+    {
+      "template": "RTX 5070",
+      "slug": "geforce-rtx-5070",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 916.87
+    },
+    {
+      "template": "RTX 5070 Ti",
+      "slug": "geforce-rtx-5070-ti",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 1399.99
+    },
+    {
+      "template": "RTX 5080",
+      "slug": "geforce-rtx-5080",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 1999.99
+    },
+    {
+      "template": "RTX 5090",
+      "slug": "geforce-rtx-5090",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 7099.99
+    },
+    {
+      "template": "RTX PRO 4000 Blackwell",
+      "slug": "rtx-pro-4000-blackwell",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 2787.15
+    },
+    {
+      "template": "RTX PRO 4500 Blackwell",
+      "slug": "rtx-pro-4500-blackwell",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 4376.32
+    },
+    {
+      "template": "RTX PRO 5000 Blackwell",
+      "slug": "rtx-pro-5000-blackwell-48gb",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 7699.99
+    },
+    {
+      "template": "RTX PRO 5000 Blackwell 72GB",
+      "slug": "rtx-pro-5000-blackwell-72gb",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 9183.37
+    },
+    {
+      "template": "RTX PRO 6000 Blackwell",
+      "slug": "rtx-pro-6000-blackwell",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 17999.99
+    },
+    {
+      "template": "RTX PRO 6000 Blackwell Max-Q",
+      "slug": "rtx-pro-6000-blackwell-max-q",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 16289.66
+    },
+    {
+      "template": "RX 7600",
+      "slug": "radeon-rx-7600",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 439.99
+    },
+    {
+      "template": "RX 7900 XTX",
+      "slug": "radeon-rx-7900-xtx",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 1989
+    },
+    {
+      "template": "RX 9060 XT",
+      "slug": "radeon-rx-9060-xt-16-gb",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 749.99
+    },
+    {
+      "template": "RX 9070 XT",
+      "slug": "radeon-rx-9070-xt",
+      "date": "2026-12-12",
+      "currency": "USD",
+      "amount": 1019.99
     }
   ]
 }

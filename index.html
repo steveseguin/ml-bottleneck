@@ -3822,6 +3822,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 #valueCredit { display:flex; flex-wrap:wrap; gap:.32rem 1.2rem; font-size:.84rem; margin:0 0 1rem; }
 #valueCredit a,.price-row small a { text-underline-offset:.15em; }
 #valueCredit a { color:var(--primary); }
+#valueCredit time,.price-links time { white-space:nowrap; }
 #workspace-value .price-row small { line-height:1.5; overflow-wrap:anywhere; }
 #workspace-value .price-score { font-variant-numeric:tabular-nums; }
 #workspace-value .price-row .price-links { display:flex; flex-wrap:wrap; gap:.1rem 1rem; align-items:baseline; }
@@ -4213,7 +4214,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
 #runFilters { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 8rem auto auto; padding:1rem 0 1.4rem; border-bottom:1px solid var(--border); scroll-margin-top:5rem; }
 #runFilters label { font-size:.84rem; }
 #runFilters button { min-height:2.8rem; }
-#channelForm,.community-head,.run-by,.run-overview,.time-title,.test-gain,.reference-rate { display:flex; align-items:center; flex-wrap:wrap; gap:.7rem; }
+#channelForm,.community-head,.run-by,.run-overview,.time-title,.reference-rate { display:flex; align-items:center; flex-wrap:wrap; gap:.7rem; }
 .community-head,.run-overview,.time-title,.reference-rate { justify-content:space-between; }
 .community-head { margin:1.4rem 0 .75rem; }
 .community-head h2,.run-overview h2 { font-size:1.18rem; letter-spacing:-.025em; line-height:1.35; margin:0; }
@@ -4237,35 +4238,38 @@ button.run-filter-link { background:none; border:0; border-radius:0; color:inher
 button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--primary); text-decoration:underline; text-underline-offset:.22em; }
 .catalog-identity .run-filter-link,.price-row .run-filter-link { font-size:.81rem; font-weight:540; color:var(--primary); margin-top:.3rem; }
 .run-overview { column-gap:1.4rem; }
-.run-by,.run-meta,.run-speed span,.run-projection,.run-diagnostic small { font-size:.82rem; color:var(--text-secondary); }
+.run-by,.run-meta,.run-diagnostic small { font-size:.82rem; color:var(--text-secondary); }
 .run-by { font-size:.78rem; margin-bottom:.35rem; }
 .run-by button.link-button { font-weight:620; font-size:.9rem; padding:0; }
 .run-meta { margin-top:.3rem; }
-.run-speed { margin-left:auto; text-align:right; font-variant-numeric:tabular-nums; }
-.run-speed strong { display:block; font-size:1.65rem; letter-spacing:-.04em; line-height:1.25; }
+.run-score,.run-diagnostic,.time-row { font-variant-numeric:tabular-nums; }
+.run-score { align-self:center; }
+.run-score > span,.run-test > span { font-size:.88rem; font-weight:600; }
+.run-score strong { display:block; font-size:clamp(2.25rem,4vw,3rem); letter-spacing:-.055em; line-height:1.2; color:var(--primary); }
+.run-score strong small { font-weight:500; letter-spacing:0; font-size:.9rem; color:var(--text-secondary); }
+.ideal-track { background:color-mix(in srgb,var(--primary) 15%,var(--card)); margin:.65rem 0 .45rem; }
+.ideal-track i { display:block; height:.7rem; background:var(--primary); }
+.rate-pair { display:flex; justify-content:space-between; gap:.45rem; color:var(--text-secondary); font-size:.82rem; }
+.rate-pair div:last-child { text-align:right; }
+.rate-pair b { display:block; color:var(--text); font-size:clamp(.94rem,1.6vw,1.12rem); font-weight:620; letter-spacing:-.02em; }
 .run-diagnostic,.run-detail-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:2rem; margin:1rem 0 .6rem; }
-.run-diagnostic { border-top:1px solid var(--border); padding-top:1rem; font-size:.86rem; font-variant-numeric:tabular-nums; }
-.run-diagnostic .budget-track { height:.85rem; margin:.6rem 0; gap:2px; background:none; }
+.run-diagnostic { grid-template-columns:minmax(0,4fr) minmax(0,5fr); border-block:1px solid var(--border); padding:1rem 0; font-size:.86rem; }
+.run-diagnostic .budget-track { height:.48rem; margin:.25rem 0; gap:1px; background:none; }
 .run-diagnostic .is-workspace { background:#168078; }
 .run-diagnostic .is-weights { background:var(--primary); }
 .run-diagnostic .is-kv { background:#d68719; }
 .run-diagnostic .is-coordination { background:#b74b58; }
 .run-diagnostic .is-draft { background:#6992b2; }
 .run-diagnostic .is-compute { background:#8b62be; }
-.time-title span,.time-row span:nth-child(3) { color:var(--text-secondary); }
-.time-row { display:grid; gap:.6rem; grid-template-columns:.6rem auto 5.6rem 3rem; align-items:center; padding:.16rem 0; }
-.time-row span:nth-child(3),.time-row b { text-align:right; }
-.time-row i { width:.6rem; height:.6rem; }
+.stage-key { display:flex; flex-wrap:wrap; align-items:center; gap:.1rem .8rem; font-size:.77rem; }
+.stage-key i { display:inline-block; margin-right:.3rem; width:.54rem; height:.54rem; }
+.time-row,.time-title { display:flex; justify-content:space-between; gap:.6rem; font-size:.85rem; padding:.18rem 0; }
+.time-row span,.time-title span { color:var(--text-secondary); }
 .run-test { border-left:1px solid var(--border); padding-left:1.6rem; }
-.run-test > span { color:var(--text-secondary); font-weight:540; font-size:.8rem; }
-.run-test h3,.run-detail-grid h3,.run-diagnostic h3 { margin:.12rem 0; line-height:1.3; font-size:1.12rem; letter-spacing:-.02em; }
+.run-test h3,.run-more h3 { margin:.15rem 0; line-height:1.25; font-size:1.12rem; letter-spacing:-.025em; }
+.run-test h3 { font-size:1.38rem; }
+.run-more h3:not(:first-child) { margin-top:1.3rem; }
 .run-diagnostic p,.run-more p { font-size:.87rem; line-height:1.5; margin:.32rem 0 .6rem; }
-.test-gain { color:var(--text-secondary); font-size:.82rem; flex-wrap:nowrap; gap:.5rem; line-height:1.3; }
-.test-gain b { color:var(--primary); font-size:1.28rem; white-space:nowrap; }
-.test-gain span { min-width:0; }
-.test-gain strong { font-size:.86rem; font-weight:550; color:var(--text); }
-.run-projection { display:flex; flex-wrap:wrap; gap:.2rem .9rem; }
-.run-projection b { font-weight:600; }
 .run-more [data-export] { margin-left:1rem; }
 .channel-tools { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .8rem; }
 .channel-tools h2 { margin:0; }
@@ -4274,7 +4278,6 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
 .run-overview .run-filter-link,.reference-row .run-filter-link { text-decoration:underline dotted color-mix(in srgb,var(--text-secondary) 50%,transparent); text-underline-offset:.21em; }
 .run-overview .run-filter-link:hover,.reference-row .run-filter-link:hover { text-decoration:underline; }
 #runHistory footer { margin-top:1.5rem; }
-.run-projection { padding-bottom:.9rem; border-bottom:1px solid var(--border); }
 .run-detail-grid dl { display:grid; align-content:start; grid-template-columns:auto minmax(0,1fr); gap:.55rem 1rem; font-size:.85rem; margin:0; }
 .run-detail-grid dt { color:var(--text-secondary); }
 .run-detail-grid dd { margin:0; white-space:pre-wrap; }
@@ -4307,18 +4310,14 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
 }
 @media(max-width:720px) {
     .run-diagnostic,.run-detail-grid { grid-template-columns:minmax(0,1fr); gap:.8rem; }
-    .run-test { border:none; padding:0; }
-    .run-speed { display:flex; margin:0; align-items:baseline; text-align:left; flex-wrap:wrap; gap:.25rem .7rem; }
-    .run-speed strong { font-size:1.3rem; }
+    .run-test { border-left:0; padding-left:0; border-top:1px solid var(--border); padding-top:.75rem; }
     .run-overview h2 { font-size:1.06rem; }
     #channelForm { display:grid; grid-template-columns:minmax(0,1fr) auto; width:100%; }
     #channelForm #channelName { width:100%; }
     #channelOrder { grid-column:1/-1; }
-    .run-projection { gap:.15rem .65rem; font-size:.79rem; }
-    .run-projection span:first-child { flex-basis:100%; font-weight:600; }
     .run-diagnostic { margin-top:.75rem; padding-top:.75rem; }
     #communityAccount { font-size:.81rem; }
-    .run-test h3 { font-size:1.02rem; }
+    .run-test h3 { font-size:1.2rem; }
     .run-by .link-button { min-height:1.6rem; }
     #referenceSource { max-width:100%; }
     #runFilters { gap:.5rem; }
@@ -5293,7 +5292,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         </header>
         <div class="journal-controls" id="priceOptions">
             <label>Workload<select class="input" id="valueTask"><option value="dense">Dense</option><option value="moe">Mixture of experts</option><option value="vision">Image + text</option><option value="large">Large dense</option></select></label>
-            <label>Price source<select class="input" id="priceSource"><option value="launch">US launch</option><option value="market">US daily lows</option><option value="retail">Retail medians</option><option value="custom">My prices</option></select></label>
+            <label>Price source<select class="input" id="priceSource"><option value="launch">US launch</option><option value="market">US lows</option><option value="canada">Canada lows</option><option value="retail">Retail medians</option><option value="custom">My prices</option></select></label>
             <label>Currency<select class="input" id="valueCurrency"><option value="USD">USD</option></select></label>
             <label><span id="valueCardLabel">Cards</span><select class="input" id="valueCards"><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
             <label>Weights<select class="input" id="valueQuant"><option value="q4">4-bit</option><option value="int8">INT8</option><option value="bfloat16">BF16</option></select></label>
@@ -5317,7 +5316,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
 
     <section id="workspace-explain" class="workspace-view" data-workspace-view="explain" hidden>
         <header class="workspace-heading">
-            <h1>Compare a run with your target</h1>
+            <h1>Check your run's efficiency</h1>
             <p>Enter a speed or paste a benchmark. <a href="#runs" data-workspace-link="runs">View saved runs</a></p>
         </header>
         <div class="interpreter-layout">
@@ -5364,7 +5363,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 <div class="empty-result">
                     <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-explain"/></svg>
                     <h2>Compare your speed</h2>
-                    <p>Enter a measurement to see how close you are to your plan's target and what to try next.</p>
+                    <p>See your speed against the hardware ideal and where to look for a bottleneck.</p>
                 </div>
             </section>
         </div>
@@ -8897,13 +8896,12 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 s.prompt+' in / '+s.output+' out', s.users+' user'+(s.users===1?'':'s'),
                 s.kv==='none'?'FP16 KV':s.kv, s.strategy, s.transfer, s.draft?.[0] && (s.draft[0]+' K'+s.draft[1])].filter(Boolean).join(' · ');
         }
-        const scoreText = r => (r.decodeTokS / r.targetTokS * 100).toFixed(1)+'%';
         const runRate = n => n.toLocaleString('en-US',{maximumFractionDigits:2});
         function runChart(runs) {
             if (!runs.length) return '';
             const {sorted,latest:last,changePercent:change,bestTokS:best,usableRuns,medianTokS,expectedRatio}=summarizeBenchmarks(runs);
             const reference = expectedRatio!=null ? '<p>Across '+usableRuns+' runs, median speed was <strong>'+
-                runRate(medianTokS)+' tok/s</strong> ('+Math.round(100*expectedRatio)+'% of expected).</p>' : '';
+                runRate(medianTokS)+' tok/s</strong>.</p>' : '';
             const changeLog=optimizationHistory(runs).changes;
             const pair=changeLog.at(-1);
             const changed=pair ? '<p>'+escapeHtml([pair.fromBuild || 'Baseline',pair.previousTechnique].filter(Boolean).join(' / '))+
@@ -8914,17 +8912,16 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const chart = buildScalingChartSvg({
                 xValues: dates ? times : sorted.map((r,i)=>i+1), linearX:true,
                 xFormat: dates ? n=>new Date(n).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : n=>'#'+n,
-                yLabel:'tok/s per user',ariaLabel:'Measured speed and optimized target by run, oldest first',
+                yLabel:'tok/s per user',ariaLabel:'Measured speed and saved tuning target by run, oldest first',
                 series:[
-                    {label:'Target',className:'is-ttft',values:sorted.map(r=>r.targetTokS)},
+                    {label:'Saved target',className:'is-ttft',values:sorted.map(r=>r.targetTokS)},
                     {label:'Measured',className:'is-expected',values:sorted.map(r=>r.decodeTokS)}
                 ]
             });
-            return '<div class="run-summary"><div><h2>Latest run</h2><div class="run-value">'+scoreText(last)+
-                '</div>of the saved target <strong>'+runRate(last.targetTokS)+' tok/s</strong><p>'+
+            return '<div class="run-summary"><div><h2>Latest run</h2><div class="run-value">'+runRate(last.decodeTokS)+' tok/s</div><p>'+
                 (sorted.length>1 ? (change>0?'+':'')+change.toFixed(1)+'% since first run · Best '+runRate(best)+' tok/s' : 'One run on this setup.')+
                 '</p>'+reference+changed+'</div><div>'+
-                (chart ? chart+'<div class="preview-foot"><span>Measured</span><span>Target</span><span>'+(dates?'Date':'Run order')+'</span></div>' :
+                (chart ? chart+'<div class="preview-foot"><span>Measured</span><span>Saved target</span><span>'+(dates?'Date':'Run order')+'</span></div>' :
                     buildMeasuredComparison(last.decodeTokS,{expectedTokS:last.expectedTokS,optimizedTokS:last.targetTokS}))+'</div></div>';
         }
 
@@ -8979,44 +8976,78 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             } catch { return null; }
         }
 
+        function runScore(measured,ideal,users,saved=false) {
+            const pct=100*measured/ideal;
+            const unit=users>1?' tok/s per user':' tok/s';
+            return `<div class="run-score">
+                <span>Efficiency</span><strong>${pct.toFixed(1)}% <small>of ideal</small></strong>
+                <div class="ideal-track" aria-hidden="true"><i style="width:${Math.min(100,pct)}%"></i></div>
+                <div class="rate-pair"><div>Measured<b>${runRate(measured)}${unit}</b></div>
+                    <div>${saved?'Saved ideal':'Hardware ideal'}<b>${runRate(ideal)}${unit}</b></div></div>
+            </div>`;
+        }
+
         function runDiagnostic(trial,run) {
-            if (!trial) {
-                const comparison=buildMeasuredComparison(run.decodeTokS,{expectedTokS:run.expectedTokS,optimizedTokS:run.targetTokS});
-                return `<div class="run-diagnostic">${comparison}<div><h3>Check the setup</h3>
-                    <p>The current SDK can't reproduce this setup. Compare a repeat run with the saved forecast and profile a decode step to locate the bottleneck.</p></div></div>`;
-            }
-            const {metrics,devices:hw,forecast}=trial;
+            const {forecast,metrics,devices:hw}=trial || {};
+            const ideal=forecast?.physicalTokS ?? run.physicalTokS;
+            const score=runScore(run.decodeTokS,ideal,run.setup?.users ?? trial?.config.batchSize,!trial);
+            const msPerToken=rate=>1000/rate<.01?'&lt;0.01':(1000/rate).toFixed(2);
+            const explanation=`<p>Efficiency is measured speed divided by the hardware ideal. The ideal assumes peak bandwidth and compute with no runtime or communication delays.</p>
+                <div class="time-row"><span>Measured per token</span><b>${msPerToken(run.decodeTokS)} ms</b></div>
+                <div class="time-row"><span>Ideal per token</span><b>${msPerToken(ideal)} ms</b></div>`;
+            const panel=content=>`<div class="run-diagnostic">${score}<div class="run-test">${content}</div></div>`;
+            if (!trial) return {
+                summary:panel(`<span>Likely bottleneck</span><h3>Unknown</h3><p>The SDK can't reconstruct this setup. Efficiency uses the original hardware ideal. Profile a decode step to find the slowest operation.</p>`),
+                details:explanation
+            };
             const slow=metrics.reduce((a,b)=>b.decodeTimeBreakdown.totalMs>a.decodeTimeBreakdown.totalMs?b:a);
             const bands=decodeBands(slow.decodeTimeBreakdown).sort((a,b)=>b[1]-a[1]);
             const total=bands.reduce((sum,[,ms])=>sum+ms,0);
-            const stages={runtime:'Runtime overhead',weights:'Weight reads',kv:'KV cache reads',coordination:'Device transfers',
-                gemm:'Matrix math',attention:'Attention',draft:'Drafting'};
+            const limits={
+                'is-workspace':['Runtime overhead','The GPU may be waiting between operations. Look for gaps in a GPU trace, then compare graph capture on and off.'],
+                'is-weights':['Reading model weights','Moving weights from memory takes the most time. Try a smaller quant at the same context length and check output quality.'],
+                'is-kv':['Reading the KV cache','Reading earlier tokens takes the most time. Try a smaller KV format at the same prompt length.'],
+                'is-compute':['Model computation','Math takes the most time. Profile matrix multiplication and attention, then test a faster kernel for the slower one.'],
+                'is-coordination':['Device transfers','Devices may be waiting on each other. Measure transfer time and compare pipeline and tensor parallelism.'],
+                'is-draft':['Draft generation','Generating draft tokens takes the most time. Compare shorter drafts or a faster draft model at the same acceptance rate.']
+            };
             const top=optimizationCandidate(trial,{decodeTokS:run.decodeTokS});
-            let test;
-            if (trial.qualityStatus==='unresolved') {
-                test='<h3>Verify output quality first</h3><p>Compare generated tokens against a reference run before investing in speed improvements.</p>';
-            } else if (top.reason==='Above physical ceiling') {
-                test='<h3>Check measurement units</h3><p>This exceeds the modeled ceiling. Verify per-user speed, device count and draft acceptance.</p>';
+            let [limit,action]=limits[bands[0]?.[2]] || ['Unknown','Profile a decode step to identify the slowest operation.'];
+            let label='Likely bottleneck';
+            if (top.reason==='Above physical ceiling') {
+                label='Above the hardware ideal';
+                limit='Check the measurement';
+                action='Verify speed per user, device count and draft acceptance before drawing conclusions.';
             } else if (top.reason==='Memory spill') {
-                test='<h3>Check memory spill</h3><p>Measure host transfers during decode. Try a smaller quant or a shorter context to fit the working set on device.</p>';
-            } else if (top.reason==='Target reached') {
-                test='<h3>Verify the result</h3><p>This meets the current SDK target. Check output quality and repeat with the same cache state before tuning further.</p>';
-            } else if (!top.stage || top.gainPercent<.5) {
-                test='<h3>Profile a decode step</h3><p>Halving one stage has little modeled benefit. Check overlapping work and verify the output against a reference.</p>';
-            } else {
-                test=`<h3>${stages[top.stage]}</h3><p>${top.action}</p>
-                    <div class="test-gain"><b>+${top.gainPercent.toFixed(1)}%</b> <span>Modeled at half the stage time<br><strong>${runRate(top.baselineTokS)} &#8594; ${runRate(top.estimatedTokS)} tok/s</strong></span></div>`;
+                limit='Out of device memory';
+                action='Check for transfers to system RAM. Try a smaller quant or shorter context to fit on the device.';
+            }
+            if (trial.qualityStatus==='unresolved') {
+                label='Output quality unresolved';
+                limit='Verify the tokens first';
+                action='Compare generated tokens with a reference run before tuning speed.';
             }
             const percent=ms=>100*ms/total;
-            const target=forecast.optimizedTokS;
-            return `<div class="run-diagnostic"><div>
-                <div class="time-title"><b>Modeled decode time</b><span>${total.toFixed(2)} ms/token</span></div>
+            const breakdown=total>0?`<div class="stage-share"><small>Estimated decode time${hw.length>1?' · '+escapeHtml(slow.name):''}</small>
                 <div class="budget-track" aria-hidden="true">${bands.map(([,ms,kind])=>`<i class="${kind}" style="width:${percent(ms)}%"></i>`).join('')}</div>
-                ${bands.map(([label,ms,kind])=>`<div class="time-row"><i class="${kind}"></i><span>${label}</span>
-                    <span>${ms<0.01?'&lt;0.01':ms.toFixed(2)} ms</span><b>${percent(ms)<1?'&lt;1':Math.round(percent(ms))}%</b></div>`).join('')}
-                ${hw.length>1?`<small>Slowest device · ${escapeHtml(slow.name)}</small>`:''}</div>
-                <div class="run-test"><span>What to test first</span>${test}</div></div>
-                <div class="run-projection"><span>SDK forecast${Object.hasOwn(XE_PROFILES,trial.config.runtimeFramework)?' · Xe2 preview':''}</span><span>Expected <b>${runRate(forecast.expectedTokS)}</b> tok/s</span><span>Target <b>${runRate(target)}</b> tok/s</span></div>`;
+                <div class="stage-key">${bands.map(([name,ms,kind])=>`<span><i class="${kind}"></i>${name} <b>${percent(ms)<1?'&lt;1':Math.round(percent(ms))}%</b></span>`).join('')}</div></div>`:'';
+            const stages={runtime:'runtime overhead',weights:'weight reads',kv:'KV cache reads',coordination:'device transfers',
+                gemm:'matrix math',attention:'attention',draft:'drafting'};
+            const target=forecast.optimizedTokS;
+            const scenario=trial.qualityStatus!=='unresolved' && top.stage && top.gainPercent>=.5 ?
+                `<h3>What if ${stages[top.stage]} took half as long?</h3>
+                <p>${top.action}</p><p><b>${runRate(top.baselineTokS)} &#8594; ${runRate(top.estimatedTokS)} tok/s (+${top.gainPercent.toFixed(1)}%)</b></p>
+                <p>The SDK applies the simulated gain to measured speed, up to the tuning target.</p>`:'';
+            return {
+                summary:panel(`<span>${label}</span><h3>${limit}</h3><p>${action}</p>${breakdown}`),
+                details:`<h3>Current forecast${Object.hasOwn(XE_PROFILES,trial.config.runtimeFramework)?' · Xe2 preview':''}</h3>
+                    ${explanation}<p>Expected speed <b>${runRate(forecast.expectedTokS)} tok/s</b><br>
+                    Tuning target <b>${runRate(target)} tok/s</b> (${(100*run.decodeTokS/target).toFixed(1)}% reached)</p>
+                    <p>The target allows for dispatch and transfer time. The SDK estimates stage times from the setup. A profiler can confirm them.</p>
+                    ${total>0?`<div class="time-title"><b>Estimated per token</b><span>${total.toFixed(2)} ms</span></div>
+                    ${bands.map(([name,ms])=>`<div class="time-row"><span>${name}</span><b>${ms<0.01?'&lt;0.01':ms.toFixed(2)} ms</b></div>`).join('')}`:''}
+                    ${scenario}`
+            };
         }
 
         function filterButton(type,key,label) {
@@ -9036,19 +9067,20 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const details=[['Setup',setupTitle(s)],['Per device',specs.join('\n')],['Build',run.build],['Technique',run.technique],['Source',run.source],
                 ['Prefill',run.prefillTokS && runRate(run.prefillTokS)+' tok/s'],['First token',run.ttftMs && runRate(run.ttftMs)+' ms'],
                 ['Peak memory',run.peakGB && runRate(run.peakGB)+' GB'],['Notes',run.notes],['Saved suggestion',run.suggestion]];
+            const analysis=runDiagnostic(trial,run);
             const by=owner?`<button type="button" class="link-button" data-owner="${escapeHtml(owner)}">@${escapeHtml(owner)}</button>`:'';
             return `<article class="run-card" data-id="${id}">
                 <div class="run-overview"><div><div class="run-by">${by}<time datetime="${escapeHtml(run.time)}">${escapeHtml(new Date(run.time).toLocaleString())}</time></div>
                 <h2>${filterButton('model',model,runModelLabel(model))} <span>on</span> ${names.join(' + ')}</h2>
-                <div class="run-meta">${escapeHtml(info)}</div></div>
-                <div class="run-speed"><strong>${runRate(run.decodeTokS)} tok/s${s.users>1?' per user':''}</strong><span>${scoreText(run)} of saved ${trial?.savedProxy || run.notes.includes('Target uses a llama.cpp proxy.')?'llama.cpp ':''}target</span></div></div>
-                ${runDiagnostic(trial,run)}
+                <div class="run-meta">${escapeHtml(info)}</div></div></div>
+                ${analysis.summary}
                 <details class="run-more"><summary>Run details</summary>
-                    <div class="run-detail-grid"><div><h3>At the time of the run</h3>
-                    ${trial?buildMeasuredComparison(run.decodeTokS,{expectedTokS:run.expectedTokS,optimizedTokS:run.targetTokS}):''}
-                    <p>Physical ceiling · ${runRate(run.physicalTokS)} tok/s</p></div>
+                    <div class="run-detail-grid"><div>${analysis.details}
+                    <h3>At the time of the run</h3>
+                    <p>Expected speed <b>${runRate(run.expectedTokS)} tok/s</b><br>
+                    Saved ${trial?.savedProxy || run.notes.includes('Target uses a llama.cpp proxy.')?'llama.cpp ':''}target <b>${runRate(run.targetTokS)} tok/s</b> (${(100*run.decodeTokS/run.targetTokS).toFixed(1)}% reached)<br>
+                    Hardware ideal <b>${runRate(run.physicalTokS)} tok/s</b></p></div>
                     <dl>${details.filter(([,value])=>value).map(([key,value])=>`<dt>${key}</dt><dd>${escapeHtml(value)}</dd>`).join('')}</dl></div>
-                    ${trial?'<p>The SDK models stage times from the saved setup. It applies the simulated speedup to the measured rate, capped at the current target.</p>':''}
                     <button type="button" class="link-button" data-copy-run>Copy run JSON</button> <span role="status"></span>
                     ${owner?'':'<button type="button" class="link-button" data-export>Download run</button>'}
                 </details><div class="run-actions">${owner?
@@ -9385,7 +9417,8 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 const rate=getSystemDecodeRateForMetrics(config,metrics,hw,config.parallelismStrategy);
                 trial={config,devices:hw,metrics,forecast:calculateCurrentCalibration(config,metrics,rate,config.parallelismStrategy,hw)};
             }
-            return runDiagnostic(trial,{decodeTokS:rate});
+            const analysis=runDiagnostic(trial,{decodeTokS:rate});
+            return analysis.summary+'<details class="run-more"><summary>Forecast details</summary>'+analysis.details+'</details>';
         }
         function renderReferences() {
             const box=document.getElementById('referenceRows'), source=fieldValue('referenceSource');
@@ -9435,7 +9468,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                         <small>${escapeHtml(meta.join(' · '))}</small></div>
                         <div class="reference-rate"><b>${runRate(rate)} tok/s</b>
                         <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${source} &#8599;</a></div>
-                        <details><summary>View bottlenecks</summary><div></div><p class="bench-caption">${escapeHtml(context.join(' · '))}</p></details>`;
+                        <details><summary>Efficiency and bottlenecks</summary><div></div><p class="bench-caption">${escapeHtml(context.join(' · '))}</p></details>`;
                     const details=entry.querySelector('details');
                     details.ontoggle=()=>{
                         if (!details.open) return;
@@ -9720,6 +9753,24 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         }
 
         const launchSources = {
+            b50:['Intel','2025-05-19','https://download.intel.com/newsroom/2025/client-computing/Intel-Arc-Pro-B-Series-Press-Deck.pdf#page=12'],
+            arcA7:['Intel','2022-09-29','https://game.intel.com/us/stories/intel-arc-graphics-a7series-perf-per-dollar/'],
+            rx9070:['AMD','2025-02-28','https://newsroom.amd.com/news/amd-unveils-next-generation-amd-rdna-4-architectu/'],
+            rx9060:['AMD','2025-05-20','https://newsroom.amd.com/news/amd-introduces-new-radeon-graphics-cards-and-ryzen/'],
+            rx7600:['AMD','2023-05-24','https://www.amd.com/en/newsroom/press-releases/2023-5-24-amd-introduces-amd-radeon-rx-7600-graphics-card-f.html'],
+            rx6700:['AMD','2021-03-03','https://www.amd.com/en/newsroom/press-releases/2021-3-3-amd-unveils-amd-radeon-rx-6700-xt-graphics-card-d.html'],
+            rx6600:['AMD','2021-10-13','https://ir.amd.com/news-events/press-releases/detail/1023/amd-radeon-rx-6600-graphics-card-delivers-incredible-high-refresh-rate-1080p-gaming'],
+            rtx5060:['NVIDIA','2025-04-15','https://www.nvidia.com/en-us/geforce/news/rtx-5060-desktop-family-laptop-5060-coming-soon/'],
+            super40:['NVIDIA','2024-01-08','https://www.nvidia.com/en-us/geforce/news/geforce-rtx-4080-4070-ti-4070-super-gpu/'],
+            rtx4070:['NVIDIA','2023-04-12','https://nvidianews.nvidia.com/news/nvidia-geforce-rtx-4070-brings-power-of-ada-lovelace-architecture-and-dlss-3-to-millions-more-gamers-and-creators-starting-at-599'],
+            rtx4060:['NVIDIA','2023-05-18','https://www.nvidia.com/en-us/geforce/news/geforce-rtx-4060-4060ti/'],
+            rtx30:['NVIDIA','2020-09-01','https://nvidianews.nvidia.com/news/nvidia-delivers-greatest-ever-generational-leap-in-performance-with-geforce-rtx-30-series-gpus'],
+            rtx3090ti:['NVIDIA','2022-03-29','https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3090-ti-out-now/'],
+            rtx3080ti:['NVIDIA','2021-05-31','https://nvidianews.nvidia.com/news/its-time-for-ti-nvidia-introduces-gaming-flagship-the-geforce-rtx-3080-ti'],
+            rtx3060ti:['NVIDIA','2020-12-01','https://nvidianews.nvidia.com/news/nvidia-debuts-geforce-rtx-3060-family-for-the-holidays'],
+            rtx3060:['NVIDIA','2021-01-12','https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3060/'],
+            rtx3050:['NVIDIA','2022-01-04','https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3050-graphics-cards/'],
+            rtx2060:['NVIDIA','2019-01-06','https://nvidianews.nvidia.com/news/nvidia-geforce-rtx-2060-is-here-next-gen-gaming-takes-off-6747505'],
             rtx50:['NVIDIA','2025-01-06','https://nvidianews.nvidia.com/news/nvidia-blackwell-geforce-rtx-50-series-opens-new-world-of-ai-computer-graphics'],
             rtx40:['NVIDIA','2022-09-20','https://nvidianews.nvidia.com/news/nvidia-delivers-quantum-leap-in-performance-introduces-new-era-of-neural-rendering-with-geforce-rtx-40-series'],
             rx79:['AMD','2022-11-03','https://www.amd.com/en/newsroom/press-releases/2022-11-3-amd-unveils-world-s-most-advanced-gaming-graphics-.html'],
@@ -9728,7 +9779,16 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         };
         const launchOffers = {
             'Intel Arc B580':[249,'b580'], 'Intel Arc Pro B70':[949,'b70'],
+            'Intel Arc Pro B50':[299,'b50'], 'Intel Arc A770':[349,'arcA7'], 'Intel Arc A750':[289,'arcA7'],
+            'RX 9070 XT':[599,'rx9070'], 'RX 9060 XT':[349,'rx9060'],
+            'RX 7600':[269,'rx7600'], 'RX 6700 XT':[479,'rx6700'], 'RX 6600':[329,'rx6600'],
             'RX 7900 XTX':[999,'rx79'], 'RX 7900 XT':[899,'rx79'],
+            'RTX 5060 Ti 16GB':[429,'rtx5060'], 'RTX 5060 Ti 8GB':[379,'rtx5060'],
+            'RTX 4080':[1199,'rtx40'], 'RTX 4080 Super':[999,'super40'], 'RTX 4070 Ti Super':[799,'super40'],
+            'RTX 4070':[599,'rtx4070'], 'RTX 4060':[299,'rtx4060'],
+            'RTX 3090 Ti':[1999,'rtx3090ti'], 'RTX 3090':[1499,'rtx30'], 'RTX 3080 Ti':[1199,'rtx3080ti'],
+            'RTX 3080':[699,'rtx30'], 'RTX 3070':[499,'rtx30'], 'RTX 3060 Ti':[399,'rtx3060ti'],
+            'RTX 3060':[329,'rtx3060'], 'RTX 3050':[249,'rtx3050'], 'RTX 2060':[349,'rtx2060'],
             'RTX 5070':[549,'rtx50'], 'RTX 5070 Ti':[749,'rtx50'], 'RTX 5080':[999,'rtx50'],
             'RTX 5090':[1999,'rtx50'], 'RTX 4090':[1599,'rtx40']
         };
@@ -9824,13 +9884,28 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const response=await fetch(marketUrl,{cache:'no-cache',credentials:'omit'});
             if (!response.ok) throw Error();
             const data=await response.json();
-            const rows=data.rows.filter(r=>Object.hasOwn(DEVICE_TEMPLATES,r.template) && /^[a-z0-9-]+$/.test(r.slug) &&
-                /^\d{4}-\d{2}-\d{2}$/.test(r.date) && Number.isFinite(r.usd) && r.usd>=0.01 && r.usd<100000);
-            if (data.currency!=='USD' || !rows.length) throw Error();
-            return new Map(rows.map(row=>[row.template,row]));
+            const markets={market:new Map(),canada:new Map()};
+            function add(row,currency,amount,provider,base) {
+                if (!row || !Object.hasOwn(DEVICE_TEMPLATES,row.template) || typeof row.slug!=='string' ||
+                    !/^[a-z0-9-]+$/.test(row.slug) || !/^\d{4}-\d{2}-\d{2}$/.test(row.date) ||
+                    !Number.isFinite(amount) || amount<.01 || amount>=100000 || !unitsPerUSD(currency)) return;
+                const list=currency==='CAD'?markets.canada:markets.market;
+                const previous=list.get(row.template);
+                // Compare like-for-like lows only on the same day and in the same market.
+                if (previous && (previous.date>row.date || (previous.date===row.date && previous.amount<=amount))) return;
+                list.set(row.template,{date:row.date,amount,usd:amount/unitsPerUSD(currency),provider,url:base+row.slug});
+            }
+            if (data.currency==='USD' && Array.isArray(data.rows))
+                for (const r of data.rows) add(r,'USD',r?.usd,'GPU Trend','https://gputrend.com/gpu/');
+            if (Array.isArray(data.maxMyBuild)) for (const r of data.maxMyBuild) {
+                if (r?.currency!=='CAD' && r?.currency!=='USD') continue;
+                const region=r.currency==='CAD'?'/ca':'';
+                add(r,r.currency,r.amount,'MaxMyBuild','https://www.maxmybuild.com'+region+'/graphics-cards/');
+            }
+            return markets;
         }
 
-        let marketRows, marketRequest, budgetUSD=0;
+        let markets, marketRequest, budgetUSD=0;
         document.getElementById('budgetForm')?.addEventListener('submit',event=>{
             event.preventDefault();
             budgetUSD=(optionalNumber('gpuBudget') || 0)/fx;
@@ -9856,18 +9931,26 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const device = document.getElementById('quoteDevice');
             if (!device.options.length) device.innerHTML = Object.keys(DEVICE_TEMPLATES).filter(k=>!DEVICE_TEMPLATES[k].hidden &&
                 DEVICE_TEMPLATES[k].type==='GPU').sort().map(k=>'<option>'+escapeHtml(k)+'</option>').join('');
-            const market=source==='market';
-            if (market && !marketRows) {
-                status.textContent='Loading US prices...';
+            const canadian=source==='canada';
+            const market=source==='market' || canadian;
+            const baseCurrency=canadian?'CAD':'USD';
+            if (market && !markets) {
+                status.textContent='Loading prices...';
                 credit.textContent=list.textContent='';
                 try {
                     if (!marketRequest) marketRequest=fetchMarketPrices().finally(()=>{marketRequest=null;});
-                    marketRows=await marketRequest;
+                    markets=await marketRequest;
                 } catch {
-                    if (fieldValue('priceSource')==='market') status.textContent='Price snapshot unavailable. Try retail medians or enter a quote.';
+                    if (fieldValue('priceSource')===source) status.textContent='Price snapshot unavailable. Try retail medians or enter a quote.';
                     return;
                 }
-                if (fieldValue('priceSource')!=='market') return;
+                if (fieldValue('priceSource')!==source) return;
+            }
+            const marketRows=market && markets[source];
+            if (market && !marketRows.size) {
+                status.textContent=canadian?'Canadian prices unavailable. Try US daily lows or add a quote.':'US prices unavailable. Try retail medians or add a quote.';
+                credit.textContent=list.textContent='';
+                return;
             }
             const retail = source==='retail';
             if (retail && !(retailFeed?.fetched>Date.now()-3600000 && retailFeed?.prices &&
@@ -9921,14 +10004,19 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                     budgetUSD ? (!result.length ? ' / No setup fits this budget and memory requirement.' :
                         ' / Fastest within '+money(budget)+' by '+(rankBy==='ideal'?'theoretical':'expected')+' speed') :
                     !best ? ' / No fits. Try more cards or lower precision.' : '');
-            const priceDate=market ? dates[0]+(dates.length>1?' to '+dates.at(-1):'') : retail ? retailFeed.date : '';
-            const sourceNote=market ? `<a href="https://gputrend.com/" target="_blank" rel="noopener">GPU Trend</a> · US daily lows recorded ${priceDate}`
+            const priceDate=market ? '<time>'+dates[0]+'</time>'+(dates.length>1?' to <time>'+dates.at(-1)+'</time>':'') : retail ? retailFeed.date : '';
+            const providers=market && new Set([...marketRows.values()].map(r=>r.provider));
+            const links=market && [
+                providers.has('GPU Trend') && '<a href="https://gputrend.com/" target="_blank" rel="noopener">GPU Trend</a>',
+                providers.has('MaxMyBuild') && `<a href="https://www.maxmybuild.com${canadian?'/ca':''}/graphics-cards" target="_blank" rel="noopener">MaxMyBuild</a>`
+            ].filter(Boolean).join(' + ');
+            const sourceNote=market ? `${links} · ${canadian?'Canadian':'US'} daily lows · ${priceDate}`
                 : retail ? `<a href="https://gpueconomy.com/gpus.json" target="_blank" rel="noopener">GPU Economy</a> · Weekly medians from 3+ sellers · Feed dated ${escapeHtml(priceDate)} · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>`
                 : custom ? 'Your per-card quotes, saved in this browser.' : 'US launch prices · Manufacturer announcement dates';
-            const showRate=custom ? Object.keys(prices).some(k=>(quotes[k]?.currency||'USD')!==valueCurrency) : valueCurrency!=='USD';
-            credit.innerHTML=`<span>${sourceNote}</span>`;
+            const showRate=custom ? Object.keys(prices).some(k=>(quotes[k]?.currency||'USD')!==valueCurrency) : valueCurrency!==baseCurrency;
+            credit.innerHTML=`<span>${Object.keys(prices).length} GPUs · ${sourceNote}</span>`;
             if (showRate && exchange) {
-                const pair=valueCurrency==='USD'?'':`1 USD = ${Number(fx.toPrecision(6))} ${valueCurrency} · `;
+                const pair=custom && valueCurrency==='USD'?'':`1 ${baseCurrency} = ${Number((fx/unitsPerUSD(baseCurrency)).toPrecision(6))} ${valueCurrency} · `;
                 credit.innerHTML+=`<span>${pair}<a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener">ECB rates</a> · ${escapeHtml(exchange.date)}</span>`;
             }
             list.innerHTML = result.map(r=>{
@@ -9939,9 +10027,9 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 const quote=market && marketRows.get(r.template);
                 const launch=source==='launch' && launchSources[launchOffers[r.template][1]];
                 const saved=custom && quotes[r.template];
-                const sourceLink=quote ? '<a href="https://gputrend.com/gpu/'+quote.slug+'" target="_blank" rel="noopener">'+quote.date+'</a>'
+                const sourceLink=quote ? '<a href="'+quote.url+'" target="_blank" rel="noopener">'+quote.provider+(dates.length>1?' · <time>'+quote.date+'</time>':' &#8599;')+'</a>'
                     : priceId ? '<a href="https://gpueconomy.com/gpu/'+priceId+'" target="_blank" rel="noopener">Source</a>'
-                    : launch ? `<a href="${launch[2]}" target="_blank" rel="noopener">${launch[0]} · ${launch[1]}</a>`
+                    : launch ? `<a href="${launch[2]}" target="_blank" rel="noopener">${launch[0]} · <time>${launch[1]}</time></a>`
                     : saved?.date ? 'Saved '+escapeHtml(saved.date)+' · '+escapeHtml(saved.currency) : 'Undated USD quote';
                 return '<div class="price-row"><div><a href="'+escapeHtml(href)+'">'+escapeHtml(r.template)+'</a><small>'+
                     cards+' card'+(cards>1?'s':'')+' / '+money(cost(r))+' total</small><small class="price-links">'+sourceLink+
@@ -11331,13 +11419,20 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const modelLabel = getSelectedModelLabel(plan.modelConfig);
             const sameHardware = planDevices.every(device => device.template === planDevices[0]?.template);
             const hardwareLabel = sameHardware && planDevices.length > 1 ? `${planDevices.length}x ${planDevices[0].name.replace(/ #\d+$/, '')}` : planDevices.map(device => device.name).join(' + ');
-            const headline = efficiency > 1.05 ? 'Above the optimized target.' : `${(efficiency * 100).toFixed(0)}% of the optimized target.`;
+            const diagnostic = supportsDecodeTrial(plan.modelConfig) && plan.metrics.length && plan.metrics.every(m=>m.decodeTimeBreakdown)
+                ? runDiagnostic({config:plan.modelConfig,metrics:plan.metrics,devices:planDevices,forecast:calibration},{decodeTokS:measuredTokS}).summary
+                : runScore(measuredTokS,calibration.physicalTokS,plan.modelConfig.batchSize);
             const peerSentence = calibration.hasExplicitExecutionProfile
                 ? 'The projected result uses user-supplied bytes/pass, sustained bandwidth, and non-memory time. Those values are assumptions, not independent validation.'
                 : calibration.peers > 0
                 ? `This is ${Math.abs(expectedDeltaPct).toFixed(0)}% ${expectedDeltaPct >= 0 ? 'above' : 'below'} expected speed. ${describeCalibration(calibration)} on this runtime and hardware.`
                 : 'No close gold-case peer was available, so the expected rate is uncalibrated.';
-            output.innerHTML = `<span class="empty-kicker">${useImported ? 'Imported setup' : 'Active plan'} / ${escapeHtml(modelLabel)} / ${escapeHtml(hardwareLabel || 'current hardware')}</span><h2>${headline}</h2>${buildMeasuredComparison(measuredTokS, calibration)}<p>${headroom.toFixed(1)} tok/s remains to the optimized target. The ${calibration.physicalTokS.toFixed(1)} tok/s zero-overhead roofline is only a sanity reference. ${peerSentence}</p><ul class="recommendation-list">${recommendations.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
+            output.innerHTML = `<span class="empty-kicker">${useImported ? 'Imported setup' : 'Active plan'} / ${escapeHtml(modelLabel)} / ${escapeHtml(hardwareLabel || 'current hardware')}</span>
+                ${diagnostic}
+                <details class="run-more"><summary>Forecast and tuning suggestions</summary>
+                ${buildMeasuredComparison(measuredTokS, calibration)}
+                <p>${headroom>0 ? headroom.toFixed(1)+' tok/s remains to the optimized target.' : 'This run meets or exceeds the optimized target.'} ${peerSentence}</p>
+                <ul class="recommendation-list">${recommendations.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul></details>`;
             document.getElementById('apiContractPreview').innerHTML = `<code translate="no" dir="ltr">${escapeHtml(JSON.stringify({
                 observedTokS: measuredTokS,
                 model: plan.modelConfig.hfId || modelLabel,
@@ -11349,7 +11444,9 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 optimizedTokS: Number(calibration.optimizedTokS.toFixed(2)),
                 physicalRooflineTokS: Number(calibration.physicalTokS.toFixed(2)),
                 expectedTokS: Number(calibration.expectedTokS.toFixed(2)),
+                hardwareEfficiency: Number((measuredTokS / calibration.physicalTokS).toFixed(4)),
                 efficiency: Number(efficiency.toFixed(3)),
+                efficiencyBasis: 'optimizedTokS',
                 headroomTokS: Number(headroom.toFixed(2)),
                 confidence: calibration.confidence,
                 configurationSource: useImported ? 'recognized-result-json' : 'active-plan',

@@ -391,7 +391,7 @@ console.table(offers.filter(row => row.fits));
 
 Use `engine.shopHardware({ prices, workload: 'large', budgetUSD: 2500, maxCards: 4, rankBy: 'expected' })` to rank affordable setups. The default ranking is `ideal`. The search compares 1, 2, 4, 6 and 8 identical GPUs up to the card limit. Include room for the host and power supply when setting the GPU budget.
 
-[GPU value](https://mlbottleneck.com/#value) separates [GPU Trend](https://gputrend.com/) daily US lows from [GPU Economy](https://gpueconomy.com/data) retail medians, launch prices and saved quotes. Each low links to its source and date. Run `npm run refresh:prices` from the source checkout to update the dated snapshot.
+[GPU value](https://mlbottleneck.com/#value) lists US daily lows from [GPU Trend](https://gputrend.com/) and [MaxMyBuild](https://www.maxmybuild.com/graphics-cards), [Canadian offers](https://www.maxmybuild.com/ca/graphics-cards), [GPU Economy](https://gpueconomy.com/data) retail medians, launch prices and saved quotes. Choose the market under Price source and the display currency separately. Each daily low links to the most recent quote, using the lower price for same-day matches. Run `npm run refresh:prices` to update the snapshot.
 
 Each workload uses a fixed model, 128 output tokens and FP16 KV. Missing VRAM gives a null score. Image + text includes one 1024 x 1024 image's tokens and projector memory. It excludes image encoding time.
 

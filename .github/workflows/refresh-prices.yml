@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Refresh US prices and currency rates
+      - name: Refresh US and Canadian prices and currency rates
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -38,7 +38,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/gpu-prices.json data/exchange-rates.js
-          git commit -m "data: refresh US GPU prices and currency rates"
+          git commit -m "data: refresh US and Canadian GPU prices and currency rates"
           git push origin HEAD:main
           # A push with GITHUB_TOKEN does not start a branch-based Pages build.
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
