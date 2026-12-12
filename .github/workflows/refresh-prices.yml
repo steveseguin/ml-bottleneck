@@ -26,19 +26,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check US prices and publish changed quotes
+      - name: Refresh US prices and currency rates
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           npm run refresh:prices
-          if git diff --quiet -- data/gpu-prices.json; then
-            echo "Prices are already current."
+          if git diff --quiet -- data/gpu-prices.json data/exchange-rates.js; then
+            echo "Prices and rates are already current."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/gpu-prices.json
-          git commit -m "data: refresh US GPU prices"
+          git add data/gpu-prices.json data/exchange-rates.js
+          git commit -m "data: refresh US GPU prices and currency rates"
           git push origin HEAD:main
           # A push with GITHUB_TOKEN does not start a branch-based Pages build.
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

@@ -56,6 +56,7 @@
 	<script src="data/localmaxxing-snapshot.js?v=20261205193704"></script>
 	<script src="data/lab-evidence.js?v=fa5bb4de7d6a"></script>
 	<script src="engine.js?v=873c603d4af6"></script>
+    <script src="data/exchange-rates.js"></script>
     <script src="sdk/benchmarks.js?v=79e4e4ee95ce"></script>
 	<script src="data/model-blueprints.js?v=f556fa44959c"></script>
     <script src="sdk/experiments.js?v=011f7d5a9814"></script>
@@ -3815,8 +3816,26 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 .run-summary .comparison-row { font-size:.84rem; }
 #extraNav summary:after { content:none; }
 #valueStatus { font-size:.95rem; }
-#priceOptions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr)); }
-@media(max-width:640px) { #priceOptions {grid-template-columns:repeat(auto-fit,minmax(min(8.5rem,100%),1fr));} }
+#priceOptions { display:grid; grid-template-columns:1.35fr 1.25fr .85fr .75fr .85fr .85fr; }
+@media(max-width:940px) { #priceOptions { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+#workspace-value #valueStatus { margin:1rem 0 .3rem; font-weight:560; }
+#valueCredit { display:flex; flex-wrap:wrap; gap:.32rem 1.2rem; font-size:.84rem; margin:0 0 1rem; }
+#valueCredit a,.price-row small a { text-underline-offset:.15em; }
+#valueCredit a { color:var(--primary); }
+#workspace-value .price-row small { line-height:1.5; overflow-wrap:anywhere; }
+#workspace-value .price-score { font-variant-numeric:tabular-nums; }
+#workspace-value .price-row .price-links { display:flex; flex-wrap:wrap; gap:.1rem 1rem; align-items:baseline; }
+#workspace-value .price-links .run-filter-link { font-size:inherit; margin:0; }
+#workspace-value .price-links a { font-weight:500; }
+@media(min-width:861px) { #workspace-value .price-row { grid-template-columns:minmax(0,17.5rem) 1fr minmax(0,12rem); } }
+@media(max-width:640px) {
+    #workspace-value .workspace-heading { margin-bottom:.6rem; }
+    #workspace-value .journal-controls { padding-block:.45rem; gap:.6rem; }
+    #workspace-value .journal-controls .input { margin-top:.25rem; min-height:2.55rem; }
+    #workspace-value .price-row { padding:.85rem; }
+    #workspace-value .price-links { flex-direction:column; gap:.12rem; }
+    #budgetForm:has(#clearBudget:not([hidden])) button { grid-column:auto; }
+}
 .run-bar { padding:.25rem 0 .75rem; border-bottom:1px solid var(--border); margin:1rem 0; }
 #hubAccount { margin-left:auto; }
 .journal-controls { align-items:end; padding-block:.7rem; }
@@ -3977,7 +3996,7 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
     #workspace-plan > .app-header { margin-bottom:.3rem; }
     .journal-controls label { flex:1 1 40%; }
     #priceOptions, #budgetForm { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); }
-    #priceOptions label:first-child, #budgetForm button { grid-column:1/-1; }
+    #budgetForm button { grid-column:1/-1; }
     #budgetForm button { width:100%; margin:0; }
     .workspace-heading { margin-bottom:1.3rem; }
     .workspace-heading p { font-size:.89rem; }
@@ -5270,29 +5289,30 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
     <section id="workspace-value" class="workspace-view" data-workspace-view="value" hidden>
         <header class="workspace-heading">
             <h1>GPU value</h1>
-            <p>Compare decode speed per $1,000 or find the fastest setup within a budget.</p>
+            <p id="valueBasis">Compare GPU speed per dollar or find the fastest setup in your budget.</p>
         </header>
         <div class="journal-controls" id="priceOptions">
             <label>Workload<select class="input" id="valueTask"><option value="dense">Dense</option><option value="moe">Mixture of experts</option><option value="vision">Image + text</option><option value="large">Large dense</option></select></label>
-            <label>Price source<select class="input" id="priceSource"><option value="launch">Launch USD</option><option value="market">US daily lows</option><option value="retail">Retail medians</option><option value="custom">My prices</option></select></label>
+            <label>Price source<select class="input" id="priceSource"><option value="launch">US launch</option><option value="market">US daily lows</option><option value="retail">Retail medians</option><option value="custom">My prices</option></select></label>
+            <label>Currency<select class="input" id="valueCurrency"><option value="USD">USD</option></select></label>
             <label><span id="valueCardLabel">Cards</span><select class="input" id="valueCards"><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
             <label>Weights<select class="input" id="valueQuant"><option value="q4">4-bit</option><option value="int8">INT8</option><option value="bfloat16">BF16</option></select></label>
             <label>Prompt<select class="input" id="valuePrompt"><option>512</option><option selected>4096</option><option>8192</option><option>32768</option></select></label>
         </div>
         <form class="journal-controls" id="budgetForm">
-            <label>GPU budget (USD)<input id="gpuBudget" class="input" type="number" min="1" max="100000000" step="any" placeholder="No limit"></label>
+            <label>GPU budget (<span id="budgetCurrency">USD</span>)<input id="gpuBudget" class="input" type="number" min="1" max="100000000" step="any" placeholder="No limit"></label>
             <label>Rank by<select id="budgetSpeed" class="input"><option value="ideal">Theoretical</option><option value="expected">Expected</option></select></label>
             <button type="submit" class="button">Find setups</button>
             <button type="button" class="link-button" id="clearBudget" hidden>Clear budget</button>
         </form>
         <form class="journal-controls" id="quoteForm" hidden>
             <label>Hardware<select class="input" id="quoteDevice"></select></label>
-            <label>USD per card<input class="input" type="number" id="quotePrice" min="0.01" max="100000000" step="0.01" required></label>
+            <label><span id="quoteCurrency">USD</span> per card<input class="input" type="number" id="quotePrice" min="0.01" max="100000000" step="0.01" required></label>
             <button class="button" type="submit">Set price</button>
         </form>
         <div id="valueStatus" role="status"></div>
+        <div class="bench-caption" id="valueCredit"></div>
         <div id="valueRanking"></div>
-        <p class="bench-caption" id="valueCredit"></p>
     </section>
 
     <section id="workspace-explain" class="workspace-view" data-workspace-view="explain" hidden>
@@ -7312,7 +7332,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 try {
                     const inventory=devices.map(d=>({...d}));
                     const spare=form.elements.spare.value;
-                    const prices={...launchPrices,...readSaved(priceKey,{})};
+                    const prices={...launchPrices,...savedGpuPrices()};
                     const iterator=exploreTrials(config,inventory,{prices,targetTokS:form.elements.target.valueAsNumber,
                         speedup:form.elements.speed.valueAsNumber,extraCard:true,spare:spare?sdkResolveDevices(spare)[0]:null,
                         formats:form.elements.formats.value==='current'?[config.quantFormat||config.quantizationType]:undefined});
@@ -9699,9 +9719,85 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
         }
 
-        const launchPrices = { 'Intel Arc B580':249, 'Intel Arc Pro B70':949, 'RX 7900 XTX':999, 'RX 7900 XT':899,
-            'RTX 5070':549,'RTX 5070 Ti':749,'RTX 5080':999,'RTX 5090':1999,'RTX 4090':1599 };
+        const launchSources = {
+            rtx50:['NVIDIA','2025-01-06','https://nvidianews.nvidia.com/news/nvidia-blackwell-geforce-rtx-50-series-opens-new-world-of-ai-computer-graphics'],
+            rtx40:['NVIDIA','2022-09-20','https://nvidianews.nvidia.com/news/nvidia-delivers-quantum-leap-in-performance-introduces-new-era-of-neural-rendering-with-geforce-rtx-40-series'],
+            rx79:['AMD','2022-11-03','https://www.amd.com/en/newsroom/press-releases/2022-11-3-amd-unveils-world-s-most-advanced-gaming-graphics-.html'],
+            b580:['Intel','2024-12-03','https://www.intel.com/content/www/us/en/newsroom/news/intel-launches-arc-b-series-graphics-cards.html'],
+            b70:['Intel','2026-03-25','https://www.intel.com/content/www/us/en/newsroom/news/client-computing/intel-core-ultra-series-3-with-vpro-powers-next-gen-pcs-on-18a.html']
+        };
+        const launchOffers = {
+            'Intel Arc B580':[249,'b580'], 'Intel Arc Pro B70':[949,'b70'],
+            'RX 7900 XTX':[999,'rx79'], 'RX 7900 XT':[899,'rx79'],
+            'RTX 5070':[549,'rtx50'], 'RTX 5070 Ti':[749,'rtx50'], 'RTX 5080':[999,'rtx50'],
+            'RTX 5090':[1999,'rtx50'], 'RTX 4090':[1599,'rtx40']
+        };
+        const launchPrices=Object.fromEntries(Object.entries(launchOffers).map(([key,[usd]])=>[key,usd]));
         const priceKey = 'mlBottleneck:quotes:1';
+        const currencyKey='mlBottleneck:valueCurrency';
+        const currencySelect=document.getElementById('valueCurrency');
+        const exchange=window.GPU_EXCHANGE_RATES;
+        const rates=exchange?.rates?.USD ? exchange.rates : {USD:1};
+        const unitsPerUSD=code=>rates[code]/rates.USD;
+        let valueCurrency='USD', fx=1, moneyFormat, units=100;
+        function roundPrice(n) { return Math.round(n*units)/units; }
+        function money(n) {
+            const price=roundPrice(n);
+            return Number.isInteger(price) ? moneyFormat.format(price) :
+                price.toLocaleString('en-US',{style:'currency',currency:valueCurrency});
+        }
+
+        function changeCurrency(code) {
+            const oldRate=fx;
+            valueCurrency=code;
+            fx=unitsPerUSD(code);
+            moneyFormat=new Intl.NumberFormat('en-US',{style:'currency',currency:code,minimumFractionDigits:0});
+            units=10**moneyFormat.resolvedOptions().maximumFractionDigits;
+            for (const id of ['gpuBudget','quotePrice']) {
+                const input=document.getElementById(id);
+                if (input.value) {
+                    const usd=Number(input.dataset.usd ?? input.valueAsNumber/oldRate);
+                    input.dataset.usd=String(usd);
+                    input.value=String(roundPrice(usd*fx));
+                }
+                input.max=String(Math.floor(1e8*fx*units)/units);
+                if (id==='quotePrice') {
+                    input.step=String(1/units);
+                    input.min=String(Math.ceil(.01*fx*units)/units);
+                } else input.min=String(Math.floor(Math.min(1,fx)*units)/units);
+            }
+            document.getElementById('budgetCurrency').textContent=code;
+            document.getElementById('quoteCurrency').textContent=code;
+        }
+        if (currencySelect) {
+            const order=['USD','CAD','EUR','GBP','AUD'];
+            const codes=Object.keys(rates).filter(k=>/^[A-Z]{3}$/.test(k) && Number.isFinite(rates[k]) && rates[k]>0);
+            for (const code of [...order,...codes.filter(k=>!order.includes(k)).sort()]) {
+                if (code!=='USD' && codes.includes(code)) currencySelect.add(new Option(code,code));
+            }
+            const preferred=readSaved(currencyKey,'USD');
+            currencySelect.value=codes.includes(preferred)?preferred:'USD';
+            changeCurrency(currencySelect.value);
+            currencySelect.addEventListener('change',()=>{
+                changeCurrency(currencySelect.value);
+                try { localStorage.setItem(currencyKey,JSON.stringify(valueCurrency)); } catch { /* Use for this page only. */ }
+            });
+            for (const id of ['gpuBudget','quotePrice']) document.getElementById(id).addEventListener('input',event=>{
+                delete event.target.dataset.usd;
+            });
+        }
+
+        // Older quotes are numbers in USD. Keep new quotes in their original currency.
+        function savedGpuPrices(quotes=readSaved(priceKey,{})) {
+            const prices={};
+            for (const [key,q] of Object.entries(quotes)) {
+                if (!Object.hasOwn(DEVICE_TEMPLATES,key)) continue;
+                const usd=Number.isFinite(q) ? q : Number.isFinite(q?.amount) && Object.hasOwn(rates,q.currency)
+                    ? q.amount/unitsPerUSD(q.currency) : null;
+                if (usd>=.01 && usd<=1e8) prices[key]=usd;
+            }
+            return prices;
+        }
         const retailTemplates = { 'rtx-4090':'RTX 4090','rtx-5090':'RTX 5090','rtx-6000-ada':'RTX 6000',
             'rtx-pro-6000':'RTX PRO 6000 Blackwell','a100-80':'A100' };
         const retailKey = 'mlBottleneck:retail:1';
@@ -9723,20 +9819,35 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             return snapshot;
         }
 
-        let marketRows, budgetUSD=0;
+        async function fetchMarketPrices() {
+            const marketUrl=location.protocol==='file:'?'https://mlbottleneck.com/data/gpu-prices.json':'data/gpu-prices.json';
+            const response=await fetch(marketUrl,{cache:'no-cache',credentials:'omit'});
+            if (!response.ok) throw Error();
+            const data=await response.json();
+            const rows=data.rows.filter(r=>Object.hasOwn(DEVICE_TEMPLATES,r.template) && /^[a-z0-9-]+$/.test(r.slug) &&
+                /^\d{4}-\d{2}-\d{2}$/.test(r.date) && Number.isFinite(r.usd) && r.usd>=0.01 && r.usd<100000);
+            if (data.currency!=='USD' || !rows.length) throw Error();
+            return new Map(rows.map(row=>[row.template,row]));
+        }
+
+        let marketRows, marketRequest, budgetUSD=0;
         document.getElementById('budgetForm')?.addEventListener('submit',event=>{
             event.preventDefault();
-            budgetUSD=optionalNumber('gpuBudget') || 0;
+            budgetUSD=(optionalNumber('gpuBudget') || 0)/fx;
             renderHardwareValue();
         });
         document.getElementById('budgetSpeed')?.addEventListener('change',renderHardwareValue);
         document.getElementById('clearBudget')?.addEventListener('click',()=>{
             budgetUSD=0;
             document.getElementById('gpuBudget').value='';
+            delete document.getElementById('gpuBudget').dataset.usd;
             renderHardwareValue();
         });
         async function renderHardwareValue() {
             const source = fieldValue('priceSource');
+            document.getElementById('valueBasis').textContent=fieldValue('budgetSpeed')==='ideal'
+                ? 'Theoretical uses ideal GPU speed with zero runtime or link overhead.'
+                : 'Expected estimates llama.cpp speed using comparable benchmarks when available.';
             const status = document.getElementById('valueStatus');
             const credit = document.getElementById('valueCredit');
             const list = document.getElementById('valueRanking');
@@ -9750,14 +9861,8 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 status.textContent='Loading US prices...';
                 credit.textContent=list.textContent='';
                 try {
-                    const marketUrl=location.protocol==='file:'?'https://mlbottleneck.com/data/gpu-prices.json':'data/gpu-prices.json';
-                    const response=await fetch(marketUrl,{cache:'no-cache',credentials:'omit'});
-                    if (!response.ok) throw Error();
-                    const data=await response.json();
-                    const rows=data.rows.filter(r=>Object.hasOwn(DEVICE_TEMPLATES,r.template) && /^[a-z0-9-]+$/.test(r.slug) &&
-                        /^\d{4}-\d{2}-\d{2}$/.test(r.date) && Number.isFinite(r.usd) && r.usd>=0.01 && r.usd<100000);
-                    if (data.currency!=='USD' || !rows.length) throw Error();
-                    marketRows=new Map(rows.map(row=>[row.template,row]));
+                    if (!marketRequest) marketRequest=fetchMarketPrices().finally(()=>{marketRequest=null;});
+                    marketRows=await marketRequest;
                 } catch {
                     if (fieldValue('priceSource')==='market') status.textContent='Price snapshot unavailable. Try retail medians or enter a quote.';
                     return;
@@ -9779,8 +9884,9 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 }
                 if (fieldValue('priceSource')!=='retail') return;
             }
+            const rankBy=fieldValue('budgetSpeed');
             const quotes = readSaved(priceKey,{});
-            const prices = custom ? Object.fromEntries(Object.entries(quotes).filter(([k,v])=>Object.hasOwn(DEVICE_TEMPLATES,k)&&Number.isFinite(v)&&v>0&&v<=1e8))
+            const prices = custom ? savedGpuPrices(quotes)
                 : market ? Object.fromEntries([...marketRows].map(([key,r])=>[key,r.usd]))
                 : retail ? retailFeed.prices : launchPrices;
             const workload = fieldValue('valueTask');
@@ -9789,51 +9895,67 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const quantization = fieldValue('valueQuant');
             const model = VALUE_WORKLOADS[workload].model;
             const preset = MODEL_PRESETS[model];
-            const rankBy=fieldValue('budgetSpeed');
             document.getElementById('valueCardLabel').textContent=budgetUSD?'Max cards':'Cards';
             document.getElementById('clearBudget').hidden=!budgetUSD;
             const options={workload,promptTokens,quantization,prices};
-            const result=budgetUSD ? shopHardware({...options,maxCards:cards,budgetUSD,rankBy}) : rankHardwareValue({...options,cards});
-            const rate=row=>!row?.fits ? 0 : budgetUSD ? row[rankBy+'TokS'] :
-                (rankBy==='ideal' ? row.perThousandUSD : row.expectedTokS*1000/row.costUSD);
-            if (!budgetUSD && rankBy==='expected') result.sort((a,b)=>rate(b)-rate(a) || a.costUSD-b.costUSD);
+            // The SDK rounds USD totals to cents. Keep boundary candidates and check
+            // affordability against the same local total the shopper sees.
+            const cost=r=>roundPrice(prices[r.template]*r.cards*fx);
+            const budget=roundPrice(budgetUSD*fx);
+            const result=budgetUSD ? shopHardware({...options,maxCards:cards,rankBy,
+                budgetUSD:valueCurrency==='USD'?budgetUSD:(budget+.5/units)/fx+.005})
+                .filter(r=>valueCurrency==='USD'||cost(r)<=budget) : rankHardwareValue({...options,cards});
+            const rate=row=>!row?.fits ? 0 : row[rankBy+'TokS']*(budgetUSD?1:1000/cost(row));
+            if (!budgetUSD) result.sort((a,b)=>rate(b)-rate(a) || a.costUSD-b.costUSD);
+            const perThousand='per '+money(1000);
+            const perThousandShort='per '+money(1)+'k';
+            const score=n=>n>0 && n<.1?n.toPrecision(2):formatCompactRate(n);
             const best=rate(result[0]);
             const visual = result[0]?.visualTokens;
             const dates=market ? [...new Set([...marketRows.values()].map(r=>r.date))].sort() : [];
             status.textContent = getModelPresetLabel(model) + ' / 128 out / FP16 KV' +
-                (!budgetUSD ? ' / '+(rankBy==='ideal'?'Ideal':'Expected')+' tok/s per $1k' : '') +
-                (market ? ' / US lows, '+dates[0]+(dates.length>1?' to '+dates.at(-1):'') : '') +
-                (retail ? ' / GPU Economy feed dated '+retailFeed.date : '') +
+                (!budgetUSD ? ' / '+(rankBy==='ideal'?'Ideal':'Expected')+' tok/s '+perThousand : '') +
                 (visual ? ' / 1024 x 1024 image, '+visual+' visual tokens. Includes projector storage. Excludes image encoding.' : '') +
                 (preset.lookupPlacement==='ram'?' Lookup table in host RAM.':'') +
-                (!Object.keys(prices).length ? ' Add your first price above.' :
-                    budgetUSD ? (!result.length ? ' No setup fits this budget and memory requirement.' :
-                        ' / Fastest under $'+budgetUSD.toLocaleString('en-US')+' by '+(rankBy==='ideal'?'theoretical':'expected')+' speed') :
-                    !best ? ' No fits. Try more cards or lower precision.' : '');
-            credit.innerHTML = retail ? 'New-card price medians from at least three sellers. <a href="https://gpueconomy.com/gpus.json" target="_blank" rel="noopener">GPU Economy</a> / '+escapeHtml(retailFeed.date)+' / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Matched by GPU and memory size.'
-                : market ? 'Lowest tracked new US offers from <a href="https://gputrend.com/">GPU Trend</a>. Check the date and availability on each card.' :
-                custom ? 'Your quotes are saved in this browser.' :
-                'US launch prices. <a href="https://nvidianews.nvidia.com/news/nvidia-blackwell-geforce-rtx-50-series-opens-new-world-of-ai-computer-graphics">RTX 50</a> / <a href="https://nvidianews.nvidia.com/news/nvidia-delivers-quantum-leap-in-performance-introduces-new-era-of-neural-rendering-with-geforce-rtx-40-series">RTX 40</a> / <a href="https://www.amd.com/en/newsroom/press-releases/2022-11-3-amd-unveils-world-s-most-advanced-gaming-graphics-.html">AMD</a> / <a href="https://www.intel.com/content/www/us/en/newsroom/news/intel-launches-arc-b-series-graphics-cards.html">B580</a> / <a href="https://www.intel.com/content/www/us/en/newsroom/news/client-computing/intel-core-ultra-series-3-with-vpro-powers-next-gen-pcs-on-18a.html">B70</a>';
-            credit.innerHTML += ' Ideal assumes zero runtime and link overhead. Expected uses the SDK estimate. Only GPU costs are included.';
+                (!Object.keys(prices).length ? ' / Add your first price above.' :
+                    budgetUSD ? (!result.length ? ' / No setup fits this budget and memory requirement.' :
+                        ' / Fastest within '+money(budget)+' by '+(rankBy==='ideal'?'theoretical':'expected')+' speed') :
+                    !best ? ' / No fits. Try more cards or lower precision.' : '');
+            const priceDate=market ? dates[0]+(dates.length>1?' to '+dates.at(-1):'') : retail ? retailFeed.date : '';
+            const sourceNote=market ? `<a href="https://gputrend.com/" target="_blank" rel="noopener">GPU Trend</a> · US daily lows recorded ${priceDate}`
+                : retail ? `<a href="https://gpueconomy.com/gpus.json" target="_blank" rel="noopener">GPU Economy</a> · Weekly medians from 3+ sellers · Feed dated ${escapeHtml(priceDate)} · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>`
+                : custom ? 'Your per-card quotes, saved in this browser.' : 'US launch prices · Manufacturer announcement dates';
+            const showRate=custom ? Object.keys(prices).some(k=>(quotes[k]?.currency||'USD')!==valueCurrency) : valueCurrency!=='USD';
+            credit.innerHTML=`<span>${sourceNote}</span>`;
+            if (showRate && exchange) {
+                const pair=valueCurrency==='USD'?'':`1 USD = ${Number(fx.toPrecision(6))} ${valueCurrency} · `;
+                credit.innerHTML+=`<span>${pair}<a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener">ECB rates</a> · ${escapeHtml(exchange.date)}</span>`;
+            }
             list.innerHTML = result.map(r=>{
                 const cards=r.cards;
                 const href='?'+new URLSearchParams({from:'value',model,hardware:r.template,count:cards,quant:quantization,prompt:promptTokens+(visual||0),
                     output:128,batch:1,kv:'none',strategy:cards>1?'tensor':'pipeline',runtime:'llama_cpp',lookup:preset.lookupPlacement||'device'})+'#plan';
                 const priceId=retail && Object.keys(retailTemplates).find(id=>retailTemplates[id]===r.template);
                 const quote=market && marketRows.get(r.template);
-                const sourceLink=quote ? ' / <a href="https://gputrend.com/gpu/'+quote.slug+'" target="_blank" rel="noopener">'+quote.date+'</a>' : priceId ? ' / <a href="https://gpueconomy.com/gpu/'+priceId+'" target="_blank" rel="noopener">Source</a>' : '';
+                const launch=source==='launch' && launchSources[launchOffers[r.template][1]];
+                const saved=custom && quotes[r.template];
+                const sourceLink=quote ? '<a href="https://gputrend.com/gpu/'+quote.slug+'" target="_blank" rel="noopener">'+quote.date+'</a>'
+                    : priceId ? '<a href="https://gpueconomy.com/gpu/'+priceId+'" target="_blank" rel="noopener">Source</a>'
+                    : launch ? `<a href="${launch[2]}" target="_blank" rel="noopener">${launch[0]} · ${launch[1]}</a>`
+                    : saved?.date ? 'Saved '+escapeHtml(saved.date)+' · '+escapeHtml(saved.currency) : 'Undated USD quote';
                 return '<div class="price-row"><div><a href="'+escapeHtml(href)+'">'+escapeHtml(r.template)+'</a><small>'+
-                    cards+' card'+(cards>1?'s':'')+' / $'+r.costUSD.toLocaleString('en-US')+' total'+sourceLink+'</small>'+filterButton('hardware',r.template,'Community runs')+'</div>'+
+                    cards+' card'+(cards>1?'s':'')+' / '+money(cost(r))+' total</small><small class="price-links">'+sourceLink+
+                    filterButton('hardware',r.template,'Community runs')+'</small></div>'+
                     '<div class="price-bar"><i style="width:'+(r.fits?100*rate(r)/best:0)+'%"></i></div><div class="price-score">'+
-                    (r.fits ? '<strong>'+formatCompactRate(rate(r))+'</strong> tok/s '+(budgetUSD?rankBy:'per $1k')+
+                    (r.fits ? '<strong>'+score(rate(r))+'</strong> tok/s '+(budgetUSD?rankBy:perThousandShort)+
                         '<small>'+formatCompactRate(r.idealTokS)+' ideal / '+formatCompactRate(r.expectedTokS)+' expected</small>' : 'Does not fit')+
                     (custom?'<button class="link-button" data-remove-price="'+escapeHtml(r.template)+'">Remove</button>':'')+'</div></div>';
             }).join('');
         }
         document.getElementById('priceOptions')?.addEventListener('change',renderHardwareValue);
-        function setQuote(template, usd) {
+        function setQuote(template, amount) {
             const prices = readSaved(priceKey,{});
-            if (usd) prices[template]=usd;
+            if (amount) prices[template]={amount,currency:valueCurrency,date:new Date().toISOString().slice(0,10)};
             else delete prices[template];
             try { localStorage.setItem(priceKey, JSON.stringify(prices)); renderHardwareValue(); }
             catch { document.getElementById('valueStatus').textContent='Browser storage unavailable.'; }
