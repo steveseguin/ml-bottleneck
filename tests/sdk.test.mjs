@@ -14,6 +14,292 @@ const distDir = path.join(repoRoot, 'dist');
 const require = createRequire(import.meta.url);
 const sdk = await import(pathToFileURL(path.join(distDir, 'mlbottleneck-engine.mjs')).href);
 
+test('PLE readers only inspect headers, reject bad extents and keep core quantization independent', async () => {
+  const engine = sdk.createEngine();
+  const file = (header, size) => ({size, slice(start, end) {
+    assert.equal(start, 0);
+    assert.ok(end <= 4096);
+    return new Blob([header.subarray(start, end)]);
+  }});
+  const buf = Buffer.alloc(4096);
+  buf.write('XE4NGR1\0');
+  [1,1,160003584,0,128,130].forEach((n,i) => buf.writeUInt32LE(n, 8 + 4*i));
+  for (let i=0; i<16; i++) {
+    buf.writeUInt32LE(10000000, 64 + 8*i);
+    buf.writeUInt32LE(i * 10000000, 192 + 8*i);
+  }
+  const size = 4096 + 160003584 * 130;
+  const ple = await engine.inspectPleFile(file(buf, size));
+  assert.equal(ple.tableBytes, 20800465920);
+  await assert.rejects(engine.inspectPleFile(file(buf, size - 1)), /truncated/);
+  buf.writeUInt32LE(0, 64);
+  await assert.rejects(engine.inspectPleFile(file(buf, size)), /head extent/);
+  const req = {model:'qwen4_35b_a3b', hardware:'Intel Arc Pro B70', quantization:'GSQ-RCO IQ2_S', ple};
+  const selected = engine.predict(req);
+  assert.equal(selected.memory.hostLookupGB, 20.8);
+  assert.equal(selected.memory.residentWeightsGB, 13.39);
+  assert.equal(engine.measureModel(req).reference.memory.lookupTableGB, 40.96);
+  assert.throws(() => engine.predict({...req, model:'qwen3.8_flash_next', quantization:'q4'}), /dimensions/);
+  const gguf = Buffer.alloc(192);
+  gguf.write('GGUF'); gguf.writeUInt32LE(3,4); gguf.writeUInt32LE(1,8);
+  gguf.writeUInt32LE(27,24); gguf.write('per_layer_token_embd.weight',32);
+  [2,160,0,320001536,0,20].forEach((n,i) => gguf.writeUInt32LE(n,59+i*4));
+  const iq = await engine.inspectPleFile(file(gguf, 96 + 28800138240));
+  assert.equal(iq.format,'IQ4_NL');
+  assert.equal(iq.rowBytes,90);
+  await assert.rejects(engine.inspectPleFile(file(gguf,192)), /truncated/);
+  assert.throws(() => engine.predict({...req, ple:iq}), /dimensions/);
+});
+
+test('RCO reads count routed experts, shared tensors and the output projection separately', () => {
+  const engine = sdk.createEngine();
+  const request = {model:'qwen4_35b_a3b', quantization:'Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf'};
+  const score = engine.scoreModel(request);
+  assert.equal(score.activeWeightReadGB, (10078912512 * 8/256 + 1442927104 + 349634560)/1e9);
+  assert.equal(score.mixedReads.total,2107527680);
+  assert.equal(engine.scoreModel({...request,quantization:'Q4_K_M'}).mixedReads,null);
+  for (const model of [request.model,'qwen3.8_flash_next']) {
+    const formats = engine.listQuantFormats(model).filter(f=>f.label.startsWith('GSQ-RCO'));
+    assert.equal(formats.length,4);
+    for (const f of formats) {
+      const x=engine.scoreModel({model,quantization:f.label}).mixedReads;
+      assert.ok(x.experts>x.activeExperts && x.total>x.shared && x.total<x.experts);
+    }
+  }
+});
+
+test('storage separates cold reads, hot weights, page misses and streamed weights', () => {
+  const engine=sdk.createEngine();
+  const q={model:'qwen4_35b_a3b', hardware:'RTX 4090', quantization:'GSQ-RCO IQ3_S', pleFormat:'Q8_0'};
+  const r=engine.compareStorage(q,{hitPercent:50,customGBps:2,customIOPS:10000});
+  assert.equal(r.rowReads,16);
+  assert.equal(r.rowBytes,136);
+  assert.equal(r.misses,8);
+  const drive=r.tiers.at(-1);
+  assert.equal(drive.readFloorSeconds,r.checkpointGB/2);
+  assert.ok(drive.lookupMs>=.8 && drive.lookupMs<.81);
+  const hot=engine.compareStorage(q,{hitPercent:100});
+  assert.equal(hot.tiers.at(-1).lookupMs,hot.tiers[1].lookupMs);
+  assert.ok(hot.tiers.at(-1).decodeTokS>drive.decodeTokS);
+  assert.throws(()=>engine.compareStorage(q,{hitPercent:101}),/Percentages/);
+  const dense=engine.compareStorage({model:'llama3_8b', hardware:'RTX 4090'},{streamPercent:10});
+  assert.equal(dense.misses,0);
+  assert.ok(dense.tiers[1].decodeTokS>dense.tiers.at(-1).decodeTokS);
+});
+
+test('layer loops share weight residency, repeat KV and compute, and preserve the Inkling preset', () => {
+  const engine=sdk.createEngine();
+  const request={model:'qwen4_35b_a3b', hardware:'RTX 5090', quantization:'GSQ-RCO IQ3_S'};
+  const normal=engine.predict(request);
+  const looped=engine.predict({...request,layerLoop:{start:5,count:8,passes:3}});
+  assert.equal(looped.synthetic.uniqueLayers,40);
+  assert.equal(looped.synthetic.layerPasses,56);
+  assert.equal(looped.memory.checkpointWeightsGB,normal.memory.checkpointWeightsGB);
+  assert.equal(looped.synthetic.mixedReads.output,normal.synthetic.mixedReads.output);
+  assert.ok(Math.abs(looped.synthetic.residentKvGB / normal.synthetic.residentKvGB - 1.4)<1e-6);
+  assert.ok(looped.synthetic.prefillTFlops>normal.synthetic.prefillTFlops);
+  assert.ok(looped.decode.tokensPerSecond<normal.decode.tokensPerSecond);
+  assert.throws(()=>engine.predict({...request,layerLoop:{start:40,count:2,passes:2}}),/range/);
+  const ink=engine.scoreModel({model:'inkling2_mini'});
+  assert.equal(ink.layerPasses,48);
+  assert.equal(ink.uniqueLayers,24);
+  const raw={hidden_size:128,num_hidden_layers:4,num_attention_heads:4,num_key_value_heads:2,head_dim:32,
+    layer_types:['full_attention','linear_attention','linear_attention','full_attention'],
+    loop_config:{core_start:1,core_end:3,num_passes:3}};
+  const model=engine.blueprintFromConfig(raw);
+  const trace=engine.measureModel({model}).blueprint;
+  assert.equal(trace.uniqueLayers,4);
+  assert.equal(trace.numLayers,8);
+  assert.equal(trace.linearLayers,6);
+  assert.equal(trace.fullLayers,2);
+  assert.equal(engine.scoreModel({model,layerLoop:{start:1,count:1,passes:1}}).layerPasses,4);
+  assert.equal(engine.scoreModel({model:engine.blueprintFromConfig({...raw,loop_config:{...raw.loop_config,is_varloop:true}})}).layerPasses,4);
+  assert.equal(engine.scoreModel({model:'inkling2_mini',layerLoop:{start:7,count:12,passes:1}}).layerPasses,24);
+});
+
+test('KV fit checks individual shards and P2P staging only changes multi-GPU traffic', () => {
+  const engine=sdk.createEngine();
+  const request={model:'qwen4_35b_a3b',hardware:{template:'RTX 4090',count:2},strategy:'tensor',runtime:'llama_cpp',quantization:'GSQ-RCO IQ3_S'};
+  const result=engine.compareMemoryPaths(request);
+  const [direct,host]=result.links;
+  assert.ok(host.bandwidthGBps<direct.bandwidthGBps && host.decodeTokS<direct.decodeTokS);
+  assert.equal(engine.predict({...request,transferMode:'host'}).decode.perUserTokensPerSecond,Number(host.decodeTokS.toFixed(2)));
+  assert.equal(engine.compareMemoryPaths({...request,strategy:'data'}).links.length,0);
+  const one={...request,hardware:'RTX 4090',strategy:'pipeline'};
+  assert.deepEqual(engine.predict(one).decode,engine.predict({...one,transferMode:'host'}).decode);
+  const {kv,maxContextTokens}=engine.compareMemoryPaths(one);
+  const fp=kv.find(k=>k.mode==='bf16_kv'), small=kv.find(k=>k.mode==='fp8_kv');
+  assert.ok(fp.kvGB>small.kvGB && fp.maxResidentTokens<small.maxResidentTokens);
+  assert.ok(small.maxResidentTokens<=maxContextTokens);
+  for (const delta of [0,1]) assert.equal(engine.predict({...one,outputTokens:1,promptTokens:fp.maxResidentTokens-1+delta,kvCacheCompression:fp.mode}).fits,!delta);
+  assert.ok(engine.predict({...one,promptTokens:maxContextTokens}).synthetic.exceedsModelLimit);
+});
+
+test('image processing separates published processor limits and measured B70 cases from text', () => {
+  const engine=sdk.createEngine();
+  const request={model:'qwen4_35b_a3b',promptTokens:1024,outputTokens:128};
+  const v=engine.analyzeVision(request,{width:1920,height:1080,count:2});
+  const cases=['qwen4_35b_a3b','qwen3.5_4b','qwen3.8_27b','inkling2_mini','ornith_1.5_35b_a3b','lfm2_vl_1.6b']
+    .flatMap(model=>engine.analyzeVision({model}).cases);
+  assert.equal(cases.length,22);
+  assert.deepEqual(engine.analyzeVision({model:'lfm2_vl_1.6b'}).cases.filter(r=>r.width===1024).map(r=>r.ocrRecall),[1,0]);
+  for (const row of cases) {
+    for (const key of ['width','height','tokens','encodeMs','imagesPerSecond','prefillMs','decodeTokS']) {
+      assert.ok(Number.isFinite(row[key]) && row[key]>0, row.setup+' '+key);
+    }
+  }
+  assert.equal(v.cases.find(r=>r.width===1920).encodeMs,529);
+  assert.equal(v.estimate.tokensPerImage,2040);
+  assert.equal(v.estimate.totalTokens,5232);
+  assert.equal(v.maxImageTokens,16384);
+  assert.ok(v.estimate.extraKvGB>0 && v.projectorGB>0.90);
+  assert.equal(engine.analyzeVision(request,{width:8192,height:8192}).estimate.tokensPerImage,16384);
+  assert.equal(engine.analyzeVision({model:'inkling2_mini'},{width:512,height:512}).estimate.tokensPerImage,169);
+  assert.equal(engine.analyzeVision({model:'llama3_8b'},{width:512,height:512}).estimate,null);
+});
+
+test('lab runs preserve measured steps, distinct workloads and independent quantized draft sweeps', async () => {
+  const snapshot = JSON.parse(fs.readFileSync(path.join(distDir, 'localmaxxing-snapshot.json'), 'utf8'));
+  const engine = sdk.createEngine({snapshot});
+  const runs = engine.listLabRuns();
+  assert.equal(new Set(runs.map(r=>r.id)).size, runs.length);
+  assert.equal(runs.filter(r=>r.workload).length,99);
+  const oneCard=runs.filter(r=>r.suite==='uniform');
+  const mtp={model:'qwen3.8_27b',hardware:'Intel Arc Pro B70',runtime:'vllm',quantization:'AutoRound INT4',speculation:{method:'mtp',tokens:4}};
+  assert.equal(engine.predict(mtp).measured.labTuned.tokensPerSecond,92.21);
+  assert.equal(engine.predict({...mtp,speculation:null}).measured.labTuned,null);
+  assert.equal(oneCard.length,13);
+  assert.equal(oneCard.find(r=>r.model==='gemma4_26b_a4b').outputTokens,68);
+  assert.equal(oneCard.filter(r=>r.qualityStatus==='unresolved').length,5);
+  assert.equal(runs.filter(r=>r.version==='1.7e').length,52);
+  const [row] = engine.listLabRuns({model:qwen4.model});
+  assert.equal(row.stepMs,732.68/53);
+  assert.deepEqual([row.accepted,row.proposed,row.outputTokens],[202,325,256]);
+  row.speculation.tokens=12;
+  assert.equal(engine.listLabRuns({model:qwen4.model})[0].speculation.tokens,7);
+  assert.deepEqual(engine.planArcaneWorkload({...qwen4,speculation:{...qwen4.speculation,draftModel:'other'}}),[]);
+  assert.deepEqual(engine.planArcaneWorkload({...qwen4,transferMode:'host'}).map(r=>r.cards),[1]);
+
+  const offline=()=>{throw Error('Unexpected network request')};
+  const gguf=await engine.loadHuggingFaceModel('https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1017-GGUF/blob/main/UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00001-of-00006.gguf',offline);
+  assert.equal(gguf.quantization,'UD-IQ2_XXS');
+  const q={model:gguf.model.modelPreset,quantization:gguf.quantization,lookupPlacement:'ram',runtime:'llama_cpp',
+      hardware:{template:'Intel Arc Pro B70',count:6},strategy:'expert',speculation:{method:'dspark',tokens:3}};
+  const result=engine.predict(q);
+  assert.equal(result.fits,true);
+  assert.deepEqual([result.memory.hostLookupGB,result.memory.residentWeightsGB],[135.17,165.3]);
+  assert.equal(engine.scoreModel(q).mixedReads.activeExperts,156881387520*6/384);
+  assert.deepEqual(result.measured.draftSweep.map(r=>r.decodeTokS),[16.47,20.24,18.53,18.32]);
+  for(const change of [{lookupPlacement:'device'},{batchSize:2},{kvCacheCompression:'fp8_kv'},{transferMode:'host'},{quantization:'q2'}])
+    assert.equal(engine.predict({...q,...change}).measured.draftSweep,undefined);
+  assert.ok(engine.recommendHardware({...q,hardware:undefined},{maxCards:6}).rows.some(r=>r.count===6 && r.fits && r.templates[0]===q.hardware.template));
+  const bonsai=await engine.loadHuggingFaceModel('https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/blob/main/Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf',offline);
+  assert.equal(bonsai.quantization,'PTQ1_0');
+  const b=engine.predict({...bonsai,hardware:q.hardware.template,runtime:'llama_cpp',speculation:{method:'mtp',tokens:3}});
+  assert.equal(b.memory.modelSizeGB,5.99);
+  assert.equal(b.synthetic.mixedReads.total,5704595456);
+});
+
+test('Hub model pages load offline and GGUF pages use the base config and selected file', async () => {
+  const engine = sdk.createEngine();
+  const offline = () => { throw Error('Unexpected network request'); };
+  const local = await engine.loadHuggingFaceModel('https://huggingface.co/Qwen/Qwen3-14B/tree/main?x=1', offline);
+  assert.equal(local.model.modelPreset, 'Qwen/Qwen3-14B');
+  const xe = await engine.loadHuggingFaceModel('https://huggingface.co/SergiioB/Qwen4-35B-A3B-XeBit4', offline);
+  assert.equal(xe.model.modelPreset, 'qwen4_35b_a3b');
+  assert.equal(xe.quantization,'XeBit4');
+  assert.equal(engine.predict({...xe,hardware:'Intel Arc Pro B70'}).memory.hostLookupGB,40.96);
+  const group = 'https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF';
+  assert.equal((await engine.loadHuggingFaceModel(group,offline)).quantization,null);
+  assert.equal((await engine.loadHuggingFaceModel(group+'/blob/main/Qwen4-35B-A3B-GSQ-RCO-IQ3_S.gguf',offline)).quantization,'GSQ-RCO IQ3_S');
+  const requests = [];
+  const file = await engine.loadHuggingFaceModel('https://huggingface.co/org/example-GGUF/blob/main/example-Q4_K_M.gguf?download=true', async url => {
+    requests.push(url);
+    return { ok: url.includes('/api/models/'), json: async () => ({ cardData: { base_model: 'Qwen/Qwen3-14B' } }) };
+  });
+  assert.deepEqual(requests, ['https://huggingface.co/api/models/org/example-GGUF', 'https://huggingface.co/org/example-GGUF/resolve/main/config.json']);
+  assert.equal(file.quantization, 'Q4_K_M');
+  assert.deepEqual(file.model, local.model);
+  await assert.rejects(engine.loadHuggingFaceModel('https://elsewhere.invalid/org/model', offline), /model page/);
+  await assert.rejects(engine.loadHuggingFaceHardware('../foo', offline), /username/);
+  await assert.rejects(engine.loadHuggingFaceHardware('owner', async () => ({ ok: true, json: async () => ({}) })), /No public/);
+});
+
+test('Hub hardware preserves counts and actual memory, and skips unknown or ambiguous SKUs', async () => {
+  const engine = sdk.createEngine();
+  const result = await engine.loadHuggingFaceHardware('https://huggingface.co/demo/', async url => {
+    assert.equal(url, 'https://huggingface.co/api/users/demo/overview');
+    return { ok: true, json: async () => ({ hardwareItems: [
+      { sku: ['GPU','NVIDIA','RTX 4090'], num: 2, mem: 24 },
+      { sku: ['GPU','NVIDIA','RTX 4090 Laptop GPU'], mem: 16 },
+      { sku: ['GPU','Intel','Arc Pro B70'], num: 1, mem: 32, isPrimary: true },
+      { sku: ['GPU','AMD','Radeon RX 7900 XTX'], mem: 24 },
+      { sku: ['Apple Silicon','-','Apple M4 Max'], mem: 48 },
+      { sku: ['GPU','NVIDIA','GB10'], mem: 128 },
+      { sku: ['GPU','AMD','Ryzen AI Max+ 395'], mem: 128 }
+    ] }) };
+  });
+  assert.deepEqual(result.hardware.map(d => d.template), ['Intel Arc Pro B70','RTX 4090','RX 7900 XTX','Mac M4 Max (128)','NVIDIA DGX Spark (GB10)','AMD Strix Halo (Ryzen AI Max+ 395)']);
+  assert.equal(result.hardware[1].count, 2);
+  assert.equal(result.hardware[3].memoryGB, 48);
+  assert.deepEqual(result.unmatched, ['NVIDIA RTX 4090 Laptop GPU']);
+});
+
+test('hardware search respects inventory, context, latency and per-user throughput', () => {
+  const engine = sdk.createEngine();
+  const request = { model:'Qwen/Qwen3-14B', quantization:'Q4_K_M', batchSize:2, hardware:['RTX 3090','RTX 4090','Intel Arc Pro B70'] };
+  const { rows } = engine.recommendHardware(request, { targetTokS:1 });
+  assert.equal(rows.filter(r => r.count === 1).length, 3);
+  assert.equal(rows.filter(r => r.count > 1).length, 1);
+  assert.ok(rows.every(r => r.owned && r.meetsTarget));
+  for (const r of rows) {
+    const result = engine.predict({ ...request, hardware:r.templates, strategy:r.strategy });
+    assert.equal(+r.expectedTokS.toFixed(2),result.ceiling.expectedTokensPerSecond);
+    assert.equal(+r.ttftSeconds.toFixed(3),result.prefill.timeToFirstTokenSeconds);
+  }
+  assert.ok(engine.recommendHardware(request, { maxCards:1, maxTTFTSeconds:0.001 }).rows.every(r => !r.meetsTarget && r.count === 1));
+  assert.match(engine.recommendHardware({ ...request, promptTokens:50000 }).reason, /context/);
+  const shopping = engine.recommendHardware({model:request.model}, { maxCards:1, targetTokS:1 });
+  assert.ok(shopping.rows.some(r => r.meetsTarget && !r.owned));
+  assert.ok(shopping.rows.filter(r => r.meetsTarget).every(r => r.fits && r.memoryGB >= shopping.rows[0].memoryGB));
+});
+
+test('simulating faster kernels preserves overlap, per-user units and topology', () => {
+  const engine = sdk.createEngine();
+  const request = { model:'Qwen/Qwen3-14B', hardware:'RTX 4090', quantization:'Q4_K_M' };
+  for (const hardware of ['RTX 4090', ['RTX 4090','RTX 3090']]) {
+    const req = { ...request, hardware };
+    const same = engine.simulateOptimizations(req,1);
+    assert.equal(+same.baselineTokS.toFixed(2),engine.predict(req).ceiling.expectedTokensPerSecond);
+    assert.ok(same.trials.every(t => Math.abs(t.savedMsPerToken) < 1e-8));
+  }
+  const sim = engine.simulateOptimizations(request,2);
+  assert.ok(sim.trials.find(t => t.stage === 'weights').savedMsPerToken > 0);
+  assert.ok(Math.abs(sim.trials.find(t => t.stage === 'gemm').savedMsPerToken) < 1e-8);
+  assert.throws(() => engine.simulateOptimizations(request,0), /Speedup/);
+});
+
+test('dedicated drafting accounts for placement and link cost and keeps lab runs distinct', () => {
+  const engine = sdk.createEngine({ snapshot: JSON.parse(fs.readFileSync(path.join(distDir,'localmaxxing-snapshot.json'),'utf8')) });
+  const q = { model:'qwen4_35b_a3b', hardware:{template:'Intel Arc Pro B70',count:2}, quantization:'XeBit4', speculation:{method:'dflash',tokens:7} };
+  const slow = engine.recommendHardware(q,{linkLatencyUs:500}).draftLayouts[0];
+  const result = engine.recommendHardware(q);
+  const split = result.draftLayouts[0];
+  assert.ok(split.memoryGB > 0.79 && split.engineTokS > slow.engineTokS && split.transferMs < slow.transferMs);
+  assert.ok(!split.targets.includes(split.draft));
+  assert.equal(engine.recommendHardware({...q,batchSize:2}).draftLayouts.length,0);
+  assert.equal(engine.recommendHardware({...q,speculation:{method:'mtp'}}).draftLayouts.length,0);
+  assert.equal(engine.recommendHardware(q,{maxCards:1}).draftLayouts.length,0);
+  assert.equal(engine.planArcaneWorkload(q,{targetTokS:300}).find(r => r.meetsTarget).cards,2);
+  assert.equal(engine.planArcaneWorkload(q,{targetTokS:300,workload:'code'})[0].meetsTarget,true);
+  assert.ok(engine.planArcaneWorkload(q,{targetTokS:300,workload:'all'}).every(r => !r.meetsTarget));
+  assert.equal(engine.planArcaneWorkload({...q,quantization:'Q4_K_M'}).length,0);
+  const mixed = { ...q, hardware:['RTX 3090','RTX 4090'], model:'Qwen/Qwen3-14B', quantization:'Q4_K_M', speculation:{method:'draft_model',draftRatio:.01} };
+  const layouts = engine.recommendHardware(mixed).draftLayouts;
+  assert.equal(layouts.length,2);
+  assert.ok(layouts.find(r => r.draft===1).draftMs < layouts.find(r => r.draft===0).draftMs);
+});
+
 test('published config blueprints resolve offline and retain their sources', () => {
   const engine = sdk.createEngine({ snapshot: JSON.parse(fs.readFileSync(path.join(distDir, 'localmaxxing-snapshot.json'), 'utf8')) });
   const models = engine.listModels().filter(model => model.specStatus === 'derived' && model.key === model.hfId);

@@ -34,6 +34,8 @@ function sdkFindKey(catalog, query) {
         keys.find(key => normalize(catalog[key]?.hfId || '') === wanted);
     if (exact) return exact;
     if (catalog === MODEL_PRESETS && wanted) {
+        const alias = keys.find(key => catalog[key].aliases?.some(id => normalize(id) === wanted || normalize(id.split('/').pop()) === wanted));
+        if (alias) return alias;
         const byName = keys.filter(key => normalize(catalog[key].hfId?.split('/').pop() || '') === wanted);
         if (byName.length === 1) return byName[0];
     }
@@ -91,6 +93,9 @@ function sdkResolveDevices(hardware) {
         }
         const { count: _count, template: _template, ...overrides } = spec;
         const resolved = { ...base, ...overrides };
+        for (const key of ['hostLinkGBps','ddr5BandwidthGBps']) {
+            if (resolved[key] != null && !(resolved[key] > 0 && Number.isFinite(resolved[key]))) throw sdkError('Invalid ' + key + '.');
+        }
         for (const field of ['memoryGB', 'localBandwidthGBps']) {
             if (!Number.isFinite(Number(resolved[field])) || !(Number(resolved[field]) > 0)) {
                 throw sdkError(`Hardware needs a positive, finite "${field}".`);
@@ -125,7 +130,16 @@ function sdkResolveQuantization(quantization, model) {
 function sdkBuildConfig(request) {
     const model = sdkResolveModel(request.model);
     const quant = sdkResolveQuantization(request.quantization, model);
+    if (model.ple && (![model.ple.rows,model.ple.width,model.ple.reads].every(n => Number.isSafeInteger(n) && n > 0) ||
+        model.ple.width % 32 || !(model.lookupParamsB > 0))) throw sdkError('Invalid PLE geometry.');
     if (request.lookupPlacement != null && !['device', 'ram'].includes(request.lookupPlacement)) throw sdkError('lookupPlacement must be device or ram.');
+    const transferMode = request.transferMode || 'auto';
+    if (!['auto', 'host', 'p2p'].includes(transferMode)) throw sdkError('transferMode must be auto, host or p2p.');
+    const pleFormat = request.ple ? validatePleSelection(model, request.ple) : request.pleFormat;
+    if (pleFormat) {
+        if (!model.ple) throw sdkError('No PLE table geometry for this model.');
+        pleRowBytes(model.ple.width, pleFormat);
+    }
     const runtime = request.runtime || 'auto';
     if (!SDK_RUNTIMES.includes(runtime)) throw sdkError(`Unknown runtime "${runtime}". Options: ${SDK_RUNTIMES.join(', ')}.`);
     const strategy = request.strategy || 'auto';
@@ -134,8 +148,8 @@ function sdkBuildConfig(request) {
     const optimizationMode = request.optimization || (speculation ? 'speculative' : 'none');
     const promptTokens = Math.max(1, parseInt(request.promptTokens, 10) || 2048);
     const outputTokens = Math.max(1, parseInt(request.outputTokens, 10) || 512);
-    return normalizeModelConfig({
-        ...model,
+    return expandLayerLoop(normalizeModelConfig({
+        ...model, transferMode, pleFormat,
         quantizationType: quant.quantizationType,
         quantFormat: quant.quantFormat,
         dtype: quant.quantizationType,
@@ -154,7 +168,7 @@ function sdkBuildConfig(request) {
         specAcceptance: Number.isFinite(speculation?.acceptance) ? speculation.acceptance : null,
         specDraftRatio: Number.isFinite(speculation?.draftRatio) ? speculation.draftRatio : null,
         specDraftModel: speculation?.draftModel || ''
-    });
+    }), request.layerLoop || model.defaultLayerLoop);
 }
 
 function sdkSummarizeDevice(metric, device) {
@@ -207,6 +221,10 @@ function predict(request = {}) {
     const fits = metrics.every(metric => !metric.hasOverflow);
     const primary = metrics[0];
     const warnings = [];
+    const limit = config.contextLength || config.maxPositionEmbeddings;
+    if (limit && config.seqLength > limit) warnings.push('Prompt and output exceed the model context limit of ' + limit + ' tokens.');
+    if (config.baseActiveParamsB) warnings.push('Repeated layers reuse weights and allocate separate KV state per pass. Layer costs are averaged.');
+    if (config.transferMode === 'host' && hostStaging(config, devices)) warnings.push('Inter-GPU copies stage through host RAM. A supplied end-to-end overhead replaces modeled decode coordination.');
     const weightLayout = getModelWeightLayout(config, DTYPE_SIZES[config.quantizationType], devices);
     if (/^XeBit/.test(weightLayout.profile || '')) {
         warnings.push('XeBit requires a compatible Xe2 engine. The selected runtime models equivalent weight traffic. Arcane results are reported separately.');
@@ -228,6 +246,7 @@ function predict(request = {}) {
     const power = calculatePowerAndCost(devices, aggregateDecode, metrics, request.usage || {});
     const plainRate = calibration?.withoutSpeculation?.genericTokS;
     const evidenceTarget = buildEvidenceTarget(config, devices, metrics);
+    const draftSweep = getMeasuredDraftSweep(evidenceTarget);
     return {
         fits,
         strategy: { key: strategy, label: strategy, reasoning: strategyInfo?.reasoning || null, auto: Boolean(strategyInfo) },
@@ -266,8 +285,10 @@ function predict(request = {}) {
             availableGB: sdkRound(devices.reduce((sum, device) => sum + (parseFloat(device.memoryGB) || 0), 0), 1)
         },
         synthetic: scoreModelTraffic(config),
+        vision: analyzeVision(config),
         arcane: getArcaneComparison(evidenceTarget),
         measured: {
+            ...(draftSweep.length ? { draftSweep } : {}),
             nearest: sdkSummarizeMeasuredRun(findNearestMeasuredRun(evidenceTarget)),
             labTuned: sdkSummarizeMeasuredRun(findLabTunedRun(evidenceTarget))
         },
@@ -280,7 +301,7 @@ function predict(request = {}) {
             quantization: config.quantizationType,
             quantFormat: config.quantFormat || null,
             kvCacheCompression: config.kvCacheCompression,
-            lookupPlacement: weightLayout.placement,
+            lookupPlacement: weightLayout.placement, pleFormat: config.pleFormat || null, transferMode: config.transferMode,
             runtime: getFrameworkProfile(config, devices).key,
             batchSize: config.batchSize,
             promptTokens: config.promptTokens,
@@ -329,6 +350,7 @@ function measureModel(request = {}) {
         model: { ...sdkResolveModel(request.model), nativeBytesPerParam: null, residentWeightsGB: null,
             decodeBytesPerPassGB: null, decodeOverheadMs: null },
         hardware: request.hardware, runtime: request.runtime, strategy: request.strategy,
+        layerLoop: request.layerLoop, transferMode: request.transferMode,
         quantization: 'bfloat16', optimization: 'none', lookupPlacement: config.lookupPlacement,
         batchSize: 1, promptTokens: config.promptTokens, outputTokens: config.outputTokens
     });
@@ -376,6 +398,7 @@ function listModels() {
         activeParamsB: preset.activeParamsB || preset.totalParamsB,
         isMoE: Boolean(preset.isMoE),
         contextLength: preset.contextLength || null,
+        hasVision: preset.hasVision ?? null,
         supersededBy: getPresetSuccessor(key) || null
     }));
 }
@@ -392,10 +415,47 @@ function listHardware() {
     }));
 }
 
+// Preserve the individual workloads. A chart mean is not another run.
+function listLabRuns({ model } = {}) {
+    const key = model == null ? null : sdkResolveModel(model).modelPreset;
+    return getLabEvidenceRows().filter(row => !key || row.presetKey === key).flatMap(row =>
+        (row.samples || [null]).map(sample => ({
+            id: row.id + (sample ? '/' + sample.workload : ''),
+            model: row.presetKey, hardware: row.hardwareTemplate, cards: row.deviceCount,
+            runtime: row.runtimeKey, version: row.engineVersion, stack: row.stack,
+            strategy: row.strategy, quantization: row.quantization, lookupPlacement: row.lookupPlacement,
+            kvCacheDtype: row.kvCacheDtype, kvCacheCompression: row.kvCacheCompression,
+            speculation: row.speculation ? { ...row.speculation } : null,
+            suite: row.suite, mode: row.mode, qualityStatus: row.qualityStatus, qualityNote: row.qualityNote,
+            workload: sample?.workload ?? null, batchSize: row.batchSize,
+            promptTokens: sample?.promptTokens ?? row.promptTokens,
+            outputTokens: sample?.outputTokens ?? row.outputTokens,
+            prefillTokS: sample?.prefillTokS ?? row.prefillTokS,
+            decodeTokS: sample?.decodeTokS ?? row.observedTokS,
+            aggregateTokS: sample?.decodeTokS ?? row.aggregateTokS,
+            tokensPerStep: sample?.tokensPerStep ?? null,
+            steps: sample?.steps ?? null, decodeMs: sample?.decodeMs ?? null,
+            stepMs: sample?.steps && sample.decodeMs ? sample.decodeMs / sample.steps : null,
+            accepted: sample?.accepted ?? null, proposed: sample?.proposed ?? null,
+            url: row.url, note: row.note
+        })));
+}
+
 function createApi() {
     return {
         predict,
         sweep,
+        inspectPleFile,
+        compareMemoryPaths: request => compareMemoryPaths(sdkBuildConfig(request), sdkResolveDevices(request.hardware)),
+        compareStorage: (request, options) => compareStorage(sdkBuildConfig(request), sdkResolveDevices(request.hardware), options),
+        analyzeVision: (request, image) => analyzeVision(sdkBuildConfig(request), image),
+        loadHuggingFaceModel,
+        loadHuggingFaceHardware,
+        hardwareFromProfile,
+        recommendHardware: (request, options) => recommendHardware(sdkBuildConfig(request),
+            request.hardware ? sdkResolveDevices(request.hardware) : [], options),
+        simulateOptimizations: (request, speedup) => simulateOptimizations(sdkBuildConfig(request), sdkResolveDevices(request.hardware), speedup),
+        planArcaneWorkload: (request, options) => planArcaneWorkload(sdkBuildConfig(request), options),
         scoreModel: (request = {}) => scoreModelTraffic(sdkBuildConfig(request)),
         measureModel,
         compareQuantizations,
@@ -403,6 +463,7 @@ function createApi() {
         listQuantFormats,
         listModels,
         listHardware,
+        listLabRuns,
         setEvidence: setEngineEvidence,
         runtimes: SDK_RUNTIMES.slice(),
         strategies: SDK_STRATEGIES.slice(),

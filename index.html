@@ -51,8 +51,8 @@
     <!-- Chart.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js" integrity="sha384-4mFQWIqZrcfYZkFPEgIoT//zTEU64gEoH2tGV72Koyhoa9Fxz43YgroFUGj4/RAx" crossorigin="anonymous"></script>
 	<script src="data/localmaxxing-snapshot.js?v=20261205193704"></script>
-	<script src="data/lab-evidence.js?v=8b357dbc0616"></script>
-	<script src="engine.js?v=6cafc155042b"></script>
+	<script src="data/lab-evidence.js?v=fa5bb4de7d6a"></script>
+	<script src="engine.js?v=cf57cdd98c32"></script>
 	<script src="data/model-blueprints.js?v=f556fa44959c"></script>
 	<!-- Structured Data for Google -->
     <script type="application/ld+json">
@@ -3173,6 +3173,7 @@ details[open] > .mobile-execution-summary .planner-input-summary-action::after {
 .lab-rates th { cursor: default; background: var(--surface-muted); color: var(--text); }
 .lab-rates th[scope="row"] { background: var(--card); font-weight: 500; }
 .lab-rates th:first-child { position: sticky; left: 0; z-index: 1; }
+#arcanePrompts td { white-space: normal; }
 .lab-rates .link-button { min-height: 1.6rem; }
 .lab-rates tbody tr:hover > * { background: var(--surface-muted); }
 #quantComparison .table-scroll { max-height: 60vh; }
@@ -3182,6 +3183,48 @@ details[open] > .mobile-execution-summary .planner-input-summary-action::after {
 .quant-trial .input { width: 6rem; margin: 0; }
 .quant-trial output { width: 100%; color: var(--text-secondary); line-height: 1.45; }
 .quant-trial output:empty { display: none; }
+.hub-quick { max-width: 34rem; margin: 1.2rem auto 0; }
+.hub-quick .button, .hf-import-row .button { width: auto; }
+.hub-quick .import-status:empty { display: none; }
+.goal-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; margin: .85rem 0; }
+.goal-controls label { flex: 1 1 8.5rem; min-width: 0; margin: 0; font-size: .76rem; }
+.goal-controls .input { width: 100%; margin: .25rem 0 0; }
+.goal-controls .button { margin: 0; width: auto; }
+.goal-results { font-size: .82rem; line-height: 1.5; overflow-wrap: anywhere; }
+.goal-results h4 { margin: 1rem 0 .4rem; font-size: .88rem; }
+.goal-results p { margin: .45rem 0; }
+.goal-results small { display: block; color: var(--text-secondary); font-size: .72rem; }
+.goal-results .goal-hit { color: var(--primary); font-weight: 650; }
+.goal-results .table-scroll { margin-block: .55rem; overflow-x: auto; }
+.goal-results .lab-rates th, .goal-results .lab-rates td { white-space: nowrap; overflow-wrap: normal; }
+.goal-results .lab-rates th[scope="row"] { white-space: normal; min-width: 6.5rem; max-width: 12rem; overflow-wrap: anywhere; }
+.goal-results .lab-rates table { table-layout: auto; }
+@media (max-width: 540px) {
+    .goal-results .lab-rates th:first-child { max-width: 7rem; }
+    .goal-results .lab-rates th, .goal-results .lab-rates td { font-size: .72rem; }
+}
+.goal-results .catalog-use { margin: 0; }
+#pleFile { max-width: 100%; padding: .45rem; font-size: .76rem; }
+.path-trial .lab-rates td, .path-trial .lab-rates th:not(:first-child) { text-align: right; }
+.path-trial .goal-results .lab-rates th[scope="row"] { min-width: 0; }
+.path-trial .lab-rates th[scope="col"] { white-space: normal; }
+.path-trial .lab-rates, .path-trial .table-scroll { margin-block: .45rem; }
+@media (max-width: 600px) {
+    .path-trial .goal-results .catalog-use { padding: .38rem .28rem; font-size: inherit; }
+    .path-trial .lab-rates th, .path-trial .lab-rates td { padding: .35rem .22rem; }
+    .path-trial .lab-rates td { white-space: normal; }
+    .path-trial .lab-rates th[scope="row"] { max-width: 5.6rem; }
+    #visionPaths .lab-rates tr, #storagePaths .lab-rates tr {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #visionPaths .lab-rates thead, #storagePaths .lab-rates thead {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+    }
+    #visionPaths .lab-rates th, #storagePaths .lab-rates th { max-width: none; background: var(--surface-muted); }
+    .path-trial .lab-rates td[data-unit] { text-align: left; overflow-wrap: anywhere; }
+    .path-trial .lab-rates td[data-unit]::before { content: attr(data-unit); display: block; color: var(--text-secondary); font-size: .67rem; }
+}
+#hfHardwareList label { display: flex; align-items: center; gap: .5rem; margin: .5rem 0; }
 #quantComparison .trial-result td { background: var(--surface-muted); }
 .lab-rates td strong { color: var(--primary); }
 .lab-rates .scaling-card-title { flex-wrap: wrap; }
@@ -3589,6 +3632,13 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             <h1>How fast will a model run on your hardware?</h1>
             <p>Choose a model and your hardware. See whether it fits and how fast it could run.</p>
             <p class="home-trust">Free · runs entirely in your browser · nothing to install</p>
+            <form class="hub-quick" id="hubQuick">
+                <div class="hf-import-row">
+                    <input class="input" id="hubQuickId" type="text" aria-label="Hugging Face model URL or ID" placeholder="Hugging Face model URL or org/model" spellcheck="false" required>
+                    <button class="button" type="submit">Analyze model</button>
+                </div>
+                <div id="hubQuickStatus" class="import-status" role="status"></div>
+            </form>
             <div class="home-cta">
                 <a class="home-cta-button" href="#plan" data-workspace-link="plan">Plan your setup</a>
             </div>
@@ -3730,10 +3780,10 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 <details class="hf-import" id="hfImportDisclosure">
                     <summary><strong>Load a Hugging Face model</strong><span>Use a model not listed above</span></summary>
                     <div class="hf-import-content">
-                    <label for="hfModelId">Hugging Face model ID</label>
+                    <label for="hfModelId">Hugging Face page or model ID</label>
                     <p>Imports its public config, parameter count, attention shape, and MoE routing fields.</p>
                     <div class="hf-import-row">
-                        <input id="hfModelId" class="input" type="text" placeholder="org/model-name" spellcheck="false">
+                        <input id="hfModelId" class="input" type="text" placeholder="https://huggingface.co/org/model-name" spellcheck="false">
                         <button id="hfImportButton" class="button" type="button">Load model</button>
                     </div>
                     <div id="hfImportStatus" class="import-status" role="status"></div>
@@ -3772,6 +3822,17 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                         <option value="device">Device memory · include the whole checkpoint</option>
                         <option value="ram">Host RAM · sparse lookup offload</option>
                     </select>
+                    <div id="pleOptions" hidden>
+                        <label for="pleFormat">PLE / n-gram table</label>
+                        <select id="pleFormat" class="input">
+                            <option value="">Checkpoint default</option>
+                            <option>BF16</option><option>F16</option><option>Q8_0</option>
+                            <option>Q5_1</option><option id="pleQ5K" value="Q5_K">Q5_K</option><option id="pleQ6K" value="Q6_K">Q6_K</option><option>IQ4_NL</option><option id="pleRow128" value="INT8_ROW128">INT8_ROW128</option>
+                        </select>
+                        <label for="pleFile">Check a local PLE file</label>
+                        <input id="pleFile" class="input" type="file" accept=".gguf,.gguf_file,.bin">
+                        <small id="pleStatus" class="field-help" role="status"></small>
+                    </div>
                     <small class="field-help">Requires lookup offload support in the chosen runtime. Experts are planned separately. Unified-memory devices still need space for both.</small>
                 </div>
                 <div id="weightLayout" class="weight-layout" aria-live="polite"></div>
@@ -3799,6 +3860,23 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                                 <option value="hybrid_tp_pp">Hybrid TP+PP</option>
                                 <option value="hybrid_tp_dp">Hybrid TP+DP</option>
                             </select>
+                            <label for="transferMode">GPU transfers</label>
+                            <select id="transferMode" class="input">
+                                <option value="auto">Use configured link</option>
+                                <option value="p2p">Direct GPU to GPU (P2P)</option>
+                                <option value="host">Through host RAM (no P2P)</option>
+                            </select>
+                            <details class="nested-details" id="loopOptions">
+                                <summary>Repeat a block of layers</summary>
+                                <div class="nested-details-content">
+                                    <div class="decode-profile-fields">
+                                        <div><label for="loopStart">First layer</label><input class="input" id="loopStart" type="number" min="1" step="1" value="1"></div>
+                                        <div><label for="loopLayers">Layers in block</label><input class="input" id="loopLayers" type="number" min="1" step="1" placeholder="All remaining"></div>
+                                        <div><label for="loopPasses">Total passes</label><input class="input" id="loopPasses" type="number" min="1" max="64" step="1" placeholder="Model default"></div>
+                                    </div>
+                                    <small id="loopStatus" role="status" class="field-help"></small>
+                                </div>
+                            </details>
 
                             <label for="optimizationMode">Inference optimization</label>
                             <select id="optimizationMode" class="input">
@@ -4062,6 +4140,17 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 </span>
                 <div><h2>Choose your hardware</h2><p>Add the devices that will run this model.</p></div>
             </div>
+            <details class="compact-options" id="hfHardware">
+                <summary>Use hardware from Hugging Face</summary>
+                <div class="compact-options-content">
+                    <form class="hf-import-row" id="hfHardwareForm">
+                        <input id="hfUser" type="text" class="input" aria-label="Public Hugging Face username" placeholder="Username or public profile URL" required spellcheck="false">
+                        <button type="submit" class="button">Find devices</button>
+                    </form>
+                    <div class="import-status" role="status" id="hfHardwareStatus"></div>
+                    <div id="hfHardwareList"></div>
+                </div>
+            </details>
             <div class="device-roster-wrap">
                 <div class="device-roster-head"><strong id="deviceRosterCount">Devices in this plan</strong><span>Click a device to edit it</span></div>
                 <div id="deviceRoster" class="device-roster" aria-label="Devices in this plan"></div>
@@ -4392,6 +4481,8 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
         function pickImportedModelMetadata(model) {
             if (!model || typeof model.hfId !== 'string') return null;
             const metadata = { hfId: model.hfId };
+            if (model.defaultLayerLoop) metadata.defaultLayerLoop = model.defaultLayerLoop;
+            if (Array.isArray(model.layerSchedule)) metadata.layerSchedule = model.layerSchedule;
             if (typeof model.modelType === 'string') metadata.modelType = model.modelType;
             for (const key of ['vocabSize', 'prefillActiveParamsB', 'fullAttentionLayers', 'fullAttentionInterval', 'slidingWindow',
                 'kvLoraRank', 'qLoraRank', 'qkRopeHeadDim', 'qkNopeHeadDim', 'vHeadDim', 'globalHeadDim', 'globalNumKVHeads',
@@ -4457,7 +4548,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 	                'activeParamsB', 'numExperts', 'activeExperts', 'routingType', 'attentionMechanism',
 	                'parallelismStrategy', 'optimizationMode', 'specMethod', 'specTokens', 'specDraftModel',
 	                'kvCacheCompression', 'runtimeFramework', 'decodeBytesPerPassGB', 'residentWeightsGB', 'decodeOverheadMs',
-	                'cpuMoeLayers', 'lookupPlacement', 'executionProfileName'
+	                'cpuMoeLayers', 'lookupPlacement', 'pleFormat', 'transferMode', 'loopStart', 'loopLayers', 'loopPasses', 'executionProfileName'
 	            ];
 	            directFields.forEach(id => setStoredControlValue(id, model[id]));
 	            setStoredControlValue('seqLength', model.seqLength);
@@ -4489,7 +4580,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 	            ['parallelismStrategy', 'auto'], ['optimizationMode', 'none'], ['runtimeFramework', 'auto'],
 	            ['kvCacheCompression', 'none'], ['specMethod', 'mtp'], ['specTokens', 3],
 	            ['specAcceptance', 70], ['specDraftRatio', 8], ['specDraftModel', ''],
-	            ['decodeBytesPerPassGB', ''], ['residentWeightsGB', ''], ['decodeOverheadMs', ''], ['cpuMoeLayers', ''], ['lookupPlacement', 'device'], ['executionProfileName', ''],
+	            ['decodeBytesPerPassGB', ''], ['residentWeightsGB', ''], ['decodeOverheadMs', ''], ['cpuMoeLayers', ''], ['lookupPlacement', 'device'], ['transferMode','auto'], ['executionProfileName', ''],
 	            ['hoursPerDay', 8], ['costPerKwh', 0.12]
 	        ].forEach(([id, value]) => setStoredControlValue(id, value));
 	        updateSpeculativeControls();
@@ -4539,6 +4630,11 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 quantizationType: document.getElementById('quantizationType').value,
                 quantFormat: document.getElementById('quantFormat')?.value?.trim() || '',
                 lookupPlacement: document.getElementById('lookupPlacement')?.value || 'device',
+                pleFormat: document.getElementById('pleFormat')?.value || '',
+                transferMode: document.getElementById('transferMode')?.value || 'auto',
+                loopStart: parseOptionalNumber('loopStart'),
+                loopLayers: parseOptionalNumber('loopLayers'),
+                loopPasses: parseOptionalNumber('loopPasses'),
                 totalParamsB: parseFloat(document.getElementById('totalParamsB').value),
                 batchSize: parseFloat(document.getElementById('batchSize').value),
                 promptTokens: tokenLengths.promptTokens,
@@ -4582,7 +4678,17 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 ? mergeModelConfig(presetConfig, baseConfig)
                 : mergeModelConfig(baseConfig, presetConfig);
 
-            return normalizeModelConfig(merged);
+            const config = normalizeModelConfig(merged);
+            if (!config.ple || (config.pleFormat === 'INT8_ROW128' && config.ple.width !== 128) ||
+                (/^Q[56]_K$/.test(config.pleFormat) && config.ple.width !== 256)) config.pleFormat = '';
+            if (config.loopPasses == null && !config.defaultLayerLoop) return config;
+            const start = config.loopStart ?? 1;
+            const count = config.loopLayers ?? (config.uniqueLayers || config.numLayers) - start + 1;
+            try {
+                return expandLayerLoop(config, config.loopPasses == null ? config.defaultLayerLoop : { start, count, passes: config.loopPasses });
+            } catch (error) {
+                return { ...config, loopError: error.message };
+            }
         }
 
         /**
@@ -5438,7 +5544,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             const tokenLengths = normalizeTokenLengths(modelConfig);
             const batchSize = Math.max(parseFloat(modelConfig.batchSize) || 1, 1);
             const prefillRates = metrics.map(metric => metric.prefillTokensPerSecond || 0);
-            const prefillSystemRate = calculateSystemRateFromDeviceRates(prefillRates, parallelism, batchSize, devicesArray);
+            const prefillSystemRate = calculateSystemRateFromDeviceRates(prefillRates, parallelism, batchSize, devicesArray, { linkConfig: modelConfig });
             const promptTokenWork = tokenLengths.promptTokens * batchSize;
             const outputTokenWork = tokenLengths.outputTokens * batchSize;
             // decodeSystemRate is per sequence: every sequence in the batch
@@ -6164,6 +6270,230 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             }));
         }
 
+        const goalSettings = { targetTokS: 30, deadline: '', maxCards: 4, speedup: 2, workload: 'mix', mode: 'lossless' };
+
+        function buildHardwareComparisons(config) {
+            const vision = analyzeVision(config);
+            const limit = config.contextLength || config.maxPositionEmbeddings;
+            const panel = (id, label) => '<details class="compact-options path-trial" id="' + id + '"><summary>' + label +
+                '</summary><div class="compact-options-content goal-results"></div></details>';
+            const context = limit ? config.seqLength.toLocaleString() + ' / ' + limit.toLocaleString() + ' tokens'
+                : 'Context limit unknown';
+            return '<p class="scaling-summary" id="contextLimit">' +
+                'Context · ' + context +
+                (config.uniqueLayers ? ' · ' + config.uniqueLayers + ' stored layers / ' + config.numLayers + ' passes' : '') +
+                (vision.supported ? ' · Image input' : '') + (config.loopError ? ' · ' + escapeHtml(config.loopError) : '') + '</p>' +
+                panel('memoryPaths', hostStaging({ ...config, transferMode: 'host' }, devices) && !Number.isFinite(config.decodeOverheadMs) ? 'Compare KV cache, context and GPU transfers' : 'Compare KV cache and context limits') +
+                panel('storagePaths', config.ple ? 'Compare PLE reads, RAM and storage' : 'Compare VRAM, RAM and storage') +
+                (vision.supported ? panel('visionPaths', vision.cases.length ? 'Image processing and B70 benchmarks' : 'Image input and context') : '');
+        }
+
+        function renderMemoryPaths(box, config, table, rate) {
+            const result = compareMemoryPaths(config, devices);
+            const apply = (field, value, label) => '<button type="button" class="catalog-use" data-field="' + field +
+                '" value="' + escapeHtml(value) + '" title="Apply to this plan">' + escapeHtml(label) + '</button>';
+            const names = { none: 'FP16', bf16_kv: 'BF16', fp8_kv: 'FP8', q8_kv: 'Q8_0', q4_kv: 'Q4_0',
+                int4_per_token_head: 'INT4 per head', turboquant_3_5: 'TurboQuant 3.5', turboquant_2_5: 'TurboQuant 2.5' };
+            box.innerHTML = '<p>' + escapeHtml(formatStrategyLabel(result.strategy)) + ' · Engine estimates at the selected length. Select a format to apply it.</p>' +
+                table(['KV format','KV GB','Max tokens','Decode tok/s'], result.kv.map(row =>
+                    '<tr><th scope="row">' + apply('kvCacheCompression', row.mode, names[row.mode] || row.label) + (row.mode === config.kvCacheCompression ? ' ✓' : '') +
+                    '</th><td>' + row.kvGB.toFixed(3) + '</td><td>' + (row.maxResidentTokens?.toLocaleString() ?? 'Unknown') +
+                    '</td><td>' + rate(row.decodeTokS) + (row.fits ? '' : ' (offload)') + '</td></tr>').join('')) +
+                '<small>Max tokens includes input and output, capped by the model. Weights, draft and cache must fit each device. Leave room for runtime buffers. Check cache support in your runtime.</small>' +
+                (result.links.length ? '<h4>GPU transfers</h4>' + table(['Path','GB/s','Sync ms/step','Prefill tok/s','Decode tok/s'], result.links.map(row =>
+                    '<tr><th scope="row">' + apply('transferMode', row.transferMode, row.transferMode === 'host' ? 'Via RAM' : 'Direct P2P') + (row.transferMode === config.transferMode ? ' ✓' : '') +
+                    '</th><td>' + rate(row.bandwidthGBps) + '</td><td>' + row.coordinationMs.toFixed(3) + '</td><td>' + rate(row.prefillTokS) +
+                    '</td><td>' + rate(row.decodeTokS) + '</td></tr>').join('')) +
+                    '<small>Direct uses the configured link. Via RAM models two copies, up to 32 GB/s per host link by default. Check peer access on the actual system.</small>' : '');
+            box.querySelectorAll('button[data-field]').forEach(button => button.onclick = () => {
+                const menu = document.getElementById(button.dataset.field);
+                menu.value = button.value;
+                menu.dispatchEvent(new Event('change', { bubbles: true }));
+                document.querySelector('#memoryPaths > summary')?.focus({ preventScroll: true });
+            });
+        }
+
+        const ioSettings = { streamPercent: null, hitPercent: 90, customGBps: '', customIOPS: 10000, width: 1024, height: 1024, count: 1 };
+        function renderPathTrial(box, config, table, rate, images) {
+            const info = images && analyzeVision(config);
+            const field = (key, label, max, optional = false) => '<label>' + label + '<input class="input" type="number" name="' + key +
+                '" value="' + (ioSettings[key] ?? (config.ple ? 0 : 10)) + '" min="' + (images || key === 'customIOPS' ? 1 : optional ? .001 : 0) +
+                '" step="' + (images ? 1 : 'any') + '" max="' + max + '"' + (optional ? ' placeholder="Optional"' : ' required') + '></label>';
+            const values = (names, cells) => cells.map((v,i) => '<td data-unit="' + names[i+1] + '">' + v + '</td>').join('');
+            const imageColumns = ['Setup','Image','Tokens','Cold ms','Images/s','Prefill ms','Reply tok/s','OCR recall'];
+            const driveColumns = ['Source','GB/s','4K IOPS','Read floor','Added ms/tok','Decode tok/s'];
+            const controls = images ? field('width','Width (px)',1000000) + field('height','Height (px)',1000000) + field('count','Images',1000000)
+                : field('streamPercent','Active weights streamed (%)',100) + (config.ple ? field('hitPercent','PLE cache hits (%)',100) : '') +
+                field('customGBps','Drive GB/s',1000,true) + field('customIOPS','Random 4K IOPS',1e8);
+            const form = '<form class="goal-controls">' + controls + '<button class="button">Calculate</button></form><div class="trial-output" aria-live="polite"></div>';
+            box.innerHTML = !images ? form : (info.maxPixels ? '<p><a target="_blank" rel="noopener" href="' + info.processorUrl +
+                '">Processor limit</a> · ' + info.maxPixels.toLocaleString() + ' pixels / ' + info.maxImageTokens.toLocaleString() + ' visual tokens per image.</p>' : '') +
+                (info.projectorGB ? '<p><a target="_blank" rel="noopener" href="' + info.projectorUrl + '">BF16 vision projector</a> · ' +
+                    info.projectorGB.toFixed(3) + ' GB with the separate GSQ-RCO image file.</p>' : '') +
+                (info.maxPixels || info.cases.length ? form : '<p>Image input supported. Check the model processor for resolution and token limits.</p>') +
+                (info.cases.length ? '<h4><a target="_blank" rel="noopener" href="' + info.sourceUrl + '">B70 lab measurements</a> · Arcane v1.6s</h4>' +
+                table(imageColumns, info.cases.map(r =>
+                    '<tr><th scope="row">' + escapeHtml(r.setup) + '</th>' + values(imageColumns,
+                        [r.width + '×' + r.height, r.tokens, r.encodeMs, r.imagesPerSecond, r.prefillMs, r.decodeTokS,
+                            r.ocrRecall == null ? '-' : Math.round(100 * r.ocrRecall) + '%']) + '</tr>').join('')) +
+                '<small>OCR recall counts expected text found in that image.</small>' : '');
+            const output = box.querySelector('.trial-output');
+            if (!output) return;
+            function run() {
+                for (const [key, value] of new FormData(box.querySelector('form'))) ioSettings[key] = value === '' ? '' : Number(value);
+                if (images) {
+                    try {
+                        const v = analyzeVision(config, ioSettings).estimate;
+                        output.textContent = v ? v.tokensPerImage.toLocaleString() + ' tokens/image · ' + v.totalTokens.toLocaleString() +
+                            ' total including text and output · +' + v.extraKvGB.toFixed(3) + ' GB KV' +
+                            (v.exceedsModelLimit ? ' · Over context limit' : '') : 'Choose an image size from the measured cases below.';
+                    } catch (error) { output.textContent = error.message; }
+                    return;
+                }
+                const r = compareStorage(config, devices, { ...ioSettings, customGBps: ioSettings.customGBps || undefined });
+                output.innerHTML = '<p>' + r.checkpointGB.toFixed(2) + ' GB checkpoint · ' + (r.streamGB * 1000).toFixed(2) + ' MB staged per token' +
+                    (r.rowReads ? ' · ' + r.rowReads + ' PLE rows / ' + r.misses.toFixed(2) + ' misses per token' : '') + '</p>' +
+                    table(driveColumns, r.tiers.map(t =>
+                        '<tr><th scope="row">' + t.label + '</th>' + values(driveColumns,
+                            [t.gbps, t.iops?.toLocaleString() ?? 'n/a', t.readFloorSeconds ? t.readFloorSeconds.toFixed(2) + ' s' : 'Resident',
+                                (t.streamMs + t.lookupMs).toFixed(4), rate(t.decodeTokS)]) + '</tr>').join('')) +
+                    '<small>Read floor covers one sequential read. Decode assumes one user, no draft, enough local memory and no transfer overlap. ' +
+                    (r.rowReads ? 'Each PLE miss reads one 4K page from the drive. ' : '') +
+                    (r.hostLinkGBps ? 'Host link up to ' + r.hostLinkGBps + ' GB/s. ' : '') + 'Drive speeds are adjustable examples. This trial leaves the plan unchanged.</small>';
+            }
+            box.querySelector('form').onsubmit = event => { event.preventDefault(); run(); };
+            run();
+        }
+
+        function renderDecisionPanel(panel) {
+            const box = panel.querySelector('.goal-results');
+            const config = buildEffectiveModelConfig();
+            const goal = goalSettings;
+            const table = (columns, body) => '<div class="lab-rates"><div class="table-scroll" tabindex="0" role="region" aria-label="' +
+                escapeHtml(columns[0]) + ' comparison"><table><thead><tr>' +
+                columns.map(c => '<th scope="col">' + c + '</th>').join('') + '</tr></thead><tbody>' + body + '</tbody></table></div></div>';
+            const rate = n => n.toFixed(1);
+            if (panel.id === 'memoryPaths') return renderMemoryPaths(box, config, table, rate);
+            if (panel.id === 'storagePaths' || panel.id === 'visionPaths') return renderPathTrial(box, config, table, rate, panel.id === 'visionPaths');
+            const label = row => row.templates.every(t => t === row.templates[0]) ? row.count + '× ' + row.templates[0] : row.templates.join(' + ');
+            const choice = (value, current, name) => '<option value="' + value + '"' + (current === value ? ' selected' : '') + '>' + name + '</option>';
+            const deviceName = i => escapeHtml(devices[i].name || devices[i].template);
+            const stages = { weights:'Weight reads', kv:'KV reads', gemm:'Matrix compute', attention:'Attention compute',
+                runtime:'Runtime overhead', coordination:'Device sync', draft:'Drafting' };
+            if (panel.id === 'optimizationPlanner') {
+                box.innerHTML = `<form class="goal-controls"><label>Speedup per stage<input id="stageSpeedup" type="number" class="input" value="${goal.speedup}" min="1" max="100" step="any" required></label>
+                    <button class="button">Simulate</button></form><div class="trial-output" aria-live="polite"></div>`;
+                function run() {
+                    goal.speedup = Number(box.querySelector('input').value);
+                    const result = simulateOptimizations(config, devices, goal.speedup);
+                    const better = result.trials[0];
+                    let html = '<small>Starting at ' + rate(result.baselineTokS) + ' tok/s per user. Change one stage at a time.</small>' +
+                        table(['Stage at ' + goal.speedup + '×', 'Est. tok/s', 'ms saved/token'], result.trials.map(t =>
+                        '<tr><th scope="row">' + stages[t.stage] + '</th><td>' + rate(t.expectedTokS) + '</td><td>' + Math.max(0,t.savedMsPerToken).toFixed(2) + '</td></tr>').join(''));
+                    if (better?.savedMsPerToken > .005) html = '<strong>Largest projected gain from ' + stages[better.stage].toLowerCase() +
+                        ' · +' + rate(100 * (better.expectedTokS / result.baselineTokS - 1)) + '%</strong>' + html;
+                    if (devices.length > 1 && config.batchSize === 1) {
+                        const preview = config.optimizationMode !== 'speculative';
+                        const draftConfig = preview ? { ...config, optimizationMode: 'speculative',
+                            specMethod: config.dflashDraft ? 'dflash' : 'draft_model', specDraftRatio: 0.05,
+                            specDraftModel: '', specTokens: config.dflashDraft ? 7 : 3, specAcceptance: null } : config;
+                        const { draftLayouts, rows } = recommendHardware(draftConfig, devices);
+                        html += '<h4>Separate draft GPU</h4>';
+                        if (draftLayouts.length) {
+                            const fastest = draftLayouts[0];
+                            const shared = Math.max(0, ...rows.filter(r => r.fits).map(r => r.engineTokS));
+                            if (preview) html += '<small>' + (config.dflashDraft ? 'Trial with DFlash-2 and 7 drafts.' :
+                                'Trial with a compatible draft at 5% of model size, 3 drafts and 72% first-token acceptance.') + '</small>';
+                            html += fastest.engineTokS > shared
+                                ? '<p>Try ' + fastest.targets.map(deviceName).join(' + ') +
+                                    ' for the target and ' + deviceName(fastest.draft) + ' for drafting.</p>'
+                                : '<p>Keeping the draft with the target reaches ' + rate(shared) + ' tok/s.</p>';
+                            html += '<small>Experimental tok/s with the draft cache, transfers and 30 µs per link crossing. Check runtime support.</small>' +
+                                table(['Layout', 'Best shared', 'Separate', 'Link ms/step'], draftLayouts.slice(0,8).map(d =>
+                                    '<tr><th scope="row">' + d.targets.map(deviceName).join(' + ') + '<small>Draft on ' + deviceName(d.draft) +
+                                    ' · ' + d.memoryGB.toFixed(2) + ' GB</small></th><td>' + (d.bestSharedTokS ? rate(d.bestSharedTokS) : 'Offload') +
+                                    '</td><td>' + rate(d.engineTokS) + '</td><td>' + d.transferMs.toFixed(3) + '</td></tr>').join(''));
+                        } else html += '<small>Needs one user, a separate draft model or Qwen4 DFlash-2, and two compatible GPUs with enough memory.</small>';
+                    } else html += '<small>To compare a separate draft GPU, add a second GPU and select a draft model or Qwen4 DFlash-2 in Runtime options.</small>';
+                    box.querySelector('.trial-output').innerHTML = html;
+                }
+                box.querySelector('form').onsubmit = event => { event.preventDefault(); run(); };
+                run();
+                return;
+            }
+            box.innerHTML = `<form class="goal-controls">
+                <label>Min tok/s per user<input id="goalRate" class="input" type="number" value="${goal.targetTokS}" min="0.01" step="any" required></label>
+                <label>First token by (s)<input id="goalLatency" class="input" type="number" min="0.001" step="any" placeholder="Any" value="${goal.deadline}"></label>
+                <label>Max devices<input id="goalCards" class="input" type="number" min="1" max="256" value="${goal.maxCards}" required></label>
+                <button class="button">Find setups</button></form>
+                <div id="goalOutput" aria-live="polite"></div><div id="goalLab"></div>`;
+            const output = box.querySelector('#goalOutput');
+            function renderLab() {
+                const lab = box.querySelector('#goalLab');
+                const modes = ['lossless','balanced','speed'].filter(mode => planArcaneWorkload(config, { mode }).length);
+                if (!modes.length) return;
+                if (!modes.includes(goal.mode)) goal.mode = modes[0];
+                const runs = planArcaneWorkload(config, goal).filter(r => r.cards <= goal.maxCards);
+                const hit = runs.find(r => r.meetsTarget);
+                const trial = runs.find(r => !r.meetsTarget);
+                lab.innerHTML = `<h4>Arcane on B70 · short prompts</h4>
+                    <small>Measured decode only. Three release prompts, up to 256 output tokens. The current prompt length and first-token deadline do not apply.</small>
+                    <div class="goal-controls"><label>Workload<select class="input" id="labWorkload">
+                        ${[['mix','Equal mix'],['all','Each prompt'],['code','Code'],['math','Math'],['prose','Prose']].map(([k,v]) => choice(k,goal.workload,v)).join('')}</select></label>
+                    <label>Mode<select class="input" id="labMode">${modes.map(k => choice(k,goal.mode,k === 'lossless' ? 'Lossless' : k + ' (lossy)')).join('')}</select></label></div>
+                    <strong>${hit ? hit.cards + '× B70 met the target at ' + rate(hit.tokS) + ' tok/s' : 'No matching run reached this target.'}</strong>`;
+                if (runs.length) {
+                    lab.innerHTML += table(['Cards','Workload tok/s','Published mean'], runs.map(r =>
+                        '<tr><th scope="row">' + r.cards + '× B70</th><td>' + rate(r.tokS) + '</td><td>' + rate(r.meanTokS) + '</td></tr>').join(''));
+                    if (trial?.requiredFocusTokS && trial.targetStepMs > 0) lab.innerHTML += '<p>On ' + trial.cards + '× B70, ' + trial.focus + ' would need ' +
+                        (Math.ceil(trial.requiredFocusTokS * 10) / 10).toFixed(1) + ' tok/s with the other rates fixed. At the same tokens per step, reduce ' +
+                        trial.stepMs.toFixed(2) + ' to ' + (Math.floor(trial.targetStepMs * 100) / 100).toFixed(2) + ' ms/step.</p>';
+                    lab.innerHTML += '<a href="' + escapeHtml(runs[0].url) + '" target="_blank" rel="noopener noreferrer">Arcane ' + escapeHtml(runs[0].version) + ' measurements</a>';
+                }
+                lab.onchange = () => { goal.workload = lab.querySelector('#labWorkload').value; goal.mode = lab.querySelector('#labMode').value; renderLab(); };
+            }
+            function compare() {
+                goal.targetTokS = Number(box.querySelector('#goalRate').value);
+                goal.deadline = box.querySelector('#goalLatency').value;
+                goal.maxCards = Number(box.querySelector('#goalCards').value);
+                const { rows, reason } = recommendHardware(config, devices, { ...goal, includeCatalog: true, maxTTFTSeconds: Number(goal.deadline) || Infinity });
+                const best = rows.find(r => r.meetsTarget);
+                let html = '<strong>' + (best ? escapeHtml(label(best)) + ' · ' + rate(best.expectedTokS) + ' tok/s per user' :
+                    escapeHtml(reason || 'No tested layout fits and meets both limits.')) + '</strong>';
+                if (rows.length) html += '<small>Projected at the current precision and context. Prioritizes devices in your plan, then fewer cards and less total memory.</small>';
+                for (const owned of [true,false]) {
+                    const choices = rows.filter(row => row.owned === owned);
+                    if (!choices.length) continue;
+                    html += '<h4>' + (owned ? 'Current plan options' : 'Other hardware') + '</h4>';
+                    const buildTable = items => table(['Layout','Est. tok/s','First token','Peak memory','Plan'], items.map(row =>
+                        '<tr><th scope="row">' + escapeHtml(label(row)) + '<small>' + (row.count === 1 ? row.memoryGB + ' GB' : formatStrategyLabel(row.strategy)) + ' · ' + escapeHtml(FRAMEWORK_PROFILES[row.runtime]?.label || row.runtime) + '</small></th>' +
+                        '<td>' + rate(row.expectedTokS) + '<small>' + escapeHtml(row.confidence) + '</small></td><td>' + row.ttftSeconds.toFixed(2) + ' s</td><td>' +
+                        Math.ceil(row.peakMemoryPercent) + '%' + (row.hostLookupGB ? '<small>+ ' + rate(row.hostLookupGB) + ' GB host</small>' : '') + '<small class="' + (row.meetsTarget ? 'goal-hit' : '') + '">' +
+                        (row.meetsTarget ? 'Meets goal' : row.fits ? 'Below goal' : 'Offload') + '</small></td><td><button class="catalog-use" data-layout="' +
+                        rows.indexOf(row) + '">Use</button></td></tr>').join(''));
+                    html += buildTable(choices.slice(0,4));
+                    if (choices.length > 4) html += '<details><summary>Show ' + (choices.length-4) + ' more</summary>' + buildTable(choices.slice(4)) + '</details>';
+                }
+                if (previousHardware) html += '<button class="catalog-use" data-restore>Restore previous devices</button>';
+                output.innerHTML = html;
+                output.onclick = event => {
+                    if (event.target.hasAttribute('data-restore')) {
+                        const old = previousHardware;
+                        previousHardware = null;
+                        usePlannerDevices(old, false);
+                    } else if (event.target.hasAttribute('data-layout')) {
+                        const row = rows[Number(event.target.dataset.layout)];
+                        const next = row.owned ? row.deviceIndices.map(i => devices[i]) : row.templates.map(template =>
+                            ({ ...JSON.parse(JSON.stringify(DEVICE_TEMPLATES[template])), template }));
+                        usePlannerDevices(next);
+                    }
+                };
+                renderLab();
+            }
+            box.querySelector('form').onsubmit = event => { event.preventDefault(); compare(); };
+            compare();
+        }
+
         function formatTokensAxis(value) {
             if (value >= 1048576) return `${(value / 1048576).toFixed(value % 1048576 ? 1 : 0)}M`;
             if (value >= 1024) return `${Math.round(value / 1024)}k`;
@@ -6303,13 +6633,13 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             const bf16 = trace.bf16;
             const layers = [[trace.fullLayers, 'full'], [trace.sparseLayers, 'sparse'], [trace.windowLayers, 'sliding'],
                 [trace.linearLayers, 'linear or recurrent']].filter(([count]) => count).map(([count, name]) => count + ' ' + name);
-            const details = [trace.numLayers + ' layers', ...layers, trace.numHeads + ' Q / ' + trace.numKVHeads + ' KV heads'];
+            const details = [config.uniqueLayers ? config.uniqueLayers + ' stored layers / ' + trace.numLayers + ' passes' : trace.numLayers + ' layers', ...layers, trace.numHeads + ' Q / ' + trace.numKVHeads + ' KV heads'];
             if (trace.numExperts) details.push(trace.activeExperts + ' of ' + trace.numExperts + ' routed experts');
             return `<details class="compact-options" id="modelBlueprint">
                 <summary>Model blueprint · ${formatCompactRate(score.tokensPerTB)} tok/TB · ${trace.activeParamsB.toFixed(2)}B active</summary>
                 <div class="compact-options-content">
                     <p class="scaling-summary"><strong>Synthetic decode score</strong> · ${escapeHtml(config.quantFormat || config.quantizationType)} · ${formatCompactRate(score.tokensPerTB)} tokens per TB read. One user, no drafting.</p>
-                    <p class="scaling-summary">${score.activeWeightReadGB.toFixed(3)} GB of weights + ${score.kvReadGB.toFixed(3)} GB of KV per token.${score.kvCrossoverTokens ? ' KV reads overtake weights at ' + formatTokenCount(score.kvCrossoverTokens) + ' tokens.' : ''}</p>
+                    <p class="scaling-summary">${score.activeWeightReadGB.toFixed(3)} GB of weights + ${score.kvReadGB.toFixed(3)} GB of KV${score.lookupReadGB ? ' + ' + Math.round(score.lookupReadGB * 1e9).toLocaleString() + ' lookup bytes' : ''} per token.${score.kvCrossoverTokens ? ' KV reads overtake weights at ' + formatTokenCount(score.kvCrossoverTokens) + ' tokens.' : ''}</p>
                     <p class="scaling-summary"><strong>BF16 reference · ${bf16.checkpointGB.toFixed(2)} GB</strong></p>
                     <p class="scaling-summary">${escapeHtml(details.join(' · '))}</p>
                     <dl class="result-facts">
@@ -6320,6 +6650,21 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                     <p class="scaling-summary">One request, 16-bit weights and cache, no drafting. ${bf16.lookupGB ? bf16.lookupGB.toFixed(2) + ' GB of the checkpoint holds lookup tables.' : ''}</p>
                 </div>
             </details>`;
+        }
+
+        function buildDraftSweepHtml(rows) {
+            if (!rows.length) return '';
+            const columns = ['code', 'math', 'prose', 'decodeTokS'];
+            const best = columns.map(key => Math.max(...rows.map(r => r[key])));
+            return `<section class="scaling-card lab-rates" id="draftSweep">
+                <div class="scaling-card-title"><strong>Arcane DSpark &middot; 6&times; B70 &middot; lossless</strong><span>1 user &middot; tok/s</span></div>
+                <div class="table-scroll"><table><thead><tr><th>Draft depth</th><th>Code</th><th>Math</th><th>Prose</th><th>Mean</th><th>Accepted</th><th>Verify / step</th></tr></thead>
+                <tbody>${rows.map(r => `<tr><th scope="row"><a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${r.tokens || 'Off'} &middot; v${escapeHtml(r.version)}</a></th>
+                    ${columns.map((key,i) => '<td>' + (r[key] === best[i] ? '<strong>' + r[key].toFixed(2) + '</strong>' : r[key].toFixed(2)) + '</td>').join('')}
+                    <td>${r.proposed ? (100 * r.accepted / r.proposed).toFixed(1) + '%' : '-'}</td>
+                    <td>${r.steps ? (r.verifyMs / r.steps).toFixed(1) + ' ms' : '-'}</td></tr>`).join('')}</tbody></table></div>
+                <p class="scaling-summary">Measured on three lab prompts with FP16 KV and expert parallelism. The no-draft run used an earlier build.</p>
+            </section>`;
         }
 
         function buildArcaneComparisonHtml(comparison) {
@@ -6342,7 +6687,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 ${short.length ? `<p class="scaling-summary">${source(short[0].short, 'Measured mean · 3 short prompts')}</p>${table(short, 'short')}
                     <details id="arcanePrompts"><summary>Decode by prompt</summary><div class="table-scroll"><table>
                     <thead><tr><th scope="col">Mode</th>${short[0].short.samples.map(s => `<th scope="col">${escapeHtml(s.workload)}</th>`).join('')}</tr></thead>
-                    <tbody>${short.map(row => `<tr><th scope="row">${label(row)}</th>${row.short.samples.map(s => `<td>${rate(s.decodeTokS)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>` : ''}
+                    <tbody>${short.map(row => `<tr><th scope="row">${label(row)}</th>${row.short.samples.map(s => `<td>${rate(s.decodeTokS)}${s.steps ? '<br><small>' + s.tokensPerStep + ' tok/step<br>' + (s.decodeMs / s.steps).toFixed(2) + ' ms</small>' : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>` : ''}
                 ${comparison.modes.some(row => row.lossy && (row.short || row.atPrompt)) ? '<p class="scaling-summary">* Lossy modes can change answers.</p>' : ''}
             </section>`;
         }
@@ -6890,7 +7235,9 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 const rateUnits = currentCalibration ? 'tok/s' : (rateParts.slice(1).join(' ') || (isImageGen ? 'img/s' : 'tok/s'));
                 const nearestGoldRun = isImageGen ? null : findNearestGoldRun(modelConfig, devices);
                 const labTunedRun = isImageGen ? null : findLabTunedReference(modelConfig, devices, metrics);
-                const arcane = isImageGen ? null : getArcaneComparison(buildEvidenceTarget(modelConfig, devices, metrics));
+                const evidenceTarget = isImageGen ? null : buildEvidenceTarget(modelConfig, devices, metrics);
+                const arcane = evidenceTarget && getArcaneComparison(evidenceTarget);
+                const drafts = evidenceTarget ? getMeasuredDraftSweep(evidenceTarget) : [];
                 const selectedFormat = getQuantFormat(modelConfig.quantFormat, modelConfig);
                 const canCompareQuants = !isImageGen && !modelConfig.residentWeightsGB && !modelConfig.decodeBytesPerPassGB &&
                     (!modelConfig.quantFormat || (selectedFormat && isQuantSupportedForModel(selectedFormat, modelConfig)));
@@ -7002,12 +7349,16 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                         <div><dt>Prompt processing</dt><dd>${formatDuration(workflowSummary.promptSeconds)}<small>${formatTokenCount(workflowSummary.promptTokens)} input tokens</small></dd></div>
                         <div><dt>Full response</dt><dd>${formatDuration(workflowSummary.totalSeconds)}<small>${formatTokenCount(workflowSummary.outputTokens)} output tokens</small></dd></div>
                     </dl>` : ''}
+                    ${!isImageGen && modelConfig.contextLength && modelConfig.seqLength > modelConfig.contextLength ? '<p class="scaling-summary"><strong>Over context limit.</strong> Reduce input and output to ' + modelConfig.contextLength.toLocaleString() + ' tokens or less.</p>' : ''}
                     ${buildArcaneComparisonHtml(arcane)}
+                    ${buildDraftSweepHtml(drafts)}
                     ${buildResultVisuals(modelConfig, metrics, workflowSummary, parallelism)}
                     ${modelAssumptionsHtml}
                     ${responsiveCalibrationSummaryHtml}
+                    ${canCompareQuants ? '<details class="compact-options" id="goalPlanner"><summary>Find hardware for a speed target</summary><div class="compact-options-content goal-results"></div></details><details class="compact-options" id="optimizationPlanner"><summary>Simulate faster kernels and drafting</summary><div class="compact-options-content goal-results"></div></details>' : ''}
                     ${canCompareQuants
                         ? '<details class="compact-options" id="quantComparison"><summary>Compare weight formats on this hardware</summary><div class="scaling-card lab-rates"></div></details>' : ''}
+                    ${!isImageGen && !modelConfig.isAudioModel && !modelConfig.isVideoGen ? buildHardwareComparisons(modelConfig) : ''}
                     ${!isImageGen ? buildBlueprintHtml(modelConfig) : ''}
                     ${scalingHtml ? `<details class="compact-options" id="scalingDetails"><summary>Explore context length &amp; concurrent users</summary><div class="compact-options-content">${scalingHtml}</div></details>` : ''}
 
@@ -7031,6 +7382,12 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 
             const openResultDetails = Array.from(analysisContainer.querySelectorAll('details[id][open]')).map(detail => detail.id);
             analysisContainer.innerHTML = systemAnalysisHtml;
+            for (const id of ['goalPlanner', 'optimizationPlanner', 'memoryPaths', 'storagePaths', 'visionPaths']) {
+                const panel = document.getElementById(id);
+                panel?.addEventListener('toggle', () => {
+                    if (panel.open && panel.isConnected) renderDecisionPanel(panel);
+                });
+            }
             const quantComparison = document.getElementById('quantComparison');
             if (quantComparison) quantComparison.addEventListener('toggle', () => {
                 if (quantComparison.open && quantComparison.isConnected) {
@@ -7405,6 +7762,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 name: `${template.name || reference.hardwareTemplate}${deviceCount > 1 ? ` #${deviceIndex + 1}` : ''}`
             }));
             selectedDeviceId = devices[0].id;
+            document.getElementById('transferMode').value = 'auto';
             document.getElementById('modelPreset').value = reference.presetKey;
             updateModelConfigFromPreset();
             if (DTYPE_SIZES[reference.quantKey]) document.getElementById('quantizationType').value = reference.quantKey;
@@ -7489,9 +7847,9 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                         <div class="catalog-identity">
                             <strong translate="no" dir="auto">${escapeHtml(model.name)}</strong>
                             <span translate="no" dir="auto">${escapeHtml(model.organization)} · ${escapeHtml(model.hfId)}</span>
-                            <div class="catalog-tags"><span class="catalog-tag">${catalogIsMoE ? 'MoE' : 'Dense'}</span><span class="catalog-tag">${escapeHtml(model.modality || 'text')}</span>${model.baseHfId ? '<span class="catalog-tag">Variant</span>' : '<span class="catalog-tag">Base</span>'}${specTag}</div>
+                            <div class="catalog-tags"><span class="catalog-tag">${catalogIsMoE ? 'MoE' : 'Dense'}</span><span class="catalog-tag">${escapeHtml(preset.hasVision ? 'Image + text' : model.modality || 'text')}</span>${model.baseHfId ? '<span class="catalog-tag">Variant</span>' : '<span class="catalog-tag">Base</span>'}${specTag}</div>
                         </div>
-                        <div class="catalog-cell"><strong>${params}</strong><span>${active}</span></div>
+                        <div class="catalog-cell"><strong>${params}</strong><span>${active}${preset.contextLength ? ' · ' + formatTokenCount(preset.contextLength) + ' context' : ''}</span></div>
                         ${synthetic ? `
                         <div class="catalog-cell"><strong>${model.traffic.checkpointGB.toFixed(2)} GB</strong><span>+ ${model.traffic.residentKvGB.toFixed(2)} GB KV</span></div>
                         <div class="catalog-cell"><strong>${formatCompactRate(model.traffic.tokensPerTB)} tok/TB</strong><span>${model.traffic.decodeGFlops.toFixed(1)} GFLOP/token</span></div>
@@ -7603,7 +7961,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             'numExperts', 'activeExperts', 'routingType', 'attentionMechanism', 'dtype', 'parallelismStrategy',
             'optimizationMode', 'specMethod', 'specTokens', 'specAcceptance', 'specDraftRatio', 'specDraftModel',
             'runtimeFramework', 'kvCacheCompression', 'decodeBytesPerPassGB',
-            'residentWeightsGB', 'decodeOverheadMs', 'cpuMoeLayers', 'lookupPlacement', 'executionProfileName'
+            'residentWeightsGB', 'decodeOverheadMs', 'cpuMoeLayers', 'lookupPlacement', 'pleFormat', 'transferMode', 'loopStart', 'loopLayers', 'loopPasses', 'executionProfileName'
         ];
 
         function normalizeResultLookup(value) {
@@ -7795,6 +8153,9 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                     : null,
                 executionProfileName: hasExplicitExportedProfile ? exportedProfile.name || '' : '',
                 lookupPlacement: exportedProfile?.lookupPlacement === 'ram' ? 'ram' : 'device',
+                transferMode: exportedProfile?.transferMode || 'auto',
+                pleFormat: exportedProfile?.pleFormat || '',
+                layerLoop: exportedProfile?.layerLoop,
                 cpuMoeLayers: (() => {
                     const exported = Number(exportedProfile?.expertLayersOnCpu);
                     if (Number.isFinite(exported) && exported > 0) return Math.round(exported);
@@ -7914,6 +8275,11 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             if (imported.residentWeightsGB) document.getElementById('residentWeightsGB').value = imported.residentWeightsGB;
             if (Number.isFinite(imported.decodeOverheadMs)) document.getElementById('decodeOverheadMs').value = imported.decodeOverheadMs;
             document.getElementById('lookupPlacement').value = imported.lookupPlacement || 'device';
+            document.getElementById('transferMode').value = imported.transferMode || 'auto';
+            document.getElementById('pleFormat').value = imported.pleFormat || '';
+            document.getElementById('loopStart').value = imported.layerLoop?.start ?? 1;
+            document.getElementById('loopLayers').value = imported.layerLoop?.count ?? '';
+            document.getElementById('loopPasses').value = imported.layerLoop?.passes ?? '';
             if (Number(imported.cpuMoeLayers) > 0) document.getElementById('cpuMoeLayers').value = imported.cpuMoeLayers;
             if (imported.executionProfileName) document.getElementById('executionProfileName').value = imported.executionProfileName;
             if (imported.promptTokens || imported.outputTokens) {
@@ -8071,6 +8437,8 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                         includesKvAndAuxiliaryReads: hasExplicitProfile,
                         exposedNonMemoryOverheadMsPerPass: Number.isFinite(config.decodeOverheadMs) ? roundPlanNumber(config.decodeOverheadMs) : null,
                         lookupPlacement: config.lookupPlacement || 'device',
+                        pleFormat: config.pleFormat || null, transferMode: config.transferMode || 'auto',
+                        layerLoop: config.baseActiveParamsB ? config.executedLoop : null,
                         weightLayout: getModelWeightLayout(config, DTYPE_SIZES[config.quantizationType], planDevices),
                         expertLayersOnCpu: Number(config.cpuMoeLayers) > 0 ? Math.round(Number(config.cpuMoeLayers)) : null
                     }
@@ -8377,74 +8745,112 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             }, null, 2))}</code>`;
         }
 
-        async function importHuggingFaceModel() {
-            const input = document.getElementById('hfModelId');
-            const button = document.getElementById('hfImportButton');
-            const status = document.getElementById('hfImportStatus');
-            const hfId = input?.value.trim().replace(/^https?:\/\/huggingface\.co\//i, '').replace(/\/$/, '');
-            if (!hfId || !hfId.includes('/')) {
-                status.className = 'import-status is-error';
-                status.textContent = 'Enter a Hugging Face ID in org/model format.';
-                return;
-            }
-
+        let importGeneration = 0;
+        async function importHuggingFaceModel(event, quick = false) {
+            const input = document.getElementById(quick ? 'hubQuickId' : 'hfModelId');
+            const button = quick ? document.querySelector('#hubQuick button') : document.getElementById('hfImportButton');
+            const status = document.getElementById(quick ? 'hubQuickStatus' : 'hfImportStatus');
+            const value = input.value.trim();
+            const generation = ++importGeneration;
             button.disabled = true;
             status.className = 'import-status';
-            status.textContent = 'Reading the public model config…';
-            const encodedPath = hfId.split('/').map(encodeURIComponent).join('/');
-
+            status.textContent = 'Reading the model configuration...';
             try {
-                const [apiResponse, configResponse] = await Promise.all([
-                    fetch(`https://huggingface.co/api/models/${encodedPath}`),
-                    fetch(`https://huggingface.co/${encodedPath}/resolve/main/config.json`)
-                ]);
-                if (!apiResponse.ok && !configResponse.ok) {
-                    throw new Error(apiResponse.status === 401 || configResponse.status === 401
-                        ? 'This model is gated or private; only public configs can be imported in-browser.'
-                        : `Hugging Face returned ${apiResponse.status || configResponse.status}. Check the model ID.`);
-                }
-                const apiInfo = apiResponse.ok ? await apiResponse.json() : {};
-                const rawConfig = configResponse.ok ? await configResponse.json() : (apiInfo.config || {});
-                const parsed = parseHuggingFaceModelMetadata(apiInfo, rawConfig, hfId);
-                if (parsed.modelPreset) {
-                    document.getElementById('modelPreset').value = parsed.modelPreset;
+                const { model: parsed, quantization } = await loadHuggingFaceModel(value);
+                if (generation !== importGeneration || value !== input.value.trim()) return;
+                const preset = parsed.modelPreset || '';
+                document.getElementById('modelPreset').value = preset;
+                document.getElementById('modelSearch').value = preset ? getModelPresetLabel(preset) : parsed.hfId;
+                if (preset) {
                     updateModelConfigFromPreset();
-                    status.className = 'import-status is-success';
-                    status.textContent = 'Loaded ' + parsed.label;
-                    return;
+                } else {
+                    resetModelOptions(parsed);
+                    importedModelMetadata = pickImportedModelMetadata(parsed);
+                    for (const key of ['totalParamsB','activeParamsB','hiddenSize','numLayers','numHeads','numKVHeads',
+                        'headDim','intermediateSize','numExperts','activeExperts','routingType','architectureType','attentionMechanism']) {
+                        const element = document.getElementById(key);
+                        if (element) element.value = parsed[key] ?? '';
+                    }
                 }
-                document.getElementById('modelPreset').value = '';
                 document.getElementById('hfId').value = parsed.hfId;
-                importedModelMetadata = pickImportedModelMetadata(parsed);
-                const fieldValues = {
-                    totalParamsB: parsed.totalParamsB.toFixed(3),
-                    hiddenSize: parsed.hiddenSize,
-                    numLayers: parsed.numLayers,
-                    numHeads: parsed.numHeads,
-                    numKVHeads: parsed.numKVHeads,
-                    headDim: parsed.headDim,
-                    intermediateSize: parsed.intermediateSize,
-                    numExperts: parsed.numExperts,
-                    activeExperts: parsed.activeExperts,
-                    routingType: parsed.routingType,
-                    architectureType: parsed.architectureType,
-                    attentionMechanism: parsed.attentionMechanism
-                };
-                Object.entries(fieldValues).forEach(([id, value]) => {
-                    const element = document.getElementById(id);
-                    if (element && value !== undefined) element.value = value;
-                });
-                document.getElementById('activeParamsB').value = parsed.activeParamsB.toFixed(3);
+                const format = document.getElementById('quantFormat');
+                if (quantization) {
+                    format.value = quantization;
+                    document.getElementById('quantizationType').value = getQuantFormat(quantization, parsed).family;
+                } else if (!isQuantSupportedForModel(getQuantFormat(format.value, parsed), parsed)) format.value = '';
                 status.className = 'import-status is-success';
-                status.textContent = `Loaded ${parsed.totalParamsB.toFixed(1)}B parameters · ${parsed.numLayers} layers · ${parsed.isMoE ? `${parsed.activeExperts} of ${parsed.numExperts} experts active` : 'dense model'}.`;
+                status.textContent = 'Loaded ' + parsed.totalParamsB.toFixed(1) + 'B parameters · ' + parsed.numLayers + ' layers · ' + parsed.hfId;
                 updateSystemAnalysis();
+                if (quick) {
+                    switchWorkspace('plan');
+                    showPlanStep(4, { unlock: true });
+                    const planner = document.getElementById('goalPlanner');
+                    if (planner) planner.open = true;
+                }
             } catch (error) {
                 status.className = 'import-status is-error';
                 status.textContent = error.message || 'Unable to import that model.';
             } finally {
                 button.disabled = false;
+                if (status.className === 'import-status') status.textContent = '';
             }
         }
+
+        let previousHardware = null;
+        function usePlannerDevices(next, remember = true) {
+            if (remember) previousHardware = devices;
+            devices = next.map((d,i) => ({ ...d, id: i + 1 }));
+            selectedDeviceId = devices[0].id;
+            updateDeviceDisplay();
+            updateSystemAnalysis();
+            saveDevices();
+        }
+
+        document.getElementById('hubQuick')?.addEventListener('submit', event => {
+            event.preventDefault();
+            importHuggingFaceModel(event, true);
+        });
+
+        document.getElementById('hfHardwareForm')?.addEventListener('submit', async event => {
+            event.preventDefault();
+            const list = document.getElementById('hfHardwareList');
+            const status = document.getElementById('hfHardwareStatus');
+            const button = event.currentTarget.querySelector('button');
+            const user = document.getElementById('hfUser');
+            const name = user.value.trim();
+            button.disabled = true;
+            status.className = 'import-status';
+            status.textContent = 'Checking public hardware...';
+            list.replaceChildren();
+            try {
+                const { hardware, unmatched } = await loadHuggingFaceHardware(name);
+                if (name !== user.value.trim()) { status.textContent = ''; return; }
+                status.textContent = unmatched.length ? 'No matching template for ' + unmatched.join(', ') : '';
+                if (!hardware.length) return;
+                list.innerHTML = hardware.map((h,i) => '<label><input type="checkbox" value="' + i + '" ' +
+                    (i === 0 ? 'checked' : '') + '> ' + h.count + '× ' + escapeHtml(h.template) + ' · ' + h.memoryGB + ' GB each</label>').join('') +
+                    '<button type="button" class="catalog-use">Replace plan devices</button>';
+                list.querySelector('button').onclick = () => {
+                    const picked = Array.from(list.querySelectorAll('input:checked'), input => hardware[Number(input.value)]);
+                    if (!picked.length) { status.textContent = 'Select a device.'; return; }
+                    const next = picked.flatMap(h => Array.from({ length: h.count }, (_,i) => ({
+                        ...JSON.parse(JSON.stringify(DEVICE_TEMPLATES[h.template])), template: h.template,
+                        memoryGB: h.memoryGB, name: h.template + (h.count > 1 ? ' #' + (i + 1) : '')
+                    })));
+                    usePlannerDevices(next);
+                    status.textContent = 'Updated the plan with ' + next.length + ' device' + (next.length === 1 ? '' : 's') + '.';
+                };
+            } catch (error) {
+                status.className = 'import-status is-error';
+                status.textContent = error.message;
+            } finally {
+                button.disabled = false;
+            }
+        });
+        document.getElementById('hfUser')?.addEventListener('input', () => {
+            document.getElementById('hfHardwareList').replaceChildren();
+            document.getElementById('hfHardwareStatus').textContent = '';
+        });
 
         function getSelectedDevice() {
             if (!devices.some(device => device.id === selectedDeviceId)) {
@@ -9180,7 +9586,18 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 	    saveDevices();
 	}
 
+        function resetModelOptions(preset) {
+            const loop = preset?.executedLoop || preset?.defaultLayerLoop;
+            document.getElementById('pleFormat').value = '';
+            document.getElementById('pleFile').value = '';
+            document.getElementById('pleStatus').textContent = 'Only the local GGUF or XE4NGR1 header is read.';
+            document.getElementById('loopStart').value = loop?.start || 1;
+            document.getElementById('loopLayers').value = loop?.count || '';
+            document.getElementById('loopPasses').value = '';
+        }
+
         function updateModelConfigFromPreset() {
+            resetModelOptions(MODEL_PRESETS[document.getElementById('modelPreset').value]);
             importedModelMetadata = null;
 		const modelPresetId = document.getElementById('modelPreset').value;
 		if (modelPresetId && MODEL_PRESETS[modelPresetId]) {
@@ -9262,11 +9679,21 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             const quantSelect = document.getElementById('checkpointQuant');
             if (quantSelect) {
                 quantSelect.innerHTML = '<option value="">Use the format above</option>' + profiles.map(profile =>
-                    `<option value="${escapeHtml(profile.label)}">${escapeHtml(profile.label)} &#183; ${profile.coreGB} GB core + ${profile.lookupGB} GB lookup</option>`).join('');
+                    `<option value="${escapeHtml(profile.label)}">${escapeHtml(profile.label)} &#183; ${Number(profile.coreGB.toFixed(2))} GB core${profile.lookupGB ? ' + ' + Number(profile.lookupGB.toFixed(2)) + ' GB lookup' : ''}</option>`).join('');
                 quantSelect.value = layout.profile || '';
             }
             document.getElementById('checkpointOptions').hidden = !profiles.length;
             document.getElementById('lookupOptions').hidden = !layout.lookupGB;
+            document.getElementById('pleOptions').hidden = !config.ple;
+            document.getElementById('pleRow128').disabled = config.ple?.width !== 128;
+            document.getElementById('pleQ5K').disabled = document.getElementById('pleQ6K').disabled = config.ple?.width !== 256;
+            const loop = config.executedLoop;
+            document.getElementById('loopStatus').textContent = config.loopError ? config.loopError + ' Using model defaults.'
+                : loop ? (config.uniqueLayers + ' stored layers, ' + config.numLayers + ' passes. Separate KV per pass.')
+                : 'Weights are shared. Each pass adds work and KV state.';
+            const mixed = getMixedReads(config);
+            if (mixed?.experts && help) help.textContent = 'Per token, ' + (mixed.activeExperts / 1e9).toFixed(2) + ' GB routed + ' +
+                ((mixed.shared + mixed.output) / 1e9).toFixed(2) + ' GB shared and output.';
             if (!Number.isFinite(layout.totalGB) || layout.totalGB <= 0) { container.hidden = true; return; }
             container.hidden = false;
             const corePercent = layout.coreGB / layout.totalGB * 100;
@@ -9278,7 +9705,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 <div><span>Device weight budget</span><strong>${layout.deviceWeightsGB.toFixed(1)} GB</strong></div>
                 <div><span>${layout.lookupGB > 0 ? 'Host lookup RAM' : 'Active per token'}</span><strong>${layout.lookupGB > 0 ? layout.hostLookupGB.toFixed(1) + ' GB' : getActiveParamsB(config).toFixed(1) + 'B'}</strong></div>
                 </div><div class="weight-layout-bar" aria-hidden="true"><span class="core" style="width:${corePercent}%"></span><span class="lookup" style="width:${100-corePercent}%"></span></div>
-                <p>${lookupNote}</p>${layout.profile ? `<p>${config.modelPreset === 'qwen3.8_flash_next' ? 'Add 0.91 GB for the optional vision projector.' : layout.profile === 'XeBit4' ? 'Includes the BF16 lookup table used by Arcane.' : 'Text checkpoint.'} <a href="${escapeHtml(layout.sourceUrl)}" target="_blank" rel="noopener noreferrer">Checkpoint details</a></p>` : ''}
+                <p>${lookupNote}</p>${layout.profile ? `<p>${config.modelPreset === 'qwen3.8_flash_next' ? 'Add 0.91 GB for the optional vision projector.' : layout.profile === 'XeBit4' && !config.pleFormat ? 'Includes the BF16 lookup table used by Arcane.' : 'Text checkpoint.'} <a href="${escapeHtml(layout.sourceUrl)}" target="_blank" rel="noopener noreferrer">Checkpoint details</a></p>` : ''}
                 ${config.performanceNote ? `<p>${escapeHtml(config.performanceNote)}</p>` : ''}`;
         }
 
@@ -9409,15 +9836,35 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             const format = getQuantFormat(document.getElementById('quantFormat').value, preset);
             if (format && isQuantSupportedForModel(format, preset)) document.getElementById('quantizationType').value = format.family;
         });
+        document.getElementById('pleFormat').addEventListener('change', () => {
+            document.getElementById('pleFile').value = '';
+            document.getElementById('pleStatus').textContent = 'Only the local GGUF or XE4NGR1 header is read.';
+        });
+        document.getElementById('pleFile').addEventListener('change', async event => {
+            const input = event.target, file = input.files[0];
+            const status = document.getElementById('pleStatus');
+            if (!file) return;
+            try {
+                const table = await inspectPleFile(file);
+                if (file !== input.files[0]) return;
+                document.getElementById('pleFormat').value = validatePleSelection(buildEffectiveModelConfig(), table);
+                status.textContent = table.format + ' / ' + table.rows.toLocaleString() + ' rows of ' + table.rowBytes + ' bytes / ' + (table.tableBytes / 1e9).toFixed(2) + ' GB';
+                updateSystemAnalysis();
+            } catch (error) {
+                if (file !== input.files[0]) return;
+                input.value = '';
+                status.textContent = error.message + ' Selection unchanged.';
+            }
+        });
         document.getElementById('checkpointQuant').addEventListener('change', event => {
             if (event.target.value) {
                 document.getElementById('quantFormat').value = event.target.value;
-                const format = getQuantFormat(event.target.value);
+                const format = getQuantFormat(event.target.value, MODEL_PRESETS[document.getElementById('modelPreset').value]);
                 if (format) document.getElementById('quantizationType').value = format.family;
             } else document.getElementById('quantFormat').value = '';
         });
         document.querySelectorAll('#modelConfigContent input, #modelConfigContent select, #workloadControls input, #workloadControls select').forEach(input => {
-            if (input.id !== 'modelPreset' && input.id !== 'quantizationType' && input.id !== 'dtype') {
+            if (input.id !== 'pleFile' && input.id !== 'modelPreset' && input.id !== 'quantizationType' && input.id !== 'dtype') {
                 input.addEventListener('change', updateSystemAnalysis);
             }
         });
@@ -9959,7 +10406,7 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
 	    // Keep a short featured group for discovery, then list every model again
 	    // under its actual family so popular entries never disappear from it.
 	    const featuredModelKeys = [
-	        'qwen4_35b_a3b', 'qwen3.8_flash_next', 'glm5.3_flash', 'deepseek_v4.1_flash', 'qwen3.8_27b', 'muse_glimmer_30b', 'qwen3.8_2.4t_a95b', 'deepseek_v4_pro', 'deepseek_v4_flash', 'inkling2_mini', 'lfm2.5_24b_a2b',
+	        'qwen4_35b_a3b', 'qwen3.8_flash_next', 'glm5.3_flash', 'deepseek_v4.1_flash', 'ternary_bonsai_2.5_27b', 'lfm2_vl_1.6b', 'qwen3.8_27b', 'muse_glimmer_30b', 'qwen3.8_2.4t_a95b', 'deepseek_v4_pro', 'deepseek_v4_flash', 'inkling2_mini', 'lfm2.5_24b_a2b',
 	        'kimi_k3', 'glm5_2', 'ornith_1.5_35b_a3b', 'nemotron3.5_lightning_30b_a3b',
 	        'gemma4_31b', 'gemma4_26b_a4b', 'qwen3.6_35b_a3b', 'minimax_m3', 'mistral_medium_3.5_128b'
 	    ];
@@ -9970,7 +10417,7 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
 	        'Meta Muse': ['muse_glimmer_30b', 'muse_glimmer_assistant_2.6b'],
 	        'Llama': ['llama3_8b', 'llama3_70b', 'llama3.3_70b', 'llama3.2_3b', 'llama3.2_1b', 'llama3.2_90b_vision', 'llama3.2_11b_vision', 'llama4_scout', 'llama4_maverick'],
 	        'DeepSeek': ['deepseek_v4.1_flash', 'deepseek_v4_pro', 'deepseek_v4_flash', 'deepseek_v4_flash_reap_180b', 'deepseek_v3.2', 'deepseek_r1', 'deepseek_v3_671b', 'deepseek_r1_distill_70b', 'deepseek_r1_distill_32b', 'deepseek_r1_distill_14b', 'deepseek_r1_distill_8b', 'deepseek_r1_distill_1.5b'],
-	        'Qwen': ['qwen4_35b_a3b', 'qwen3.8_flash_next', 'qwen3.8_27b', 'qwen3.8_2.4t_a95b', 'qwen3.6_27b', 'qwen3.6_35b_a3b', 'qwen3_coder_next', 'qwen2.5_72b', 'qwen2.5_32b', 'qwen2.5_14b', 'qwen2.5_7b', 'qwen2.5_3b', 'qwen2.5_coder_32b', 'qwen3_8b', 'qwen3_1.7b', 'qwen3_0.6b', 'qwen3_30b_a3b', 'qwen3_235b_moe', 'qwen3.5_0.8b', 'qwen3.5_2b', 'qwen3.5_4b', 'qwen3.5_9b', 'qwen3.5_27b', 'qwen3.5_35b_a3b', 'qwen3.5_122b_a10b', 'qwen3.5_397b_a17b'],
+	        'Qwen': ['ternary_bonsai_2.5_27b', 'qwen4_35b_a3b', 'qwen3.8_flash_next', 'qwen3.8_27b', 'qwen3.8_2.4t_a95b', 'qwen3.6_27b', 'qwen3.6_35b_a3b', 'qwen3_coder_next', 'qwen2.5_72b', 'qwen2.5_32b', 'qwen2.5_14b', 'qwen2.5_7b', 'qwen2.5_3b', 'qwen2.5_coder_32b', 'qwen3_8b', 'qwen3_1.7b', 'qwen3_0.6b', 'qwen3_30b_a3b', 'qwen3_235b_moe', 'qwen3.5_0.8b', 'qwen3.5_2b', 'qwen3.5_4b', 'qwen3.5_9b', 'qwen3.5_27b', 'qwen3.5_35b_a3b', 'qwen3.5_122b_a10b', 'qwen3.5_397b_a17b'],
 	        'Gemma 3 and earlier': ['gemma3_27b', 'gemma3_12b', 'gemma3_4b', 'gemma3_1b', 'gemma2_27b', 'gemma2_9b', 'gemma2_2b', 'gemma_7b', 'gemma_2b'],
 	        'Phi': ['phi4_14b', 'phi4_mini_3.8b', 'phi4_multimodal_5.6b', 'phi3_medium_14b', 'phi3_small_7b', 'phi3_mini_3.8b', 'phi3_14b', 'phi3_3.8b'],
 	        'Mistral': ['mistral_medium_3.5_128b', 'mistral_small_4_119b_a6b', 'ministral_3_3b', 'mistral_7b', 'mistral_large_2_123b', 'mistral_nemo_12b', 'mistral_small_24b', 'mistral_small_3.1_24b'],
@@ -9981,7 +10428,7 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
 	        'GLM': ['glm5.3_flash', 'glm5_2', 'glm5_1', 'glm5', 'glm4.7_flash', 'glm4_9b'],
 	        'Ornith': ['ornith_1.5_35b_a3b', 'ornith_1.5_9b', 'ornith_1.5_397b_a17b', 'ornith_1_9b', 'ornith_1_35b_a3b'],
 	        'IBM Granite': ['granite4.1_8b'],
-	        'Small & edge': ['lfm3_1.7b', 'lfm2.5_2.6b', 'lfm2.5_1.2b', 'lfm2.5_350m', 'lfm2.5_230m', 'minicpm5_2b', 'minicpm5_1b', 'lfm2_350m'],
+	        'Small & edge': ['lfm3_1.7b', 'lfm2_vl_1.6b', 'lfm2.5_2.6b', 'lfm2.5_1.2b', 'lfm2.5_350m', 'lfm2.5_230m', 'minicpm5_2b', 'minicpm5_1b', 'lfm2_350m'],
 	        'Poolside Laguna': ['laguna_s_2.1', 'laguna_xs_2.1'],
 	        'Other MoE': ['inkling2_mini', 'lfm2.5_24b_a2b', 'gpt_oss_120b', 'gpt_oss_20b', 'trinity_mini', 'lfm2.5_8b_a1b', 'dbrx_132b', 'arctic_480b', 'jamba_1.5_large_398b', 'jamba_1.5_mini_52b'],
 	        'Falcon': ['falcon_40b', 'falcon2_180b', 'falcon2_11b'],
@@ -10071,6 +10518,12 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
             const status = document.getElementById('modelSearchStatus');
             status.textContent = '';
             if (!query) return;
+            if (/^(?:https?:\/\/)?(?:www\.)?(?:huggingface\.co|hf\.co)\//i.test(query)) {
+                document.getElementById('hfImportDisclosure').open = true;
+                document.getElementById('hfModelId').value = modelSearch.value.trim();
+                importHuggingFaceModel();
+                return;
+            }
             const exact = searchableModels.find(model =>
                 model.label.toLowerCase() === query || model.key.toLowerCase() === query || model.hfId.toLowerCase() === query
             );
@@ -10146,8 +10599,13 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
 	        if (card) loadQuickStart(parseInt(card.dataset.quickstartIndex, 10));
 	    });
 	    const initialWorkspace = typeof window.location?.hash === 'string' ? window.location.hash.replace('#', '') : 'home';
-	    const deepLinked = applyPlanFromQuery();
-	    switchWorkspace(deepLinked ? 'plan' : (initialWorkspace || 'home'), { updateHash: false });
+	    const hfPage = window.location?.search && new URLSearchParams(window.location.search).get('hf');
+        const deepLinked = !hfPage && applyPlanFromQuery();
+        if (hfPage) {
+            document.getElementById('hubQuickId').value = hfPage;
+            importHuggingFaceModel(null, true);
+        }
+	    switchWorkspace(hfPage ? 'home' : deepLinked ? 'plan' : (initialWorkspace || 'home'), { updateHash: false });
 	    
 	    renderTable(data);
 	    updateSystemAnalysis();

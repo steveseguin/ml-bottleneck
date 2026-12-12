@@ -47,6 +47,32 @@ const { ceiling } = engine.predict({ model: 'qwen3.6_35b_a3b', hardware: 'AMD St
 // ceiling.confidence               – 'strong' | 'directional' | 'uncalibrated'
 ```
 
+## Find a setup for a Hugging Face model
+
+Paste a repository ID, model page or GGUF file link. A catalog match works offline. For other models the SDK reads public metadata and configuration files, following a single declared base model for packed weights. It never downloads model weights.
+
+```js
+const { model, quantization } = await engine.loadHuggingFaceModel('https://huggingface.co/Qwen/Qwen3-14B');
+const request = { model, quantization: quantization || 'Q4_K_M', promptTokens: 4096, outputTokens: 256 };
+const goal = { targetTokS: 30, maxTTFTSeconds: 5, maxCards: 2 };
+const { rows } = engine.recommendHardware(request, goal);
+console.table(rows.filter(row => row.meetsTarget));
+```
+
+To search existing devices, pass `hardware` as in `predict`. Use `await engine.loadHuggingFaceHardware(username)` for a [public hardware list](https://huggingface.co/docs/hub/hardware) or `engine.hardwareFromProfile(profile)` for a profile object. Both return `hardware` and `unmatched`. Let the user select devices in the same machine before combining them. The Hub omits private hardware.
+
+```js
+const setup = { ...request, hardware: ['RTX 3090', 'RTX 4090'],
+  speculation: { method: 'draft_model', tokens: 3, draftRatio: 0.05, acceptance: 0.72 } };
+const plan = engine.recommendHardware(setup, { ...goal, includeCatalog: true });
+console.table(plan.draftLayouts);
+console.table(engine.simulateOptimizations(setup, 2).trials);
+```
+
+The search holds precision and workload fixed. A result must fit on every device and meet both per-user speed and first-token limits. Check `hostLookupGB` separately. Matching inventory comes first, then fewer devices and less total memory. Without inventory the search compares representative catalog devices at 1, 2, 4 or 8 cards up to `maxCards` (default 4). For custom hardware use `deviceIndices` into the expanded inventory to preserve your settings.
+
+`simulateOptimizations` changes one stage at a time, retaining compute and memory overlap, topology and calibration. A stage with zero savings is hidden by other work or capped by the hardware. For single-user draft models and Qwen4 DFlash-2, `draftLayouts` compares a dedicated GPU with shared drafting on compatible cards. These experimental engine rates include a serial transfer in each direction (`linkLatencyUs` defaults to 30 per crossing). Check that the runtime supports the split and measure acceptance on your prompts.
+
 ## Compare a model and its quantizations
 
 Use `measureModel` to estimate a single request from the architecture alone. It calculates parameter storage, weight reads, KV cache allocation and traffic, and FLOPs without downloading weights or running inference. Pass a preset, or turn a Hugging Face config into a model with `engine.blueprintFromConfig(configJson, modelMetadata)`. Metadata is optional and can supply the parameter count.
@@ -87,7 +113,43 @@ The score is `1000 / (activeWeightReadGB + kvReadGB)` in tokens per decimal TB. 
 
 For offline models, `listModels()` marks entries calculated from published configs and tensor counts as `specStatus: 'derived'`. Follow `specSourceUrl` to the pinned configuration. Use the full repository ID to distinguish releases with the same name.
 
+### Check memory, transfers and images
+
+```js
+const plan = {
+  model: 'qwen4_35b_a3b', quantization: 'GSQ-RCO IQ3_S',
+  hardware: { template: 'Intel Arc Pro B70', count: 2 },
+  strategy: 'tensor', runtime: 'llama_cpp', promptTokens: 32768, outputTokens: 256
+};
+const { kv, links } = engine.compareMemoryPaths(plan);
+console.table(kv);
+console.table(links);
+console.table(engine.compareStorage(plan, {
+  streamPercent: 0, hitPercent: 95, customGBps: 3.5, customIOPS: 20000
+}).tiers);
+const vision = engine.analyzeVision(plan, { width: 1920, height: 1080, count: 1 });
+console.log(vision.estimate, vision.projectorGB);
+console.table(vision.cases);
+```
+
+- `maxResidentTokens` counts prompt plus output, capped at the declared model limit. It budgets weights, draft and KV on each device. Reserve extra space for runtime buffers. A missing model limit returns `null`.
+- `transferMode: 'p2p'` uses the configured GPU link. Use `'host'` to model two copies via RAM. Set `hardware.hostLinkGBps` to change the default 32 GB/s host link. Verify peer access separately.
+- `readFloorSeconds` covers one sequential checkpoint read. Decode compares one user without drafting against a fully resident target. Set `streamPercent` to the share of active weight bytes staged each token and `hitPercent` to the PLE cache hit rate. Misses cost one random 4 KB read each. These scenarios assume no overlap and leave the main forecast unchanged.
+- `vision.estimate` adds visual tokens to the request and estimates extra KV. Allow extra space for chat formatting and the encoder. `vision.cases` reports [B70 image measurements](https://neural.download/docs/release-notes/arcane-v1.6s-vit-gdn-receipts.json) on the listed setups. Check `processorUrl` for the default pixel budget.
+
+For Qwen4 and Flash Next, pass `ple: await engine.inspectPleFile(file)` to `predict` or choose `pleFormat` directly. The reader checks up to 4 KB of a local single-table GGUF v3 split or [Arcane XE4NGR1 file](https://github.com/steveseguin/b70-optimization-lab/blob/main/arcane/include/loaders/safetensors.hpp). It checks dimensions against the model when applied. The [Qwen4](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) and [Flash Next](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF) GSQ-RCO profiles use packed tensor sizes for the shared layers, output and selected experts. Inspect `synthetic.mixedReads` for the byte counts.
+
+Use `layerLoop: { start: 7, count: 12, passes: 3 }` to run layers 7 through 18 three times total. Each pass gets separate KV and uses the same stored weights. The estimate averages layer costs and uses the layer order when known. Inkling 2 Mini already includes its three passes. For variable looping, try several pass counts.
+
 ### B70 lab results
+
+With the snapshot loaded, `engine.listLabRuns({ model: 'qwen4_35b_a3b' })` returns one record per measured workload. Omit the filter for all models. Compare the same precision, mode, input length and batch size. Use `decodeTokS` for one user and `aggregateTokS` for the whole batch. Exclude unresolved quality checks and keep lossy modes separate. A low `tokensPerStep` points to draft acceptance. A high `stepMs` at similar acceptance points to time spent executing the step.
+
+For [DeepSeek V4.1 Flash 1017](https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1017-GGUF), use `quantization: 'UD-IQ2_XXS'` and `lookupPlacement: 'ram'` to budget 165.30 GB for the core and 135.17 GB for Engram before runtime overhead. On [six B70s](https://mlbottleneck.com/?model=deepseek_v4.1_flash&hardware=Intel%20Arc%20Pro%20B70&count=6&format=UD-IQ2_XXS&lookup=ram&strategy=expert&spec=dspark:3&batch=1#plan), `predict(request).measured.draftSweep` reports the lab's lossless FP16 KV runs by DSpark depth. Compare the three prompt classes separately. The earlier no-draft build is a reference. These summary runs have no individual prompt lengths and are separate from `listLabRuns()`.
+
+Use `model: 'ternary_bonsai_2.5_27b'` with `quantization: 'PTQ1_0'` for the [5.99 GB ternary checkpoint](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF). Select MTP to include the optional draft layer. Check runtime kernel support before relying on the low-bit estimate.
+
+With the evidence snapshot loaded, use `engine.planArcaneWorkload(request, { targetTokS: 300, workload: 'mix', mode: 'lossless' })` to compare measured B70 counts for the selected model, format and draft. The short-prompt suite is independent of the plan's input length. Use `mix` for sequential equal-length outputs, `all` to require every prompt to pass, or `code`, `math` or `prose` for a single prompt. An empty list means no matching measurements.
 
 Load the evidence snapshot to get `selected.arcane` for supported B70 setups. Each row of `compareQuantizations` also has an `arcane` field. XeBit needs compatible Xe2 software. The stock forecast models equivalent weight traffic. The lab comparison reports the Arcane build, device count, strategy and cache for each run.
 
@@ -128,7 +190,8 @@ Load the evidence snapshot to get `selected.arcane` for supported B70 setups. Ea
              engineTokensPerSecond, correctionFactor, confidence, peers, verifiedPeers },
   memory:  { checkpointWeightsGB, lookupTableGB, hostLookupGB, activeWeightGB, modelSizeGB, residentWeightsGB, kvCacheGB, availableGB },
   arcane: { quantization, deviceCount, strategy, speculation, modes } | null,
-  measured: { nearest,                     // closest stock measurement on this model + hardware template (community gold run or lab stock row), or null
+  measured: { draftSweep,                  // measured DSpark suite when available
+              nearest,                     // closest stock measurement on this model + hardware template (community gold run or lab stock row), or null
               labTuned },                  // closest tuned neural.download lab run on the same machine (same template and device count), or null
            // each: { tokensPerSecond (per request), aggregateTokensPerSecond, concurrency, origin: 'community'|'lab', stack,
            //         model, hardware, deviceCount, runtime, quantization, depthTokens, kvCacheDtype, speculation, sameSetup, qualityStatus, qualityNote, baselineTokensPerSecond, url, note }
@@ -157,6 +220,8 @@ Measured runs report the cache type and whether the source compared outputs. A `
 - `engine.engine.*` — lower-level functions with the same signatures as `engine.js` (`calculateMetricsForConfig`, `findOptimalStrategy`, `getSpeculationPlan`, `buildExecutionPlan`, …) for integrations that need the per-device breakdowns.
 
 ## Deep links into the planner
+
+Use [a Hugging Face model link](https://mlbottleneck.com/?hf=Qwen%2FQwen3-14B) to open hardware suggestions with the visitor's saved setup. Pass the model ID or page URL through `encodeURIComponent` as the `hf` parameter.
 
 Any site can open the full planner pre-configured (no SDK needed):
 

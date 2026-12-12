@@ -926,6 +926,116 @@ test('browser fuzz smoke changes configs repeatedly without invalid output', asy
 });
 
 
+test('a model page leads to hardware recommendations, profile preview and optimization trials', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.route('https://**/*', route => route.abort());
+  await page.route('https://huggingface.co/api/users/demo/overview', route => route.fulfill({
+    headers:{'access-control-allow-origin':'*','content-type':'application/json'},
+    body:JSON.stringify({hardwareItems:[{sku:['GPU','NVIDIA','RTX 4090'],num:2,mem:24,isPrimary:true},
+      {sku:['GPU','NVIDIA','RTX 4090 Laptop GPU'],mem:16,num:1}]})
+  }));
+  await page.goto(appUrl);
+  await page.locator('#hubQuickId').fill('https://huggingface.co/Qwen/Qwen3-14B/tree/main');
+  await page.locator('#hubQuick button').click();
+  await expect(page.locator('#goalOutput')).toContainText('Meets goal');
+  await expect(page.locator('#modelPreset')).toHaveValue('Qwen/Qwen3-14B');
+  await page.locator('#goalLatency').fill('0.001');
+  await page.locator('#goalRate').press('Enter');
+  await expect(page.locator('#goalOutput')).toContainText('No tested layout');
+  await page.locator('[data-plan-step="2"]').click();
+  await page.locator('#hfHardware summary').click();
+  await page.locator('#hfUser').fill('demo');
+  await page.locator('#hfHardwareForm button').click();
+  await expect(page.locator('#hfHardwareList')).toContainText('2× RTX 4090');
+  await expect(page.locator('#hfHardwareStatus')).toContainText('Laptop GPU');
+  await expect(page.locator('#deviceRoster')).not.toContainText('RTX 4090');
+  await page.locator('#hfHardwareList button').click();
+  await expect(page.locator('#deviceRoster')).toContainText('RTX 4090');
+  await page.locator('[data-plan-step="4"]').click();
+  await expect(page.locator('#goalOutput')).toContainText('2× RTX 4090');
+  await page.locator('#optimizationPlanner > summary').click();
+  await page.locator('#stageSpeedup').fill('1');
+  await page.locator('#stageSpeedup').press('Enter');
+  await expect(page.locator('#optimizationPlanner')).toContainText('Stage at 1×');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.goto(appUrl + '?hf=Qwen%2FQwen3-14B');
+  await expect(page.locator('#goalOutput')).toContainText('2× RTX 4090');
+  await page.locator('#goalOutput [data-layout]').first().click();
+  await expect(page.locator('[data-restore]')).toBeVisible();
+  await page.locator('[data-restore]').click();
+  await expect(page.locator('#goalOutput')).toContainText('2× RTX 4090');
+});
+
+test('PLE, memory paths, image benchmarks and repeated layers stay usable on mobile', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.route('https://**/*', route => route.abort());
+  const errors = [];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(appUrl+'?model=Qwen4-35B-A3B&hardware=Intel%20Arc%20Pro%20B70&count=2&format=XeBit4&prompt=16384&output=192&spec=DFlash-2:7&batch=1#plan');
+  await expect(page.locator('#contextLimit')).toContainText('1,048,576');
+  await page.locator('#memoryPaths > summary').click();
+  await expect(page.locator('#memoryPaths')).toContainText('Direct P2P');
+  await page.locator('#memoryPaths button[value="host"]').click();
+  await expect(page.locator('#transferMode')).toHaveValue('host');
+  await page.locator('#memoryPaths button[value="fp8_kv"]').click();
+  await expect(page.locator('#kvCacheCompression')).toHaveValue('fp8_kv');
+  await page.locator('#storagePaths > summary').click();
+  await expect(page.locator('#storagePaths')).toContainText('USB SSD');
+  await page.locator('#storagePaths input[name="hitPercent"]').fill('50');
+  await page.locator('#storagePaths input[name="hitPercent"]').press('Enter');
+  await expect(page.locator('#storagePaths')).toContainText('8.00 misses');
+  await page.locator('#visionPaths > summary').click();
+  await expect(page.locator('#visionPaths')).toContainText('529');
+  await expect(page.locator('#visionPaths')).toContainText('1,024 tokens/image');
+  expect(await page.locator('.path-trial .table-scroll').evaluateAll(tables=>tables.every(t=>t.scrollWidth<=t.clientWidth+1))).toBe(true);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.locator('#pleFile').setInputFiles({name:'fake.gguf',mimeType:'application/octet-stream',buffer:Buffer.alloc(200)});
+  await expect(page.locator('#pleStatus')).toContainText('Selection unchanged');
+  await page.evaluate(()=>{
+    for(const [key,value] of Object.entries({pleFormat:'Q8_0',loopStart:5,loopLayers:8,loopPasses:3})) document.getElementById(key).value=value;
+    document.getElementById('loopPasses').dispatchEvent(new Event('change'));
+  });
+  const exported=await page.evaluate(()=>window.__mlBottleneckTestHooks.buildPlanExport());
+  expect(exported.synthetic.layerPasses).toBe(56);
+  expect(exported.execution.profile.pleFormat).toBe('Q8_0');
+  expect(exported.execution.profile.transferMode).toBe('host');
+  expect(exported.execution.profile.layerLoop).toEqual({start:5,count:8,passes:3});
+  expect(exported.arcane).toBeNull();
+  expect(exported.execution.profile.weightLayout.lookupGB).toBeCloseTo(21.76);
+  const imported=await page.evaluate(payload=>window.__mlBottleneckTestHooks.parseMeasuredResultPayload(payload),exported);
+  expect(imported.pleFormat).toBe('Q8_0');
+  expect(imported.transferMode).toBe('host');
+  expect(imported.layerLoop).toEqual(exported.execution.profile.layerLoop);
+  await expect(page.locator('#weightLayout')).toContainText('21.8 GB');
+  await page.evaluate(()=>{
+    const menu=document.getElementById('modelPreset');
+    menu.value='llama3_8b';
+    menu.dispatchEvent(new Event('change'));
+  });
+  await expect(page.locator('#pleFormat')).toHaveValue('');
+  await expect(page.locator('#loopPasses')).toHaveValue('');
+  expect(errors).toEqual([]);
+});
+
+test('B70 goals keep short measured runs apart from predictions and show draft transfer costs',async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.route('https://**/*', route => route.abort());
+  await page.goto(appUrl+'?hf=SergiioB%2FQwen4-35B-A3B-XeBit4');
+  await expect(page.locator('#modelPreset')).toHaveValue('qwen4_35b_a3b');
+  await expect(page.locator('#quantFormat')).toHaveValue('XeBit4');
+  await expect(page.locator('#goalOutput')).toContainText('41.0 GB host');
+  await page.goto(appUrl+'?model=Qwen4-35B-A3B&hardware=Intel%20Arc%20Pro%20B70&count=2&format=XeBit4&prompt=16384&output=192&spec=DFlash-2:7&batch=1#plan');
+  await page.locator('#goalPlanner > summary').click();
+  await page.locator('#goalRate').fill('300');
+  await page.locator('#goalRate').press('Enter');
+  await expect(page.locator('#goalLab')).toContainText('2× B70 met the target');
+  await page.locator('#labWorkload').selectOption('code');
+  await expect(page.locator('#goalLab')).toContainText('1× B70 met the target');
+  await page.locator('#optimizationPlanner > summary').click();
+  await expect(page.locator('#optimizationPlanner')).toContainText('Link ms/step');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
 test('an offline blueprint can compare a hypothetical quant without changing the plan', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route('https://**/*', route => route.abort());
@@ -952,6 +1062,15 @@ test('an offline blueprint can compare a hypothetical quant without changing the
   await expect(item.locator('.catalog-cell').nth(1)).toBeVisible();
   await expect(item).toContainText('Derived');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test('six-card DeepSeek links show the lossless DSpark suite separately from projections', async ({ page }) => {
+  await page.route('**/chart.min.js', route => route.abort());
+  await page.goto(`${appUrl}?model=deepseek_v4.1_flash&hardware=Intel%20Arc%20Pro%20B70&count=6&format=UD-IQ2_XXS&lookup=ram&strategy=expert&spec=dspark:3&batch=1#plan`);
+  await expect(page.locator('#checkpointQuant')).toHaveValue('UD-IQ2_XXS');
+  await expect(page.locator('#draftSweep')).toBeVisible();
+  await expect(page.locator('#draftSweep')).toContainText('20.24');
+  await expect(page.locator('#draftSweep')).toContainText('23.54');
 });
 
 test('Qwen4 links preserve the checkpoint and show separate B70 measurements on mobile', async ({ page }) => {

@@ -6,7 +6,24 @@ export type Strategy = 'auto' | 'pipeline' | 'tensor' | 'data' | 'expert' | 'seq
 export type SpeculationMethod = 'mtp' | 'dflash' | 'dflash2' | 'DFlash-2' | 'dspark' | 'eagle3' | 'draft_model' | 'ngram' | 'suffix';
 export type Confidence = 'strong' | 'directional' | 'uncalibrated' | 'input-derived';
 
+export type PleFormat = 'BF16' | 'F16' | 'Q8_0' | 'Q5_1' | 'Q5_K' | 'Q6_K' | 'IQ4_NL' | 'INT8_ROW128';
+export interface PleTable {
+  format: PleFormat; rows: number; width: number; rowBytes: number; tableBytes: number; fileBytes: number;
+}
+export interface VisionReport {
+  supported: boolean | null; maxPixels: number | null; maxImageTokens: number | null;
+  projectorGB: number | null; projectorUrl: string | null; processorUrl: string | null; sourceUrl: string | null;
+  cases: Array<{setup: string; width: number; height: number; tokens: number; encodeMs: number;
+    imagesPerSecond: number; prefillMs: number; decodeTokS: number; ocrRecall: number | null}>;
+  estimate: { tokensPerImage: number; totalTokens: number; extraKvGB: number; exceedsModelLimit: boolean | null } | null;
+}
+export interface PathEstimate {
+  fits: boolean; kvGB: number; decodeTokS: number; prefillTokS: number;
+}
 export interface ModelArchitecture {
+  hasVision?: boolean;
+  ple?: { rows: number; width: number; reads: number };
+  defaultLayerLoop?: { start: number; count: number; passes: number };
   /** Start from a catalog preset and override fields. */
   preset?: string;
   label?: string;
@@ -48,6 +65,8 @@ export interface HardwareSpec {
   memoryGB?: number;
   localBandwidthGBps?: number;
   networkBandwidthGBps?: number;
+  hostLinkGBps?: number;
+  ddr5BandwidthGBps?: number;
   computeTFlops?: Partial<Record<'float32' | 'float16' | 'bfloat16' | 'int8' | 'fp8' | 'q4', number>>;
   /** Measured sustained bandwidth (GB/s) when you have it; replaces the modeled efficiency. */
   sustainedBandwidthGBps?: number;
@@ -79,6 +98,11 @@ export interface PredictRequest {
   cpuMoeLayers?: number;
   /** Place sparse lookup tables in host RAM; does not offload experts or free unified memory. */
   lookupPlacement?: 'device' | 'ram';
+  pleFormat?: PleFormat;
+  ple?: PleTable;
+  transferMode?: 'auto' | 'p2p' | 'host';
+  /** First layer is 1, passes includes the initial execution. */
+  layerLoop?: { start: number; count: number; passes: number };
   optimization?: 'none' | 'speculative' | string;
   speculation?: SpeculationRequest;
   usage?: { hoursPerDay?: number; costPerKwh?: number };
@@ -137,6 +161,7 @@ export interface MeasuredRun {
 
 export interface ModelBlueprint {
   totalParamsB: number; activeParamsB: number; lookupParamsB: number;
+  uniqueLayers: number; maxContextTokens: number | null; hasVision: boolean | null;
   numLayers: number; numHeads: number; numKVHeads: number; headDim: number;
   numExperts: number; activeExperts: number;
   fullLayers: number | null; windowLayers: number | null; linearLayers: number | null;
@@ -152,9 +177,12 @@ export interface QuantFormat {
 }
 
 export interface ModelTraffic {
+  uniqueLayers: number; layerPasses: number; maxContextTokens: number | null;
+  /** Packed bytes for a checkpoint with a known tensor allocation, before runtime overhead. */
+  mixedReads: {experts: number; activeExperts: number; shared: number; output: number; total: number} | null;
   promptTokens: number; outputTokens: number; decodeDepthTokens: number;
   checkpointGB: number; lookupGB: number; residentKvGB: number;
-  activeWeightReadGB: number; kvReadGB: number; totalReadGB: number;
+  activeWeightReadGB: number; lookupReadGB: number; kvReadGB: number; totalReadGB: number;
   tokensPerTB: number; kvCrossoverTokens: number | null;
   decodeGFlops: number; prefillTFlops: number; exceedsModelLimit: boolean;
 }
@@ -171,7 +199,19 @@ export interface QuantComparison {
   physicalDecodeTokS: number; confidence: Confidence; peers: number;
 }
 
+export interface LabRun {
+  id: string; model: string; hardware: string; cards: number; runtime: string; version: string; stack: string;
+  strategy: Strategy; quantization: string; lookupPlacement: 'ram' | 'device';
+  kvCacheDtype: string | null; kvCacheCompression: string | null; speculation: SpeculationRequest | null;
+  suite: string | null; mode: string | null; qualityStatus: string; qualityNote: string; workload: string | null;
+  batchSize: number; promptTokens: number; outputTokens: number; prefillTokS: number | null;
+  decodeTokS: number; aggregateTokS: number; tokensPerStep: number | null;
+  steps: number | null; decodeMs: number | null; stepMs: number | null;
+  accepted: number | null; proposed: number | null; url: string; note: string;
+}
+
 export interface ArcaneSample {
+  steps?: number; decodeMs?: number; accepted?: number; proposed?: number;
   workload: string; promptTokens: number; outputTokens: number;
   prefillTokS: number; decodeTokS: number; tokensPerStep: number;
 }
@@ -186,6 +226,7 @@ export interface ArcaneMode {
 }
 
 export interface Prediction {
+  vision: VisionReport;
   synthetic: ModelTraffic;
   fits: boolean;
   strategy: { key: Strategy; label: string; reasoning: string | null; auto: boolean };
@@ -213,6 +254,12 @@ export interface Prediction {
   arcane: { quantization: string; deviceCount: number; strategy: Strategy; speculation: { method: string; tokens: number }; modes: ArcaneMode[] } | null;
   /** Measured runs on the same model and hardware template (null when none exist). */
   measured: {
+    /** Lossless Arcane DSpark suite at fixed hardware, independent of prompt length. */
+    draftSweep?: {
+      tokens: number; version: string; url: string; prefillTokS: number; decodeTokS: number;
+      code: number; math: number; prose: number;
+      accepted?: number; proposed?: number; steps?: number; draftMs?: number; verifyMs?: number;
+    }[];
     /** Closest stock measurement: a community gold run or a lab stock/baseline row. */
     nearest: MeasuredRun | null;
     /** Closest tuned neural.download lab result: what a tuned stack reached, never a stock reference. */
@@ -224,6 +271,7 @@ export interface Prediction {
   warnings: string[];
   config: {
     model: string; quantization: QuantFamily; quantFormat: string | null; kvCacheCompression: string; lookupPlacement: 'device' | 'ram'; runtime: Runtime;
+    pleFormat: PleFormat | null; transferMode: 'auto' | 'p2p' | 'host';
     batchSize: number; promptTokens: number; outputTokens: number;
     speculation: { method: string; label: string; tokensPerStep: number | null } | null;
   };
@@ -233,7 +281,7 @@ export interface Prediction {
 export interface ModelListing {
   specStatus: string | null; specSourceUrl: string | null;
   key: string; label: string; hfId: string | null; totalParamsB: number; activeParamsB: number;
-  isMoE: boolean; contextLength: number | null; supersededBy: string | null;
+  isMoE: boolean; hasVision: boolean | null; contextLength: number | null; supersededBy: string | null;
 }
 
 export interface HardwareListing {
@@ -252,10 +300,76 @@ export interface EvidenceSnapshot {
   labUpdated?: string;
 }
 
+export type ModelRequest = Omit<PredictRequest, 'hardware'> & { hardware?: PredictRequest['hardware'] };
+export type HubFetch = (url: string) => Promise<{ ok: boolean; status: number; json(): Promise<any> }>;
+export interface HardwareProfile {
+  hardware: Array<HardwareSpec & { template: string; count: number; memoryGB: number; isPrimary: boolean }>;
+  unmatched: string[];
+}
+export interface HardwareGoal {
+  targetTokS?: number;
+  maxTTFTSeconds?: number;
+  maxCards?: number;
+  includeCatalog?: boolean;
+  linkLatencyUs?: number;
+}
+export interface HardwareChoice {
+  owned: boolean; deviceIndices: number[]; templates: string[]; count: number;
+  strategy: Strategy; runtime: Runtime; fits: boolean; meetsTarget: boolean; confidence: Confidence;
+  expectedTokS: number; engineTokS: number; optimizedTokS: number; ttftSeconds: number;
+  memoryGB: number; peakMemoryPercent: number; hostLookupGB: number;
+}
+export interface DraftLayout {
+  targets: number[]; draft: number; strategy: Strategy; memoryGB: number;
+  transferMs: number; draftMs: number; verifyMs: number; tokensPerStep: number;
+  engineTokS: number; sharedEngineTokS: number; sharedFits: boolean; bestSharedTokS: number | null;
+}
+export type ArcaneWorkload = 'mix' | 'all' | 'code' | 'math' | 'prose';
+export interface ArcaneGoal {
+  workload?: ArcaneWorkload; mode?: 'lossless' | 'balanced' | 'speed'; targetTokS?: number;
+}
+export interface ArcaneWorkloadResult {
+  cards: number; mode: string; workload: ArcaneWorkload; tokS: number; meanTokS: number; meetsTarget: boolean;
+  focus: string; focusTokS: number; requiredFocusTokS: number | null; stepMs: number; targetStepMs: number | null;
+  version: string; url: string;
+}
+export interface OptimizationTrial {
+  stage: 'weights' | 'kv' | 'gemm' | 'attention' | 'runtime' | 'coordination' | 'draft';
+  expectedTokS: number; savedMsPerToken: number;
+}
+
 export interface Engine {
   version: string;
   evidenceGeneratedAt: string | null;
   predict(request: PredictRequest): Prediction;
+  listLabRuns(options?: { model?: string }): LabRun[];
+  inspectPleFile(file: { size: number; slice(start: number, end: number): { arrayBuffer(): Promise<ArrayBuffer> } }): Promise<PleTable>;
+  compareMemoryPaths(request: PredictRequest): {
+    strategy: Strategy; maxContextTokens: number | null;
+    kv: Array<PathEstimate & {mode: string; label: string; maxResidentTokens: number | null}>;
+    links: Array<PathEstimate & {transferMode: 'p2p' | 'host'; bandwidthGBps: number; coordinationMs: number}>;
+  };
+  compareStorage(request: PredictRequest, options?: {
+    streamPercent?: number; hitPercent?: number; customGBps?: number; customIOPS?: number;
+  }): {
+    strategy: Strategy; hotTokS: number; streamGB: number; rowReads: number; rowBytes: number; misses: number;
+    checkpointGB: number; hostLinkGBps: number | null;
+    tiers: Array<{label: string; gbps: number; iops: number | null; readFloorSeconds: number;
+      streamMs: number; lookupMs: number; decodeTokS: number}>;
+  };
+  analyzeVision(request: ModelRequest, image?: { width: number; height: number; count?: number }): VisionReport;
+  loadHuggingFaceModel(idOrPage: string, fetcher?: HubFetch): Promise<{
+    id: string; model: ModelArchitecture & { modelPreset?: string }; quantization: string | null;
+  }>;
+  loadHuggingFaceHardware(username: string, fetcher?: HubFetch): Promise<HardwareProfile>;
+  hardwareFromProfile(profile: { hardwareItems?: Array<{sku: string[]; mem: number; num?: number; isPrimary?: boolean}> }): HardwareProfile;
+  recommendHardware(request: ModelRequest, options?: HardwareGoal): {
+    rows: HardwareChoice[]; draftLayouts: DraftLayout[]; reason: string | null;
+  };
+  simulateOptimizations(request: PredictRequest, speedup?: number): {
+    strategy: Strategy; baselineTokS: number; speedup: number; trials: OptimizationTrial[];
+  };
+  planArcaneWorkload(request: ModelRequest, options?: ArcaneGoal): ArcaneWorkloadResult[];
   scoreModel(request: Omit<PredictRequest, 'hardware'> & { hardware?: PredictRequest['hardware'] }): ModelTraffic;
   measureModel(request: Omit<PredictRequest, 'hardware'> & { hardware?: PredictRequest['hardware'] }): {
     blueprint: ModelBlueprint; reference: Prediction | null; selected: Prediction | null;

@@ -210,7 +210,7 @@ test('the tuned rung follows the plan depth and the device count', () => {
   assert.equal(deep.promptTokens, 32768);
   // Two cards is a different machine: no single-card tuned run applies.
   assert.equal(H.findLabTunedRun(target(base, device(2))), null);
-  // Qwen3.8 27B has only a 2x B70 vLLM MTP tuned run; a single-card plan shows none.
+  // The one-card vLLM package does not apply to a llama.cpp plan.
   const qwen = H.normalizeModelConfig({ ...H.MODEL_PRESETS['qwen3.8_27b'], modelPreset: 'qwen3.8_27b', quantizationType: 'q4', quantFormat: 'Q4_K_M', runtimeFramework: 'llama_cpp', parallelismStrategy: 'pipeline', optimizationMode: 'none', kvCacheCompression: 'none', batchSize: 1, promptTokens: 1024, outputTokens: 256, seqLength: 1280 });
   assert.equal(H.findLabTunedRun(target(qwen, device(1))), null);
   const twoCard = H.findLabTunedRun(target({ ...qwen, runtimeFramework: 'vllm', parallelismStrategy: 'tensor' }, device(2)));

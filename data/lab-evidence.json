@@ -469,27 +469,27 @@
           "mode": "lossless",
           "kvCacheDtype": "f16",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1016, "decodeTokS": 348.04, "tokensPerStep": 4.81 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1157.9, "decodeTokS": 367.59, "tokensPerStep": 5.1 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 837.7, "decodeTokS": 202.68, "tokensPerStep": 2.07 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1016, "decodeTokS": 348.04, "tokensPerStep": 4.81, "steps": 53, "decodeMs": 732.68, "accepted": 202, "proposed": 325 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1157.9, "decodeTokS": 367.59, "tokensPerStep": 5.1, "steps": 50, "decodeMs": 693.7, "accepted": 205, "proposed": 306 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 837.7, "decodeTokS": 202.68, "tokensPerStep": 2.07, "steps": 123, "decodeMs": 1258.12, "accepted": 132, "proposed": 351 }
           ]
         },
         {
           "mode": "balanced",
           "kvCacheDtype": "q8_0",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1292.1, "decodeTokS": 410.37, "tokensPerStep": 5.31 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1426.5, "decodeTokS": 398.99, "tokensPerStep": 5.31 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 959.4, "decodeTokS": 190.29, "tokensPerStep": 1.9 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1292.1, "decodeTokS": 410.37, "tokensPerStep": 5.31, "steps": 48, "decodeMs": 621.38, "accepted": 207, "proposed": 298 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1426.5, "decodeTokS": 398.99, "tokensPerStep": 5.31, "steps": 48, "decodeMs": 639.11, "accepted": 207, "proposed": 306 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 959.4, "decodeTokS": 190.29, "tokensPerStep": 1.9, "steps": 134, "decodeMs": 1340.1, "accepted": 121, "proposed": 362 }
           ]
         },
         {
           "mode": "speed",
           "kvCacheDtype": "q8_0",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1269.3, "decodeTokS": 459.58, "tokensPerStep": 6.22 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1507.1, "decodeTokS": 491.87, "tokensPerStep": 6.71 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 975.5, "decodeTokS": 209.94, "tokensPerStep": 2.18 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1269.3, "decodeTokS": 459.58, "tokensPerStep": 6.22, "steps": 41, "decodeMs": 554.86, "accepted": 214, "proposed": 275 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1507.1, "decodeTokS": 491.87, "tokensPerStep": 6.71, "steps": 38, "decodeMs": 518.43, "accepted": 217, "proposed": 259 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 975.5, "decodeTokS": 209.94, "tokensPerStep": 2.18, "steps": 117, "decodeMs": 1214.64, "accepted": 138, "proposed": 353 }
           ]
         }
       ]
@@ -512,27 +512,27 @@
           "mode": "lossless",
           "kvCacheDtype": "f16",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1267.4, "decodeTokS": 447.07, "tokensPerStep": 4.81 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1895, "decodeTokS": 499.25, "tokensPerStep": 5.43 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 988.8, "decodeTokS": 241.47, "tokensPerStep": 1.9 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1267.4, "decodeTokS": 447.07, "tokensPerStep": 4.81, "steps": 53, "decodeMs": 570.38, "accepted": 202, "proposed": 325 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1895, "decodeTokS": 499.25, "tokensPerStep": 5.43, "steps": 47, "decodeMs": 510.76, "accepted": 208, "proposed": 301 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 988.8, "decodeTokS": 241.47, "tokensPerStep": 1.9, "steps": 134, "decodeMs": 1056.05, "accepted": 121, "proposed": 360 }
           ]
         },
         {
           "mode": "balanced",
           "kvCacheDtype": "q8_0",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1287, "decodeTokS": 473.38, "tokensPerStep": 4.55 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1611.7, "decodeTokS": 536.25, "tokensPerStep": 5.2 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 1011.5, "decodeTokS": 239.27, "tokensPerStep": 1.86 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1287, "decodeTokS": 473.38, "tokensPerStep": 4.55, "steps": 56, "decodeMs": 538.68, "accepted": 199, "proposed": 326 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1611.7, "decodeTokS": 536.25, "tokensPerStep": 5.2, "steps": 49, "decodeMs": 475.52, "accepted": 206, "proposed": 309 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 1011.5, "decodeTokS": 239.27, "tokensPerStep": 1.86, "steps": 137, "decodeMs": 1065.75, "accepted": 118, "proposed": 358 }
           ]
         },
         {
           "mode": "speed",
           "kvCacheDtype": "q8_0",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1253.5, "decodeTokS": 586.8, "tokensPerStep": 5.8 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1550.1, "decodeTokS": 708.68, "tokensPerStep": 7.08 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 1023.5, "decodeTokS": 279.78, "tokensPerStep": 2.26 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1253.5, "decodeTokS": 586.8, "tokensPerStep": 5.8, "steps": 44, "decodeMs": 434.56, "accepted": 211, "proposed": 291 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1550.1, "decodeTokS": 708.68, "tokensPerStep": 7.08, "steps": 36, "decodeMs": 359.83, "accepted": 219, "proposed": 245 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 1023.5, "decodeTokS": 279.78, "tokensPerStep": 2.26, "steps": 113, "decodeMs": 911.42, "accepted": 142, "proposed": 352 }
           ]
         }
       ]
@@ -555,27 +555,27 @@
           "mode": "lossless",
           "kvCacheDtype": "f16",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1474.5, "decodeTokS": 573.79, "tokensPerStep": 5.2 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1534.4, "decodeTokS": 565.51, "tokensPerStep": 5 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 847.6, "decodeTokS": 280.92, "tokensPerStep": 1.92 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1474.5, "decodeTokS": 573.79, "tokensPerStep": 5.2, "steps": 49, "decodeMs": 444.41, "accepted": 206, "proposed": 307 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1534.4, "decodeTokS": 565.51, "tokensPerStep": 5, "steps": 51, "decodeMs": 450.92, "accepted": 204, "proposed": 297 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 847.6, "decodeTokS": 280.92, "tokensPerStep": 1.92, "steps": 133, "decodeMs": 907.75, "accepted": 122, "proposed": 358 }
           ]
         },
         {
           "mode": "balanced",
           "kvCacheDtype": "q8_0",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1318.1, "decodeTokS": 599.24, "tokensPerStep": 4.81 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1541.4, "decodeTokS": 640.58, "tokensPerStep": 5.2 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 1204.5, "decodeTokS": 290.79, "tokensPerStep": 1.93 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1318.1, "decodeTokS": 599.24, "tokensPerStep": 4.81, "steps": 53, "decodeMs": 425.54, "accepted": 202, "proposed": 322 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1541.4, "decodeTokS": 640.58, "tokensPerStep": 5.2, "steps": 49, "decodeMs": 398.08, "accepted": 206, "proposed": 304 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 1204.5, "decodeTokS": 290.79, "tokensPerStep": 1.93, "steps": 132, "decodeMs": 876.91, "accepted": 123, "proposed": 359 }
           ]
         },
         {
           "mode": "speed",
           "kvCacheDtype": "q8_0",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1228, "decodeTokS": 714.85, "tokensPerStep": 5.93 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1584.7, "decodeTokS": 725.36, "tokensPerStep": 6.07 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 1070.4, "decodeTokS": 336.78, "tokensPerStep": 2.36 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1228, "decodeTokS": 714.85, "tokensPerStep": 5.93, "steps": 43, "decodeMs": 356.72, "accepted": 212, "proposed": 290 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1584.7, "decodeTokS": 725.36, "tokensPerStep": 6.07, "steps": 42, "decodeMs": 351.55, "accepted": 213, "proposed": 285 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 1070.4, "decodeTokS": 336.78, "tokensPerStep": 2.36, "steps": 108, "decodeMs": 757.16, "accepted": 147, "proposed": 359 }
           ]
         }
       ]
@@ -598,27 +598,27 @@
           "mode": "lossless",
           "kvCacheDtype": "f16",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1034.1, "decodeTokS": 288.33, "tokensPerStep": 5.1 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1313.8, "decodeTokS": 298.83, "tokensPerStep": 5.43 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 1117.2, "decodeTokS": 171.12, "tokensPerStep": 2.24 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1034.1, "decodeTokS": 288.33, "tokensPerStep": 5.1, "steps": 50, "decodeMs": 884.41, "accepted": 205, "proposed": 302 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1313.8, "decodeTokS": 298.83, "tokensPerStep": 5.43, "steps": 47, "decodeMs": 853.34, "accepted": 208, "proposed": 295 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 1117.2, "decodeTokS": 171.12, "tokensPerStep": 2.24, "steps": 114, "decodeMs": 1490.21, "accepted": 141, "proposed": 350 }
           ]
         },
         {
           "mode": "balanced",
           "kvCacheDtype": "q8_0",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 845.1, "decodeTokS": 319.98, "tokensPerStep": 4.55 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 905.6, "decodeTokS": 341.15, "tokensPerStep": 5 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 886.3, "decodeTokS": 160.79, "tokensPerStep": 1.93 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 845.1, "decodeTokS": 319.98, "tokensPerStep": 4.55, "steps": 56, "decodeMs": 796.94, "accepted": 199, "proposed": 318 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 905.6, "decodeTokS": 341.15, "tokensPerStep": 5, "steps": 51, "decodeMs": 747.48, "accepted": 204, "proposed": 315 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 886.3, "decodeTokS": 160.79, "tokensPerStep": 1.93, "steps": 132, "decodeMs": 1585.87, "accepted": 123, "proposed": 366 }
           ]
         },
         {
           "mode": "speed",
           "kvCacheDtype": "q8_0",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 837.4, "decodeTokS": 329.65, "tokensPerStep": 4.72 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 898.8, "decodeTokS": 423.35, "tokensPerStep": 6.38 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 877, "decodeTokS": 192.16, "tokensPerStep": 2.38 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 837.4, "decodeTokS": 329.65, "tokensPerStep": 4.72, "steps": 54, "decodeMs": 773.55, "accepted": 201, "proposed": 315 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 898.8, "decodeTokS": 423.35, "tokensPerStep": 6.38, "steps": 40, "decodeMs": 602.34, "accepted": 215, "proposed": 275 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 877, "decodeTokS": 192.16, "tokensPerStep": 2.38, "steps": 107, "decodeMs": 1327, "accepted": 148, "proposed": 353 }
           ]
         }
       ]
@@ -641,27 +641,27 @@
           "mode": "lossless",
           "kvCacheDtype": "f16",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1298, "decodeTokS": 391.15, "tokensPerStep": 5 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1450.7, "decodeTokS": 389.18, "tokensPerStep": 5.1 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 1271.3, "decodeTokS": 208.22, "tokensPerStep": 1.96 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1298, "decodeTokS": 391.15, "tokensPerStep": 5, "steps": 51, "decodeMs": 651.93, "accepted": 204, "proposed": 303 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1450.7, "decodeTokS": 389.18, "tokensPerStep": 5.1, "steps": 50, "decodeMs": 655.22, "accepted": 205, "proposed": 314 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 1271.3, "decodeTokS": 208.22, "tokensPerStep": 1.96, "steps": 130, "decodeMs": 1224.64, "accepted": 125, "proposed": 354 }
           ]
         },
         {
           "mode": "balanced",
           "kvCacheDtype": "q8_0",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1118.4, "decodeTokS": 450.06, "tokensPerStep": 4.72 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1218.5, "decodeTokS": 476.46, "tokensPerStep": 5.1 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 1204, "decodeTokS": 230.85, "tokensPerStep": 2.06 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1118.4, "decodeTokS": 450.06, "tokensPerStep": 4.72, "steps": 54, "decodeMs": 566.6, "accepted": 201, "proposed": 319 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1218.5, "decodeTokS": 476.46, "tokensPerStep": 5.1, "steps": 50, "decodeMs": 535.2, "accepted": 205, "proposed": 309 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 1204, "decodeTokS": 230.85, "tokensPerStep": 2.06, "steps": 124, "decodeMs": 1104.59, "accepted": 131, "proposed": 361 }
           ]
         },
         {
           "mode": "speed",
           "kvCacheDtype": "q8_0",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1119.3, "decodeTokS": 508.48, "tokensPerStep": 5.54 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1226.7, "decodeTokS": 607.91, "tokensPerStep": 6.71 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 1208.3, "decodeTokS": 257.23, "tokensPerStep": 2.34 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1119.3, "decodeTokS": 508.48, "tokensPerStep": 5.54, "steps": 46, "decodeMs": 501.49, "accepted": 209, "proposed": 305 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1226.7, "decodeTokS": 607.91, "tokensPerStep": 6.71, "steps": 38, "decodeMs": 419.47, "accepted": 217, "proposed": 260 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 1208.3, "decodeTokS": 257.23, "tokensPerStep": 2.34, "steps": 109, "decodeMs": 991.34, "accepted": 146, "proposed": 360 }
           ]
         }
       ]
@@ -684,27 +684,27 @@
           "mode": "lossless",
           "kvCacheDtype": "f16",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1068.2, "decodeTokS": 221.83, "tokensPerStep": 5 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1148, "decodeTokS": 234.15, "tokensPerStep": 5.43 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 419, "decodeTokS": 137.59, "tokensPerStep": 2.09 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1068.2, "decodeTokS": 221.83, "tokensPerStep": 5, "steps": 51, "decodeMs": 1149.52, "accepted": 204, "proposed": 307 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1148, "decodeTokS": 234.15, "tokensPerStep": 5.43, "steps": 47, "decodeMs": 1089.02, "accepted": 208, "proposed": 295 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 419, "decodeTokS": 137.59, "tokensPerStep": 2.09, "steps": 122, "decodeMs": 1853.38, "accepted": 133, "proposed": 361 }
           ]
         },
         {
           "mode": "balanced",
           "kvCacheDtype": "q8_0",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1026.5, "decodeTokS": 411.95, "tokensPerStep": 5.54 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1018.6, "decodeTokS": 435.71, "tokensPerStep": 5.93 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 995.8, "decodeTokS": 175.85, "tokensPerStep": 1.98 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1026.5, "decodeTokS": 411.95, "tokensPerStep": 5.54, "steps": 46, "decodeMs": 619.01, "accepted": 209, "proposed": 294 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1018.6, "decodeTokS": 435.71, "tokensPerStep": 5.93, "steps": 43, "decodeMs": 585.25, "accepted": 212, "proposed": 279 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 995.8, "decodeTokS": 175.85, "tokensPerStep": 1.98, "steps": 129, "decodeMs": 1450.08, "accepted": 126, "proposed": 353 }
           ]
         },
         {
           "mode": "speed",
           "kvCacheDtype": "q8_0",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1025.6, "decodeTokS": 354.4, "tokensPerStep": 4.55 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 250, "prefillTokS": 1018.1, "decodeTokS": 438.3, "tokensPerStep": 6.07 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 994.1, "decodeTokS": 206.45, "tokensPerStep": 2.41 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1025.6, "decodeTokS": 354.4, "tokensPerStep": 4.55, "steps": 56, "decodeMs": 719.52, "accepted": 199, "proposed": 312 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 250, "prefillTokS": 1018.1, "decodeTokS": 438.3, "tokensPerStep": 6.07, "steps": 41, "decodeMs": 568.1, "accepted": 208, "proposed": 273 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 994.1, "decodeTokS": 206.45, "tokensPerStep": 2.41, "steps": 106, "decodeMs": 1235.15, "accepted": 149, "proposed": 372 }
           ]
         }
       ]
@@ -727,27 +727,27 @@
           "mode": "lossless",
           "kvCacheDtype": "f16",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1304.9, "decodeTokS": 312.55, "tokensPerStep": 5 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1454, "decodeTokS": 343.64, "tokensPerStep": 5.67 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 621.4, "decodeTokS": 182.54, "tokensPerStep": 2.02 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1304.9, "decodeTokS": 312.55, "tokensPerStep": 5, "steps": 51, "decodeMs": 815.87, "accepted": 204, "proposed": 303 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1454, "decodeTokS": 343.64, "tokensPerStep": 5.67, "steps": 45, "decodeMs": 742.05, "accepted": 210, "proposed": 281 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 621.4, "decodeTokS": 182.54, "tokensPerStep": 2.02, "steps": 126, "decodeMs": 1396.99, "accepted": 129, "proposed": 361 }
           ]
         },
         {
           "mode": "balanced",
           "kvCacheDtype": "q8_0",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1266.7, "decodeTokS": 492.3, "tokensPerStep": 5.2 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1278.5, "decodeTokS": 558.75, "tokensPerStep": 6.07 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 1243, "decodeTokS": 218.58, "tokensPerStep": 2.09 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1266.7, "decodeTokS": 492.3, "tokensPerStep": 5.2, "steps": 49, "decodeMs": 517.97, "accepted": 206, "proposed": 293 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 256, "prefillTokS": 1278.5, "decodeTokS": 558.75, "tokensPerStep": 6.07, "steps": 42, "decodeMs": 456.38, "accepted": 213, "proposed": 268 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 1243, "decodeTokS": 218.58, "tokensPerStep": 2.09, "steps": 122, "decodeMs": 1166.62, "accepted": 133, "proposed": 370 }
           ]
         },
         {
           "mode": "speed",
           "kvCacheDtype": "q8_0",
           "samples": [
-            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1098, "decodeTokS": 454.37, "tokensPerStep": 4.9 },
-            { "workload": "math", "promptTokens": 89, "outputTokens": 239, "prefillTokS": 1140.3, "decodeTokS": 576.66, "tokensPerStep": 6.26 },
-            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 1042.1, "decodeTokS": 246.91, "tokensPerStep": 2.41 }
+            { "workload": "code", "promptTokens": 72, "outputTokens": 256, "prefillTokS": 1098, "decodeTokS": 454.37, "tokensPerStep": 4.9, "steps": 52, "decodeMs": 561.21, "accepted": 203, "proposed": 329 },
+            { "workload": "math", "promptTokens": 89, "outputTokens": 239, "prefillTokS": 1140.3, "decodeTokS": 576.66, "tokensPerStep": 6.26, "steps": 38, "decodeMs": 412.72, "accepted": 200, "proposed": 253 },
+            { "workload": "prose", "promptTokens": 62, "outputTokens": 256, "prefillTokS": 1042.1, "decodeTokS": 246.91, "tokensPerStep": 2.41, "steps": 106, "decodeMs": 1032.78, "accepted": 149, "proposed": 373 }
           ]
         }
       ]
@@ -769,18 +769,18 @@
           "mode": "lossless",
           "kvCacheDtype": "f16",
           "samples": [
-            { "workload": "code", "promptTokens": 64, "outputTokens": 256, "prefillTokS": 519.5, "decodeTokS": 165.29, "tokensPerStep": 3.7 },
-            { "workload": "math", "promptTokens": 82, "outputTokens": 256, "prefillTokS": 628.9, "decodeTokS": 195.54, "tokensPerStep": 4.32 },
-            { "workload": "prose", "promptTokens": 56, "outputTokens": 256, "prefillTokS": 475.9, "decodeTokS": 135.49, "tokensPerStep": 2.04 }
+            { "workload": "code", "promptTokens": 64, "outputTokens": 256, "prefillTokS": 519.5, "decodeTokS": 165.29, "tokensPerStep": 3.7, "steps": 69, "decodeMs": 1542.74, "accepted": 186, "proposed": 418 },
+            { "workload": "math", "promptTokens": 82, "outputTokens": 256, "prefillTokS": 628.9, "decodeTokS": 195.54, "tokensPerStep": 4.32, "steps": 59, "decodeMs": 1304.08, "accepted": 196, "proposed": 373 },
+            { "workload": "prose", "promptTokens": 56, "outputTokens": 256, "prefillTokS": 475.9, "decodeTokS": 135.49, "tokensPerStep": 2.04, "steps": 125, "decodeMs": 1881.99, "accepted": 130, "proposed": 220 }
           ]
         },
         {
           "mode": "balanced",
           "kvCacheDtype": "f16",
           "samples": [
-            { "workload": "code", "promptTokens": 64, "outputTokens": 256, "prefillTokS": 533.7, "decodeTokS": 179.05, "tokensPerStep": 3.75 },
-            { "workload": "math", "promptTokens": 82, "outputTokens": 256, "prefillTokS": 644.6, "decodeTokS": 209.24, "tokensPerStep": 4.32 },
-            { "workload": "prose", "promptTokens": 56, "outputTokens": 256, "prefillTokS": 473, "decodeTokS": 137.69, "tokensPerStep": 2.04 }
+            { "workload": "code", "promptTokens": 64, "outputTokens": 256, "prefillTokS": 533.7, "decodeTokS": 179.05, "tokensPerStep": 3.75, "steps": 68, "decodeMs": 1424.22, "accepted": 187, "proposed": 409 },
+            { "workload": "math", "promptTokens": 82, "outputTokens": 256, "prefillTokS": 644.6, "decodeTokS": 209.24, "tokensPerStep": 4.32, "steps": 59, "decodeMs": 1218.67, "accepted": 196, "proposed": 373 },
+            { "workload": "prose", "promptTokens": 56, "outputTokens": 256, "prefillTokS": 473, "decodeTokS": 137.69, "tokensPerStep": 2.04, "steps": 125, "decodeMs": 1851.96, "accepted": 130, "proposed": 235 }
           ]
         }
       ]
@@ -802,18 +802,18 @@
           "mode": "lossless",
           "kvCacheDtype": "f16",
           "samples": [
-            { "workload": "code", "promptTokens": 64, "outputTokens": 256, "prefillTokS": 551.2, "decodeTokS": 248.29, "tokensPerStep": 3.7 },
-            { "workload": "math", "promptTokens": 82, "outputTokens": 256, "prefillTokS": 646.8, "decodeTokS": 289.11, "tokensPerStep": 4.32 },
-            { "workload": "prose", "promptTokens": 56, "outputTokens": 256, "prefillTokS": 502.5, "decodeTokS": 195.18, "tokensPerStep": 2.04 }
+            { "workload": "code", "promptTokens": 64, "outputTokens": 256, "prefillTokS": 551.2, "decodeTokS": 248.29, "tokensPerStep": 3.7, "steps": 69, "decodeMs": 1027.01, "accepted": 186, "proposed": 418 },
+            { "workload": "math", "promptTokens": 82, "outputTokens": 256, "prefillTokS": 646.8, "decodeTokS": 289.11, "tokensPerStep": 4.32, "steps": 59, "decodeMs": 882, "accepted": 196, "proposed": 373 },
+            { "workload": "prose", "promptTokens": 56, "outputTokens": 256, "prefillTokS": 502.5, "decodeTokS": 195.18, "tokensPerStep": 2.04, "steps": 125, "decodeMs": 1306.47, "accepted": 130, "proposed": 220 }
           ]
         },
         {
           "mode": "balanced",
           "kvCacheDtype": "f16",
           "samples": [
-            { "workload": "code", "promptTokens": 64, "outputTokens": 256, "prefillTokS": 589.7, "decodeTokS": 289.68, "tokensPerStep": 3.7 },
-            { "workload": "math", "promptTokens": 82, "outputTokens": 256, "prefillTokS": 711, "decodeTokS": 340.84, "tokensPerStep": 4.32 },
-            { "workload": "prose", "promptTokens": 56, "outputTokens": 256, "prefillTokS": 534, "decodeTokS": 196.53, "tokensPerStep": 1.96 }
+            { "workload": "code", "promptTokens": 64, "outputTokens": 256, "prefillTokS": 589.7, "decodeTokS": 289.68, "tokensPerStep": 3.7, "steps": 69, "decodeMs": 880.29, "accepted": 186, "proposed": 418 },
+            { "workload": "math", "promptTokens": 82, "outputTokens": 256, "prefillTokS": 711, "decodeTokS": 340.84, "tokensPerStep": 4.32, "steps": 59, "decodeMs": 748.16, "accepted": 196, "proposed": 373 },
+            { "workload": "prose", "promptTokens": 56, "outputTokens": 256, "prefillTokS": 534, "decodeTokS": 196.53, "tokensPerStep": 1.96, "steps": 130, "decodeMs": 1297.54, "accepted": 125, "proposed": 230 }
           ]
         }
       ]
@@ -835,18 +835,18 @@
           "mode": "lossless",
           "kvCacheDtype": "f16",
           "samples": [
-            { "workload": "code", "promptTokens": 61, "outputTokens": 256, "prefillTokS": 202.5, "decodeTokS": 62.54, "tokensPerStep": 3.64 },
-            { "workload": "math", "promptTokens": 78, "outputTokens": 256, "prefillTokS": 225.6, "decodeTokS": 58.07, "tokensPerStep": 3.4 },
-            { "workload": "prose", "promptTokens": 51, "outputTokens": 256, "prefillTokS": 171.2, "decodeTokS": 42.24, "tokensPerStep": 2.5 }
+            { "workload": "code", "promptTokens": 61, "outputTokens": 256, "prefillTokS": 202.5, "decodeTokS": 62.54, "tokensPerStep": 3.64, "steps": 70, "decodeMs": 4077.14, "accepted": 185, "proposed": 207 },
+            { "workload": "math", "promptTokens": 78, "outputTokens": 256, "prefillTokS": 225.6, "decodeTokS": 58.07, "tokensPerStep": 3.4, "steps": 75, "decodeMs": 4391.24, "accepted": 180, "proposed": 223 },
+            { "workload": "prose", "promptTokens": 51, "outputTokens": 256, "prefillTokS": 171.2, "decodeTokS": 42.24, "tokensPerStep": 2.5, "steps": 102, "decodeMs": 6036.86, "accepted": 153, "proposed": 306 }
           ]
         },
         {
           "mode": "balanced",
           "kvCacheDtype": "q8_0",
           "samples": [
-            { "workload": "code", "promptTokens": 61, "outputTokens": 256, "prefillTokS": 202, "decodeTokS": 84.05, "tokensPerStep": 3.64 },
-            { "workload": "math", "promptTokens": 78, "outputTokens": 256, "prefillTokS": 218.2, "decodeTokS": 78.2, "tokensPerStep": 3.4 },
-            { "workload": "prose", "promptTokens": 51, "outputTokens": 256, "prefillTokS": 184.7, "decodeTokS": 57.31, "tokensPerStep": 2.5 }
+            { "workload": "code", "promptTokens": 61, "outputTokens": 256, "prefillTokS": 202, "decodeTokS": 84.05, "tokensPerStep": 3.64, "steps": 70, "decodeMs": 3033.79, "accepted": 185, "proposed": 207 },
+            { "workload": "math", "promptTokens": 78, "outputTokens": 256, "prefillTokS": 218.2, "decodeTokS": 78.2, "tokensPerStep": 3.4, "steps": 75, "decodeMs": 3260.91, "accepted": 180, "proposed": 223 },
+            { "workload": "prose", "promptTokens": 51, "outputTokens": 256, "prefillTokS": 184.7, "decodeTokS": 57.31, "tokensPerStep": 2.5, "steps": 102, "decodeMs": 4449.58, "accepted": 153, "proposed": 306 }
           ]
         }
       ]
@@ -868,18 +868,18 @@
           "mode": "lossless",
           "kvCacheDtype": "f16",
           "samples": [
-            { "workload": "code", "promptTokens": 61, "outputTokens": 256, "prefillTokS": 228.1, "decodeTokS": 97.02, "tokensPerStep": 3.64 },
-            { "workload": "math", "promptTokens": 78, "outputTokens": 256, "prefillTokS": 257.5, "decodeTokS": 90.35, "tokensPerStep": 3.4 },
-            { "workload": "prose", "promptTokens": 51, "outputTokens": 256, "prefillTokS": 187.3, "decodeTokS": 66.08, "tokensPerStep": 2.5 }
+            { "workload": "code", "promptTokens": 61, "outputTokens": 256, "prefillTokS": 228.1, "decodeTokS": 97.02, "tokensPerStep": 3.64, "steps": 70, "decodeMs": 2628.33, "accepted": 185, "proposed": 207 },
+            { "workload": "math", "promptTokens": 78, "outputTokens": 256, "prefillTokS": 257.5, "decodeTokS": 90.35, "tokensPerStep": 3.4, "steps": 75, "decodeMs": 2822.21, "accepted": 180, "proposed": 223 },
+            { "workload": "prose", "promptTokens": 51, "outputTokens": 256, "prefillTokS": 187.3, "decodeTokS": 66.08, "tokensPerStep": 2.5, "steps": 102, "decodeMs": 3858.78, "accepted": 153, "proposed": 306 }
           ]
         },
         {
           "mode": "balanced",
           "kvCacheDtype": "q8_0",
           "samples": [
-            { "workload": "code", "promptTokens": 61, "outputTokens": 256, "prefillTokS": 270.9, "decodeTokS": 121.28, "tokensPerStep": 3.64 },
-            { "workload": "math", "promptTokens": 78, "outputTokens": 256, "prefillTokS": 295.8, "decodeTokS": 110.2, "tokensPerStep": 3.36 },
-            { "workload": "prose", "promptTokens": 51, "outputTokens": 256, "prefillTokS": 242.1, "decodeTokS": 82.74, "tokensPerStep": 2.5 }
+            { "workload": "code", "promptTokens": 61, "outputTokens": 256, "prefillTokS": 270.9, "decodeTokS": 121.28, "tokensPerStep": 3.64, "steps": 70, "decodeMs": 2102.56, "accepted": 185, "proposed": 207 },
+            { "workload": "math", "promptTokens": 78, "outputTokens": 256, "prefillTokS": 295.8, "decodeTokS": 110.2, "tokensPerStep": 3.36, "steps": 76, "decodeMs": 2314.07, "accepted": 179, "proposed": 226 },
+            { "workload": "prose", "promptTokens": 51, "outputTokens": 256, "prefillTokS": 242.1, "decodeTokS": 82.74, "tokensPerStep": 2.5, "steps": 102, "decodeMs": 3081.81, "accepted": 153, "proposed": 306 }
           ]
         }
       ]
@@ -901,18 +901,18 @@
           "mode": "lossless",
           "kvCacheDtype": "f16",
           "samples": [
-            { "workload": "code", "promptTokens": 58, "outputTokens": 256, "prefillTokS": 315, "decodeTokS": 131.21, "tokensPerStep": 3.27 },
-            { "workload": "math", "promptTokens": 75, "outputTokens": 256, "prefillTokS": 430, "decodeTokS": 141.61, "tokensPerStep": 3.54 },
-            { "workload": "prose", "promptTokens": 48, "outputTokens": 256, "prefillTokS": 238.9, "decodeTokS": 93.41, "tokensPerStep": 2.32 }
+            { "workload": "code", "promptTokens": 58, "outputTokens": 256, "prefillTokS": 315, "decodeTokS": 131.21, "tokensPerStep": 3.27, "steps": 78, "decodeMs": 1943.38, "accepted": 177, "proposed": 232 },
+            { "workload": "math", "promptTokens": 75, "outputTokens": 256, "prefillTokS": 430, "decodeTokS": 141.61, "tokensPerStep": 3.54, "steps": 72, "decodeMs": 1800.7, "accepted": 183, "proposed": 214 },
+            { "workload": "prose", "promptTokens": 48, "outputTokens": 256, "prefillTokS": 238.9, "decodeTokS": 93.41, "tokensPerStep": 2.32, "steps": 110, "decodeMs": 2729.87, "accepted": 145, "proposed": 326 }
           ]
         },
         {
           "mode": "balanced",
           "kvCacheDtype": "q8_0",
           "samples": [
-            { "workload": "code", "promptTokens": 58, "outputTokens": 256, "prefillTokS": 306.2, "decodeTokS": 133, "tokensPerStep": 3.27 },
-            { "workload": "math", "promptTokens": 75, "outputTokens": 256, "prefillTokS": 417.9, "decodeTokS": 141.9, "tokensPerStep": 3.54 },
-            { "workload": "prose", "promptTokens": 48, "outputTokens": 256, "prefillTokS": 271.1, "decodeTokS": 92.01, "tokensPerStep": 2.26 }
+            { "workload": "code", "promptTokens": 58, "outputTokens": 256, "prefillTokS": 306.2, "decodeTokS": 133, "tokensPerStep": 3.27, "steps": 78, "decodeMs": 1917.3, "accepted": 177, "proposed": 231 },
+            { "workload": "math", "promptTokens": 75, "outputTokens": 256, "prefillTokS": 417.9, "decodeTokS": 141.9, "tokensPerStep": 3.54, "steps": 72, "decodeMs": 1797.06, "accepted": 183, "proposed": 214 },
+            { "workload": "prose", "promptTokens": 48, "outputTokens": 256, "prefillTokS": 271.1, "decodeTokS": 92.01, "tokensPerStep": 2.26, "steps": 113, "decodeMs": 2771.47, "accepted": 142, "proposed": 336 }
           ]
         }
       ]
@@ -934,18 +934,18 @@
           "mode": "lossless",
           "kvCacheDtype": "f16",
           "samples": [
-            { "workload": "code", "promptTokens": 58, "outputTokens": 256, "prefillTokS": 281.7, "decodeTokS": 161.76, "tokensPerStep": 3.27 },
-            { "workload": "math", "promptTokens": 75, "outputTokens": 256, "prefillTokS": 361.3, "decodeTokS": 175.79, "tokensPerStep": 3.54 },
-            { "workload": "prose", "promptTokens": 48, "outputTokens": 256, "prefillTokS": 236.7, "decodeTokS": 115.83, "tokensPerStep": 2.32 }
+            { "workload": "code", "promptTokens": 58, "outputTokens": 256, "prefillTokS": 281.7, "decodeTokS": 161.76, "tokensPerStep": 3.27, "steps": 78, "decodeMs": 1576.39, "accepted": 177, "proposed": 233 },
+            { "workload": "math", "promptTokens": 75, "outputTokens": 256, "prefillTokS": 361.3, "decodeTokS": 175.79, "tokensPerStep": 3.54, "steps": 72, "decodeMs": 1450.63, "accepted": 183, "proposed": 214 },
+            { "workload": "prose", "promptTokens": 48, "outputTokens": 256, "prefillTokS": 236.7, "decodeTokS": 115.83, "tokensPerStep": 2.32, "steps": 110, "decodeMs": 2201.43, "accepted": 145, "proposed": 326 }
           ]
         },
         {
           "mode": "balanced",
           "kvCacheDtype": "q8_0",
           "samples": [
-            { "workload": "code", "promptTokens": 58, "outputTokens": 256, "prefillTokS": 280.2, "decodeTokS": 148.63, "tokensPerStep": 3.11 },
-            { "workload": "math", "promptTokens": 75, "outputTokens": 256, "prefillTokS": 347.9, "decodeTokS": 168.81, "tokensPerStep": 3.54 },
-            { "workload": "prose", "promptTokens": 48, "outputTokens": 256, "prefillTokS": 231.9, "decodeTokS": 119.47, "tokensPerStep": 2.45 }
+            { "workload": "code", "promptTokens": 58, "outputTokens": 256, "prefillTokS": 280.2, "decodeTokS": 148.63, "tokensPerStep": 3.11, "steps": 82, "decodeMs": 1715.68, "accepted": 173, "proposed": 246 },
+            { "workload": "math", "promptTokens": 75, "outputTokens": 256, "prefillTokS": 347.9, "decodeTokS": 168.81, "tokensPerStep": 3.54, "steps": 72, "decodeMs": 1510.62, "accepted": 183, "proposed": 214 },
+            { "workload": "prose", "promptTokens": 48, "outputTokens": 256, "prefillTokS": 231.9, "decodeTokS": 119.47, "tokensPerStep": 2.45, "steps": 104, "decodeMs": 2134.34, "accepted": 151, "proposed": 309 }
           ]
         }
       ]
@@ -1244,6 +1244,321 @@
         { "promptTokens": 32768, "prefillTokS": 2808.1, "decodeTokS": 287.24 },
         { "promptTokens": 65536, "prefillTokS": 2661.3, "decodeTokS": 297.42 },
         { "promptTokens": 128000, "prefillTokS": 2505.3, "decodeTokS": 303.08 }
+      ]
+    },
+    {
+      "id": "nd-uniform-qwen35-4b-w4a16-b70-one-gpu-p8",
+      "suite": "uniform",
+      "stack": "tuned",
+      "presetKey": "qwen3.5_4b",
+      "hardwareTemplate": "Intel Arc Pro B70",
+      "deviceCount": 1,
+      "runtimeKey": "vllm",
+      "quantization": "W4A16",
+      "speculation": {
+        "method": "mtp",
+        "tokens": 3
+      },
+      "promptTokens": 300,
+      "outputTokens": 256,
+      "observedTokS": 227.691,
+      "qualityStatus": "unchecked",
+      "qualityNote": "Single-user repeats matched. Concurrent replies differed from the single-user run.",
+      "note": "October 10 one-card comparison. Median of three, 300-token prompt target, 256 output limit. Tuned vLLM XPU package.",
+      "url": "https://neural.download/data/profiles/2026-10-10/qwen35-4b-w4a16-b70-one-gpu-p8.json"
+    },
+    {
+      "id": "nd-uniform-qwen35-9b-w4a16-b70-one-gpu-p8",
+      "suite": "uniform",
+      "stack": "tuned",
+      "presetKey": "qwen3.5_9b",
+      "hardwareTemplate": "Intel Arc Pro B70",
+      "deviceCount": 1,
+      "runtimeKey": "vllm",
+      "quantization": "W4A16",
+      "speculation": {
+        "method": "mtp",
+        "tokens": 3
+      },
+      "promptTokens": 300,
+      "outputTokens": 256,
+      "observedTokS": 156.575,
+      "qualityStatus": "unchecked",
+      "qualityNote": "Single-user repeats matched. Concurrent replies matched the single-user run.",
+      "exceedsOptimizedTarget": true,
+      "note": "October 10 one-card comparison. Median of three, 300-token prompt target, 256 output limit. Tuned vLLM XPU package.",
+      "url": "https://neural.download/data/profiles/2026-10-10/qwen35-9b-w4a16-b70-one-gpu-p8.json"
+    },
+    {
+      "id": "nd-uniform-lfm25-26b-q8-b70-nd9fee29e-16k-p4",
+      "suite": "uniform",
+      "stack": "lab-baseline",
+      "presetKey": "lfm2.5_2.6b",
+      "hardwareTemplate": "Intel Arc Pro B70",
+      "deviceCount": 1,
+      "runtimeKey": "llama_cpp",
+      "quantization": "Q8_0",
+      "promptTokens": 300,
+      "outputTokens": 256,
+      "observedTokS": 132.037,
+      "qualityStatus": "unchecked",
+      "qualityNote": "Single-user repeats matched. Concurrent replies differed from the single-user run.",
+      "note": "October 10 one-card comparison. Median of three, 300-token prompt target, 256 output limit. llama.cpp. 0 of 1 checks.",
+      "url": "https://neural.download/data/profiles/2026-10-10/lfm25-26b-q8-b70-nd9fee29e-16k-p4.json"
+    },
+    {
+      "id": "nd-uniform-qwen35-9b-fp8-b70-one-gpu-p8",
+      "suite": "uniform",
+      "stack": "tuned",
+      "presetKey": "qwen3.5_9b",
+      "hardwareTemplate": "Intel Arc Pro B70",
+      "deviceCount": 1,
+      "runtimeKey": "vllm",
+      "quantization": "FP8",
+      "speculation": {
+        "method": "mtp",
+        "tokens": 3
+      },
+      "promptTokens": 300,
+      "outputTokens": 256,
+      "observedTokS": 117.518,
+      "qualityStatus": "unchecked",
+      "qualityNote": "Single-user repeats matched. Concurrent replies matched the single-user run.",
+      "exceedsOptimizedTarget": true,
+      "note": "October 10 one-card comparison. Median of three, 300-token prompt target, 256 output limit. Tuned vLLM XPU package.",
+      "url": "https://neural.download/data/profiles/2026-10-10/qwen35-9b-fp8-b70-one-gpu-p8.json"
+    },
+    {
+      "id": "nd-uniform-qwen38-27b-int4-fixed-k-one-gpu-p4",
+      "suite": "uniform",
+      "stack": "tuned",
+      "presetKey": "qwen3.8_27b",
+      "hardwareTemplate": "Intel Arc Pro B70",
+      "deviceCount": 1,
+      "runtimeKey": "vllm",
+      "quantization": "AutoRound INT4",
+      "speculation": {
+        "method": "mtp",
+        "tokens": 4
+      },
+      "promptTokens": 300,
+      "outputTokens": 256,
+      "observedTokS": 92.208,
+      "qualityStatus": "unchecked",
+      "qualityNote": "Single-user repeats matched. Concurrent replies matched the single-user run.",
+      "exceedsOptimizedTarget": true,
+      "note": "October 10 one-card comparison. Median of three, 300-token prompt target, 256 output limit. Tuned vLLM XPU package.",
+      "url": "https://neural.download/data/profiles/2026-10-10/qwen38-27b-int4-fixed-k-one-gpu-p4.json"
+    },
+    {
+      "id": "nd-uniform-gemma4-26b-a4b-q8-b70-throughput-card1",
+      "suite": "uniform",
+      "stack": "lab-baseline",
+      "presetKey": "gemma4_26b_a4b",
+      "hardwareTemplate": "Intel Arc Pro B70",
+      "deviceCount": 1,
+      "runtimeKey": "llama_cpp",
+      "quantization": "UD-Q8_K_XL",
+      "promptTokens": 300,
+      "outputTokens": 68,
+      "observedTokS": 77.554,
+      "qualityStatus": "unchecked",
+      "qualityNote": "Single-user repeats matched. Concurrent replies differed from the single-user run.",
+      "note": "October 10 one-card comparison. Median of three, 300-token prompt target, 256 output limit. llama.cpp. 16 of 16 checks.",
+      "url": "https://neural.download/data/profiles/2026-10-10/gemma4-26b-a4b-q8-b70-throughput-card1.json"
+    },
+    {
+      "id": "nd-uniform-nemotron-35-lightning-30b-a3b-nd9fee29e-16k-p4",
+      "suite": "uniform",
+      "stack": "lab-baseline",
+      "presetKey": "nemotron3.5_lightning_30b_a3b",
+      "hardwareTemplate": "Intel Arc Pro B70",
+      "deviceCount": 1,
+      "runtimeKey": "llama_cpp",
+      "quantization": "UD-Q4_K_M",
+      "promptTokens": 300,
+      "outputTokens": 53,
+      "observedTokS": 72.365,
+      "qualityStatus": "unresolved",
+      "qualityNote": "3 distinct replies in three repeats. Concurrent replies differed from the single-user run.",
+      "note": "October 10 one-card comparison. Median of three, 300-token prompt target, 256 output limit. llama.cpp. 2 of 3 checks.",
+      "url": "https://neural.download/data/profiles/2026-10-10/nemotron-35-lightning-30b-a3b-nd9fee29e-16k-p4.json"
+    },
+    {
+      "id": "nd-uniform-qwen38-27b-fp8-tp1-b70-recommended-p1",
+      "suite": "uniform",
+      "stack": "tuned",
+      "presetKey": "qwen3.8_27b",
+      "hardwareTemplate": "Intel Arc Pro B70",
+      "deviceCount": 1,
+      "runtimeKey": "vllm",
+      "quantization": "FP8",
+      "speculation": {
+        "method": "mtp",
+        "tokens": 5
+      },
+      "promptTokens": 300,
+      "outputTokens": 232,
+      "observedTokS": 54.591,
+      "qualityStatus": "unchecked",
+      "qualityNote": "Single-user repeats matched.",
+      "exceedsOptimizedTarget": true,
+      "note": "October 10 one-card comparison. Median of three, 300-token prompt target, 256 output limit. Tuned vLLM XPU package.",
+      "url": "https://neural.download/data/profiles/2026-10-10/qwen38-27b-fp8-tp1-b70-recommended-p1.json"
+    },
+    {
+      "id": "nd-uniform-ornith-15-9b-q8-b70-nd9fee29e-16k-p4",
+      "suite": "uniform",
+      "stack": "lab-baseline",
+      "presetKey": "ornith_1.5_9b",
+      "hardwareTemplate": "Intel Arc Pro B70",
+      "deviceCount": 1,
+      "runtimeKey": "llama_cpp",
+      "quantization": "Q8_0",
+      "promptTokens": 300,
+      "outputTokens": 83,
+      "observedTokS": 49.575,
+      "qualityStatus": "unresolved",
+      "qualityNote": "2 distinct replies in three repeats. Concurrent replies differed from the single-user run.",
+      "note": "October 10 one-card comparison. Median of three, 300-token prompt target, 256 output limit. llama.cpp. 2 of 3 checks.",
+      "url": "https://neural.download/data/profiles/2026-10-10/ornith-15-9b-q8-b70-nd9fee29e-16k-p4.json"
+    },
+    {
+      "id": "nd-uniform-qwen35-9b-q8-gguf-nd9fee29e-16k-p4",
+      "suite": "uniform",
+      "stack": "lab-baseline",
+      "presetKey": "qwen3.5_9b",
+      "hardwareTemplate": "Intel Arc Pro B70",
+      "deviceCount": 1,
+      "runtimeKey": "llama_cpp",
+      "quantization": "Q8_0",
+      "promptTokens": 300,
+      "outputTokens": 72,
+      "observedTokS": 49.338,
+      "qualityStatus": "unchecked",
+      "qualityNote": "Single-user repeats matched. Concurrent replies matched the single-user run.",
+      "note": "October 10 one-card comparison. Median of three, 300-token prompt target, 256 output limit. llama.cpp. 2 of 3 checks.",
+      "url": "https://neural.download/data/profiles/2026-10-10/qwen35-9b-q8-gguf-nd9fee29e-16k-p4.json"
+    },
+    {
+      "id": "nd-uniform-qwen38-27b-q4km-gguf-nd9fee29e-16k-p2",
+      "suite": "uniform",
+      "stack": "lab-baseline",
+      "presetKey": "qwen3.8_27b",
+      "hardwareTemplate": "Intel Arc Pro B70",
+      "deviceCount": 1,
+      "runtimeKey": "llama_cpp",
+      "quantization": "Q4_K_M",
+      "promptTokens": 300,
+      "outputTokens": 71,
+      "observedTokS": 23.797,
+      "qualityStatus": "unresolved",
+      "qualityNote": "2 distinct replies in three repeats. Concurrent replies differed from the single-user run.",
+      "note": "October 10 one-card comparison. Median of three, 300-token prompt target, 256 output limit. llama.cpp. 2 of 3 checks.",
+      "url": "https://neural.download/data/profiles/2026-10-10/qwen38-27b-q4km-gguf-nd9fee29e-16k-p2.json"
+    },
+    {
+      "id": "nd-uniform-qwen36-27b-q8-gguf-nd9fee29e-16k-p2",
+      "suite": "uniform",
+      "stack": "lab-baseline",
+      "presetKey": "qwen3.6_27b",
+      "hardwareTemplate": "Intel Arc Pro B70",
+      "deviceCount": 1,
+      "runtimeKey": "llama_cpp",
+      "quantization": "Q8_0",
+      "promptTokens": 300,
+      "outputTokens": 70,
+      "observedTokS": 15.881,
+      "qualityStatus": "unresolved",
+      "qualityNote": "2 distinct replies in three repeats. Concurrent replies differed from the single-user run.",
+      "note": "October 10 one-card comparison. Median of three, 300-token prompt target, 256 output limit. llama.cpp. 2 of 3 checks.",
+      "url": "https://neural.download/data/profiles/2026-10-10/qwen36-27b-q8-gguf-nd9fee29e-16k-p2.json"
+    },
+    {
+      "id": "nd-uniform-qwen38-27b-q8-gguf-nd9fee29e-16k-p2",
+      "suite": "uniform",
+      "stack": "lab-baseline",
+      "presetKey": "qwen3.8_27b",
+      "hardwareTemplate": "Intel Arc Pro B70",
+      "deviceCount": 1,
+      "runtimeKey": "llama_cpp",
+      "quantization": "Q8_0",
+      "promptTokens": 300,
+      "outputTokens": 80,
+      "observedTokS": 15.732,
+      "qualityStatus": "unresolved",
+      "qualityNote": "2 distinct replies in three repeats. Concurrent replies matched the single-user run.",
+      "note": "October 10 one-card comparison. Median of three, 300-token prompt target, 256 output limit. llama.cpp. 2 of 3 checks.",
+      "url": "https://neural.download/data/profiles/2026-10-10/qwen38-27b-q8-gguf-nd9fee29e-16k-p2.json"
+    },
+    {
+      "id": "nd-arcane-deepseek41-1017-ep6",
+      "stack": "tuned",
+      "presetKey": "deepseek_v4.1_flash",
+      "hardwareTemplate": "Intel Arc Pro B70",
+      "deviceCount": 6,
+      "runtimeKey": "arcane",
+      "strategy": "expert",
+      "quantization": "UD-IQ2_XXS",
+      "lookupPlacement": "ram",
+      "mode": "lossless",
+      "kvCacheDtype": "f16",
+      "draftSweep": [
+        {
+          "tokens": 0,
+          "version": "1.7i",
+          "url": "https://neural.download/docs/release-notes/arcane-v1.7i-deepseek41-fastload-ep6-dspark3a-receipts.json",
+          "prefillTokS": 31.83,
+          "decodeTokS": 16.47,
+          "code": 16.25,
+          "math": 16.52,
+          "prose": 16.63
+        },
+        {
+          "tokens": 3,
+          "version": "1.7j",
+          "url": "https://neural.download/docs/release-notes/arcane-v1.7j-deepseek41-dspark-live-receipts.json",
+          "prefillTokS": 31.53,
+          "decodeTokS": 20.24,
+          "code": 18.85,
+          "math": 21.73,
+          "prose": 20.15,
+          "accepted": 141,
+          "proposed": 215,
+          "steps": 73,
+          "draftMs": 473,
+          "verifyMs": 10546
+        },
+        {
+          "tokens": 4,
+          "version": "1.7j",
+          "url": "https://neural.download/docs/release-notes/arcane-v1.7j-deepseek41-dspark-live-receipts.json",
+          "prefillTokS": 31.33,
+          "decodeTokS": 18.53,
+          "code": 18.39,
+          "math": 22.74,
+          "prose": 14.45,
+          "accepted": 148,
+          "proposed": 256,
+          "steps": 66,
+          "draftMs": 520,
+          "verifyMs": 11258
+        },
+        {
+          "tokens": 5,
+          "version": "1.7j",
+          "url": "https://neural.download/docs/release-notes/arcane-v1.7j-deepseek41-dspark-live-receipts.json",
+          "prefillTokS": 31.39,
+          "decodeTokS": 18.32,
+          "code": 17.59,
+          "math": 23.54,
+          "prose": 13.82,
+          "accepted": 200,
+          "proposed": 369,
+          "steps": 77,
+          "draftMs": 703,
+          "verifyMs": 15021
+        }
       ]
     }
   ]

@@ -26,11 +26,13 @@ A powerful web-based tool for analyzing hardware bottlenecks in machine learning
 
 1. Visit [MLBottleneck.com](https://mlbottleneck.com)
 2. Or clone the repo and serve it with any static server (`index.html` loads `engine.js` and the benchmark snapshot from `data/` beside it)
-3. Configure your model parameters
-4. Add devices to analyze
-5. Open **Compare weight formats on this hardware** and enter a trial width in **Try bits per weight** to see whether a new quant could fit or save time.
+3. Paste a Hugging Face model page into **Analyze model**, or choose a preset in **Plan**.
+4. In **Hardware**, add your devices or import a public Hugging Face hardware list.
+5. In the estimate, open **Find hardware for a speed target** to compare layouts. **Simulate faster kernels and drafting** shows which changes could save the most time.
 
-In **Models**, sort by **Synthetic score** to compare models at your selected precision and context. Higher tok/TB means fewer bytes read per generated token.
+Open the KV and storage comparisons to check context limits, GPU transfers and the cost of reading from RAM or disk. For Qwen4 and Flash Next, choose the lookup precision or check a local PLE file under checkpoint settings. The browser reads only its header.
+
+In **Models**, sort by **Synthetic score** to compare models at your selected precision and context. Higher tok/TB means fewer bytes read per generated token. To test a new quant, use **Compare weight formats on this hardware** and enter its effective bits per weight.
 
 ## 📦 Use the engine in your own site or script
 
