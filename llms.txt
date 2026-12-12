@@ -1,6 +1,6 @@
 # ML Bottleneck
 
-Estimate inference speed, memory fit and bottlenecks before downloading a model. ML Bottleneck uses a physical roofline calibrated against community benchmarks. Public lab measurements are separate references.
+Estimate inference speed, memory fit and bottlenecks before downloading a model. Comparable benchmarks adjust expected speed for the selected engine and hardware. Keep the optimization target and physical roofline separate from measurements. Check ceiling.calibrationScope to see which results contributed.
 
 [Plan](https://mlbottleneck.com/#plan) accepts public Hugging Face model IDs, exact quantization formats, custom hardware, multi-GPU layouts, CPU offload, runtime and drafting settings. Use the expected rate for planning and the optimized target for tuning. The physical roofline assumes zero overhead.
 

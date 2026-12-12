@@ -247,6 +247,9 @@ export interface Prediction {
     expectedTokensPerSecond: number | null;
     engineTokensPerSecond: number | null;
     correctionFactor: number | null;
+    calibrationScope: 'none' | 'model' | 'hardware' | 'other-precision';
+    calibrationModels: number;
+    draftAssumption: 'full-acceptance' | 'supplied-acceptance' | null;
     confidence: Confidence;
     peers: number;
     verifiedPeers: number;

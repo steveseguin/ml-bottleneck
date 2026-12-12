@@ -785,11 +785,18 @@ test('benchmark evidence makes calibration available; catalogs list models and h
   const snapshot = JSON.parse(fs.readFileSync(path.join(distDir, 'localmaxxing-snapshot.json'), 'utf8'));
   assert.equal(snapshot.goldCases.length, loadSnapshot(null).goldCases.length);
   const engine = sdk.createEngine({ snapshot });
-  const result = engine.predict({ model: 'qwen3.6_35b_a3b', hardware: 'AMD Strix Halo (Ryzen AI Max+ 395)', quantization: 'q4', runtime: 'llama_cpp', promptTokens: 512, outputTokens: 128 });
+  const request = { model: 'qwen3.6_35b_a3b', hardware: 'AMD Strix Halo (Ryzen AI Max+ 395)', quantization: 'q4', runtime: 'llama_cpp', promptTokens: 512, outputTokens: 128 };
+  const result = engine.predict(request);
   assert.ok(['strong', 'directional'].includes(result.ceiling.confidence), `confidence ${result.ceiling.confidence}`);
   assert.ok(result.ceiling.peers > 0);
 
-  const uncalibrated = sdk.createEngine().predict({ model: 'qwen3.6_35b_a3b', hardware: 'AMD Strix Halo (Ryzen AI Max+ 395)', quantization: 'q4', runtime: 'llama_cpp' });
+  const uncalibrated = sdk.createEngine().predict(request);
+  assert.notEqual(result.ceiling.expectedTokensPerSecond, uncalibrated.ceiling.expectedTokensPerSecond);
+  for (const field of ['physicalTokensPerSecond', 'latencyBoundTokensPerSecond', 'optimizedTokensPerSecond']) {
+    assert.equal(result.ceiling[field], uncalibrated.ceiling[field], field);
+  }
+  const multi = engine.predict({ ...request, hardware: { template: request.hardware, count: 2 } });
+  assert.equal(multi.ceiling.calibrationScope, 'none');
   assert.equal(uncalibrated.ceiling.confidence, 'uncalibrated');
 
   const models = engine.listModels();

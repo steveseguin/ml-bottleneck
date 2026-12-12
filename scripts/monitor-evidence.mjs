@@ -24,16 +24,26 @@ for (const row of diff.added) {
   known.add(row.id);
   const p = hooks.calculateGoldCaseProjection(row);
   if (!p) { review.push({ id: row.id, reason: 'Unmapped architecture or hardware' }); continue; }
-  const { factor } = hooks.getPeerCorrection(p, peers);
-  const expected = Math.min(p.latencyBoundTokS * .985, p.genericTokS * factor);
+  const { factor, scope, peers: matches } = hooks.getPeerCorrection(p, peers);
+  const expected = hooks.expectedDecodeRate(p.genericTokS, p.latencyBoundTokS, factor);
+  const unadjusted = hooks.expectedDecodeRate(p.genericTokS, p.latencyBoundTokS, 1);
   heldOut.push({ id: row.id, model: row.presetKey, hardware: row.hardwareTemplate, runtime: row.runtimeKey,
+    cards: p.deviceCount, scope, matches, unadjusted, unadjustedError:score(p.observedTokS,unadjusted),
     observed: p.observedTokS, expected, physical: p.physicalTokS, error: score(p.observedTokS, expected) });
 }
-const byRuntime = [...new Set(heldOut.map(row=>row.runtime))].map(runtime=>{
-  const rows = heldOut.filter(r=>r.runtime===runtime);
-  return {runtime, count:rows.length, medianError:median(rows.map(r=>r.error)),
-    medianBias:median(rows.map(r=>100*(r.expected/r.observed-1)))};
-});
+function compareAdjustments(rows) {
+  return { count:rows.length, matched:rows.filter(r=>r.matches).length,
+    medianError:median(rows.map(r=>r.error)), unadjustedError:median(rows.map(r=>r.unadjustedError)),
+    medianBias:median(rows.map(r=>100*(r.expected/r.observed-1))) };
+}
+const byRuntime = Object.values(Object.groupBy(heldOut,r=>r.runtime))
+  .map(rows=>({runtime:rows[0].runtime,...compareAdjustments(rows)}));
+const byHardware = Object.values(Object.groupBy(heldOut,r=>JSON.stringify([r.runtime,r.hardware,r.cards])))
+  .map(rows=>({runtime:rows[0].runtime,hardware:rows[0].hardware,cards:rows[0].cards,...compareAdjustments(rows)}));
+for (const group of byHardware) {
+  if (group.matched>=5 && group.medianError>group.unadjustedError+5)
+    flags.push('Check the expected speed adjustment for '+group.runtime+' on '+group.cards+'x '+group.hardware+'.');
+}
 heldOut.sort((a,b)=>b.error-a.error);
 const baseline = median(peers.map(r => r.absoluteErrorPct));
 const incoming = median(heldOut.map(r => r.error));
@@ -108,6 +118,10 @@ const summary = [
   '### Forecast review for SDK ' + version,
   'Community median absolute error was ' + format(baseline) + ' across ' + peers.length +
     ' published leave-one-out forecasts and ' + format(incoming) + ' across ' + heldOut.length + ' new runs.',
+  'Only expected speed uses benchmark corrections. Hardware and optimization limits stay fixed.',
+  ['| Runtime | New runs | Matched | Raw error | Expected error | Bias |', '|---|---:|---:|---:|---:|---:|',
+    ...byRuntime.map(r=>'| '+[r.runtime,r.count,r.matched,format(r.unadjustedError),format(r.medianError),format(r.medianBias)].join(' | ')+' |')
+  ].join('\n'),
   diff.counts.changed + ' existing rows changed and ' + diff.counts.removed + ' left the sample.',
   'The B70 study covers ' + lab.rows.length + ' saved workloads. ' + receipts.length +
     ' linked prompts were comparable. ' + charts.length + ' chart rows were estimated separately with default KV and automatic placement.',
@@ -115,7 +129,7 @@ const summary = [
   ...flags
 ].join('\n\n') + '\n';
 await writeFile(output, JSON.stringify({version, generatedAt:new Date().toISOString(), flags, review,
-  baseline, incoming, byRuntime, heldOut, violations, lab:lab.groups, receipts, charts, otherPackets:links.filter(l=>!sweeps.includes(l))},null,2));
+  baseline, incoming, byRuntime, byHardware, heldOut, violations, lab:lab.groups, receipts, charts, otherPackets:links.filter(l=>!sweeps.includes(l))},null,2));
 console.log(summary);
 if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, summary);
 for (const flag of flags) console.warn('::warning::' + flag);

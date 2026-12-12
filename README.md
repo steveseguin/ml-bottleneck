@@ -7,10 +7,10 @@ A powerful web-based tool for analyzing hardware bottlenecks in machine learning
 ## ✨ Key Features
 
 - 📈 **How it scales**: decode speed and prompt processing vs. input length (with the memory cliff marked) and combined vs. per-user throughput across concurrent requests — all from the same engine as the headline number
-- 🧮 **Fixed-overhead decode physics**: weight reads, KV reads, and fixed per-layer/per-token runtime costs are modeled separately, so small-active MoE models and long contexts land where measured runs do (generic engine: median 1.0, 84% of 240 community gold runs within 1.5×, none beating the physical roofline; prompt processing 76% within 1.5×)
+- 🧮 **Fixed-overhead decode physics** separates weight and KV reads from per-layer and per-token work.
 - 🗺️ **Model Map**: layer strip showing exactly which layers, tensor slices, experts, or replicas live on each device
 - ⏱️ **Per-token time waterfall**: where each decode millisecond goes (weight reads / KV reads / cross-device sync) — the widest band is the direction to optimize
-- 🪜 **Ceiling ladder**: hardware ceiling → engine model → expected real → nearest measured run (plus the [neural.download](https://neural.download/) lab's tuned result on Intel Arc Pro), so predictions never overpromise past physics
+- 🪜 **Ceiling ladder** shows the expected speed for your runtime, a tuning target and the hardware limit alongside comparable runs. Only the expected speed gets a benchmark correction.
 - 🔀 **Speculative decoding, modeled honestly**: MTP, DFlash/DFlash2, DSpark, EAGLE-3, draft models, n-gram and suffix lookup — draft weights and KV count toward memory, verification cost grows with batch and context, and every estimate shows the with/without counterpart (calibrated on measured ×1.8–2.6 MTP gains and their collapse at 64 users)
 - 🧩 **Expert offload and real quant sizes**: MoE models that don't fit stream experts from system RAM (`--n-cpu-moe` physics, not a generic "overflow"), and quant formats carry their true bits per weight (Q4_K_M ≠ UD-IQ4_XS ≠ NVFP4)
 - 📦 **SDK**: the same engine as a dependency-free JS library (`dist/`, GitHub releases) for third-party sites and scripts

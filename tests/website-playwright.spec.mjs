@@ -758,7 +758,7 @@ test('B70 prediction leads with peer-calibrated reality and exports honest assum
   await expect(page.locator('#systemAnalysis .rate-number')).toHaveText(/40\.5/);
   await expect(page.locator('#systemAnalysis')).toContainText('directional confidence');
   const optimizedRow = page.locator('#systemAnalysis .ladder-row').filter({ hasText: 'Optimized target' }).first();
-  await expect(optimizedRow).toContainText('125 tok/s');
+  await expect(optimizedRow).toContainText('150 tok/s');
   const physicalRow = page.locator('#systemAnalysis .ladder-row').filter({ hasText: 'Physical roofline' }).first();
   await expect(physicalRow).toContainText('390 tok/s');
   await expect(page.locator('#systemAnalysis .scaling-section')).toContainText('How it scales');
@@ -770,7 +770,7 @@ test('B70 prediction leads with peer-calibrated reality and exports honest assum
   await expect(page.locator('#planExportStatus')).toHaveText('AI handoff copied.');
   const copied = await page.evaluate(() => window.__copiedPlanText);
   expect(copied).toMatch(/40\.5\d+ tok\/s projected real/);
-  expect(copied).toMatch(/124\.7\d+ tok\/s optimized/);
+  expect(copied).toMatch(/150\.3\d+ tok\/s optimized/);
   expect(copied).toContain('389.515 tok/s physical roofline');
   expect(copied).toContain('Profile provenance: planner-estimate');
 
@@ -786,8 +786,8 @@ test('B70 prediction leads with peer-calibrated reality and exports honest assum
   expect(payload.execution.profile.provenance).toBe('planner-estimate');
   expect(payload.prediction.primary.decodeTokensPerSecond).toBeGreaterThanOrEqual(40.3);
   expect(payload.prediction.primary.decodeTokensPerSecond).toBeLessThanOrEqual(40.7);
-  expect(payload.prediction.optimizedTarget.decodeTokensPerSecond).toBeGreaterThanOrEqual(124.5);
-  expect(payload.prediction.optimizedTarget.decodeTokensPerSecond).toBeLessThanOrEqual(124.9);
+  expect(payload.prediction.optimizedTarget.decodeTokensPerSecond).toBeGreaterThanOrEqual(150.2);
+  expect(payload.prediction.optimizedTarget.decodeTokensPerSecond).toBeLessThanOrEqual(150.5);
   expect(payload.prediction.physicalRoofline.decodeTokensPerSecond).toBeGreaterThanOrEqual(389.3);
   expect(payload.prediction.physicalRoofline.decodeTokensPerSecond).toBeLessThanOrEqual(389.7);
 });

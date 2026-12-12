@@ -50,17 +50,17 @@
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <link rel="alternate" type="text/plain" href="https://mlbottleneck.com/llms.txt" title="llms.txt">
 
-    <meta name="sdk-version" content="0.13.0">
+    <meta name="sdk-version" content="0.14.0">
     <!-- Chart.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js" integrity="sha384-4mFQWIqZrcfYZkFPEgIoT//zTEU64gEoH2tGV72Koyhoa9Fxz43YgroFUGj4/RAx" crossorigin="anonymous"></script>
 	<script src="data/localmaxxing-snapshot.js?v=20261205193704"></script>
 	<script src="data/lab-evidence.js?v=fa5bb4de7d6a"></script>
-	<script src="engine.js?v=180de5e9fce7"></script>
+	<script src="engine.js?v=fd6b8caddcb2"></script>
     <script src="sdk/benchmarks.js?v=79e4e4ee95ce"></script>
 	<script src="data/model-blueprints.js?v=f556fa44959c"></script>
     <script src="sdk/experiments.js?v=011f7d5a9814"></script>
     <script src="sdk/explore.js?v=83050829eeb8"></script>
-    <script src="sdk/api.js?v=440a66b4ad9b"></script>
+    <script src="sdk/api.js?v=1de73faa0c26"></script>
     <!-- Structured Data for Google -->
     <script type="application/ld+json">
     {
@@ -2987,9 +2987,17 @@ details[open] > .mobile-execution-summary .planner-input-summary-action::after {
     .ceiling-ladder { --ladder-1: #6da7ec; --ladder-2: #3987e5; --ladder-3: #256abf; }
 }
 .ladder-title { color: var(--text-secondary); font-size: .75rem; }
-.ladder-row { display: grid; grid-template-columns: minmax(112px, 0.24fr) minmax(0, 1fr) minmax(170px, auto); gap: 0.55rem; align-items: center; }
-.ladder-label { font-size: .75rem; color: var(--text-secondary); font-weight: 600; }
-.ladder-bar { height: 10px; background: var(--background); border: 1px solid var(--border); border-radius:var(--radius); overflow: hidden; }
+.ceiling-ladder { container-type: inline-size; }
+.ladder-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label rate" "bar bar" "note note";
+    gap: .25rem .75rem;
+    align-items: center;
+    padding-block: .25rem;
+}
+.ladder-label { grid-area: label; font-size: .75rem; color: var(--text-secondary); font-weight: 600; }
+.ladder-bar { grid-area: bar; height: 10px; background: var(--background); border: 1px solid var(--border); border-radius:var(--radius); overflow: hidden; }
 .ladder-fill { display: block; height: 100%; border-radius:var(--radius); min-width: 2px; }
 .ladder-fill.is-ceiling { background: var(--ladder-1); }
 .ladder-fill.is-engine { background: var(--ladder-2); }
@@ -2997,11 +3005,13 @@ details[open] > .mobile-execution-summary .planner-input-summary-action::after {
 .ladder-fill.is-measured { background: var(--text-secondary); opacity: 0.6; }
 .ladder-fill.is-tuned { background: repeating-linear-gradient(135deg, var(--ladder-2) 0 4px, transparent 4px 7px); }
 .ladder-link { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
-.ladder-value { font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ladder-note { color: var(--text-secondary); font-size: .75rem; }
-@media (max-width: 640px) {
-    .ladder-row { grid-template-columns: 1fr; gap: 0.15rem; }
-    .ladder-value { white-space: normal; }
+.ladder-value { grid-area: rate; text-align: right; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.ladder-note { grid-area: note; color: var(--text-secondary); font-size: .75rem; overflow-wrap: anywhere; line-height: 1.45; }
+@container (min-width: 42rem) {
+    .ladder-row {
+        grid-template-columns: 8rem minmax(0, 1fr) 6.25rem minmax(0, 1.2fr);
+        grid-template-areas: "label bar rate note";
+    }
 }
 .topology-card, .utilization-card, .reference-card { margin-top: 1rem; }
 
@@ -4978,8 +4988,8 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
             </section>
             <aside class="calibration-method">
                 <span class="eyebrow">How the targets are built</span>
-                <h2>Model + comparable real runs</h2>
-                <p>Faster community runs can raise the estimate when weight and KV precision match. Check the lab comparison for a speedup measured against the same target with matching output tokens.</p>
+                <h2>How benchmarks affect speed</h2>
+                <p>Benchmarks adjust expected speed for the same runtime, hardware and card count. The physical roofline uses peak specs. The optimized target also accounts for communication and dispatch time.</p>
                 <dl id="calibrationMethodStats"></dl>
             </aside>
         </div>
@@ -7737,6 +7747,14 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
             </div>`;
         }
 
+        function describeCalibration(result) {
+            const scope = { model:'same model and precision', hardware:'similar models', 'other-precision':'same model, different precision' };
+            if (!result.peers) return 'no benchmark speed correction';
+            const adjustment = (result.correctionFactor - 1)*100;
+            return result.peers+' run'+(result.peers===1?'':'s')+' · '+scope[result.calibrationScope]+
+                ' · '+(adjustment>0?'+':'')+adjustment.toFixed(1)+'%';
+        }
+
         function updateSystemAnalysis() {
             updateWeightLayout();
             const metrics = calculateMetrics();
@@ -8153,28 +8171,27 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                         <div class="ladder-row" data-tier="${cls}">
                             <span class="ladder-label">${label}</span>
                             <span class="ladder-bar"><span class="ladder-fill ${cls}" style="width:${Math.min(100, (value / scale) * 100).toFixed(1)}%"></span></span>
-                            <span class="ladder-value"><strong>${formatCompactRate(value)}</strong> tok/s${note ? ` <span class="ladder-note">${note}</span>` : ''}</span>
+                            <span class="ladder-value"><strong>${formatCompactRate(value)}</strong> tok/s</span>${note ? ` <span class="ladder-note">${note}</span>` : ''}
                         </div>`;
-                    const title = speculationOn
-                        ? `Projected is primary. The optimized target includes modeled latency and evidence from strong real runs; rates include accepted speculative tokens.`
-                        : `Projected is primary. The optimized target keeps unavoidable communication latency and uses efficiency already demonstrated by strong benchmark runs.`;
+                    const title = 'Benchmark corrections apply only to projected speed.';
+                    const peerNote = describeCalibration(currentCalibration);
                     return `
                     <div class="ceiling-ladder" role="group" aria-label="Decode ladder: physical roofline ${formatCompactRate(currentCalibration.physicalTokS)}, optimized target ${formatCompactRate(currentCalibration.optimizedTokS)}, projected real ${formatCompactRate(currentCalibration.expectedTokS)} tokens per second${speculationOn ? ' with speculative decoding' : ', no speculative decoding'}${labTunedRun ? `, lab tuned ${formatCompactRate(labTunedRun.observedTokS)}` : ''}${nearestMeasured && Number.isFinite(nearestMeasured.referenceRate) ? `, nearest measured ${formatCompactRate(nearestMeasured.referenceRate)}` : ''}">
                         <div class="ladder-title">${title}</div>
-                        ${rung('is-ceiling', 'Physical roofline', currentCalibration.physicalTokS, 'official peak + current bytes/pass · sanity reference')}
-                        ${rung('is-engine', 'Optimized target', currentCalibration.optimizedTokS, currentCalibration.envelopePeers
-                            ? `irreducible latency · strong-run evidence · ${currentCalibration.envelopePeers} comparable peers`
-                            : 'irreducible latency · broad benchmark envelope')}
+                        ${rung('is-ceiling', 'Physical roofline', currentCalibration.physicalTokS,
+                            'Peak bandwidth and compute · sanity reference'+(speculationOn?' · perfect draft overlap':''))}
+                        ${rung('is-engine', 'Optimized target', currentCalibration.optimizedTokS,
+                            'Includes dispatch and communication'+(speculationOn ? (Number.isFinite(modelConfig.specAcceptance)?' · supplied acceptance':' · full draft acceptance') : ''))}
                         ${labTunedRun
                             ? rung('is-tuned', 'Lab tuned', labTunedRun.observedTokS, `${escapeHtml(labTunedRun.label)} · ${labTunedRun.sameSetup ? 'matching settings' : 'related settings'} · tuned neural.download stack, not stock${escapeHtml(describeOutputComparison(labTunedRun))}${proofLink(labTunedRun.source)}`)
                             : ''}
                         ${rung('is-expected', 'Projected real', currentCalibration.expectedTokS, speculationOn
-                            ? `speculation ×${specMultiplier.toFixed(2)} modeled · ${currentCalibration.peers} peers`
+                            ? `Modeled speculation ×${specMultiplier.toFixed(2)}${metrics[0]?.speculation?.yieldModels ? ' · draft yield from related models' : ''}`
                             : (currentCalibration.hasExplicitExecutionProfile
                                 ? 'user-supplied execution assumptions · not independently verified'
-                                : `no speculation · ${currentCalibration.peers} peers · ${currentCalibration.confidence} confidence`))}
+                                : `${peerNote} · ${currentCalibration.confidence} confidence`))}
                         ${speculationOn
-                            ? rung('is-measured', 'Without speculation', expectedWithoutSpec, '≈ same setup, speculation off')
+                            ? rung('is-measured', 'Without speculation', expectedWithoutSpec, 'Same setup with drafting off')
                             : ''}
                         ${nearestMeasured && Number.isFinite(nearestMeasured.referenceRate)
                             ? rung('is-measured', 'Nearest measured', nearestMeasured.referenceRate, `${escapeHtml(nearestMeasured.note)}${proofLink(nearestMeasured.url)}`)
@@ -8499,15 +8516,8 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                 const projection = calculateGoldCaseProjection(showcase);
                 if (!projection) continue;
                 const peerCalibration = getPeerCorrection(projection, getGoldValidationRows());
-                const usePeers = peerCalibration.bestScore >= 6 && peerCalibration.peers > 0;
-                const expectedTokS = Math.min(
-                    projection.latencyBoundTokS * 0.985,
-                    projection.genericTokS * (usePeers ? peerCalibration.factor : 1)
-                );
-                const optimizedTokS = Math.min(
-                    projection.latencyBoundTokS * 0.995,
-                    Math.max(expectedTokS, projection.latencyBoundTokS * peerCalibration.optimizedEfficiency)
-                );
+                const optimizedTokS = projection.latencyBoundTokS;
+                const expectedTokS = expectedDecodeRate(projection.genericTokS,optimizedTokS,peerCalibration.factor);
                 seenPairs.add(`${showcase.presetKey}|${showcase.hardwareTemplate}`);
                 varied.push({
                     reference: showcase,
@@ -10411,6 +10421,8 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                         confidence: plan.calibration.confidence,
                         benchmarkCorrectionFactor: roundPlanNumber(plan.calibration.correctionFactor),
                         benchmarkPeers: plan.calibration.peers,
+                        calibrationScope: plan.calibration.calibrationScope,
+                        calibrationModels: plan.calibration.calibrationModels,
                         verifiedBenchmarkPeers: plan.calibration.verifiedPeers
                     },
                     runtimeProjectionTokensPerSecond: roundPlanNumber(plan.calibration.genericTokS),
@@ -10418,7 +10430,8 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                         decodeTokensPerSecond: roundPlanNumber(plan.calibration.optimizedTokS),
                         latencyAwareRooflineTokensPerSecond: roundPlanNumber(plan.calibration.latencyBoundTokS),
                         demonstratedEfficiencyOfLatencyAwareRoofline: roundPlanNumber(plan.calibration.optimizedEfficiency),
-                        basis: 'Official hardware specifications plus modeled unavoidable communication latency, scaled by efficiency already demonstrated in strong valid benchmark runs.',
+                        basis: 'Peak hardware performance with modeled dispatch, communication and draft traffic. Benchmark speeds do not scale this target.',
+                        draftAssumption: representative?.speculation?.effective ? (Number.isFinite(config.specAcceptance)?'supplied-acceptance':'full-acceptance') : null,
                         benchmarkEnvelopePeers: plan.calibration.envelopePeers
                     },
                     physicalRoofline: {
@@ -10440,7 +10453,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                     modelArchitecture: config.performanceNote || null,
                     lookupPlacement: config.lookupParamsB > 0 ? 'Lookup tables require their own storage budget. Host transfer latency is not included; unified-memory devices retain the whole table in their shared pool.' : null,
                     primaryResult: 'Projected real is the headline and includes sustained-bandwidth, runtime, and coordination assumptions when available.',
-                    optimizedTarget: 'Uses official hardware specifications, preserves modeled unavoidable communication latency, and applies efficiency already demonstrated by strong valid benchmark runs.',
+                    optimizedTarget: 'Uses peak specifications and modeled execution costs. Benchmark corrections apply only to expected speed.',
                     physicalRoofline: 'Uses each device official peak specification with zero overhead. A supplied sustained value never lowers this reference bound.',
                     suppliedProfile: hasExplicitProfile
                         ? 'Execution-profile values were supplied by the user or imported plan and have not been independently verified by this planner.'
@@ -10501,7 +10514,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
             return [
                 '# ML inference plan handoff',
                 '',
-                `Reproduce and tune this setup. Treat **${p.primary.decodeTokensPerSecond} tok/s projected real** as the planning target and **${p.optimizedTarget.decodeTokensPerSecond} tok/s optimized** as a strong-run target that still includes unavoidable latency. The **${p.physicalRoofline.decodeTokensPerSecond} tok/s physical roofline** is only a zero-overhead sanity bound.`,
+                `Reproduce and tune this setup. Treat **${p.primary.decodeTokensPerSecond} tok/s projected real** as the planning target and **${p.optimizedTarget.decodeTokensPerSecond} tok/s optimized** as the optimization target including dispatch and communication time. The **${p.physicalRoofline.decodeTokensPerSecond} tok/s physical roofline** is only a zero-overhead sanity bound.`,
                 '',
                 '## Configuration',
                 `- Model: ${payload.model.label}${payload.model.id ? ` (${payload.model.id})` : ''}`,
@@ -10519,7 +10532,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
                 `- Primary projected decode: ${p.primary.decodeTokensPerSecond} tok/s (${p.primary.confidence})`,
                 `- Runtime projection before evidence adjustment: ${p.runtimeProjectionTokensPerSecond} tok/s`,
                 `- Benchmark correction applied to primary: ×${p.primary.benchmarkCorrectionFactor}`,
-                `- Optimized target: ${p.optimizedTarget.decodeTokensPerSecond} tok/s (${(p.optimizedTarget.demonstratedEfficiencyOfLatencyAwareRoofline * 100).toFixed(1)}% of the ${p.optimizedTarget.latencyAwareRooflineTokensPerSecond} tok/s latency-aware roofline)`,
+                `- Optimized target: ${p.optimizedTarget.decodeTokensPerSecond} tok/s (${p.optimizedTarget.latencyAwareRooflineTokensPerSecond} tok/s latency-aware roofline)${p.optimizedTarget.draftAssumption ? ' with '+p.optimizedTarget.draftAssumption.replace('-', ' ') : ''}`,
                 `- Physical roofline (not a target): ${p.physicalRoofline.decodeTokensPerSecond} tok/s`,
                 `- Limiting component: ${p.limitingComponent || 'unknown'}`,
                 ...(payload.scaling ? [
@@ -10644,7 +10657,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
             if ((plan.modelConfig.optimizationMode || 'none') === 'none' && (plan.modelConfig.batchSize || 1) === 1) recommendations.push('Test MTP, EAGLE, or a draft model; interactive decode is the strongest speculative-decoding use case.');
             if (!recommendations.length) recommendations.push('The run is already near the expected envelope; gains now depend on fused kernels, custom quantization, or a faster memory subsystem.');
             const modelLabel = getSelectedModelLabel(plan.modelConfig);
-            output.innerHTML = `<span class="empty-kicker">${escapeHtml(modelLabel)} · ${escapeHtml(devices[0]?.name || 'current hardware')}</span><h2>${efficiency > 1 ? 'Above the optimized target.' : `${(efficiency * 100).toFixed(0)}% of the optimized target.`}</h2><div class="interpret-metrics"><div class="interpret-metric"><strong>${measuredTokS.toFixed(1)}</strong><span>measured tok/s</span></div><div class="interpret-metric"><strong>${calibration.expectedTokS.toFixed(1)}</strong><span>projected real</span></div><div class="interpret-metric"><strong>${calibration.optimizedTokS.toFixed(1)}</strong><span>optimized target</span></div></div><p>${headroom.toFixed(1)} tok/s remains to the evidence-capped optimized target. The zero-overhead physical roofline is ${calibration.physicalTokS.toFixed(1)} tok/s and is not presented as achievable.</p><ul class="recommendation-list">${recommendations.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
+            output.innerHTML = `<span class="empty-kicker">${escapeHtml(modelLabel)} · ${escapeHtml(devices[0]?.name || 'current hardware')}</span><h2>${efficiency > 1 ? 'Above the optimized target.' : `${(efficiency * 100).toFixed(0)}% of the optimized target.`}</h2><div class="interpret-metrics"><div class="interpret-metric"><strong>${measuredTokS.toFixed(1)}</strong><span>measured tok/s</span></div><div class="interpret-metric"><strong>${calibration.expectedTokS.toFixed(1)}</strong><span>projected real</span></div><div class="interpret-metric"><strong>${calibration.optimizedTokS.toFixed(1)}</strong><span>optimized target</span></div></div><p>${headroom.toFixed(1)} tok/s remains to the modeled optimization target. The zero-overhead physical roofline is ${calibration.physicalTokS.toFixed(1)} tok/s and is not presented as achievable.</p><ul class="recommendation-list">${recommendations.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
             document.getElementById('apiContractPreview').innerHTML = `<code translate="no" dir="ltr">${escapeHtml(JSON.stringify({
                 observedTokS: measuredTokS,
                 model: plan.modelConfig.hfId || modelLabel,
@@ -10695,7 +10708,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
             const selectedPreset = MODEL_PRESETS[plan.modelConfig.modelPreset] || MODEL_PRESETS[imported?.modelPreset];
             if (selectedPreset?.specStatus === 'preview') recommendations.push('This comparison uses the published Kimi K3 limits plus a temporary routing proxy; treat its ceiling as provisional until Moonshot publishes the full configuration.');
             if (measuredTokS > calibration.physicalTokS * 1.05) recommendations.push('The measurement exceeds the dimensional physical roofline. Check tok/s units, device count, batch/concurrency, speculation, bytes/pass, and whether this is aggregate rather than single-stream output.');
-            else if (efficiency > 1.05) recommendations.push('This run beats the current optimized envelope without violating the physical roofline. Preserve the exact configuration and add it as benchmark evidence so future projections can learn from it.');
+            else if (efficiency > 1.05) recommendations.push('This run beats the modeled optimization target without violating the physical roofline. Preserve the exact configuration and add it as benchmark evidence so future projections can learn from it.');
             if (plan.metrics.some(metric => metric.hasOverflow)) recommendations.push('Eliminate weight or KV overflow first; a smaller quant or another memory device has the largest upside.');
             if (efficiency < calibration.realityFactor * 0.72) recommendations.push('This run is below comparable peers. Verify warmup, greedy sampling, GPU offload, flash attention, and the exact kernel/backend build.');
             if (planDevices.length > 1 && plan.metrics.some(metric => (metric.decodeCoordinationTimeMs || 0) > 1)) recommendations.push('Inter-device coordination is material. Prefer a faster fabric, reduce tensor-parallel degree, or place more work on each device.');
@@ -10720,9 +10733,9 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
             const peerSentence = calibration.hasExplicitExecutionProfile
                 ? 'The projected result uses user-supplied bytes/pass, sustained bandwidth, and non-memory time. Those values are assumptions, not independent validation.'
                 : calibration.peers > 0
-                ? `This is ${Math.abs(expectedDeltaPct).toFixed(0)}% ${expectedDeltaPct >= 0 ? 'above' : 'below'} the peer-calibrated expectation, based on ${calibration.peers} neighboring gold case${calibration.peers === 1 ? '' : 's'}.`
+                ? `This is ${Math.abs(expectedDeltaPct).toFixed(0)}% ${expectedDeltaPct >= 0 ? 'above' : 'below'} expected speed. ${describeCalibration(calibration)} on this runtime and hardware.`
                 : 'No close gold-case peer was available, so the expected rate is uncalibrated.';
-            output.innerHTML = `<span class="empty-kicker">${useImported ? 'Imported setup' : 'Active plan'} / ${escapeHtml(modelLabel)} / ${escapeHtml(hardwareLabel || 'current hardware')}</span><h2>${headline}</h2>${buildMeasuredComparison(measuredTokS, calibration)}<p>${headroom.toFixed(1)} tok/s remains to the attainable target; the ${calibration.physicalTokS.toFixed(1)} tok/s zero-overhead roofline is only a sanity reference. ${peerSentence}</p><ul class="recommendation-list">${recommendations.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
+            output.innerHTML = `<span class="empty-kicker">${useImported ? 'Imported setup' : 'Active plan'} / ${escapeHtml(modelLabel)} / ${escapeHtml(hardwareLabel || 'current hardware')}</span><h2>${headline}</h2>${buildMeasuredComparison(measuredTokS, calibration)}<p>${headroom.toFixed(1)} tok/s remains to the optimized target. The ${calibration.physicalTokS.toFixed(1)} tok/s zero-overhead roofline is only a sanity reference. ${peerSentence}</p><ul class="recommendation-list">${recommendations.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
             document.getElementById('apiContractPreview').innerHTML = `<code translate="no" dir="ltr">${escapeHtml(JSON.stringify({
                 observedTokS: measuredTokS,
                 model: plan.modelConfig.hfId || modelLabel,
@@ -13242,6 +13255,7 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
             renderResultInterpretation,
             buildHardwareTemplateOptions,
             calculateGoldCaseProjection,
+            expectedDecodeRate,
             getGoldValidationRows,
             calculateProjectionBounds,
             calculateCurrentCalibration,

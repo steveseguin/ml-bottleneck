@@ -276,6 +276,9 @@ function predict(request = {}) {
                 expectedTokensPerSecond: sdkRound(calibration.expectedTokS, 2),
                 engineTokensPerSecond: sdkRound(calibration.genericTokS, 2),
                 correctionFactor: sdkRound(calibration.correctionFactor, 3),
+                calibrationScope: calibration.calibrationScope,
+                calibrationModels: calibration.calibrationModels,
+                draftAssumption: primary?.speculation?.effective ? (Number.isFinite(config.specAcceptance)?'supplied-acceptance':'full-acceptance') : null,
                 confidence: calibration.confidence,
                 peers: calibration.peers,
                 verifiedPeers: calibration.verifiedPeers

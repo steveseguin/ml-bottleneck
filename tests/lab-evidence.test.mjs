@@ -47,7 +47,7 @@ test('a faster run can raise a reference only at matching weight and cache preci
     const calibration = H.getPeerCorrection(target, [{ ...row, ...override }]);
     assert.equal(calibration.factor, 1);
     assert.equal(calibration.envelopePeers, 0);
-    assert.ok(calibration.optimizedEfficiency < 0.96);
+    assert.equal(calibration.optimizedEfficiency, null);
   }
 });
 

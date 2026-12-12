@@ -6630,18 +6630,15 @@ function calculateIdealSystemRateFromDeviceRates(deviceRates, strategy, batchSiz
 }
 
 
-// Two different upper bounds are useful and must not be conflated:
-// - physicalTokS is the zero-overhead roofline from official peak
-//   hardware specifications. It is a sanity check, not a forecast.
-// - latencyBoundTokS retains the modeled communication latency that a
-//   faster kernel cannot remove. Evidence caps the user-facing
-//   optimized target below this bound later in calibration.
-// The irreducible fixed cost per pass: the fewest microseconds per layer
-// and per token any production runtime has demonstrated (TensorRT-LLM
-// class, CUDA-class dispatch), scaled by the layer family. No stack on
-// any backend has decoded a 40-layer model faster than this floor, so the
-// "optimized target" must include it — otherwise a small-active MoE whose
-// pass is mostly launch overhead gets a target nothing can reach.
+// Peak compute uses the declared arithmetic precision. Runtime-specific
+// kernel and dequantization costs belong to the expected path only.
+function peakDecodeTflops(device, quant) {
+    const precision = ['float32','bfloat16','int8','fp8'].includes(quant) ? quant : 'float16';
+    return getDeviceComputeTflops(device,precision);
+}
+
+// The optimization target includes a dispatch budget. This assumption
+// can change as runtimes evolve, independently of the hardware ideal.
 function calculateMinimalRuntimeOverheadSeconds(modelConfig, layerShare = 1) {
     const profiles = Object.values(FRAMEWORK_PROFILES).filter(profile => Number.isFinite(profile.perLayerOverheadUs));
     const floorProfile = {
@@ -6654,30 +6651,47 @@ function calculateMinimalRuntimeOverheadSeconds(modelConfig, layerShare = 1) {
 function calculateProjectionBounds(modelConfig, metrics, strategy, devicesArray) {
     const physicalRates = [];
     const latencyBoundRates = [];
+    const optimizedRates = [];
     const modeledCoordinationSeconds = calculateDecodeCoordinationTimeSeconds(modelConfig, devicesArray);
 
     metrics.forEach((metric, index) => {
         const passRate = Math.max(metric.theoreticalMaxTokensPerSecond || 0, 0);
         if (!Number.isFinite(passRate) || passRate <= 0) return;
-        // A speculative pass verifies K+1 drafted tokens but only the accepted
-        // ones are emitted. The ceiling therefore scales by the modeled
-        // acceptance multiplier, never by the drafted window: DSpark 7 on
-        // DeepSeek V4 Flash drafts 8 tokens a pass and the community's own
-        // runs gain x1.0-1.1 (4x RTX PRO 6000: 297-346 plain vs 308-310
-        // DSpark), so a 7x roofline would be a fantasy no run could approach.
-        const emittedTokensPerPass = Math.max(metric.speculationMultiplier || 1, 1);
-        const layerShare = strategy === 'pipeline'
-            ? getParallelismScales(modelConfig, devicesArray, index).accessedScale
-            : 1;
-        const unavoidableCoordination = modeledCoordinationSeconds * layerShare;
-        const unavoidableOverhead = calculateMinimalRuntimeOverheadSeconds(modelConfig, layerShare);
-        physicalRates.push(passRate * emittedTokensPerPass);
-        latencyBoundRates.push(emittedTokensPerPass / ((1 / passRate) + unavoidableCoordination + unavoidableOverhead));
+        const share = strategy === 'pipeline'
+            ? getParallelismScales(modelConfig, devicesArray, index).accessedScale : 1;
+        const latency = modeledCoordinationSeconds * share + calculateMinimalRuntimeOverheadSeconds(modelConfig,share);
+        const spec = metric.speculation?.effective ? metric.speculation : null;
+        if (!spec) {
+            physicalRates.push(passRate);
+            latencyBoundRates.push(1 / (1 / passRate + latency));
+            optimizedRates.push(1 / (1 / passRate + latency));
+            return;
+        }
+        // Hardware limit: verify the full window at peak compute with a
+        // single target read and perfect draft overlap. An observed acceptance
+        // ratio or a slow kernel must never change this limit.
+        const windowTokens = 1 + spec.draftTokens;
+        const verify = Math.max(1 / metric.theoreticalMemoryMaxTokensPerSecond,
+            windowTokens * metric.peakDecodeComputeSeconds);
+        physicalRates.push(windowTokens / verify);
+        latencyBoundRates.push(windowTokens / (verify + latency));
+
+        // A serial draft and additional routed experts cost real bytes.
+        // Use the configured window, never the measured adaptive window.
+        const targetGB = metric.activeModelSizeGB + metric.activeWeightSizeGB * (spec.peakWeightScale - 1);
+        const draftGB = modelConfig[SEPARATE_DRAFT] ? 0 : spec.draftTrafficGB;
+        const step = Math.max(targetGB / metric.effectiveBandwidthGBps,
+            windowTokens * metric.peakDecodeComputeSeconds) + draftGB / metric.effectiveBandwidthGBps + latency;
+        // Use the caller's explicit acceptance if specified. Otherwise this
+        // is a best-case target, with all proposed tokens accepted.
+        const emitted = Number.isFinite(parseFloat(modelConfig.specAcceptance)) ? spec.tokensPerStep : windowTokens;
+        optimizedRates.push(Math.max(1 / (1 / passRate + latency), emitted / step));
     });
 
     return {
         physicalTokS: calculateIdealSystemRateFromDeviceRates(physicalRates, strategy, modelConfig.batchSize || 1),
         latencyBoundTokS: calculateIdealSystemRateFromDeviceRates(latencyBoundRates, strategy, modelConfig.batchSize || 1),
+        optimizedTokS: calculateIdealSystemRateFromDeviceRates(optimizedRates, strategy, modelConfig.batchSize || 1),
         modeledCoordinationSeconds
     };
 }
@@ -7386,7 +7400,10 @@ function getDraftCost(modelConfig, plan, device, allDevices, frameworkProfile, r
         const perDraftToken = (draftWeightBytes + headBytes) / (Math.max(realisticBandwidthGBps, 0.0001) * 1e9) + Math.max(0, draftKvBytes) / (Math.max(kvBandwidthGBps, 0.0001) * 1e9) + draftLayerOverhead + draftStepOverhead * draftActiveShare;
         draftSeconds = perDraftToken * K * draftBatchScale;
     }
-    return { draftSeconds, draftWeightBytes };
+    const draftTrafficBytes = plan.kind==='lookup' ? 0 : plan.kind==='block'
+        ? draftWeightBytes + Math.max(0,draftKvBytes)
+        : K * (draftWeightBytes + headBytes + Math.max(0,draftKvBytes));
+    return { draftSeconds, draftWeightBytes, draftTrafficBytes };
 }
 
 /**
@@ -7459,15 +7476,19 @@ function calculateDecodeTokenRate(device, modelConfig, dtypeSize, allDevices, de
         // MoE: a verification batch of K+1 tokens routes through more
         // distinct experts than a single token would, so expert bytes
         // grow toward the full expert set as K rises.
-        let verifyWeightSeconds = weightSeconds;
+        let verifyWeightSeconds = weightSeconds, peakWeightScale = 1;
         if (modelConfig.isMoE) {
             const composition = deriveMoEComposition(modelConfig);
             const mixed = !modelConfig.decodeBytesPerPassGB && getMixedReads(modelConfig);
             const expertShare = mixed ? mixed.activeExperts / mixed.total : composition.activeExpertParamsB / Math.max(getActiveParamsB(modelConfig), 1e-9);
             const perTokenFraction = Math.min(1, (modelConfig.activeExperts || 1) / Math.max(modelConfig.numExperts || 1, 1));
-            const touchedFraction = 1 - (1 - perTokenFraction) ** (K + 1);
-            const expertGrowth = Math.max(1, touchedFraction / Math.max(perTokenFraction, 1e-9));
-            verifyWeightSeconds = weightSeconds * (1 + expertShare * (expertGrowth - 1));
+            const scale = n => {
+                const touchedFraction = 1 - (1 - perTokenFraction) ** (n + 1);
+                const expertGrowth = Math.max(1, touchedFraction / Math.max(perTokenFraction, 1e-9));
+                return 1 + expertShare * (expertGrowth - 1);
+            };
+            verifyWeightSeconds = weightSeconds * scale(K);
+            peakWeightScale = scale(plan.draftTokens);
         }
         const kvReread = frameworkProfile.specVerifyReadsKvPerToken ? (K + 1) : 1;
         const verifyKvSeconds = kvSeconds * kvReread;
@@ -7482,7 +7503,7 @@ function calculateDecodeTokenRate(device, modelConfig, dtypeSize, allDevices, de
         const verifyAttentionSeconds = calculateDecodeAttentionSeconds(verifyBatchConfig, device, frameworkProfile, computeScale);
         const verifyComputeSeconds = verifyGemmSeconds + verifyAttentionSeconds;
         // Draft cost.
-        const { draftSeconds, draftWeightBytes } = getDraftCost(modelConfig, plan, device, allDevices,
+        const { draftSeconds, draftWeightBytes, draftTrafficBytes } = getDraftCost(modelConfig, plan, device, allDevices,
             frameworkProfile, realisticBandwidthGBps, kvBandwidthGBps, parallelScales, dtypeSize);
         const verifyCoreSeconds = combineDecodeCoreSeconds(verifyWeightSeconds, verifyKvSeconds, verifyGemmSeconds, verifyAttentionSeconds).seconds;
         const speculativeStepSeconds = verifyCoreSeconds + runtimeOverheadSeconds + draftSeconds;
@@ -7502,6 +7523,8 @@ function calculateDecodeTokenRate(device, modelConfig, dtypeSize, allDevices, de
             draftSeconds,
             stepSeconds: speculativeStepSeconds,
             draftWeightGB: draftWeightBytes / 1e9,
+            draftTrafficGB: draftTrafficBytes / 1e9,
+            peakWeightScale,
             extraMemoryGB: getSpeculationMemoryBytes(modelConfig, dtypeSize, plan, allDevices) * parallelScales.residentScale / 1e9
         };
     }
@@ -8131,7 +8154,7 @@ function calculateMetricsForConfig(modelConfig, devicesArray) {
 			// shard; here we add the exposed coordination latency and the
 			// zero-overhead physical ceiling.
 			const decodeFlops = calculateDecodeFlops(decodeComputeConfig) * computeScale;
-			const theoreticalDecodeTime = decodeFlops / (deviceTflops * 1e12);
+            const theoreticalDecodeTime = decodeFlops / (peakDecodeTflops(device, modelConfig.quantizationType) * 1e12);
 			const theoreticalMemoryTime = 1 / Math.max(tokenRateInfo.theoreticalMax, 0.0001);
 			const theoreticalIdealPassRate = 1 / Math.max(theoreticalMemoryTime, theoreticalDecodeTime);
 			const modeledCoordinationTime = calculateDecodeCoordinationTimeSeconds(modelConfig, devicesArray);
@@ -8283,6 +8306,7 @@ function calculateMetricsForConfig(modelConfig, devicesArray) {
 				// of N tokens takes N passes regardless of batch size.
 				decodeResponseTimeSeconds: decodeTokensPerSecond > 0 ? tokenLengths.outputTokens / decodeTokensPerSecond : Infinity,
 				theoreticalMaxTokensPerSecond: theoreticalIdealPassRate,
+                peakDecodeComputeSeconds: theoreticalDecodeTime,
 				theoreticalMemoryMaxTokensPerSecond: tokenRateInfo.theoreticalMax,
 				decodeComputeUtilization: Math.min(100, (computeSecondsPerPass / (actualDecodeTime * tokensPerStep)) * 100),
 				decodeLocalBandwidthUtilization: Math.min(100, (memorySecondsPerPass / (actualDecodeTime * tokensPerStep)) * 100),
@@ -8540,7 +8564,7 @@ function simulateOptimizations(config, devices, speedup = 2) {
         });
         if (!active) continue;
         const engineTokS = calculateSystemRateFromDeviceRates(rates, strategy, plan.batchSize || 1, devices, getSystemRateOptions(plan));
-        const expectedTokS = Math.min(forecast.latencyBoundTokS * 0.985, engineTokS * forecast.correctionFactor);
+        const expectedTokS = expectedDecodeRate(engineTokS,forecast.optimizedTokS,forecast.correctionFactor);
         trials.push({ stage, expectedTokS, savedMsPerToken: 1000 / baselineTokS - 1000 / expectedTokS });
     }
     return { strategy, baselineTokS, speedup, trials: trials.sort((a, b) => b.savedMsPerToken - a.savedMsPerToken) };
@@ -9148,13 +9172,15 @@ function calculateGoldCaseProjection(reference) {
     caseDevices.forEach((device, index) => {
         const rate = calculateDecodeTokenRate(device, modelConfig, DTYPE_SIZES[reference.quantKey], caseDevices, index);
         if (rate.hasOverflow) hasOverflow = true;
-        const deviceTflops = getComputationPrecisionTflops(device, modelConfig, reference.runtimeKey);
+        const deviceTflops = peakDecodeTflops(device,reference.quantKey);
         const decodeFlops = calculateDecodeFlops(modelConfig) * getParallelismComputeScale(modelConfig, caseDevices, index);
         const computeRoofline = (deviceTflops * 1e12) / Math.max(decodeFlops, 1);
         const physicalPassRate = Math.min(rate.theoreticalMax, computeRoofline);
         genericRates.push(1 / ((1 / Math.max(rate.tokensPerSecond, 0.0001)) + coordinationSeconds));
         physicalRates.push(physicalPassRate);
-        latencyBoundRates.push(1 / ((1 / Math.max(physicalPassRate, 0.0001)) + coordinationSeconds));
+        const share = strategy==='pipeline' ? getParallelismScales(modelConfig,caseDevices,index).accessedScale : 1;
+        latencyBoundRates.push(1 / (1 / physicalPassRate + coordinationSeconds * share +
+            calculateMinimalRuntimeOverheadSeconds(modelConfig,share)));
     });
 
     const genericTokS = calculateSystemRateFromDeviceRates(genericRates, strategy, 1, caseDevices);
@@ -9213,81 +9239,84 @@ function getGoldSimilarity(target, peer) {
 
 
 function getPeerCorrection(target, rows, excludeId = null) {
-    // For a newly derived blueprint, a different model on the same GPU
-    // is insufficient evidence for a speed correction. The kernel and
-    // architecture mix can differ even at the same weight precision.
+    // A correction describes a particular execution stack. A slow multi-card
+    // collective or an unrelated GPU must not discount a single-card forecast.
     const derived = target.derivedBlueprint || MODEL_PRESETS[target.presetKey]?.revision;
-    // A run is comparable only when it shares the runtime and either
-    // the hardware or the model: an observed/predicted ratio carries
-    // stack and kernel behaviour, which does not transfer from a
-    // different engine on a different GPU.
-    const isComparable = row => !target.scenario && row.runtimeKey === target.runtimeKey &&
-        Boolean(row.hasOverflow) === Boolean(target.hasOverflow) &&
-        (!derived || (target.presetKey && row.presetKey === target.presetKey)) &&
-        ((target.hardwareTemplate && row.hardwareTemplate === target.hardwareTemplate) ||
-            (target.presetKey && row.presetKey === target.presetKey));
-    const validRows = rows.filter(row => row.id !== excludeId &&
-        !row.decodeMeasurementIssue && !row.speculation && row.qualityStatus !== 'unresolved' &&
-        Number.isFinite(row.observedToGeneric) && row.observedToGeneric >= 0.02 && row.observedToGeneric <= 30 &&
-        (!Number.isFinite(row.observedToPhysical) || row.observedToPhysical <= 1.05));
-    // A slower stack can bound a projection when direct evidence is sparse.
-    // Only a measurement at the requested precision can lift its throughput.
-    const precisionRows = validRows.filter(row => row.quantKey === target.quantKey &&
-        row.kvCacheCompression != null && row.kvCacheCompression === target.kvCacheCompression &&
-        (!target.quantization || String(row.quantization).toLowerCase() === target.quantization.toLowerCase()));
-    const direct = precisionRows.filter(isComparable);
-    const candidates = (direct.length || derived ? direct : validRows.filter(isComparable))
+    const sameModel = row => Boolean(target.presetKey && target.presetKey===row.presetKey);
+    // vLLM receipts call the Intel backend XPU. Arc templates use SYCL.
+    const backend = key => key==='xpu' && target.runtimeKey==='vllm' ? 'sycl' : key;
+    const sameStack = row => target.hardwareTemplate && target.hardwareTemplate===row.hardwareTemplate &&
+        row.runtimeKey===target.runtimeKey && (target.deviceCount||1)===(row.deviceCount||1) &&
+        (target.batchSize||1)===(row.batchSize||1) &&
+        (!target.backend || !row.backend || backend(row.backend)===backend(target.backend)) &&
+        (!(target.deviceCount>1) || !target.strategy || row.strategy===target.strategy) &&
+        Boolean(row.hasOverflow)===Boolean(target.hasOverflow);
+    const validRows = target.scenario || target.customSetup || target.speculation ? [] : rows.filter(row =>
+        row.id!==excludeId && sameStack(row) && !row.decodeMeasurementIssue && !row.speculation &&
+        row.qualityStatus!=='unresolved' && row.stack!=='tuned' &&
+        Number.isFinite(row.observedToGeneric) && row.observedToGeneric>=0.02 && row.observedToGeneric<=30 &&
+        (!Number.isFinite(row.observedToPhysical) || row.observedToPhysical<=1.05));
+    const precisionRows = validRows.filter(row => row.quantKey===target.quantKey &&
+        row.kvCacheCompression!=null && row.kvCacheCompression===target.kvCacheCompression &&
+        (!target.quantization || String(row.quantization).toLowerCase()===target.quantization.toLowerCase()));
+    const exact = precisionRows.filter(sameModel);
+    // A different model is useful only with comparable routing, precision
+    // and corroboration from multiple models on this hardware.
+    const siblings = precisionRows.filter(row => !derived && MODEL_PRESETS[target.presetKey] &&
+        MODEL_PRESETS[row.presetKey] && Boolean(MODEL_PRESETS[row.presetKey].isMoE)===Boolean(MODEL_PRESETS[target.presetKey].isMoE));
+    const direct = exact.length ? exact : new Set(siblings.map(r=>r.presetKey)).size>=2 ? siblings : [];
+    const fallback = derived ? [] : validRows.filter(sameModel);
+    const candidates = (direct.length ? direct : fallback)
         .map(row => ({ row, score: getGoldSimilarity(target, row) }))
         .sort((a, b) => b.score - a.score || b.row.reproducibility - a.row.reproducibility);
     const bestScore = candidates[0]?.score || 0;
-    const nearest = candidates.filter(candidate => candidate.score >= Math.max(6, bestScore - 1)).slice(0, 12);
-    const chosen = nearest.length ? nearest : candidates.slice(0, 12);
-    // The central estimate stays tightly local. The optimized target
-    // also considers the broader valid corpus so an immature stack or
-    // a few duplicate submissions cannot define the ideal by itself.
-    const envelope = candidates.filter(candidate => candidate.score >= 6).slice(0, 40);
-    const correction = median(chosen.map(candidate => candidate.row.observedToGeneric));
-    const upperCorrection = percentile((envelope.length ? envelope : chosen).map(candidate => candidate.row.observedToGeneric), 0.90);
-    // The global envelope deliberately spans every runtime and device:
-    // it states what strong stacks anywhere reach against the
-    // latency-aware roofline, so an immature local stack cannot
-    // define the ideal.
-    const globalOptimizedEfficiency = percentile(
-        precisionRows.map(row => row.observedToLatencyBound), 0.90
-    );
-    const localOptimizedEfficiency = percentile(
-        direct.length ? (envelope.length ? envelope : chosen).map(candidate => candidate.row.observedToLatencyBound) : [], 0.90
-    );
-    const factor = Math.max(0.05, Math.min(direct.length ? 8 : 1, correction || 1));
+    // Take the closest evidence per model. A dozen repeats of one
+    // configuration should not crowd out an independent model.
+    const chosen = [];
+    const groups = new Map();
+    for (const candidate of candidates) {
+        const key = candidate.row.presetKey;
+        if (!groups.has(key)) groups.set(key, []);
+        const group = groups.get(key);
+        if (group.length >= 12 || (group.length && candidate.score < group[0].score - 1)) continue;
+        group.push(candidate);
+        chosen.push(candidate);
+    }
+    // Each model contributes one median ratio. A precision mismatch can
+    // only lower the expected speed on the same model.
+    const correction = median([...groups.values()].map(group => median(group.map(c => c.row.observedToGeneric))));
+    const scope = !chosen.length ? 'none' : exact.length ? 'model' : direct.length ? 'hardware' : 'other-precision';
+    // Across models, split the difference between the engine and the
+    // measured ratio in log space. A 4x speedup or slowdown becomes 2x.
+    const ratio = scope === 'hardware' ? Math.sqrt(correction) : correction;
+    const factor = Math.max(0.05, Math.min(direct.length ? 8 : 1, ratio || 1));
     return {
-        factor,
-        upperFactor: Math.max(factor, Math.max(0.05, Math.min(direct.length ? 8 : 1, upperCorrection || factor))),
-        // A globally demonstrated 90th-percentile fraction of the
-        // latency-aware roofline keeps the optimized result ambitious
-        // without making an immature vendor/runtime stack the ideal.
-        // Stronger local evidence may raise it, but never to 100%.
-        optimizedEfficiency: Math.max(0.35, Math.min(0.985,
-            Math.max(globalOptimizedEfficiency || 0.85, localOptimizedEfficiency || 0)
-        )),
+        factor, scope, models:groups.size,
+        upperFactor:Math.max(factor, Math.min(direct.length ? 8 : 1,
+            percentile(chosen.map(({row})=>row.observedToGeneric),0.90) || factor)),
+        // Historical context for older plan exports only. Never scale a
+        // roofline or an optimization target by this observed fraction.
+        optimizedEfficiency:direct.length ? percentile(chosen.map(({row})=>row.observedToLatencyBound),0.90) : null,
         peers: chosen.length,
         precisionPeers: direct.length ? chosen.length : 0,
-        envelopePeers: direct.length ? envelope.length : 0,
+        envelopePeers: direct.length ? chosen.length : 0,
         verifiedPeers: chosen.filter(candidate => candidate.row.verifiedRun === true).length,
         bestScore
     };
 }
 
 
+function expectedDecodeRate(engineTokS, targetTokS, factor) {
+    return Math.min(targetTokS,engineTokS * factor);
+}
+
 function getGoldValidationRows() {
     if (goldValidationCache) return goldValidationCache;
     const projected = (ENGINE_EVIDENCE.goldCases || []).map(calculateGoldCaseProjection).filter(Boolean);
     goldValidationCache = projected.map(row => {
         const calibration = getPeerCorrection(row, projected, row.id);
-        const calibratedTokS = Math.min(row.latencyBoundTokS * 0.985, row.genericTokS * calibration.factor);
-        const optimizedTokS = Math.min(
-            row.latencyBoundTokS * 0.995,
-            Math.max(calibratedTokS, row.latencyBoundTokS * calibration.optimizedEfficiency)
-        );
+        const optimizedTokS = row.latencyBoundTokS;
+        const calibratedTokS = expectedDecodeRate(row.genericTokS, optimizedTokS, calibration.factor);
         const absoluteErrorPct = Math.abs(calibratedTokS - row.observedTokS) / row.observedTokS * 100;
         return {
             ...row,
@@ -9296,6 +9325,8 @@ function getGoldValidationRows() {
             calibratedTokS,
             absoluteErrorPct,
             calibrationPeers: calibration.peers,
+            calibrationScope: calibration.scope,
+            calibrationModels: calibration.models,
             calibrationFactor: calibration.factor,
             upperCalibrationFactor: calibration.upperFactor,
             optimizedEfficiency: calibration.optimizedEfficiency
@@ -9586,6 +9617,8 @@ function buildEvidenceTarget(modelConfig, devicesArray, metrics = null) {
                 device.computeTFlops?.[key] !== DEVICE_TEMPLATES[device.template].computeTFlops[key]));
     return {
         scenario, customSetup, promptTokens: modelConfig.promptTokens,
+        strategy:modelConfig.parallelismStrategy,
+        backend:devicesArray[0]?.backend || null,
         derivedBlueprint: Boolean(modelConfig.revision || (!preset && modelConfig.modelType && modelConfig.hfId)),
         lookupPlacement: preset?.lookupParamsB ? modelConfig.lookupPlacement || 'device' : 'device',
         hfId: modelConfig.hfId,
@@ -9677,6 +9710,7 @@ function calculateCurrentCalibration(modelConfig, metrics, genericSystemRate, st
     if (!metrics?.length || !Number.isFinite(genericSystemRate)) return null;
     const bounds = calculateProjectionBounds(modelConfig, metrics, strategy, devices);
     const target = buildEvidenceTarget(modelConfig, devices, metrics);
+    target.strategy = strategy;
     const validationRows = getGoldValidationRows();
     const peerCalibration = getPeerCorrection(target, validationRows);
     const hasComparablePeers = !XE_PROFILES[modelConfig.runtimeFramework] && peerCalibration.bestScore >= 6 && peerCalibration.peers > 0;
@@ -9686,14 +9720,11 @@ function calculateCurrentCalibration(modelConfig, metrics, genericSystemRate, st
     const correctionFactor = hasExplicitExecutionProfile
         ? 1
         : (hasComparablePeers ? peerCalibration.factor : 1);
-    const expectedTokS = Math.min(bounds.latencyBoundTokS * 0.985, genericSystemRate * correctionFactor);
-    const optimizedTokS = Math.min(
-        bounds.latencyBoundTokS * 0.995,
-        Math.max(expectedTokS, bounds.latencyBoundTokS * peerCalibration.optimizedEfficiency)
-    );
+    const optimizedTokS = bounds.optimizedTokS;
+    const expectedTokS = expectedDecodeRate(genericSystemRate,optimizedTokS,correctionFactor);
     const confidence = hasExplicitExecutionProfile
         ? 'input-derived'
-        : (hasComparablePeers && peerCalibration.bestScore >= 10 && peerCalibration.precisionPeers >= 3 && peerCalibration.verifiedPeers > 0
+        : (hasComparablePeers && peerCalibration.scope==='model' && peerCalibration.bestScore >= 10 && peerCalibration.precisionPeers >= 3 && peerCalibration.verifiedPeers > 0
             ? 'strong'
             : (hasComparablePeers ? 'directional' : 'uncalibrated'));
     // Removing the drafter can bring a spilled target back into VRAM. Compare
@@ -9708,9 +9739,8 @@ function calculateCurrentCalibration(modelConfig, metrics, genericSystemRate, st
     }
     return {
         withoutSpeculation,
-        // idealTokS remains as a compatibility alias, but now means
-        // the evidence-capped optimized target rather than a
-        // zero-overhead physical fantasy.
+        // Historical name for the optimization target. GPU value rankings
+        // use physicalTokS for the zero-overhead hardware ideal.
         idealTokS: optimizedTokS,
         optimizedTokS,
         physicalTokS: bounds.physicalTokS,
@@ -9719,6 +9749,8 @@ function calculateCurrentCalibration(modelConfig, metrics, genericSystemRate, st
         expectedTokS,
         realityFactor: optimizedTokS > 0 ? expectedTokS / optimizedTokS : 0,
         correctionFactor,
+        calibrationScope:hasComparablePeers ? peerCalibration.scope : 'none',
+        calibrationModels:hasComparablePeers ? peerCalibration.models : 0,
         upperCorrectionFactor: peerCalibration.upperFactor,
         optimizedEfficiency: peerCalibration.optimizedEfficiency,
         peers: hasComparablePeers ? peerCalibration.peers : 0,

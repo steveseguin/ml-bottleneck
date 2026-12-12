@@ -42,8 +42,8 @@ const snapshot = await fetch('./localmaxxing-snapshot.json').then(r => r.json())
 const engine = createEngine({ snapshot });
 const { ceiling } = engine.predict({ model: 'qwen3.6_35b_a3b', hardware: 'AMD Strix Halo (Ryzen AI Max+ 395)', quantization: 'q4', runtime: 'llama_cpp' });
 // ceiling.expectedTokensPerSecond  – engine rate × measured peer correction
-// ceiling.optimizedTokensPerSecond – what a well-tuned run of this stack reaches
-// ceiling.physicalTokensPerSecond  – zero-overhead bandwidth roofline
+// ceiling.optimizedTokensPerSecond – tuning target with dispatch and coordination costs
+// ceiling.physicalTokensPerSecond  – zero-overhead bandwidth and compute limit
 // ceiling.confidence               – 'strong' | 'directional' | 'uncalibrated'
 ```
 
@@ -253,9 +253,10 @@ Load the evidence snapshot to get `selected.arcane` for supported B70 setups. Ea
   prefill: { tokensPerSecond, timeToFirstTokenSeconds },
   ceiling: { physicalTokensPerSecond,      // zero-overhead bandwidth/compute roofline
              latencyBoundTokensPerSecond,  // roofline plus the irreducible per-layer/per-token floor and coordination
-             optimizedTokensPerSecond,     // what the best-demonstrated kernel efficiency on this stack reaches
+             optimizedTokensPerSecond,     // tuning target including draft and verification traffic
              expectedTokensPerSecond,      // engine rate x peer correction (stock software)
-             engineTokensPerSecond, correctionFactor, confidence, peers, verifiedPeers },
+             engineTokensPerSecond, correctionFactor, confidence, peers, verifiedPeers,
+             calibrationScope, calibrationModels, draftAssumption },
   memory:  { checkpointWeightsGB, lookupTableGB, hostLookupGB, activeWeightGB, modelSizeGB, residentWeightsGB, kvCacheGB, availableGB },
   arcane: { quantization, deviceCount, strategy, speculation, modes } | null,
   measured: { draftSweep,                  // measured DSpark suite when available
@@ -273,9 +274,11 @@ Load the evidence snapshot to get `selected.arcane` for supported B70 setups. Ea
 }
 ```
 
-Numbers are *planning estimates*: the engine is calibrated so that the median community run lands on its prediction and ~85% land within 1.5×. Show users the ceiling ladder (`physical` → `optimized` → `expected`) rather than a single number when you can, and `measured.nearest` / `measured.labTuned` beside it when they exist — they are real runs, with links.
+Use `expectedTokensPerSecond` for planning, `optimizedTokensPerSecond` for tuning and `physicalTokensPerSecond` for comparing hardware. The physical limit assumes peak bandwidth and compute with zero overhead. The tuning target includes dispatch and coordination. With speculative decoding, the physical limit assumes perfect draft overlap. The tuning target accounts for additional expert and draft reads and assumes full acceptance unless you specify an acceptance rate.
 
-The evidence snapshot carries two collections: `goldCases` (community runs, the calibration corpus) and `labCases` (the author's [neural.download](https://neural.download/) Intel Arc Pro lab: `stock`, `lab-baseline`, and `tuned` rows). Lab rows never calibrate the engine; they only surface as measured references.
+Benchmark speeds adjust only the expected rate. `calibrationScope` identifies matches on the same runtime, hardware, device count and batch size. `model` matches the model and precision, `hardware` takes the geometric mean of the engine estimate and the rate suggested by at least two comparable models at that precision, and `other-precision` can only reduce the estimate for the same model. With `none`, the estimate uses the engine alone. `calibrationModels` counts distinct models in the correction.
+
+The snapshot contains community runs (`goldCases`) and [Intel Arc Pro lab results](https://neural.download/) (`labCases`). Use `measured.nearest` and `measured.labTuned` to show linked measurements alongside the estimates.
 
 Measured runs report the cache type and whether the source compared outputs. A `tokens-matched` result applies to the checkpoint, settings and prompts in `qualityNote`. When a paired plain run exists, divide `tokensPerSecond` by `baselineTokensPerSecond` to compare speeds on that workload. `unchecked` marks a speed measurement without output-parity evidence. Runs with unresolved output consistency remain in the evidence table.
 
