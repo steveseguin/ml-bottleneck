@@ -57,7 +57,7 @@ function run(app, { preset, hardware, count = 1, quant = 'q4', format = '', runt
   return { config, metrics, devices, decode, prefill, strategy: resolvedStrategy };
 }
 
-const MODELS = ['qwen3.8_flash_next', 'glm5.3_flash', 'deepseek_v4.1_flash', 'llama3_8b', 'llama3.3_70b', 'qwen3.8_27b', 'qwen3.6_35b_a3b', 'gemma4_26b_a4b', 'gemma4_31b', 'gpt_oss_120b',
+const MODELS = ['qwen4_35b_a3b', 'minicpm5_2b', 'inkling2_mini', 'lfm3_1.7b', 'lfm2.5_24b_a2b', 'nemotron_nano_12b_v2', 'qwen3.5_0.8b', 'qwen3.5_2b', 'qwen3.8_flash_next', 'glm5.3_flash', 'deepseek_v4.1_flash', 'llama3_8b', 'llama3.3_70b', 'qwen3.8_27b', 'qwen3.6_35b_a3b', 'gemma4_26b_a4b', 'gemma4_31b', 'gpt_oss_120b',
   'deepseek_v4_flash', 'glm5_2', 'kimi_k3', 'muse_glimmer_30b', 'mistral_medium_3.5_128b', 'nemotron3.5_lightning_30b_a3b', 'phi4_14b', 'lfm2.5_2.6b',
   'phi3_14b', 'phi3_mini_3.8b', 'gemma_7b', 'gemma2_2b', 'gemma2_9b', 'gemma2_27b'];
 const SINGLE_GPUS = ['RTX 3060', 'RTX 4090', 'RTX 5090', 'RTX PRO 6000 Blackwell', 'RTX PRO 5000 Blackwell', 'H100', 'B200', 'AMD Radeon AI PRO R9700', 'Intel Arc Pro B70', 'RX 7900 XTX', 'Tesla V100 32GB', 'NVIDIA DGX Spark (GB10)', 'NVIDIA Jetson AGX Thor (T5000)', 'AMD Strix Halo (Ryzen AI Max+ 395)'];
@@ -176,6 +176,9 @@ test('sanity matrix: multi-device setups stay within physical scaling', () => {
 
 // Loose bands around published / community measurements (tok/s, batch 1).
 const KNOWN = [
+  // Localmaxxing cmx992mqz01ebmf01vwpb92kh (95.62) and cmx9ude5w00bvr0013gtcqly3 (208.76).
+  { preset: 'qwen4_35b_a3b', hardware: 'AMD Radeon AI PRO R9700', format: 'UD-IQ4_XS', runtime: 'llama_cpp', prompt: 239, output: 1024, min: 65, max: 130, note: 'Qwen4 Vulkan, host n-grams' },
+  { preset: 'qwen4_35b_a3b', hardware: 'RTX PRO 6000 Blackwell', count: 2, format: 'NVFP4', runtime: 'sglang', strategy: 'tensor', prompt: 2830, output: 2048, min: 145, max: 280, note: 'Qwen4 NVFP4 TP2' },
   { preset: 'llama3_8b', hardware: 'RTX 4090', runtime: 'llama_cpp', min: 90, max: 180, note: 'llama.cpp ~120-135 measured' },
   { preset: 'llama3_8b', hardware: 'RTX 3090', runtime: 'llama_cpp', min: 80, max: 160, note: 'llama.cpp ~110-130 measured' },
   { preset: 'llama3_8b', hardware: 'RTX 3060', runtime: 'llama_cpp', min: 35, max: 75, note: '12 GB card, 360 GB/s' },

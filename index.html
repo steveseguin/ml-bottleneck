@@ -50,9 +50,10 @@
 
     <!-- Chart.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js" integrity="sha384-4mFQWIqZrcfYZkFPEgIoT//zTEU64gEoH2tGV72Koyhoa9Fxz43YgroFUGj4/RAx" crossorigin="anonymous"></script>
-	<script src="data/localmaxxing-snapshot.js?v=20261013031020"></script>
-	<script src="data/lab-evidence.js?v=13b8f4f982fc"></script>
-	<script src="engine.js?v=6409bca1f476"></script>
+	<script src="data/localmaxxing-snapshot.js?v=20261205193704"></script>
+	<script src="data/lab-evidence.js?v=8b357dbc0616"></script>
+	<script src="engine.js?v=6cafc155042b"></script>
+	<script src="data/model-blueprints.js?v=f556fa44959c"></script>
 	<!-- Structured Data for Google -->
     <script type="application/ld+json">
     {
@@ -3166,6 +3167,25 @@ details[open] > .mobile-execution-summary .planner-input-summary-action::after {
 .scaling-card th, .scaling-card td { text-align: right; padding: 0.2rem 0.3rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .scaling-card th:first-child, .scaling-card td:first-child { text-align: left; }
 .scaling-card .table-scroll { overflow-x: auto; }
+.lab-rates { margin: 0.9rem 0; font-variant-numeric: tabular-nums; }
+.lab-rates table { min-width: 0; overflow: visible; font: inherit; }
+.lab-rates th, .lab-rates td { padding: 0.45rem 0.3rem; border-color: var(--border); font-size: 0.8rem; }
+.lab-rates th { cursor: default; background: var(--surface-muted); color: var(--text); }
+.lab-rates th[scope="row"] { background: var(--card); font-weight: 500; }
+.lab-rates th:first-child { position: sticky; left: 0; z-index: 1; }
+.lab-rates .link-button { min-height: 1.6rem; }
+.lab-rates tbody tr:hover > * { background: var(--surface-muted); }
+#quantComparison .table-scroll { max-height: 60vh; }
+#quantComparison thead th { position: sticky; top: 0; z-index: 2; }
+#quantComparison thead th:first-child { z-index: 3; }
+.quant-trial { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; font-size: 0.85rem; }
+.quant-trial .input { width: 6rem; margin: 0; }
+.quant-trial output { width: 100%; color: var(--text-secondary); line-height: 1.45; }
+.quant-trial output:empty { display: none; }
+#quantComparison .trial-result td { background: var(--surface-muted); }
+.lab-rates td strong { color: var(--primary); }
+.lab-rates .scaling-card-title { flex-wrap: wrap; }
+.lab-rates a { color: var(--primary); }
 @media (max-width: 720px) { .scaling-grid { grid-template-columns: 1fr; } }
 .calibration-method { padding-left: 1.4rem; border-left: 1px solid var(--border); }
 .calibration-method p { color: var(--text-secondary); font-size: 0.75rem; }
@@ -3463,6 +3483,10 @@ button, input, select, textarea, table { font-family: inherit; }
     .catalog-summary { display: block; }
     .catalog-row { grid-template-columns: minmax(0, 1fr) auto; gap: 0.65rem; }
     .catalog-row .catalog-cell { display: none; }
+    .catalog-row.catalog-scored .catalog-cell:nth-of-type(3),
+    .catalog-row.catalog-scored .catalog-cell:nth-of-type(4) { display: block; grid-row: 2; }
+    .catalog-scored .catalog-use { grid-column: 2; grid-row: 1; }
+    .catalog-scored .catalog-cell:nth-of-type(4) { text-align: right; }
     .catalog-use { align-self: start; }
     .evidence-heading { grid-template-columns: 1fr; }
     .source-link { justify-self: start; }
@@ -3697,6 +3721,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                     <datalist id="modelSearchOptions"></datalist>
                     <p id="modelSearchStatus" class="field-help" role="status"></p>
                 <div class="recent-models" aria-label="Recent model releases">
+                    <button class="button button-secondary" type="button" data-switch-preset="qwen4_35b_a3b">Qwen4 35B</button>
                     <button class="button button-secondary" type="button" data-switch-preset="qwen3.8_flash_next">Qwen Flash Next</button>
                     <button class="button button-secondary" type="button" data-switch-preset="glm5.3_flash">GLM 5.3 Flash</button>
                     <button class="button button-secondary" type="button" data-switch-preset="deepseek_v4.1_flash">DeepSeek V4.1 Flash</button>
@@ -3750,11 +3775,8 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                     <small class="field-help">Requires lookup offload support in the chosen runtime. Experts are planned separately. Unified-memory devices still need space for both.</small>
                 </div>
                 <div id="weightLayout" class="weight-layout" aria-live="polite"></div>
-                <datalist id="quantFormatOptions">
-                    <option value="Q4_K_M"></option><option value="Q4_K_S"></option><option value="Q4_0"></option><option value="IQ4_XS"></option><option value="IQ4_NL"></option><option value="UD-Q4_K_XL"></option><option value="UD-IQ4_XS"></option><option value="NVFP4"></option><option value="MXFP4"></option><option value="AWQ INT4"></option><option value="GPTQ INT4"></option>
-                    <option value="Q5_K_M"></option><option value="Q6_K"></option><option value="Q3_K_M"></option><option value="IQ3_XXS"></option><option value="UD-Q3_K_XL"></option><option value="Q2_K"></option><option value="IQ2_M"></option><option value="UD-Q2_K_XL"></option><option value="Q8_0"></option><option value="FP8"></option><option value="BF16"></option>
-                </datalist>
-                <small class="field-help" id="quantFormatHelp">Sizes the weights from the real file format instead of the family average: Q4_K_M is 4.9 bits per weight, IQ4_XS 4.4, NVFP4 4.5.</small>
+                <datalist id="quantFormatOptions"></datalist>
+                <small class="field-help" id="quantFormatHelp">Choose a format or enter the effective width, such as 4.65 bpw.</small>
                 </div>
                 </details>
                 <span class="quick-summary" id="modelSummary" style="display:none;">Llama3 8b @ Q4</span>
@@ -3827,12 +3849,15 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                             <label for="kvCacheCompression">KV cache compression</label>
                             <select id="kvCacheCompression" class="input">
                                 <option value="none" selected>None (fp16 KV)</option>
-                                <option value="q8_kv">8-bit KV (llama.cpp q8_0, vLLM fp8)</option>
+                                <option value="bf16_kv">BF16 KV</option>
+                                <option value="q8_kv">Q8_0 KV (llama.cpp)</option>
+                                <option value="fp8_kv">FP8 KV (vLLM)</option>
                                 <option value="q4_kv">4-bit KV (llama.cpp q4_0)</option>
+                                <option value="int4_per_token_head">INT4 KV per token and head (vLLM)</option>
                                 <option value="turboquant_3_5">TurboQuant 3.5-bit</option>
                                 <option value="turboquant_2_5">TurboQuant 2.5-bit</option>
                             </select>
-                            <small class="field-help">Applies to the KV cache only. Halving KV bytes helps most at long context and when many users share the device.</small>
+                            <small class="field-help">Lower precision saves cache memory and can change output. Compare against the same weights with 16-bit KV.</small>
                         </div>
 
                         <div class="tuning-section" id="runtimeTuningSection">
@@ -3909,6 +3934,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                                     <option value="h100_x8">8x H100 (NVLink)</option>
                                 </optgroup>
                             <optgroup label="Workstation AI">
+                                <option value="b70_qwen4_xebit4">Intel Arc Pro B70 + Qwen4-35B-A3B (XeBit4 + DFlash-2)</option>
                                 <option value="b70_x4_minimax_m27">4x Intel Arc Pro B70 + MiniMax M2.7 (Q4 plan)</option>
                                 <option value="b70_x4_dsv4_reap_record">4x Intel Arc Pro B70 + DeepSeek V4 REAP (unverified plan)</option>
                             </optgroup>
@@ -4204,7 +4230,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             <label><span>Family</span><select class="input" id="catalogFamily"><option value="">All families</option></select></label>
             <label><span>Architecture</span><select class="input" id="catalogArchitecture"><option value="">Dense + MoE</option><option value="moe">MoE only</option><option value="dense">Dense only</option></select></label>
             <label><span>Size</span><select class="input" id="catalogSize"><option value="">Any size</option><option value="edge">Under 10B</option><option value="workstation">10–70B</option><option value="frontier">70B+</option></select></label>
-            <label><span>Sort</span><select class="input" id="catalogSort"><option value="benchmarks">Most measured</option><option value="speed">Fastest observed</option><option value="name">Name</option><option value="size">Parameter size</option></select></label>
+            <label><span>Sort</span><select class="input" id="catalogSort"><option value="benchmarks">Most measured</option><option value="speed">Fastest observed</option><option value="traffic">Synthetic score (tok/TB)</option><option value="name">Name</option><option value="size">Parameter size</option></select></label>
         </div>
         <div class="catalog-summary" id="catalogSummary" aria-live="polite"></div>
         <div class="model-catalog" id="modelCatalog"></div>
@@ -4229,7 +4255,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             <aside class="calibration-method">
                 <span class="eyebrow">How the targets are built</span>
                 <h2>Model + comparable real runs</h2>
-                <p>The physical roofline is only a sanity bound. Projected real uses the median correction from similar runs; the optimized target applies strong-run benchmark efficiency to a roofline that still retains modeled communication latency.</p>
+                <p>Faster community runs can raise the estimate when weight and KV precision match. Check the lab comparison for a speedup measured against the same target with matching output tokens.</p>
                 <dl id="calibrationMethodStats"></dl>
             </aside>
         </div>
@@ -4366,8 +4392,10 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
         function pickImportedModelMetadata(model) {
             if (!model || typeof model.hfId !== 'string') return null;
             const metadata = { hfId: model.hfId };
-            for (const key of ['vocabSize', 'fullAttentionLayers', 'fullAttentionInterval', 'slidingWindow',
-                'kvLoraRank', 'qLoraRank', 'qkRopeHeadDim', 'mtpModules', 'contextLength', 'maxSeqLength', 'moeIntermediateSize']) {
+            if (typeof model.modelType === 'string') metadata.modelType = model.modelType;
+            for (const key of ['vocabSize', 'prefillActiveParamsB', 'fullAttentionLayers', 'fullAttentionInterval', 'slidingWindow',
+                'kvLoraRank', 'qLoraRank', 'qkRopeHeadDim', 'qkNopeHeadDim', 'vHeadDim', 'globalHeadDim', 'globalNumKVHeads',
+                'slidingAttentionLayers', 'mtpModules', 'contextLength', 'maxSeqLength', 'moeIntermediateSize']) {
                 if (Number.isFinite(model[key]) && model[key] >= 0) metadata[key] = model[key];
             }
             for (const key of ['useMTP', 'hasVision']) {
@@ -4784,9 +4812,9 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 
         // The closest tuned lab result on this hardware, shown as its own
         // rung: what a tuned stack has actually reached, never a stock reference.
-        function findLabTunedReference(modelConfig, devicesArray) {
+        function findLabTunedReference(modelConfig, devicesArray, metrics = null) {
             if (!devicesArray.length || !modelConfig?.modelPreset) return null;
-            const row = findLabTunedRun(buildEvidenceTarget(modelConfig, devicesArray));
+            const row = findLabTunedRun(buildEvidenceTarget(modelConfig, devicesArray, metrics));
             return row ? { ...row, label: describeMeasuredRunSetup(row) } : null;
         }
 
@@ -4797,9 +4825,18 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
         }
 
         function describeMeasuredRunSetup(row) {
+            if (row.runtimeKey === 'arcane') {
+                const workload = row.samples ? 'three short prompts' : formatTokenCount(row.promptTokens) + ' input tokens';
+                return `${row.model} · ${row.deviceCount}× B70 · Arcane v${row.engineVersion} · ${row.quantization} · ${row.speculation?.method === 'dflash' ? 'DFlash-2' : 'MTP'} K=${row.speculation?.tokens} · ${row.mode}${row.mode === 'lossless' ? '' : ' (lossy)'} · ${row.kvCacheDtype} KV · ${workload}`;
+            }
             const spec = row.speculation ? ` · ${describeSpeculationShort(row.speculation)}` : '';
             const users = (row.batchSize || 1) > 1 ? ` · ${row.batchSize} concurrent users (per user)` : '';
-            return `${row.model} · ${row.hardware}${(row.deviceCount || 1) > 1 ? ` ×${row.deviceCount}` : ''} · ${FRAMEWORK_PROFILES[row.runtimeKey]?.label || row.engine} ${String(row.quantization || row.quantKey).toUpperCase()}${spec} · ${formatTokensAxis(Math.round(row.decodeContextTokens || row.contextLength || 0))}-token depth${users}`;
+            return `${row.model} · ${row.hardware}${(row.deviceCount || 1) > 1 ? ` ×${row.deviceCount}` : ''} · ${FRAMEWORK_PROFILES[row.runtimeKey]?.label || row.engine} ${String(row.quantization || row.quantKey).toUpperCase()}${spec} · ${formatTokensAxis(Math.round(row.decodeContextTokens || row.contextLength || 0))}-token depth${users} ? ${row.kvCacheDtype || 'unreported'} KV ? ${row.qualityStatus === 'tokens-matched' ? 'output tokens matched on tested prompts' : row.qualityStatus === 'unresolved' ? 'output consistency unresolved' : 'output parity unchecked'}`;
+        }
+
+        function describeOutputComparison(row) {
+            if (row.qualityStatus !== 'tokens-matched' || !(row.baselineTokS > 0)) return '';
+            return ` · ${(row.observedTokS / row.baselineTokS).toFixed(2)}× vs ${row.baselineTokS.toFixed(1)} tok/s plain · ${row.qualityNote}`;
         }
 
         function getSelectedModelLabel(modelConfig) {
@@ -5118,6 +5155,16 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 	                });
 	            }
 	            break;
+
+	        case 'b70_qwen4_xebit4':
+	            setStoredControlValue('specDraftModel', '');
+	            document.getElementById('scenarioPreset').value = '';
+	            applyPlanFromQuery(new URLSearchParams({
+	                model: 'qwen4_35b_a3b', hardware: 'Intel Arc Pro B70', format: 'XeBit4',
+	                lookup: 'ram', spec: 'dflash:7', kv: 'none', runtime: 'llama_cpp',
+	                strategy: 'pipeline', prompt: 32768, output: 192, batch: 1
+	            }));
+	            return;
 
 	        case 'b70_x4_minimax_m27':
 	            devices = [];
@@ -5498,7 +5545,8 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
         // Execution-map evidence rows derive from the versioned gold-case
         // snapshot, so every reproducible community run is matchable — not a
         // hand-picked pair that rots.
-        const LOCALMAXXING_EVIDENCE = (LOCALMAXXING_DATA.goldCases || []).map(goldCase => ({
+        const LOCALMAXXING_EVIDENCE = getGoldValidationRows().filter(isUsableGoldReference).map(goldCase => ({
+            ...goldCase,
             modelPreset: goldCase.presetKey,
             model: goldCase.model,
             hardwarePattern: (goldCase.hardwareTemplate || '').toLowerCase(),
@@ -5528,12 +5576,14 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 
         function getExecutionEvidence(modelConfig, devicesArray) {
             const deviceNames = devicesArray.map(device => `${device.template || ''} ${device.name || ''}`.toLowerCase());
+            const target = buildEvidenceTarget(modelConfig, devicesArray);
             return LOCALMAXXING_EVIDENCE
                 .map(run => {
                     const modelMatch = run.modelPreset === modelConfig.modelPreset;
                     const hardwareMatch = deviceNames.some(name => name.includes(run.hardwarePattern));
                     const deviceCountMatch = run.deviceCount === devicesArray.length;
-                    const exact = modelMatch && hardwareMatch && deviceCountMatch;
+                    const exact = modelMatch && target.hardwareTemplate === run.hardwareTemplate && deviceCountMatch &&
+                        describeSameSetup(target, run);
                     const score = exact ? 10 : ((modelMatch ? 4 : 0) + (hardwareMatch ? 3 : 0) + (deviceCountMatch ? 1 : 0));
                     return { ...run, exact, score };
                 })
@@ -5697,7 +5747,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 ? `<div class="wf-system">${aggregation} Engine-model system decode: <strong>${formatTokenRate(plan.systemDecodeRate)}</strong></div>`
                 : (aggregation ? `<div class="wf-system">${aggregation}</div>` : '');
 
-            const specLane = lanes.find(shard => (shard.metric.speculationMultiplier || 1) > 1);
+            const specLane = lanes.find(shard => shard.metric.speculation?.effective);
             const speculationLine = specLane
                 ? `<div class="wf-system">Speculative decoding modeled ×${specLane.metric.speculationMultiplier.toFixed(2)}: ${specLane.metric.speculationTokensPerStep.toFixed(2)} tokens emitted per verified step (${specLane.metric.speculation?.label || 'draft'}, ${specLane.metric.speculation?.verifyBinding || 'memory'}-bound verification) — bands show amortized per-token time. Without it: <strong>${formatTokenRate(specLane.metric.decodeTokensPerSecondWithoutSpeculation)}</strong>.</div>`
                 : '';
@@ -5950,10 +6000,10 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                         </div>` : ''}
                         <div class="evidence-panel">
                             <div class="evidence-lead">
-                                <strong>${exactEvidence ? 'Measured comparison available' : 'Estimate - validate before buying'}</strong>
+                                <strong>${exactEvidence ? 'Measured comparison available' : 'Related measurements'}</strong>
                                 ${exactEvidence
-                                    ? 'A matching community run is shown beside the prediction. Batch, context, quantization, and engine still matter.'
-                                    : 'No exact model + hardware run is embedded for this plan. Related model or hardware runs provide bounds, not validation.'}
+                                    ? 'Compare the recorded depth with your workload.'
+                                    : 'Compare the hardware, precision and runtime before using a reported rate.'}
                                 <div style="margin-top:0.35rem;"><a href="${liveUrl}" target="_blank" rel="noopener noreferrer">Verify against live community measurements</a></div>
                             </div>
                             <div class="evidence-runs">
@@ -6184,14 +6234,126 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             </svg>`;
         }
 
+        function renderQuantComparison(panel, config, strategy) {
+            if (!panel.open) return;
+            const content = panel.querySelector('.scaling-card');
+            if (content.hasChildNodes()) return;
+            const current = config.quantFormat || config.quantizationType;
+            const plan = { ...config, parallelismStrategy: strategy };
+            const rows = calculateQuantizationSweep(plan, devices);
+            const showHost = rows.some(row => row.hostLookupGB > 0);
+            const labRates = rows.map(row => row.arcane?.modes.find(mode => !mode.lossy)?.short?.decodeTokS);
+            const showLab = labRates.some(rate => rate > 0);
+            const formatDelta = delta => (delta > 0 ? '+' : '') + delta.toFixed(2);
+            const renderRow = (row, i) => `<tr>
+                    <th scope="row">${row.label === current ? `<strong>${escapeHtml(row.label)}</strong>` : `<button type="button" class="link-button" data-quant-index="${i}">${escapeHtml(row.label)}</button>`}</th>
+                    ${showLab ? '<td>' + (labRates[i] ? '<strong>' + labRates[i].toFixed(1) + '</strong>' : '') + '</td>' : ''}
+                    <td>${formatCompactRate(row.expectedDecodeTokS)}</td><td>${formatDelta(row.deltaMsPerToken)}</td>
+                    <td>${formatCompactRate(row.synthetic.tokensPerTB)}</td>
+                    <td>${formatCompactRate(row.optimizedDecodeTokS)}</td><td>${formatCompactRate(row.physicalDecodeTokS)}</td>
+                    <td>${row.fits ? 'Fits' : 'Offload'}</td>
+                    <td>${row.deviceWeightsGB.toFixed(2)}</td>${showHost ? '<td>' + row.hostLookupGB.toFixed(2) + '</td>' : ''}
+                </tr>`;
+            content.innerHTML = `<div class="quant-trial">
+                    <label for="trialBpw">Try bits per weight</label>
+                    <input id="trialBpw" class="input" type="number" inputmode="decimal" min="1" max="8.5" step="any" placeholder="3.75" title="Effective bits per weight including scales and packing">
+                    <output for="trialBpw" aria-live="polite"></output>
+                </div>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Weight format comparison"><table>
+                <thead><tr><th scope="col">Weights</th>${showLab ? '<th scope="col" title="Measured lossless Arcane decode across three short prompts">Lab short</th>' : ''}<th scope="col">Expected</th>
+                <th scope="col" title="Estimated time saved per emitted token versus the selected format">ms saved</th>
+                <th scope="col" title="Synthetic score for one user without drafting. Higher means less data read per token.">tok/TB</th>
+                <th scope="col">Optimized</th><th scope="col">Ceiling</th><th scope="col">Fit</th><th scope="col">Device GB</th>${showHost ? '<th scope="col">Host GB</th>' : ''}</tr></thead>
+                <tbody class="trial-result"></tbody><tbody>${rows.map(renderRow).join('')}</tbody></table></div>
+                <p class="scaling-summary">${showLab ? 'Lab short averages three lossless Arcane runs. ' : ''}Stock estimates use ${escapeHtml(formatStrategyLabel(strategy))} in tok/s per user. Fit includes cache and draft.</p>`;
+            const trialIndex = rows.length;
+            content.querySelector('#trialBpw').addEventListener('input', event => {
+                const input = event.target;
+                const result = content.querySelector('output');
+                const trial = content.querySelector('.trial-result');
+                if (!input.value || !input.validity.valid) {
+                    trial.innerHTML = '';
+                    result.textContent = input.value ? 'Enter 1 to 8.5 bits per weight.' : '';
+                    return;
+                }
+                const [row] = calculateQuantizationSweep(plan, devices, [input.valueAsNumber + ' bpw']);
+                rows[trialIndex] = row;
+                trial.innerHTML = renderRow(row, trialIndex);
+                const delta = row.deltaMsPerToken;
+                const budget = Math.abs(delta) < 0.005 ? 'No meaningful time difference.'
+                    : delta > 0 ? `Up to ${delta.toFixed(2)} ms of extra work per token before the gain disappears.`
+                    : `Needs to save ${(-delta).toFixed(2)} ms per token to break even.`;
+                result.textContent = `${row.fits ? 'Fits' : 'Needs offload'} · ${row.deviceWeightsGB.toFixed(2)} GB on device · ${row.trafficSpeedup.toFixed(2)}× tokens per TB vs ${current}. ${budget}`;
+                content.querySelector('.table-scroll').scrollTop = 0;
+            });
+            content.addEventListener('click', event => {
+                const button = event.target.closest('[data-quant-index]');
+                if (!button) return;
+                const row = rows[Number(button.dataset.quantIndex)];
+                document.getElementById('quantizationType').value = row.family;
+                document.getElementById('quantFormat').value = row.family === row.label ? '' : row.label;
+                updateSystemAnalysis();
+                document.querySelector('#quantComparison > summary')?.focus({ preventScroll: true });
+            });
+        }
+
+        function buildBlueprintHtml(config) {
+            const trace = measureModelBlueprint(config);
+            const score = scoreModelTraffic(config);
+            const bf16 = trace.bf16;
+            const layers = [[trace.fullLayers, 'full'], [trace.sparseLayers, 'sparse'], [trace.windowLayers, 'sliding'],
+                [trace.linearLayers, 'linear or recurrent']].filter(([count]) => count).map(([count, name]) => count + ' ' + name);
+            const details = [trace.numLayers + ' layers', ...layers, trace.numHeads + ' Q / ' + trace.numKVHeads + ' KV heads'];
+            if (trace.numExperts) details.push(trace.activeExperts + ' of ' + trace.numExperts + ' routed experts');
+            return `<details class="compact-options" id="modelBlueprint">
+                <summary>Model blueprint · ${formatCompactRate(score.tokensPerTB)} tok/TB · ${trace.activeParamsB.toFixed(2)}B active</summary>
+                <div class="compact-options-content">
+                    <p class="scaling-summary"><strong>Synthetic decode score</strong> · ${escapeHtml(config.quantFormat || config.quantizationType)} · ${formatCompactRate(score.tokensPerTB)} tokens per TB read. One user, no drafting.</p>
+                    <p class="scaling-summary">${score.activeWeightReadGB.toFixed(3)} GB of weights + ${score.kvReadGB.toFixed(3)} GB of KV per token.${score.kvCrossoverTokens ? ' KV reads overtake weights at ' + formatTokenCount(score.kvCrossoverTokens) + ' tokens.' : ''}</p>
+                    <p class="scaling-summary"><strong>BF16 reference · ${bf16.checkpointGB.toFixed(2)} GB</strong></p>
+                    <p class="scaling-summary">${escapeHtml(details.join(' · '))}</p>
+                    <dl class="result-facts">
+                        <div><dt>Weight reads</dt><dd>${bf16.activeWeightGB.toFixed(2)} GB<small>per target pass</small></dd></div>
+                        <div><dt>KV allocation</dt><dd>${(bf16.residentKvBytes / 1e6).toFixed(1)} MB<small>${(bf16.decodeKvReadBytes / 1e6).toFixed(1)} MB read per step</small></dd></div>
+                        <div><dt>Decode compute</dt><dd>${(trace.decodeFlopsPerToken / 1e9).toFixed(2)} GFLOP<small>per token</small></dd></div>
+                    </dl>
+                    <p class="scaling-summary">One request, 16-bit weights and cache, no drafting. ${bf16.lookupGB ? bf16.lookupGB.toFixed(2) + ' GB of the checkpoint holds lookup tables.' : ''}</p>
+                </div>
+            </details>`;
+        }
+
+        function buildArcaneComparisonHtml(comparison) {
+            if (!comparison) return '';
+            const short = comparison.modes.filter(row => row.short);
+            const deep = comparison.modes.filter(row => row.atPrompt);
+            if (!short.length && !deep.length) return '';
+            const rate = value => value.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+            const method = comparison.speculation.method === 'dflash' ? 'DFlash-2' : 'MTP';
+            const label = row => ({ lossless: 'Lossless', balanced: 'Balanced*', speed: 'Speed*' })[row.mode];
+            const source = (run, title) => `<a href="${escapeHtml(run.url)}" target="_blank" rel="noopener noreferrer">${title} · v${escapeHtml(run.version)} &#8599;</a>`;
+            const table = (rows, key) => `<div class="table-scroll"><table>
+                <thead><tr><th scope="col">Mode</th><th scope="col">KV</th><th scope="col">Prefill</th><th scope="col">Decode</th></tr></thead>
+                <tbody>${rows.map(row => `<tr><th scope="row">${label(row)}</th><td>${escapeHtml(row.kvCacheDtype)}</td><td>${rate(row[key].prefillTokS)}</td><td><strong>${rate(row[key].decodeTokS)}</strong></td></tr>`).join('')}</tbody></table></div>`;
+            const point = deep[0]?.atPrompt;
+            const depth = point ? `${point.source === 'measured' ? 'Measured' : 'Interpolated'} · ${formatTokenCount(point.promptTokens)} code tokens in · ${point.outputTokens} out` : '';
+            return `<section class="scaling-card lab-rates" id="arcaneResults" aria-label="Arcane performance">
+                <div class="scaling-card-title"><strong>Arcane · ${comparison.deviceCount}× B70${comparison.deviceCount > 1 ? ' · ' + escapeHtml(formatStrategyLabel(comparison.strategy)) : ''} · ${escapeHtml(comparison.quantization)} + ${method} K=${comparison.speculation.tokens}</strong><span>1 user · tok/s</span></div>
+                ${point ? `<p class="scaling-summary">${source(point, depth)}</p>${table(deep, 'atPrompt')}` : ''}
+                ${short.length ? `<p class="scaling-summary">${source(short[0].short, 'Measured mean · 3 short prompts')}</p>${table(short, 'short')}
+                    <details id="arcanePrompts"><summary>Decode by prompt</summary><div class="table-scroll"><table>
+                    <thead><tr><th scope="col">Mode</th>${short[0].short.samples.map(s => `<th scope="col">${escapeHtml(s.workload)}</th>`).join('')}</tr></thead>
+                    <tbody>${short.map(row => `<tr><th scope="row">${label(row)}</th>${row.short.samples.map(s => `<td>${rate(s.decodeTokS)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>` : ''}
+                ${comparison.modes.some(row => row.lossy && (row.short || row.atPrompt)) ? '<p class="scaling-summary">* Lossy modes can change answers.</p>' : ''}
+            </section>`;
+        }
+
         function buildScalingSectionHtml(modelConfig, metrics, currentCalibration, parallelism) {
             if (!metrics?.length || metrics[0].isImageGen) return '';
-            const correction = currentCalibration?.correctionFactor || 1;
             const resolvedConfig = { ...modelConfig, parallelismStrategy: parallelism };
-            const sweep = calculateContextSweep(resolvedConfig, devices, { correctionFactor: correction });
-            const concurrency = calculateConcurrencySweep(resolvedConfig, devices, { correctionFactor: correction });
+            const sweep = calculateContextSweep(resolvedConfig, devices, { calibrate: true });
+            const concurrency = calculateConcurrencySweep(resolvedConfig, devices, { calibrate: true });
             const specMultiplier = metrics[0]?.speculationMultiplier || 1;
-            const rateLabel = specMultiplier > 1 ? ' (incl. speculation)' : '';
+            const rateLabel = metrics[0]?.speculation?.effective ? ' (incl. speculation)' : '';
             const points = sweep.points;
             const xs = points.map(point => point.promptTokens);
             const firstUnfit = points.find(point => !point.fits);
@@ -6238,7 +6400,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 ? `Memory holds up to about <strong>${formatTokensAxis(lastFit ? lastFit.promptTokens + sweep.outputTokens : sweep.outputTokens)} tokens</strong> of context; beyond that the KV cache spills and speed collapses.`
                 : `The full swept range fits in memory.`;
             const longest = points[points.length - 1];
-            const decodeSummary = `At your ${formatTokensAxis(sweep.currentPromptTokens)}-token input, decode is <strong>${formatCompactRate(current.expectedDecodeTokS)} tok/s</strong>${rateLabel}; at ${formatTokensAxis(longest.promptTokens)} it falls to <strong>${formatCompactRate(longest.expectedDecodeTokS)} tok/s</strong> because every token re-reads a ${longest.kvReadGB.toFixed(1)} GB KV cache. ${fitNote}${limitNote}`;
+            const decodeSummary = `At ${formatTokensAxis(sweep.currentPromptTokens)} input tokens, decode is <strong>${formatCompactRate(current.expectedDecodeTokS)} tok/s</strong>${rateLabel}. At ${formatTokensAxis(longest.promptTokens)}, it is <strong>${formatCompactRate(longest.expectedDecodeTokS)} tok/s</strong> with ${longest.kvReadGB.toFixed(2)} GB of KV reads per step. ${fitNote}${limitNote}`;
             const prefillSummary = `Time to first token: <strong>${formatSecondsCompact(current.ttftSeconds)}</strong> for your ${formatTokensAxis(sweep.currentPromptTokens)}-token prompt, ${formatSecondsCompact(longest.ttftSeconds)} at ${formatTokensAxis(longest.promptTokens)}. Short prompts run below peak because the GEMM tiles stay partly empty; very long prompts slow down as attention grows with length.`;
 
             const best = concurrency.bestAggregate;
@@ -6270,7 +6432,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 <section class="scaling-section" aria-labelledby="scalingTitle">
                     <div class="scaling-head">
                         <h3 id="scalingTitle">How it scales</h3>
-                        <p>Same model, hardware, and runtime as above; one axis varies. Solid lines are the projected-real estimate (engine model × ${correction.toFixed(2)} benchmark correction).</p>
+                        <p>Each point uses the benchmark correction and latency limit for that workload.</p>
                     </div>
                     <div class="scaling-grid">
                         <div class="scaling-card">
@@ -6685,13 +6847,12 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                     const dominant = worst.decodeDominantComponent || breakdown.dominant || 'memory';
                     const dominantMs = dominant === 'memory'
                         ? (breakdown.weightReadMs || 0) + (breakdown.kvReadMs || 0)
-                        : (dominant === 'compute'
-                            ? breakdown.computeMs
-                            : (dominant === 'runtime' ? breakdown.runtimeMs : breakdown.coordinationMs)) || 0;
+                        : breakdown[dominant + 'Ms'] || 0;
                     const share = Math.min(100, Math.max(0, dominantMs / totalMs * 100));
                     const labels = {
                         memory: 'Projected limit: memory bandwidth',
                         compute: 'Projected limit: compute',
+                        draft: 'Projected limit: speculative draft',
                         runtime: 'Projected limit: runtime efficiency',
                         coordination: 'Projected limit: runtime / coordination'
                     };
@@ -6705,6 +6866,8 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                         bottleneckReason = `Scoring every token of this context occupies about ${share.toFixed(0)}% of projected decode time — decode attention runs on the vector units, and quantized KV caches pay a dequantization cost on top. Shorter context, an fp16 KV cache, or faster attention kernels has the most leverage.`;
                     } else if (dominant === 'compute') {
                         bottleneckReason = `Computation takes about ${share.toFixed(0)}% of token time. Faster kernels or more compute can help.`;
+                    } else if (dominant === 'draft') {
+                        bottleneckReason = `Drafting takes about ${share.toFixed(0)}% of token time. The gain depends on how many proposed tokens the target accepts.`;
                     } else if (dominant === 'runtime') {
                         bottleneckReason = `Framework and kernel efficiency losses occupy about ${share.toFixed(0)}% of projected decode time, beyond the raw memory-read floor.`;
                     } else {
@@ -6726,18 +6889,21 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 const rateNum = currentCalibration ? formatCompactRate(currentCalibration.expectedTokS) : rateParts[0];
                 const rateUnits = currentCalibration ? 'tok/s' : (rateParts.slice(1).join(' ') || (isImageGen ? 'img/s' : 'tok/s'));
                 const nearestGoldRun = isImageGen ? null : findNearestGoldRun(modelConfig, devices);
-                const labTunedRun = isImageGen ? null : findLabTunedReference(modelConfig, devices);
+                const labTunedRun = isImageGen ? null : findLabTunedReference(modelConfig, devices, metrics);
+                const arcane = isImageGen ? null : getArcaneComparison(buildEvidenceTarget(modelConfig, devices, metrics));
+                const selectedFormat = getQuantFormat(modelConfig.quantFormat, modelConfig);
+                const canCompareQuants = !isImageGen && !modelConfig.residentWeightsGB && !modelConfig.decodeBytesPerPassGB &&
+                    (!modelConfig.quantFormat || (selectedFormat && isQuantSupportedForModel(selectedFormat, modelConfig)));
                 const nearestStatic = benchmarkAlignment.find(match => match.hardwareMatched) || null;
                 const nearestMeasured = nearestGoldRun
-                    ? { referenceRate: nearestGoldRun.observedTokS, model: nearestGoldRun.model, hardware: nearestGoldRun.hardware, url: nearestGoldRun.source || '', note: `${nearestGoldRun.label} · ${nearestGoldRun.sameSetup ? 'same runtime & quant' : 'different runtime or quant'}${nearestGoldRun.isLab ? ' · neural.download lab' : ''}` }
-                    : (nearestStatic ? { ...nearestStatic, note: `${nearestStatic.model} · ${nearestStatic.hardware} · may include speculation` } : null);
+                    ? { referenceRate: nearestGoldRun.observedTokS, model: nearestGoldRun.model, hardware: nearestGoldRun.hardware, url: nearestGoldRun.source || '', note: `${nearestGoldRun.label} · ${nearestGoldRun.sameSetup ? 'matching settings' : 'related settings'}${nearestGoldRun.isLab ? ' · neural.download lab' : ''}` }
+                    : (nearestStatic ? { ...nearestStatic, note: `${nearestStatic.model} · ${nearestStatic.hardware} · output parity unchecked ? may include speculation` } : null);
                 const proofLink = url => url ? ` <a class="ladder-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">proof</a>` : '';
-                const specMultiplier = metrics[0]?.speculationMultiplier || 1;
-                const speculationOn = specMultiplier > 1;
+                const plainRate = currentCalibration?.withoutSpeculation?.expectedTokS;
+                const speculationOn = plainRate > 0;
+                const specMultiplier = speculationOn ? currentCalibration.expectedTokS / plainRate : 1;
                 const calibrationSummaryHtml = currentCalibration ? (() => {
-                    const expectedWithoutSpec = speculationOn
-                        ? currentCalibration.expectedTokS / specMultiplier
-                        : currentCalibration.expectedTokS;
+                    const expectedWithoutSpec = plainRate;
                     const rungValues = [
                         currentCalibration.physicalTokS,
                         currentCalibration.optimizedTokS,
@@ -6763,7 +6929,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                             ? `irreducible latency · strong-run evidence · ${currentCalibration.envelopePeers} comparable peers`
                             : 'irreducible latency · broad benchmark envelope')}
                         ${labTunedRun
-                            ? rung('is-tuned', 'Lab tuned', labTunedRun.observedTokS, `${escapeHtml(labTunedRun.label)} · ${labTunedRun.sameSetup ? 'same runtime & quant' : 'different runtime or quant'} · tuned neural.download stack, not stock${proofLink(labTunedRun.source)}`)
+                            ? rung('is-tuned', 'Lab tuned', labTunedRun.observedTokS, `${escapeHtml(labTunedRun.label)} · ${labTunedRun.sameSetup ? 'matching settings' : 'related settings'} · tuned neural.download stack, not stock${escapeHtml(describeOutputComparison(labTunedRun))}${proofLink(labTunedRun.source)}`)
                             : ''}
                         ${rung('is-expected', 'Projected real', currentCalibration.expectedTokS, speculationOn
                             ? `speculation ×${specMultiplier.toFixed(2)} modeled · ${currentCalibration.peers} peers`
@@ -6822,7 +6988,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                     </div>
                     <div class="result-hero">
                         <div class="result-hero-main">
-                            <div class="rate-label">${isImageGen ? 'System throughput' : 'Projected real decode'}</div>
+                            <div class="rate-label">${isImageGen ? 'System throughput' : selectedFormat?.label.startsWith('XeBit') ? 'Stock estimate · equivalent precision' : arcane ? 'Projected decode · ' + escapeHtml(resultRuntimeLabel) : 'Projected real decode'}</div>
                             <div class="rate-value"><span class="rate-number">${rateNum}</span> <span class="rate-units">${rateUnits}</span></div>
                         </div>
                         <div class="result-hero-side">
@@ -6836,9 +7002,13 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                         <div><dt>Prompt processing</dt><dd>${formatDuration(workflowSummary.promptSeconds)}<small>${formatTokenCount(workflowSummary.promptTokens)} input tokens</small></dd></div>
                         <div><dt>Full response</dt><dd>${formatDuration(workflowSummary.totalSeconds)}<small>${formatTokenCount(workflowSummary.outputTokens)} output tokens</small></dd></div>
                     </dl>` : ''}
+                    ${buildArcaneComparisonHtml(arcane)}
                     ${buildResultVisuals(modelConfig, metrics, workflowSummary, parallelism)}
                     ${modelAssumptionsHtml}
                     ${responsiveCalibrationSummaryHtml}
+                    ${canCompareQuants
+                        ? '<details class="compact-options" id="quantComparison"><summary>Compare weight formats on this hardware</summary><div class="scaling-card lab-rates"></div></details>' : ''}
+                    ${!isImageGen ? buildBlueprintHtml(modelConfig) : ''}
                     ${scalingHtml ? `<details class="compact-options" id="scalingDetails"><summary>Explore context length &amp; concurrent users</summary><div class="compact-options-content">${scalingHtml}</div></details>` : ''}
 
                     <details class="details-disclosure" id="resultBreakdown">
@@ -6861,6 +7031,13 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 
             const openResultDetails = Array.from(analysisContainer.querySelectorAll('details[id][open]')).map(detail => detail.id);
             analysisContainer.innerHTML = systemAnalysisHtml;
+            const quantComparison = document.getElementById('quantComparison');
+            if (quantComparison) quantComparison.addEventListener('toggle', () => {
+                if (quantComparison.open && quantComparison.isConnected) {
+                    const config = buildEffectiveModelConfig();
+                    renderQuantComparison(quantComparison, config, resolvePlanStrategy(config));
+                }
+            });
             openResultDetails.forEach(id => {
                 const detail = document.getElementById(id);
                 if (detail) detail.open = true;
@@ -6946,12 +7123,13 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             window.scrollTo?.({ top: 0, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         }
 
-        function getCatalogModels() {
+        function getCatalogModels(blueprintsOnly = false) {
+            const families = new Map((LOCALMAXXING_DATA.models || []).map(model => [model.hfId, model.family]));
             const builtIns = Object.entries(MODEL_PRESETS).map(([presetKey, preset]) => ({
                 hfId: preset.hfId || presetKey,
                 name: preset.label || formatModelPresetName(presetKey),
                 organization: preset.organization || preset.hfId?.split('/')[0] || 'Built in',
-                family: (preset.label || presetKey).split(/[\s_.-]/)[0],
+                family: families.get(preset.hfId) || (preset.label || presetKey).split('/').pop().split(/[\s_.-]/)[0],
                 paramsB: preset.totalParamsB,
                 activeParamsB: preset.activeParamsB || null,
                 isMoE: Boolean(preset.isMoE),
@@ -6964,7 +7142,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 specStatus: preset.specStatus || '',
                 presetKey
             }));
-            if (!LOCALMAXXING_DATA.models?.length) return builtIns;
+            if (blueprintsOnly || !LOCALMAXXING_DATA.models?.length) return builtIns;
             const builtInByHfId = new Map(builtIns
                 .filter(model => model.hfId?.includes('/'))
                 .map(model => [model.hfId.toLowerCase(), model]));
@@ -7012,12 +7190,12 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
         ];
 
         function buildQuickStartCombos() {
-            const goldCases = LOCALMAXXING_DATA.goldCases || [];
-            const validatedById = new Map(getGoldValidationRows().map(row => [row.id, row]));
             const groups = new Map();
-            for (const goldCase of goldCases) {
-                if (!MODEL_PRESETS[goldCase.presetKey] || !DEVICE_TEMPLATES[goldCase.hardwareTemplate]) continue;
-                const key = `${goldCase.presetKey}|${goldCase.hardwareTemplate}|${goldCase.deviceCount || 1}`;
+            for (const goldCase of getGoldValidationRows()) {
+                if (!isUsableGoldReference(goldCase)) continue;
+                if (goldCase.kvCacheDtype && !Object.hasOwn(KV_CACHE_COMPRESSION_PROFILES, goldCase.kvCacheCompression)) continue;
+                const key = [goldCase.hfId, goldCase.hardwareTemplate, goldCase.deviceCount, goldCase.runtimeKey,
+                    goldCase.quantization, goldCase.kvCacheDtype, goldCase.decodeContextTokens, goldCase.strategy].join('|');
                 if (!groups.has(key)) groups.set(key, []);
                 groups.get(key).push(goldCase);
             }
@@ -7025,17 +7203,14 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             const combos = [];
             for (const rows of groups.values()) {
                 const reference = [...rows].sort((a, b) => (b.reproducibility || 0) - (a.reproducibility || 0))[0];
-                const projection = calculateGoldCaseProjection(reference);
-                if (!projection) continue;
-                const validated = validatedById.get(reference.id);
                 const observed = rows.map(row => row.observedTokS).filter(Number.isFinite).sort((a, b) => a - b);
                 combos.push({
                     reference,
                     runs: rows.length,
-                    measuredMedianTokS: observed.length ? observed[Math.floor(observed.length / 2)] : null,
-                    expectedTokS: validated?.calibratedTokS || projection.genericTokS,
-                    optimizedTokS: validated?.optimizedTokS || projection.latencyBoundTokS,
-                    idealTokS: validated?.optimizedTokS || projection.latencyBoundTokS
+                    measuredMedianTokS: observed.length ? median(observed) : null,
+                    expectedTokS: reference.calibratedTokS,
+                    optimizedTokS: reference.optimizedTokS,
+                    idealTokS: reference.optimizedTokS
                 });
             }
             combos.sort((a, b) => b.runs - a.runs);
@@ -7141,10 +7316,9 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                     : null);
         }
 
-        function applyPlanFromQuery() {
-            let params;
+        function applyPlanFromQuery(params) {
             try {
-                params = new URLSearchParams(window.location?.search || '');
+                if (!params) params = new URLSearchParams(window.location?.search || '');
             } catch (error) {
                 return false;
             }
@@ -7171,15 +7345,17 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             if (quant && DTYPE_SIZES[quant]) document.getElementById('quantizationType').value = quant;
             const format = params.get('format');
             if (format) {
-                const known = getQuantFormat(format);
+                const known = getQuantFormat(format, MODEL_PRESETS[presetKey]);
                 const formatInput = document.getElementById('quantFormat');
-                if (known && formatInput) {
+                if (known && formatInput && isQuantSupportedForModel(known, MODEL_PRESETS[presetKey])) {
                     formatInput.value = format;
-                    if (!quant) document.getElementById('quantizationType').value = known.family;
+                    if (!quant || MODEL_PRESETS[presetKey]?.quantProfiles?.includes(known)) document.getElementById('quantizationType').value = known.family;
                 }
             }
             if (['device', 'ram'].includes(params.get('lookup'))) document.getElementById('lookupPlacement').value = params.get('lookup');
             const runtime = params.get('runtime');
+            const kv = params.get('kv');
+            if (kv && Object.hasOwn(KV_CACHE_COMPRESSION_PROFILES, kv)) document.getElementById('kvCacheCompression').value = kv;
             if (runtime && FRAMEWORK_PROFILES[runtime]) document.getElementById('runtimeFramework').value = runtime;
             const strategy = params.get('strategy');
             const strategySelect = document.getElementById('parallelismStrategy');
@@ -7197,10 +7373,12 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             if (batch > 0) document.getElementById('batchSize').value = Math.min(4096, batch);
             const spec = params.get('spec');
             if (spec) {
-                const [method, tokens] = spec.split(':');
-                if (SPECULATION_METHODS[method]) {
+                const [requested, tokens] = spec.split(':');
+                const method = normalizeSpecMethod(requested);
+                if (Object.hasOwn(SPECULATION_METHODS, method)) {
                     document.getElementById('optimizationMode').value = 'speculative';
                     document.getElementById('specMethod').value = method;
+                    if (method === 'dflash') applySpeculationMethodDefaults();
                     if (parseInt(tokens, 10) > 0) document.getElementById('specTokens').value = parseInt(tokens, 10);
                     if (typeof updateSpeculativeControls === 'function') updateSpeculativeControls();
                     if (typeof updateSpeculationSupportNote === 'function') updateSpeculationSupportNote();
@@ -7231,9 +7409,17 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             updateModelConfigFromPreset();
             if (DTYPE_SIZES[reference.quantKey]) document.getElementById('quantizationType').value = reference.quantKey;
             document.getElementById('quantFormat').value = reference.quantization || '';
+            document.getElementById('kvCacheCompression').value = reference.kvCacheCompression || 'none';
+            document.getElementById('optimizationMode').value = 'none';
+            document.getElementById('batchSize').value = '1';
+            const output = reference.outputTokens || 128;
+            const prompt = Math.max(1, reference.decodeDepthTokens ?? reference.promptTokens ?? ((reference.contextLength || 2048) - output));
+            document.getElementById('promptTokens').value = prompt;
+            document.getElementById('outputTokens').value = output;
+            document.getElementById('seqLength').value = prompt + output;
             document.getElementById('lookupPlacement').value = reference.lookupPlacement || 'device';
             if (FRAMEWORK_PROFILES[reference.runtimeKey]) document.getElementById('runtimeFramework').value = reference.runtimeKey;
-            document.getElementById('parallelismStrategy').value = 'auto';
+            document.getElementById('parallelismStrategy').value = reference.strategy || 'auto';
             saveDevices();
             updateDeviceDisplay();
             updateSystemAnalysis();
@@ -7244,13 +7430,16 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
         function renderModelCatalog() {
             const container = document.getElementById('modelCatalog');
             if (!container) return;
-            const models = getCatalogModels();
+
             const normalizeCatalogText = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
             const query = normalizeCatalogText(document.getElementById('catalogSearch')?.value || '');
             const family = document.getElementById('catalogFamily')?.value || '';
             const architecture = document.getElementById('catalogArchitecture')?.value || '';
             const size = document.getElementById('catalogSize')?.value || '';
             const sort = document.getElementById('catalogSort')?.value || 'benchmarks';
+            const synthetic = sort === 'traffic';
+            const models = getCatalogModels(synthetic);
+            const plan = synthetic ? buildEffectiveModelConfig() : null;
             const filtered = models.filter(model => {
                 const haystack = normalizeCatalogText(`${model.name} ${model.hfId} ${model.organization} ${model.family} ${model.modality}`);
                 const catalogIsMoE = Boolean(MODEL_PRESETS[model.presetKey]?.isMoE ?? model.isMoE);
@@ -7261,9 +7450,20 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 if (size === 'edge' && (!model.paramsB || model.paramsB >= 10)) return false;
                 if (size === 'workstation' && (!model.paramsB || model.paramsB < 10 || model.paramsB >= 70)) return false;
                 if (size === 'frontier' && (!model.paramsB || model.paramsB < 70)) return false;
+                if (synthetic) {
+                    const preset = MODEL_PRESETS[model.presetKey];
+                    if (preset.isImageGen || preset.isVideoGen || preset.isAudioModel ||
+                        ['large_model_400b', 'very_large_model_1kb'].includes(model.presetKey)) return false;
+                    const { promptTokens, outputTokens, quantFormat, quantizationType, kvCacheCompression } = plan;
+                    const format = getQuantFormat(quantFormat, preset);
+                    if (quantFormat && (!format || format.family !== quantizationType || !isQuantSupportedForModel(format, preset))) return false;
+                    model.traffic = scoreModelTraffic({ ...preset, promptTokens, outputTokens, quantFormat, quantizationType, kvCacheCompression });
+                    if (model.traffic.exceedsModelLimit) return false;
+                }
                 return true;
             });
             const sorters = {
+                traffic: (a, b) => b.traffic.tokensPerTB - a.traffic.tokensPerTB,
                 benchmarks: (a, b) => b.benchmarkCount - a.benchmarkCount || (b.bestTokS || 0) - (a.bestTokS || 0),
                 speed: (a, b) => (b.bestTokS || 0) - (a.bestTokS || 0) || b.benchmarkCount - a.benchmarkCount,
                 name: (a, b) => a.name.localeCompare(b.name),
@@ -7273,25 +7473,32 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             const catalogLimit = catalogVisibleCount;
             const visible = filtered.slice(0, catalogLimit);
             const baseCount = filtered.filter(model => !model.baseHfId).length;
-            document.getElementById('catalogSummary').innerHTML = `<span><strong>${filtered.length.toLocaleString()}</strong> matching models &middot; ${baseCount.toLocaleString()} base models &middot; ${Math.max(0, filtered.length - baseCount).toLocaleString()} variants</span><span>Speeds span different hardware and runtimes</span>`;
+            document.getElementById('catalogSummary').innerHTML = synthetic
+                ? `<span><strong>${filtered.length.toLocaleString()}</strong> compatible blueprint${filtered.length === 1 ? '' : 's'} · ${escapeHtml(plan.quantFormat || plan.quantizationType)} · ${plan.promptTokens.toLocaleString()} in · ${plan.outputTokens.toLocaleString()} out</span><span>One user, no drafting. Higher scores mean fewer bytes read.</span>`
+                : `<span><strong>${filtered.length.toLocaleString()}</strong> matching models &middot; ${baseCount.toLocaleString()} base models &middot; ${Math.max(0, filtered.length - baseCount).toLocaleString()} variants</span><span>Speeds span different hardware and runtimes</span>`;
             updateListCount('catalog', visible.length, filtered.length);
             container.innerHTML = visible.length ? visible.map(model => {
                 const preset = MODEL_PRESETS[model.presetKey] || {};
                 const catalogIsMoE = Boolean(preset.isMoE ?? model.isMoE);
-                const params = model.paramsB ? `${model.paramsB}B total` : 'Size unknown';
+                const params = model.paramsB ? `${Number(Number(model.paramsB).toFixed(3))}B total` : 'Size unknown';
                 const activeParams = preset.activeParamsB || model.activeParamsB;
-                const active = activeParams ? `${activeParams}B active` : (catalogIsMoE ? (preset.specStatus === 'preview' ? 'Active size undisclosed' : 'Active size unknown') : 'Dense');
-                const specTag = preset.specStatus === 'preview' ? '<span class="catalog-tag">Preview spec</span>' : '';
+                const active = activeParams ? `${Number(Number(activeParams).toFixed(3))}B active` : (catalogIsMoE ? (preset.specStatus === 'preview' ? 'Active size undisclosed' : 'Active size unknown') : 'Dense');
+                const specTag = preset.revision ? '<span class="catalog-tag">Derived</span>' : preset.specStatus === 'preview' ? '<span class="catalog-tag">Preview spec</span>' : '';
                 return `
-                    <article class="catalog-row">
+                    <article class="catalog-row${synthetic ? ' catalog-scored' : ''}">
                         <div class="catalog-identity">
                             <strong translate="no" dir="auto">${escapeHtml(model.name)}</strong>
                             <span translate="no" dir="auto">${escapeHtml(model.organization)} · ${escapeHtml(model.hfId)}</span>
                             <div class="catalog-tags"><span class="catalog-tag">${catalogIsMoE ? 'MoE' : 'Dense'}</span><span class="catalog-tag">${escapeHtml(model.modality || 'text')}</span>${model.baseHfId ? '<span class="catalog-tag">Variant</span>' : '<span class="catalog-tag">Base</span>'}${specTag}</div>
                         </div>
                         <div class="catalog-cell"><strong>${params}</strong><span>${active}</span></div>
+                        ${synthetic ? `
+                        <div class="catalog-cell"><strong>${model.traffic.checkpointGB.toFixed(2)} GB</strong><span>+ ${model.traffic.residentKvGB.toFixed(2)} GB KV</span></div>
+                        <div class="catalog-cell"><strong>${formatCompactRate(model.traffic.tokensPerTB)} tok/TB</strong><span>${model.traffic.decodeGFlops.toFixed(1)} GFLOP/token</span></div>
+                        ` : `
                         <div class="catalog-cell"><strong>${model.benchmarkCount.toLocaleString()} runs</strong><span>measured community runs</span></div>
-                        <div class="catalog-cell"><strong>${model.bestTokS ? `${formatCompactRate(model.bestTokS)} tok/s` : 'No speed yet'}</strong><span>${model.medianTokS ? `${formatCompactRate(model.medianTokS)} median` : model.format || '—'}</span></div>
+                        <div class="catalog-cell" title="Community rates span hardware, batch sizes, cache types and speculation settings."><strong>${model.bestTokS ? `${formatCompactRate(model.bestTokS)} tok/s` : 'No speed yet'}</strong><span>${model.medianTokS ? `${formatCompactRate(model.medianTokS)} median` : model.format || '—'}</span></div>
+                        `}
                         <button class="catalog-use" type="button" data-use-model="${escapeHtml(model.hfId)}" data-preset-key="${escapeHtml(model.presetKey || '')}">Use in plan</button>
                     </article>`;
             }).join('') : '<div class="catalog-empty">No models match these filters.</div>';
@@ -7373,8 +7580,8 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 const comparisonClass = tuned
                     ? (ratio >= 0.7 ? 'error-good' : (ratio >= 0.5 ? 'error-near' : 'error-far'))
                     : (Math.abs(ratio - 1) <= 0.2 ? 'error-good' : (Math.abs(ratio - 1) <= 0.4 ? 'error-near' : 'error-far'));
-                const comparison = tuned ? `${Math.round(ratio * 100)}% of target` : `${ratio.toFixed(2)}× projected`;
-                return `<tr><td><a class="gold-run-title" href="${escapeHtml(row.source)}" target="_blank" rel="noopener">${escapeHtml(row.model)}</a><span class="gold-run-meta">${escapeHtml(describeMeasuredRunSetup(row).replace(`${row.model} · `, ''))}</span></td><td><span class="lab-stack">${escapeHtml(stackLabel[row.stack] || row.stack)}</span></td><td>${row.observedTokS.toFixed(1)}</td><td>${row.expectedTokS.toFixed(1)}</td><td>${row.optimizedTokS.toFixed(1)}</td><td class="${comparisonClass}">${escapeHtml(comparison)}</td></tr>`;
+                const comparison = !Number.isFinite(ratio) ? 'Custom runtime' : tuned ? `${Math.round(ratio * 100)}% of target` : `${ratio.toFixed(2)}× projected`;
+                return `<tr><td><a class="gold-run-title" href="${escapeHtml(row.source)}" target="_blank" rel="noopener">${escapeHtml(row.model)}</a><span class="gold-run-meta">${escapeHtml(describeMeasuredRunSetup(row).replace(`${row.model} · `, '') + describeOutputComparison(row))}</span></td><td><span class="lab-stack">${escapeHtml(stackLabel[row.stack] || row.stack)}</span></td><td>${row.observedTokS.toFixed(1)}</td><td>${row.expectedTokS?.toFixed(1) ?? 'n/a'}</td><td>${row.optimizedTokS?.toFixed(1) ?? 'n/a'}</td><td class="${Number.isFinite(ratio) ? comparisonClass : ''}">${escapeHtml(comparison)}</td></tr>`;
             }).join('');
         }
 
@@ -7394,7 +7601,8 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             'modelPreset', 'hfId', 'quantizationType', 'quantFormat', 'totalParamsB', 'batchSize', 'promptTokens', 'outputTokens', 'seqLength',
             'hiddenSize', 'numLayers', 'numHeads', 'numKVHeads', 'headDim', 'intermediateSize', 'architectureType', 'activeParamsB',
             'numExperts', 'activeExperts', 'routingType', 'attentionMechanism', 'dtype', 'parallelismStrategy',
-            'optimizationMode', 'runtimeFramework', 'kvCacheCompression', 'decodeBytesPerPassGB',
+            'optimizationMode', 'specMethod', 'specTokens', 'specAcceptance', 'specDraftRatio', 'specDraftModel',
+            'runtimeFramework', 'kvCacheCompression', 'decodeBytesPerPassGB',
             'residentWeightsGB', 'decodeOverheadMs', 'cpuMoeLayers', 'lookupPlacement', 'executionProfileName'
         ];
 
@@ -7533,6 +7741,16 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             const quantRaw = isPlanExport ? payload.model?.quantization : findResultField(payload, ['quantization', 'quant', 'precision', 'dtype', 'format']);
             const contextRaw = isPlanExport ? payload.workload?.totalContextTokens : findResultField(payload, ['contextLength', 'context_length', 'context', 'contextSize', 'ctxSize', 'n_ctx', 'num_ctx', 'seqLength', 'sequenceLength', 'maxModelLen']);
             const engineFlags = findResultField(payload, ['engineFlags', 'engine_flags', 'flags', 'arguments', 'args']);
+            const cacheType = getEvidenceKVType({
+                command: typeof engineFlags === 'string' ? engineFlags : (engineFlags?.commandSnippet || ''),
+                kvCacheDtype: engineFlags?.kvCacheDtype || payload.kvCacheDtype
+            });
+            const kvMode = isPlanExport ? payload.workload?.kvCacheCompression : evidenceKVMode(cacheType);
+            const specMethod = engineFlags?.specMethod || (engineFlags?.mtpEnabled ? 'mtp' : null);
+            const recordedSpec = Object.hasOwn(SPECULATION_METHODS, specMethod)
+                ? { method: specMethod, tokens: engineFlags.specNumTokens ?? engineFlags.specDraftTokens,
+                    acceptance: engineFlags.specAcceptanceRate, draftModel: engineFlags.specDraftModel }
+                : null;
             const hardware = normalizeImportedHardware(hardwareRaw);
             const modelPreset = findModelPresetForResult(modelRaw);
             const runtimeFramework = normalizeImportedRuntime(runtimeRaw);
@@ -7547,6 +7765,8 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             const recognizedPrompt = Number.isFinite(promptRaw) && promptRaw > 0 ? Math.round(promptRaw) : null;
             const recognizedOutput = Number.isFinite(outputRaw) && outputRaw > 0 ? Math.round(outputRaw) : null;
             const unmatched = [];
+            if (!isPlanExport && engineFlags?.specDecoding && !recordedSpec) unmatched.push('speculative decoding method');
+            if ((kvMode || cacheType) && !Object.hasOwn(KV_CACHE_COMPRESSION_PROFILES, kvMode)) unmatched.push(`KV cache "${cacheType || kvMode}"`);
             if (modelRaw && !modelPreset) unmatched.push(`model "${resultValueText(modelRaw)}"`);
             if (hardware.unmatched.length) unmatched.push(`hardware "${hardware.unmatched.join(', ')}"`);
             if (runtimeRaw && !runtimeFramework) unmatched.push(`runtime "${resultValueText(runtimeRaw)}"`);
@@ -7558,7 +7778,12 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 hardware: hardware.devices,
                 runtimeFramework,
                 quantizationType,
-                quantFormat: isPlanExport ? (payload.model?.quantFormat || '') : (getQuantFormat(quantRaw)?.label || ''),
+                quantFormat: isPlanExport ? (payload.model?.quantFormat || '') : (getQuantFormat(quantRaw) ? String(quantRaw) : ''),
+                kvCacheCompression: Object.hasOwn(KV_CACHE_COMPRESSION_PROFILES, kvMode) ? kvMode : 'none',
+                batchSize: isPlanExport ? payload.workload?.batchSize : payload.batchSize,
+                optimizationMode: isPlanExport ? payload.execution?.optimization
+                    : (recordedSpec ? 'speculative' : engineFlags?.specDecoding === false ? 'none' : null),
+                speculation: isPlanExport ? (payload.execution?.speculation || { method: payload.execution?.speculativeMethod }) : recordedSpec,
                 contextLength: recognizedContext,
                 promptTokens: recognizedPrompt,
                 outputTokens: recognizedOutput,
@@ -7672,6 +7897,17 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             }
             if (imported.quantizationType) document.getElementById('quantizationType').value = imported.quantizationType;
             document.getElementById('quantFormat').value = imported.quantFormat || '';
+            document.getElementById('kvCacheCompression').value = imported.kvCacheCompression || 'none';
+            if (Number(imported.batchSize) > 0) document.getElementById('batchSize').value = imported.batchSize;
+            if (imported.optimizationMode) document.getElementById('optimizationMode').value = imported.optimizationMode;
+            if (imported.speculation?.method && Object.hasOwn(SPECULATION_METHODS, imported.speculation.method)) {
+                const spec = imported.speculation;
+                document.getElementById('specMethod').value = spec.method;
+                document.getElementById('specTokens').value = spec.tokens ?? '';
+                document.getElementById('specAcceptance').value = Number.isFinite(spec.acceptance) ? spec.acceptance * 100 : '';
+                document.getElementById('specDraftRatio').value = Number.isFinite(spec.draftRatio) ? spec.draftRatio * 100 : '';
+                document.getElementById('specDraftModel').value = spec.draftModel || '';
+            }
             if (imported.runtimeFramework) document.getElementById('runtimeFramework').value = imported.runtimeFramework;
             if (imported.parallelismStrategy) document.getElementById('parallelismStrategy').value = imported.parallelismStrategy;
             if (imported.decodeBytesPerPassGB) document.getElementById('decodeBytesPerPassGB').value = imported.decodeBytesPerPassGB;
@@ -7784,6 +8020,9 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             const hasExplicitProfile = Number(config.decodeBytesPerPassGB) > 0;
             const payload = {
                 schemaVersion: 'mlbottleneck.plan.v2',
+                blueprint: measureModelBlueprint(config),
+                synthetic: scoreModelTraffic(config),
+                arcane: getArcaneComparison(buildEvidenceTarget(config, planDevices, plan.metrics)),
                 generatedAt: new Date().toISOString(),
                 source: { name: 'ML System Bottleneck Analyzer', url: 'https://mlbottleneck.com' },
                 model: {
@@ -7817,6 +8056,10 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                     parallelism: plan.strategy,
                     optimization: config.optimizationMode || 'none',
                     speculativeMethod: config.optimizationMode === 'speculative' ? (config.specMethod || 'draft_model') : null,
+                    speculation: config.optimizationMode === 'speculative' ? {
+                        method: config.specMethod, tokens: config.specTokens, acceptance: config.specAcceptance,
+                        draftRatio: config.specDraftRatio, draftModel: config.specDraftModel
+                    } : null,
                     profile: {
                         name: config.executionProfileName || representative?.byteProfileLabel || null,
                         source: representative?.byteProfileSource || 'estimated',
@@ -7912,11 +8155,10 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
         function buildPlanScalingExport(plan, planDevices = devices) {
             try {
                 const config = { ...plan.modelConfig, parallelismStrategy: plan.strategy || plan.modelConfig.parallelismStrategy };
-                const correction = plan.calibration?.correctionFactor || 1;
-                const context = calculateContextSweep(config, planDevices, { correctionFactor: correction });
-                const concurrency = calculateConcurrencySweep(config, planDevices, { correctionFactor: correction });
+                const context = calculateContextSweep(config, planDevices, { calibrate: true });
+                const concurrency = calculateConcurrencySweep(config, planDevices, { calibrate: true });
                 return {
-                    basis: 'Projected-real rates (engine model times the benchmark correction of the active plan); memory fit marks where the KV cache no longer fits.',
+                    basis: 'Each point uses the benchmark correction and latency bound for that workload.',
                     byInputLength: context.points.map(point => ({
                         promptTokens: point.promptTokens,
                         outputTokens: context.outputTokens,
@@ -8135,128 +8377,6 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             }, null, 2))}</code>`;
         }
 
-        function parseHuggingFaceModelMetadata(apiInfo = {}, rawConfig = {}, hfId = '') {
-            let config = rawConfig && Object.keys(rawConfig).length ? rawConfig : (apiInfo.config || {});
-            if (config.text_config && typeof config.text_config === 'object') config = { ...config, ...config.text_config };
-            if (config.language_config && typeof config.language_config === 'object') config = { ...config, ...config.language_config };
-
-            const firstNumber = (...values) => {
-                const match = values.find(value => Number.isFinite(Number(value)) && Number(value) > 0);
-                return match === undefined ? undefined : Number(match);
-            };
-            const hiddenSize = firstNumber(config.hidden_size, config.d_model, config.n_embd, config.dim);
-            const numLayers = firstNumber(config.num_hidden_layers, config.n_layer, config.num_layers, config.n_layers);
-            const numHeads = firstNumber(config.num_attention_heads, config.n_head, config.num_heads, config.n_heads);
-            const numKVHeads = firstNumber(config.num_key_value_heads, config.n_kv_heads, config.num_kv_heads, numHeads);
-            const intermediateSize = firstNumber(config.intermediate_size, config.ffn_dim, config.n_inner, config.hidden_dim, hiddenSize ? hiddenSize * 4 : undefined);
-            const numExperts = firstNumber(config.num_local_experts, config.num_experts, config.n_routed_experts, config.moe_num_experts, 1);
-            const activeExperts = firstNumber(config.num_experts_per_tok, config.num_selected_experts, config.num_experts_per_token, config.moe_top_k, config.top_k_experts, 1);
-            const headDim = firstNumber(config.head_dim, config.attention_head_dim, hiddenSize && numHeads ? hiddenSize / numHeads : undefined);
-            const moeIntermediateSize = firstNumber(config.moe_intermediate_size, config.expert_intermediate_size);
-            const sharedExperts = firstNumber(config.n_shared_experts, config.num_shared_experts, config.shared_expert_count) || 0;
-            const sharedExpertSize = firstNumber(config.shared_expert_intermediate_size, config.moe_shared_expert_intermediate_size, moeIntermediateSize);
-            const kvLoraRank = firstNumber(config.kv_lora_rank);
-            const qLoraRank = firstNumber(config.q_lora_rank);
-            const qkRopeHeadDim = firstNumber(config.qk_rope_head_dim);
-            const safetensorTotal = firstNumber(apiInfo.safetensors?.total);
-            const declaredParams = firstNumber(config.num_parameters, config.n_params, apiInfo.numParameters);
-            let totalParams = safetensorTotal || declaredParams;
-
-            // Layer mix: explicit per-layer types (Qwen 3.5+, Gemma 3/4, LFM2,
-            // Nemotron-H) or an interval (Qwen3-Next style full_attention_interval).
-            const layerTypes = Array.isArray(config.layer_types) ? config.layer_types.map(value => String(value).toLowerCase()) : [];
-            const countTypes = pattern => layerTypes.filter(value => pattern.test(value)).length;
-            const fullLayerCount = layerTypes.length ? countTypes(/^(full|global)/) : null;
-            const slidingLayerCount = layerTypes.length ? countTypes(/sliding|local/) : 0;
-            const linearLayerCount = layerTypes.length ? countTypes(/linear|mamba|ssm|conv|recurrent|delta|kda|gdn/) : 0;
-            const fullAttentionInterval = firstNumber(config.full_attention_interval, config.attn_layer_period);
-            const slidingWindowPattern = firstNumber(config.sliding_window_pattern);
-            const slidingWindow = config.use_sliding_window === false ? undefined : firstNumber(config.sliding_window, config.window_size);
-            let attentionMechanism = 'auto';
-            let fullAttentionLayers;
-            if (kvLoraRank) {
-                attentionMechanism = 'mla';
-                if (linearLayerCount > 0 && fullLayerCount !== null) fullAttentionLayers = fullLayerCount;
-            } else if (linearLayerCount > 0 && fullLayerCount !== null) {
-                attentionMechanism = 'hybrid_linear';
-                fullAttentionLayers = fullLayerCount;
-            } else if (fullAttentionInterval && fullAttentionInterval > 1) {
-                attentionMechanism = 'hybrid_linear';
-            } else if (slidingWindow && layerTypes.length && fullLayerCount + slidingLayerCount === layerTypes.length) {
-                attentionMechanism = 'sliding_window';
-                fullAttentionLayers = fullLayerCount;
-            } else if (slidingWindow && !layerTypes.length && slidingWindowPattern) {
-                attentionMechanism = 'sliding_window';
-                // Gemma: every Nth layer is global, starting at layer N (1-based).
-                fullAttentionLayers = Math.floor(numLayers / slidingWindowPattern);
-            } else if (slidingWindow && slidingWindow < (firstNumber(config.max_position_embeddings) || Infinity)) {
-                attentionMechanism = 'sliding_window';
-                // A plain sliding-window config (Mistral/Phi-3) windows every
-                // layer. Do not inherit the engine's mixed-attention fallback.
-                if (!layerTypes.length) fullAttentionLayers = 0;
-            }
-
-            if (!totalParams && hiddenSize && numLayers && numHeads && intermediateSize) {
-                const attentionParams = hiddenSize * (numHeads * headDim) * 2 + hiddenSize * (numKVHeads * headDim) * 2;
-                const feedForwardParams = numExperts > 1 && moeIntermediateSize
-                    ? 3 * hiddenSize * (moeIntermediateSize * numExperts + sharedExpertSize * sharedExperts)
-                    : 3 * hiddenSize * intermediateSize * Math.max(1, numExperts);
-                const embeddingParams = (firstNumber(config.vocab_size, config.padded_vocab_size) || 0) * hiddenSize;
-                totalParams = numLayers * (attentionParams + feedForwardParams) + embeddingParams;
-            }
-
-            if (!totalParams || !hiddenSize || !numLayers || !numHeads) {
-                throw new Error('The public config does not expose enough architecture metadata to build this model.');
-            }
-
-            const isMoE = numExperts > 1;
-            // Active parameters: every parameter except the experts that a
-            // token does not route through.
-            let activeParamsB;
-            if (isMoE && moeIntermediateSize) {
-                const moeLayers = numLayers - (firstNumber(config.first_k_dense_replace, config.num_dense_layers) || 0);
-                const routedPerLayer = 3 * hiddenSize * moeIntermediateSize;
-                const inactiveParams = moeLayers * routedPerLayer * Math.max(0, numExperts - Math.min(activeExperts, numExperts));
-                activeParamsB = Math.max(0.1, (totalParams - inactiveParams) / 1e9);
-            }
-            const mtpLayers = firstNumber(config.num_nextn_predict_layers, config.mtp_num_hidden_layers, config.num_mtp_layers);
-            const contextLength = firstNumber(config.max_position_embeddings, config.max_sequence_length, config.seq_length, config.n_positions);
-            const hasVision = Boolean(rawConfig?.vision_config || apiInfo?.config?.vision_config || /vision|vl|conditionalgeneration/i.test(String((config.architectures || [])[0] || '')));
-            return normalizeModelConfig({
-                hfId: hfId || apiInfo.id || apiInfo.modelId || '',
-                label: apiInfo.id || apiInfo.modelId || hfId || 'Imported model',
-                totalParamsB: totalParams / 1e9,
-                vocabSize: firstNumber(config.vocab_size, config.padded_vocab_size),
-                hiddenSize,
-                numLayers,
-                numHeads,
-                numKVHeads,
-                headDim,
-                intermediateSize,
-                moeIntermediateSize,
-                numExperts,
-                activeExperts: Math.min(activeExperts, numExperts),
-                activeParamsB,
-                routingType: isMoE ? 'moe' : 'dense',
-                architectureType: 'transformer',
-                attentionMechanism,
-                fullAttentionLayers,
-                fullAttentionInterval: attentionMechanism === 'hybrid_linear' && fullAttentionLayers === undefined ? fullAttentionInterval : undefined,
-                slidingWindow: attentionMechanism === 'sliding_window' || (attentionMechanism === 'hybrid_linear' && slidingWindow && slidingWindow < 4096) ? slidingWindow : undefined,
-                kvLoraRank,
-                qLoraRank,
-                qkRopeHeadDim,
-                useMTP: Boolean(mtpLayers && mtpLayers > 0),
-                mtpModules: mtpLayers || undefined,
-                contextLength,
-                maxSeqLength: contextLength,
-                hasVision,
-                isMoE,
-                modelType: config.model_type || '',
-                architectures: config.architectures || []
-            });
-        }
-
         async function importHuggingFaceModel() {
             const input = document.getElementById('hfModelId');
             const button = document.getElementById('hfImportButton');
@@ -8286,6 +8406,13 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 const apiInfo = apiResponse.ok ? await apiResponse.json() : {};
                 const rawConfig = configResponse.ok ? await configResponse.json() : (apiInfo.config || {});
                 const parsed = parseHuggingFaceModelMetadata(apiInfo, rawConfig, hfId);
+                if (parsed.modelPreset) {
+                    document.getElementById('modelPreset').value = parsed.modelPreset;
+                    updateModelConfigFromPreset();
+                    status.className = 'import-status is-success';
+                    status.textContent = 'Loaded ' + parsed.label;
+                    return;
+                }
                 document.getElementById('modelPreset').value = '';
                 document.getElementById('hfId').value = parsed.hfId;
                 importedModelMetadata = pickImportedModelMetadata(parsed);
@@ -8826,6 +8953,12 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
         }
 	    
         function updateChart(metrics) {
+            // The planner and per-device text breakdown also work offline.
+            if (typeof Chart !== 'function') {
+                const panel = document.querySelector('.utilization-card');
+                if (panel) panel.style.display = 'none';
+                return;
+            }
             const ctx = document.getElementById('utilizationChart').getContext('2d');
             const chartData = {
                 labels: metrics.map(m => m.name),
@@ -9091,7 +9224,8 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 			}
 		}
 		const quantInput = document.getElementById('quantFormat');
-        if (quantInput && /GSQ[-_ ]RCO/i.test(quantInput.value) && !MODEL_PRESETS[modelPresetId]?.quantProfiles) quantInput.value = '';
+        const selected = MODEL_PRESETS[modelPresetId];
+        if (quantInput && !isQuantSupportedForModel(getQuantFormat(quantInput.value, selected), selected)) quantInput.value = '';
 		updateModelSpecNotice();
 		updateSystemAnalysis();
 	}
@@ -9112,6 +9246,19 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
             const guideList = document.getElementById('runtimeGuideList');
             if (guideList) guideList.innerHTML = RUNTIME_GUIDES.map(guide => `<div><a href="${escapeHtml(guide.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(guide.label)} &#8599;</a><p>${escapeHtml(guide.description)}</p></div>`).join('');
             const profiles = config.quantProfiles || [];
+            const formats = document.getElementById('quantFormatOptions');
+            if (formats && formats.dataset.preset !== config.modelPreset) {
+                formats.dataset.preset = config.modelPreset;
+                const labels = getAvailableQuantFormats(config).map(format => format.label);
+                formats.innerHTML = [...new Set([...labels, 'AWQ INT4', 'GPTQ INT4', 'Q8_0'])].map(label =>
+                    `<option value="${escapeHtml(label)}"></option>`).join('');
+            }
+            const help = document.getElementById('quantFormatHelp');
+            const known = getQuantFormat(config.quantFormat, config);
+            if (help) help.textContent = !config.quantFormat ? 'Choose a format or enter the effective width, such as 4.65 bpw.'
+                : !known || !isQuantSupportedForModel(known, config) || known.family !== config.quantizationType
+                    ? 'No matching format for this model. Using the precision family average.'
+                    : `${known.bitsPerWeight} bits per weight${config.lookupParamsB ? ' for the core' : ''}.${/^XeBit/.test(known.label) ? ' Requires a compatible Xe2 engine.' : ''}`;
             const quantSelect = document.getElementById('checkpointQuant');
             if (quantSelect) {
                 quantSelect.innerHTML = '<option value="">Use the format above</option>' + profiles.map(profile =>
@@ -9131,7 +9278,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
                 <div><span>Device weight budget</span><strong>${layout.deviceWeightsGB.toFixed(1)} GB</strong></div>
                 <div><span>${layout.lookupGB > 0 ? 'Host lookup RAM' : 'Active per token'}</span><strong>${layout.lookupGB > 0 ? layout.hostLookupGB.toFixed(1) + ' GB' : getActiveParamsB(config).toFixed(1) + 'B'}</strong></div>
                 </div><div class="weight-layout-bar" aria-hidden="true"><span class="core" style="width:${corePercent}%"></span><span class="lookup" style="width:${100-corePercent}%"></span></div>
-                <p>${lookupNote}</p>${layout.profile ? `<p>Published text checkpoint sizes; add 0.91 GB for the optional vision projector. <a href="${escapeHtml(layout.sourceUrl)}" target="_blank" rel="noopener noreferrer">Quant details and mmap setup</a></p>` : ''}
+                <p>${lookupNote}</p>${layout.profile ? `<p>${config.modelPreset === 'qwen3.8_flash_next' ? 'Add 0.91 GB for the optional vision projector.' : layout.profile === 'XeBit4' ? 'Includes the BF16 lookup table used by Arcane.' : 'Text checkpoint.'} <a href="${escapeHtml(layout.sourceUrl)}" target="_blank" rel="noopener noreferrer">Checkpoint details</a></p>` : ''}
                 ${config.performanceNote ? `<p>${escapeHtml(config.performanceNote)}</p>` : ''}`;
         }
 
@@ -9258,8 +9405,9 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 		});
 
         document.getElementById('quantFormat').addEventListener('change', () => {
-            const format = getQuantFormat(document.getElementById('quantFormat').value);
-            if (format) document.getElementById('quantizationType').value = format.family;
+            const preset = MODEL_PRESETS[document.getElementById('modelPreset').value];
+            const format = getQuantFormat(document.getElementById('quantFormat').value, preset);
+            if (format && isQuantSupportedForModel(format, preset)) document.getElementById('quantizationType').value = format.family;
         });
         document.getElementById('checkpointQuant').addEventListener('change', event => {
             if (event.target.value) {
@@ -9811,7 +9959,7 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
 	    // Keep a short featured group for discovery, then list every model again
 	    // under its actual family so popular entries never disappear from it.
 	    const featuredModelKeys = [
-	        'qwen3.8_flash_next', 'glm5.3_flash', 'deepseek_v4.1_flash', 'qwen3.8_27b', 'muse_glimmer_30b', 'qwen3.8_2.4t_a95b', 'deepseek_v4_pro', 'deepseek_v4_flash',
+	        'qwen4_35b_a3b', 'qwen3.8_flash_next', 'glm5.3_flash', 'deepseek_v4.1_flash', 'qwen3.8_27b', 'muse_glimmer_30b', 'qwen3.8_2.4t_a95b', 'deepseek_v4_pro', 'deepseek_v4_flash', 'inkling2_mini', 'lfm2.5_24b_a2b',
 	        'kimi_k3', 'glm5_2', 'ornith_1.5_35b_a3b', 'nemotron3.5_lightning_30b_a3b',
 	        'gemma4_31b', 'gemma4_26b_a4b', 'qwen3.6_35b_a3b', 'minimax_m3', 'mistral_medium_3.5_128b'
 	    ];
@@ -9822,20 +9970,20 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
 	        'Meta Muse': ['muse_glimmer_30b', 'muse_glimmer_assistant_2.6b'],
 	        'Llama': ['llama3_8b', 'llama3_70b', 'llama3.3_70b', 'llama3.2_3b', 'llama3.2_1b', 'llama3.2_90b_vision', 'llama3.2_11b_vision', 'llama4_scout', 'llama4_maverick'],
 	        'DeepSeek': ['deepseek_v4.1_flash', 'deepseek_v4_pro', 'deepseek_v4_flash', 'deepseek_v4_flash_reap_180b', 'deepseek_v3.2', 'deepseek_r1', 'deepseek_v3_671b', 'deepseek_r1_distill_70b', 'deepseek_r1_distill_32b', 'deepseek_r1_distill_14b', 'deepseek_r1_distill_8b', 'deepseek_r1_distill_1.5b'],
-	        'Qwen': ['qwen3.8_flash_next', 'qwen3.8_27b', 'qwen3.8_2.4t_a95b', 'qwen3.6_27b', 'qwen3.6_35b_a3b', 'qwen3_coder_next', 'qwen2.5_72b', 'qwen2.5_32b', 'qwen2.5_14b', 'qwen2.5_7b', 'qwen2.5_3b', 'qwen2.5_coder_32b', 'qwen3_8b', 'qwen3_1.7b', 'qwen3_0.6b', 'qwen3_30b_a3b', 'qwen3_235b_moe', 'qwen3.5_4b', 'qwen3.5_9b', 'qwen3.5_27b', 'qwen3.5_35b_a3b', 'qwen3.5_122b_a10b', 'qwen3.5_397b_a17b'],
+	        'Qwen': ['qwen4_35b_a3b', 'qwen3.8_flash_next', 'qwen3.8_27b', 'qwen3.8_2.4t_a95b', 'qwen3.6_27b', 'qwen3.6_35b_a3b', 'qwen3_coder_next', 'qwen2.5_72b', 'qwen2.5_32b', 'qwen2.5_14b', 'qwen2.5_7b', 'qwen2.5_3b', 'qwen2.5_coder_32b', 'qwen3_8b', 'qwen3_1.7b', 'qwen3_0.6b', 'qwen3_30b_a3b', 'qwen3_235b_moe', 'qwen3.5_0.8b', 'qwen3.5_2b', 'qwen3.5_4b', 'qwen3.5_9b', 'qwen3.5_27b', 'qwen3.5_35b_a3b', 'qwen3.5_122b_a10b', 'qwen3.5_397b_a17b'],
 	        'Gemma 3 and earlier': ['gemma3_27b', 'gemma3_12b', 'gemma3_4b', 'gemma3_1b', 'gemma2_27b', 'gemma2_9b', 'gemma2_2b', 'gemma_7b', 'gemma_2b'],
 	        'Phi': ['phi4_14b', 'phi4_mini_3.8b', 'phi4_multimodal_5.6b', 'phi3_medium_14b', 'phi3_small_7b', 'phi3_mini_3.8b', 'phi3_14b', 'phi3_3.8b'],
 	        'Mistral': ['mistral_medium_3.5_128b', 'mistral_small_4_119b_a6b', 'ministral_3_3b', 'mistral_7b', 'mistral_large_2_123b', 'mistral_nemo_12b', 'mistral_small_24b', 'mistral_small_3.1_24b'],
 	        'Mixtral (MoE)': ['mixtral_8x7b', 'mixtral_8x22b'],
 	        'Kimi': ['kimi_k3', 'kimi_k2.7_code', 'kimi_k2.6', 'kimi_k2.5', 'kimi_k2'],
 	        'MiniMax': ['minimax_m3', 'minimax_m2.7', 'minimax_m2.5', 'minimax_m2'],
-	        'NVIDIA Nemotron': ['nemotron3.5_lightning_30b_a3b', 'nemotron3_ultra_550b_a55b', 'nemotron3_super_120b_a12b', 'nemotron3_nano_30b_a3b', 'nemotron3_nano_4b', 'nemotron_nano_9b_v2'],
+	        'NVIDIA Nemotron': ['nemotron3.5_lightning_30b_a3b', 'nemotron3_ultra_550b_a55b', 'nemotron3_super_120b_a12b', 'nemotron3_nano_30b_a3b', 'nemotron3_nano_4b', 'nemotron_nano_12b_v2', 'nemotron_nano_9b_v2'],
 	        'GLM': ['glm5.3_flash', 'glm5_2', 'glm5_1', 'glm5', 'glm4.7_flash', 'glm4_9b'],
 	        'Ornith': ['ornith_1.5_35b_a3b', 'ornith_1.5_9b', 'ornith_1.5_397b_a17b', 'ornith_1_9b', 'ornith_1_35b_a3b'],
 	        'IBM Granite': ['granite4.1_8b'],
-	        'Small & edge': ['lfm2.5_2.6b', 'lfm2.5_1.2b', 'lfm2.5_350m', 'lfm2.5_230m', 'minicpm5_1b', 'lfm2_350m'],
+	        'Small & edge': ['lfm3_1.7b', 'lfm2.5_2.6b', 'lfm2.5_1.2b', 'lfm2.5_350m', 'lfm2.5_230m', 'minicpm5_2b', 'minicpm5_1b', 'lfm2_350m'],
 	        'Poolside Laguna': ['laguna_s_2.1', 'laguna_xs_2.1'],
-	        'Other MoE': ['gpt_oss_120b', 'gpt_oss_20b', 'trinity_mini', 'lfm2.5_8b_a1b', 'dbrx_132b', 'arctic_480b', 'jamba_1.5_large_398b', 'jamba_1.5_mini_52b'],
+	        'Other MoE': ['inkling2_mini', 'lfm2.5_24b_a2b', 'gpt_oss_120b', 'gpt_oss_20b', 'trinity_mini', 'lfm2.5_8b_a1b', 'dbrx_132b', 'arctic_480b', 'jamba_1.5_large_398b', 'jamba_1.5_mini_52b'],
 	        'Falcon': ['falcon_40b', 'falcon2_180b', 'falcon2_11b'],
 	        'Code Models': ['starcoder2_15b', 'starcoder2_7b', 'starcoder2_3b'],
 	        'Vision Models': ['llava_1.5_7b', 'llava_1.5_13b'],
@@ -9872,6 +10020,7 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
 	    Object.entries(modelCategories).forEach(([category, modelKeys]) => {
 	        appendModelGroup(category, modelKeys, true);
 	    });
+	    appendModelGroup('From model configs', Object.keys(MODEL_PRESETS).filter(key => MODEL_PRESETS[key].revision));
 
 	    // Add any remaining models not in categories
 	    const uncategorized = Object.keys(MODEL_PRESETS).filter(key => !addedModels.has(key));
@@ -10492,6 +10641,9 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
             getArchitectureProfile,
             getFrameworkProfile,
             getKVCacheCompressionProfile,
+            getEvidenceKVType,
+            evidenceKVMode,
+            getPeerCorrection,
             calculateMemoryBreakdown,
             calculateEffectiveBandwidth,
             calculateDecodeTokenRate,

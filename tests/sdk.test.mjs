@@ -14,6 +14,152 @@ const distDir = path.join(repoRoot, 'dist');
 const require = createRequire(import.meta.url);
 const sdk = await import(pathToFileURL(path.join(distDir, 'mlbottleneck-engine.mjs')).href);
 
+test('published config blueprints resolve offline and retain their sources', () => {
+  const engine = sdk.createEngine({ snapshot: JSON.parse(fs.readFileSync(path.join(distDir, 'localmaxxing-snapshot.json'), 'utf8')) });
+  const models = engine.listModels().filter(model => model.specStatus === 'derived' && model.key === model.hfId);
+  assert.ok(models.length > 200);
+  for (const model of models) {
+    assert.ok(model.specSourceUrl.startsWith('https://huggingface.co/' + model.hfId + '/blob/'));
+    const score = engine.scoreModel({ model: model.key, quantization: 'Q4_K_M' });
+    assert.ok(score.totalReadGB > 0 && score.residentKvGB >= score.kvReadGB && score.decodeGFlops > 0, model.key);
+    assert.ok(Number.isFinite(score.tokensPerTB), model.key);
+  }
+  const request = { model: 'Qwen/Qwen3-14B', hardware: 'RTX 4090', quantization: 'Q4_K_M' };
+  const prediction = engine.predict(request);
+  assert.equal(engine.measureModel(request).blueprint.totalParamsB, 14.7683072);
+  assert.equal(prediction.ceiling.peers, 0);
+  assert.equal(prediction.ceiling.correctionFactor, 1);
+  assert.equal(prediction.ceiling.confidence, 'uncalibrated');
+  assert.deepEqual(prediction.synthetic, engine.scoreModel(request));
+  assert.deepEqual(prediction.synthetic, engine.scoreModel({ ...request, model: 'Qwen3-14B' }));
+});
+
+test('cold target traffic and quant break-even time have separate units', () => {
+  const engine = sdk.createEngine();
+  const model = { totalParamsB: 1, hiddenSize: 256, numHeads: 4, numKVHeads: 2, numLayers: 8, contextLength: 131072 };
+  const request = { model, promptTokens: 960, outputTokens: 128, quantization: '4 bpw' };
+  const bytesPerPosition = 8 * 2 * 64 * 2 * 2;
+  const score = engine.scoreModel(request);
+  assert.equal(score.activeWeightReadGB, 0.5);
+  assert.equal(score.kvReadGB, bytesPerPosition * 1024 / 1e9);
+  assert.equal(score.residentKvGB, bytesPerPosition * 1088 / 1e9);
+  assert.equal(score.tokensPerTB, 1000 / (0.5 + score.kvReadGB));
+  assert.equal(score.kvCrossoverTokens, Math.ceil(5e8 / bytesPerPosition));
+  assert.deepEqual(score, engine.scoreModel({ ...request, batchSize: 8, speculation: { method: 'dflash' } }));
+  const windowed = engine.scoreModel({ ...request, model: { ...model, attentionMechanism: 'sliding_window', fullAttentionLayers: 0, slidingWindow: 1024 } });
+  assert.equal(windowed.kvCrossoverTokens, null);
+  const [base, trial] = engine.compareQuantizations({ ...request, hardware: 'Intel Arc Pro B70' }, ['4 bpw', '3.5 bpw']);
+  assert.equal(base.deltaMsPerToken, 0);
+  assert.ok(trial.trafficSpeedup > 1 && trial.trafficSpeedup < 4 / 3.5);
+  assert.equal(trial.deltaMsPerToken, 1000 / base.expectedDecodeTokS - 1000 / trial.expectedDecodeTokS);
+});
+
+test('block schedules, mixed global heads and gated projections survive config import', () => {
+  const engine = sdk.createEngine();
+  const config = { model_type: 'nemotron_h', num_hidden_layers: 52, hidden_size: 2688, num_attention_heads: 32,
+    num_key_value_heads: 2, head_dim: 128, moe_intermediate_size: 1856, n_routed_experts: 128, num_experts_per_tok: 6,
+    hybrid_override_pattern: 'MEMEM*EMEMEM*EMEMEM*EMEMEM*EMEMEM*EMEMEMEM*EMEMEMEME' };
+  const n = engine.blueprintFromConfig(config, { safetensors: { total: 31577937344 } });
+  assert.equal(n.fullAttentionLayers, 6);
+  assert.equal(n.activeParamsB, (31577937344 - 23 * 122 * 2 * 2688 * 1856) / 1e9);
+  const model = engine.blueprintFromConfig({ hidden_size: 2816, num_hidden_layers: 30, num_attention_heads: 16,
+    head_dim: 256, num_key_value_heads: 8, global_head_dim: 512, num_global_key_value_heads: 2,
+    sliding_window: 1024, sliding_window_pattern: 6 });
+  const b = engine.measureModel({ model, promptTokens: 4000, outputTokens: 96 }).blueprint;
+  assert.equal(b.bf16.residentKvBytes, 4 * (25 * 1024 * 256 * 8 + 5 * 4096 * 512 * 2));
+  const q = engine.blueprintFromConfig({ model_type: 'qwen3_5_moe_text', num_hidden_layers: 40,
+    hidden_size: 2048, vocab_size: 248320, num_attention_heads: 16, num_key_value_heads: 2, head_dim: 256,
+    num_experts: 256, num_experts_per_tok: 8, moe_intermediate_size: 512, shared_expert_intermediate_size: 512,
+    attn_output_gate: true, linear_num_key_heads: 16, linear_num_value_heads: 32, linear_key_head_dim: 128,
+    linear_value_head_dim: 128, layer_types: Array.from({ length: 40 }, (_, i) => i % 4 === 3 ? 'full_attention' : 'linear_attention')
+  }, { safetensors: { total: 35951822704 } });
+  assert.ok(q.activeParamsB > 2.9 && q.activeParamsB < 3.1);
+  assert.ok(Math.abs(q.activeParamsB - q.prefillActiveParamsB - 2048 * 248320 / 1e9) < 1e-9);
+});
+
+const qwen4 = {
+  model: 'Qwen4-35B-A3B', hardware: 'Intel Arc Pro B70', quantization: 'XeBit4',
+  speculation: { method: 'DFlash-2', tokens: 7 }, promptTokens: 128000, outputTokens: 192
+};
+
+test('blueprints measure one unquantized target separately from the chosen checkpoint and draft', () => {
+  const engine = sdk.createEngine();
+  const model = engine.blueprintFromConfig({ text_config: {
+    model_type: 'qwen4_moe_text', hidden_size: 2048, num_hidden_layers: 40,
+    num_experts: 256, num_experts_per_tok: 8, ngram_vocab_size_base: 10000000
+  } });
+  const { blueprint: b, reference, selected } = engine.measureModel({ ...qwen4, model });
+  const standalone = engine.measureModel({ model: qwen4.model, promptTokens: 128000, outputTokens: 192 });
+  assert.deepEqual(standalone, { blueprint: b, reference: null, selected: null });
+  assert.equal(b.bf16.checkpointGB, 113.646523686);
+  assert.equal(b.bf16.lookupGB, 40.960917504);
+  assert.deepEqual([b.activeParamsB, b.linearLayers, b.sparseLayers, b.sparseBudget], [3, 30, 10, 2048]);
+  const kv = (tokens, depth) => 10 * (tokens * 2 * 256 * 2 * 2 + Math.ceil(depth / 4) * 128 * 2);
+  assert.equal(b.bf16.residentKvBytes, kv(128192, 128192));
+  assert.equal(b.bf16.decodeKvReadBytes, kv(2048, 128096));
+  assert.ok(b.prefillFlops > 6e9 * b.promptTokens && b.decodeFlopsPerToken > 6e9);
+  assert.equal(reference.config.quantization, 'bfloat16');
+  assert.equal(reference.config.speculation, null);
+  assert.equal(reference.fits, false);
+  assert.equal(selected.fits, true);
+  assert.equal(selected.memory.hostLookupGB, 40.96);
+  assert.equal(selected.memory.modelSizeGB, 21.56);
+  assert.equal(selected.arcane, null);
+  assert.equal(engine.measureModel({ model: 'MiniCPM5-2B' }).blueprint.totalParamsB, 2.51675648);
+  assert.throws(() => engine.measureModel({ model: { ...model, sparseAttention: { ...model.sparseAttention, groupSize: 0 } } }), /groupSize/);
+});
+
+test('Arcane reports prompt-specific measurements and bounded interpolation only on matching hardware', () => {
+  const snapshot = JSON.parse(fs.readFileSync(path.join(distDir, 'localmaxxing-snapshot.json'), 'utf8'));
+  const engine = sdk.createEngine({ snapshot });
+  const result = engine.predict(qwen4);
+  const { modes } = result.arcane;
+  assert.deepEqual(modes.map(row => row.lossy), [false, true, true]);
+  assert.deepEqual(modes.map(row => row.short.decodeTokS.toFixed(1)), ['306.1', '333.2', '387.1']);
+  assert.equal(modes[0].short.prefillTokS.toFixed(1), '1003.9');
+  assert.deepEqual(modes[0].short.samples.map(s => s.decodeTokS), [348.04, 367.59, 202.68]);
+  assert.equal(modes[0].atPrompt.source, 'measured');
+  assert.equal(modes[0].atPrompt.decodeTokS, 278.3);
+  assert.equal(modes[2].atPrompt, null);
+  const rate = promptTokens => engine.predict({ ...qwen4, promptTokens }).arcane.modes[0].atPrompt;
+  const middle = rate(20480);
+  assert.equal(middle.source, 'interpolated');
+  assert.ok(Math.abs(middle.decodeTokS - 2 / (1 / rate(8192).decodeTokS + 1 / rate(32768).decodeTokS)) < 1e-8);
+  assert.equal(rate(4096), null);
+  assert.equal(rate(131072), null);
+  for (const change of [
+    { hardware: 'RTX 5090' }, { hardware: { template: qwen4.hardware, localBandwidthGBps: 700 } },
+    { batchSize: 2 }, { lookupPlacement: 'device' }, { speculation: null }, { quantization: 'XeBit4.9' },
+    { speculation: { method: 'dflash', tokens: 3 } }, { model: { preset: qwen4.model, numLayers: 32 } }
+  ]) assert.equal(engine.predict({ ...qwen4, ...change }).arcane, null, JSON.stringify(change));
+  assert.deepEqual(result.ceiling, sdk.createEngine({ snapshot: { ...snapshot, labCases: [] } }).predict(qwen4).ceiling);
+  assert.equal(engine.predict({ ...qwen4, kvCacheCompression: 'q8_kv' }).measured.labTuned, null);
+});
+
+test('format comparisons and workload sweeps agree with per-request projections', () => {
+  const engine = sdk.createEngine({ snapshot: JSON.parse(fs.readFileSync(path.join(distDir, 'localmaxxing-snapshot.json'), 'utf8')) });
+  const profiles = engine.listQuantFormats(qwen4.model).filter(row => row.coreGB);
+  assert.equal(profiles.length, 33);
+  const rows = engine.compareQuantizations(qwen4, profiles.map(row => row.label));
+  assert.deepEqual(rows.filter(row => row.arcane).map(row => row.label), ['XeBit4', 'GSQ-RCO IQ3_S', 'UD-Q4_K_XL']);
+  for (const [i, row] of rows.entries()) {
+    assert.equal(row.deviceWeightsGB, profiles[i].coreGB);
+    assert.equal(row.hostLookupGB, profiles[i].lookupGB);
+    assert.ok(row.expectedDecodeTokS > 0 && row.expectedDecodeTokS <= row.physicalDecodeTokS);
+  }
+  const request = { ...qwen4, hardware: 'RTX 5090', quantization: 'UD-IQ4_XS', promptTokens: 12345 };
+  assert.ok(!engine.compareQuantizations(request).some(row => row.label.startsWith('XeBit')));
+  const { context, concurrency } = engine.sweep(request, { levels: [1, 2] });
+  const current = context.points.find(p => p.isCurrent);
+  const prediction = engine.predict(request);
+  const [format] = engine.compareQuantizations(request, [request.quantization]);
+  assert.equal(current.expectedDecodeTokS, format.expectedDecodeTokS);
+  assert.equal(Number(current.expectedDecodeTokS.toFixed(2)), prediction.ceiling.expectedTokensPerSecond);
+  assert.equal(Number(concurrency.points[1].expectedPerUserTokS.toFixed(2)), engine.predict({ ...request, batchSize: 2 }).ceiling.expectedTokensPerSecond);
+  assert.equal(engine.predict({ model: 'llama3_8b', hardware: 'RTX 4090', quantization: 'EXL2 3.75 bpw' }).config.quantization, 'q3');
+  assert.throws(() => engine.predict({ ...qwen4, model: 'llama3_8b' }), /matching profile/);
+});
+
 test('invalid catalog names and nonphysical SDK inputs fail with actionable errors', () => {
   const engine = sdk.createEngine();
   const request = { model: 'llama3_8b', hardware: 'RTX 4090' };
@@ -109,6 +255,44 @@ test('auto strategy, speculation, overflow warnings, and sweeps work through the
   const sweeps = engine.sweep({ model: 'llama3_8b', hardware: 'RTX 4090', quantization: 'q4', runtime: 'llama_cpp' }, { levels: [1, 4, 16] });
   assert.ok(sweeps.context.points.length > 3);
   assert.equal(sweeps.concurrency.points.length, 3);
+});
+
+test('speculation reports slowdowns and compares against a separate target-only run', () => {
+  const engine = sdk.createEngine();
+  const request = { model: 'llama3_8b', hardware: 'RTX 3090', quantization: 'Q4_K_M', runtime: 'llama_cpp', strategy: 'pipeline' };
+  const plain = engine.predict(request);
+  const slow = engine.predict({ ...request, speculation: { method: 'draft_model', draftRatio: 0.5, acceptance: 0.1 } });
+  assert.ok(slow.decode.speculationMultiplier > 0 && slow.decode.speculationMultiplier < 1);
+  assert.equal(slow.decode.withoutSpeculation, plain.decode.tokensPerSecond);
+  const limited = { ...request, hardware: { template: 'RTX 3090', memoryGB: 8 } };
+  const fitsAlone = engine.predict(limited);
+  const spill = engine.predict({ ...limited, speculation: { method: 'draft_model', draftRatio: 0.5, acceptance: 0.1 } });
+  assert.equal(fitsAlone.fits, true);
+  assert.equal(spill.fits, false);
+  assert.equal(spill.decode.withoutSpeculation, fitsAlone.decode.tokensPerSecond);
+  const missing = engine.predict({ ...request, speculation: { method: 'mtp' } });
+  assert.equal(missing.decode.withoutSpeculation, null);
+  assert.equal(missing.decode.tokensPerSecond, plain.decode.tokensPerSecond);
+});
+
+test('measured comparisons retain KV, speculation and the scope of output parity', () => {
+  const snapshot = JSON.parse(fs.readFileSync(path.join(distDir, 'localmaxxing-snapshot.json'), 'utf8'));
+  const engine = sdk.createEngine({ snapshot });
+  const request = { model: 'qwen3.8_27b', hardware: 'Intel Arc Pro B70', runtime: 'vllm', quantization: 'GPTQ INT4', promptTokens: 128, outputTokens: 128 };
+  const spec = { method: 'mtp', tokens: 2 };
+  const matched = engine.predict({ ...request, kvCacheCompression: 'fp8_kv', speculation: spec }).measured.nearest;
+  assert.equal(matched.tokensPerSecond, 52.2);
+  assert.equal(matched.sameSetup, true);
+  assert.equal(matched.qualityStatus, 'unchecked');
+  assert.equal(matched.kvCacheDtype, 'fp8');
+  const fp16 = engine.predict({ ...request, speculation: spec }).measured.nearest;
+  assert.notEqual(fp16.tokensPerSecond, 52.2);
+  assert.equal(fp16.sameSetup, false);
+  const lfm = engine.predict({ model: 'lfm2.5_24b_a2b', hardware: 'Intel Arc Pro B70', quantization: 'Q8_0', runtime: 'llama_cpp' }).measured.labTuned;
+  assert.equal(lfm.qualityStatus, 'tokens-matched');
+  assert.equal(lfm.sameSetup, true);
+  assert.ok(lfm.tokensPerSecond / lfm.baselineTokensPerSecond > 3.28);
+  assert.match(lfm.qualityNote, /12 prompts/);
 });
 
 test('benchmark evidence makes calibration available; catalogs list models and hardware', () => {

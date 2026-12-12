@@ -47,6 +47,54 @@ const { ceiling } = engine.predict({ model: 'qwen3.6_35b_a3b', hardware: 'AMD St
 // ceiling.confidence               – 'strong' | 'directional' | 'uncalibrated'
 ```
 
+## Compare a model and its quantizations
+
+Use `measureModel` to estimate a single request from the architecture alone. It calculates parameter storage, weight reads, KV cache allocation and traffic, and FLOPs without downloading weights or running inference. Pass a preset, or turn a Hugging Face config into a model with `engine.blueprintFromConfig(configJson, modelMetadata)`. Metadata is optional and can supply the parameter count.
+
+```js
+const request = {
+  model: 'Qwen4-35B-A3B', hardware: 'Intel Arc Pro B70',
+  quantization: 'XeBit4', speculation: { method: 'DFlash-2', tokens: 7 },
+  promptTokens: 32768, outputTokens: 192
+};
+const { blueprint, reference, selected } = engine.measureModel(request);
+console.log(blueprint.bf16, reference.fits, selected.ceiling);
+console.table(engine.compareQuantizations(request, ['BF16', 'XeBit4', 'UD-Q4_K_XL']));
+console.log(selected.arcane?.modes);
+```
+
+Without hardware, only `blueprint` is populated. With hardware, `reference` estimates a single user with BF16 weights, a 16-bit cache and no draft. `selected` is the ordinary prediction with your settings. Check `fits` before comparing rates. Host lookup storage is separate from device weights.
+
+Use `engine.listQuantFormats(model)` to populate a picker. Checkpoint profiles include core and lookup sizes and a source link. An effective width such as `EXL2 3.75 bpw` includes packing overhead. `compareQuantizations` holds the selected parallelism strategy fixed and reports expected, optimized and physical decode rates in tokens per second per user. Omit the labels for a suggested list.
+
+### Screen a new quant before writing a kernel
+
+Use `scoreModel` without hardware to compare the bytes read per generated token. For a device estimate, compare a trial width against the format you already run.
+
+```js
+const workload = { model: 'Qwen/Qwen3-14B', promptTokens: 32768, outputTokens: 192 };
+const score = engine.scoreModel({ ...workload, quantization: '3.75 bpw' });
+console.log(score.tokensPerTB, score.checkpointGB, score.residentKvGB, score.kvCrossoverTokens);
+const [trial] = engine.compareQuantizations({
+  ...workload, hardware: 'Intel Arc Pro B70', runtime: 'llama_cpp', quantization: 'Q4_K_M'
+}, ['3.75 bpw']);
+console.log(trial.fits, trial.trafficSpeedup, trial.expectedDecodeTokS, trial.deltaMsPerToken);
+```
+
+The score is `1000 / (activeWeightReadGB + kvReadGB)` in tokens per decimal TB. Higher means less traffic. It uses one user, no draft and the selected cache precision halfway through generation. Storage includes inactive experts and the full requested cache. `kvCrossoverTokens` gives the first depth where cache reads reach active weight reads, or `null` if no crossover is known within the model context.
+
+`predict` and each comparison row include the same `synthetic` fields. `trafficSpeedup` is the score ratio at equal bandwidth. Use the device forecast for speed. A positive `deltaMsPerToken` is how much extra time per emitted token the new kernel can add before losing its predicted advantage. Check fit first. The score does not measure quality or kernel support.
+
+For offline models, `listModels()` marks entries calculated from published configs and tensor counts as `specStatus: 'derived'`. Follow `specSourceUrl` to the pinned configuration. Use the full repository ID to distinguish releases with the same name.
+
+### B70 lab results
+
+Load the evidence snapshot to get `selected.arcane` for supported B70 setups. Each row of `compareQuantizations` also has an `arcane` field. XeBit needs compatible Xe2 software. The stock forecast models equivalent weight traffic. The lab comparison reports the Arcane build, device count, strategy and cache for each run.
+
+- `mode.short` gives the [three-prompt mean](https://neural.download/docs/release-notes/arcane-v1.6-sweep-receipts.json) and the code, math and prose samples. Prefill and decode are separate rates.
+- `mode.atPrompt` uses [filled-context code runs](https://neural.download/docs/release-notes/arcane-v1.7e-128k-mla338-win344-receipts.json) with 192 output tokens. The source is `measured` at a tested input length or `interpolated` between two lengths using time per token. Outside the tested range it is `null`.
+- Balanced and speed modes are lossy. Use `mode.lossy` to exclude them when comparing lossless paths.
+
 ## `predict(request)`
 
 | Field | Type | Notes |
@@ -59,9 +107,9 @@ const { ceiling } = engine.predict({ model: 'qwen3.6_35b_a3b', hardware: 'AMD St
 | `batchSize` | number | Concurrent sequences. `decode.tokensPerSecond` is the aggregate across the batch; `decode.perUserTokensPerSecond` (and `msPerToken`) is what one sequence sees. |
 | `promptTokens`, `outputTokens` | number | The workload. KV memory is sized for prompt + output; the decode rate is read at prompt + output/2. |
 | `speculation` | object | `{ method: 'mtp' | 'dflash' | 'dspark' | 'eagle3' | 'draft_model' | 'ngram' | 'suffix', tokens?, acceptance?, draftRatio? }`. Omitted fields use the method's published defaults. Draft weights and draft KV count toward memory; gains shrink with batch size and context. |
-| `kvCacheCompression` | string | `none`, `q8_kv`, `q4_kv` (llama.cpp `-ctk q8_0` / `q4_0`, vLLM fp8 KV). Compressed KV reads fewer bytes but the decode attention kernel pays a dequantization cost, so deep contexts do not get the full byte saving. |
+| `kvCacheCompression` | string | `none` (FP16), `bf16_kv`, `q8_kv` (llama.cpp Q8_0), `fp8_kv` (vLLM FP8), `q4_kv` (llama.cpp Q4_0), or `int4_per_token_head` (vLLM INT4 with per-head scale storage). Compressed KV reads fewer bytes but the decode attention kernel pays a dequantization cost, so deep contexts do not get the full byte saving. |
 | `cpuMoeLayers` | number | MoE only: pin this many layers' routed experts to system RAM (llama.cpp `--n-cpu-moe N`). Default: only what memory forces. |
-| `lookupPlacement` | string | `device` (default) or `ram`: place Qwen Flash Next n-gram / DeepSeek V4.1 Engram tables in host RAM. Requires runtime support; unified-memory systems keep the table in their shared pool. Reserve `memory.hostLookupGB` plus expert offload and runtime headroom separately. |
+| `lookupPlacement` | string | `ram` or `device` for n-gram and Engram lookup tables. Qwen4-35B-A3B defaults to host RAM. Other models default to the device. Host placement requires runtime support. Unified-memory systems keep a shared pool. Reserve `memory.hostLookupGB` plus expert offload and runtime headroom separately. |
 | `usage` | object | `{ hoursPerDay, costPerKwh }` for the power/cost estimate. |
 | `includeRaw` | boolean | Attach the full per-device engine output under `result.raw`. |
 
@@ -78,11 +126,12 @@ const { ceiling } = engine.predict({ model: 'qwen3.6_35b_a3b', hardware: 'AMD St
              optimizedTokensPerSecond,     // what the best-demonstrated kernel efficiency on this stack reaches
              expectedTokensPerSecond,      // engine rate x peer correction (stock software)
              engineTokensPerSecond, correctionFactor, confidence, peers, verifiedPeers },
-  memory:  { checkpointWeightsGB, lookupTableGB, hostLookupGB, modelSizeGB, residentWeightsGB, kvCacheGB, availableGB },
+  memory:  { checkpointWeightsGB, lookupTableGB, hostLookupGB, activeWeightGB, modelSizeGB, residentWeightsGB, kvCacheGB, availableGB },
+  arcane: { quantization, deviceCount, strategy, speculation, modes } | null,
   measured: { nearest,                     // closest stock measurement on this model + hardware template (community gold run or lab stock row), or null
               labTuned },                  // closest tuned neural.download lab run on the same machine (same template and device count), or null
            // each: { tokensPerSecond (per request), aggregateTokensPerSecond, concurrency, origin: 'community'|'lab', stack,
-           //         model, hardware, deviceCount, runtime, quantization, depthTokens, speculation, sameSetup, url, note }
+           //         model, hardware, deviceCount, runtime, quantization, depthTokens, kvCacheDtype, speculation, sameSetup, qualityStatus, qualityNote, baselineTokensPerSecond, url, note }
   bottleneck: 'memory' | 'compute' | 'runtime' | 'coordination' | ...,   // devices[].coreBinding adds 'attention' for deep contexts
   power:   { watts, tdpWatts, costPerDay, costPer1KTokens },
   devices: [{ name, template, residentWeightGB, kvCacheGB, hasOverflow, overflowMode,
@@ -97,9 +146,11 @@ Numbers are *planning estimates*: the engine is calibrated so that the median co
 
 The evidence snapshot carries two collections: `goldCases` (community runs, the calibration corpus) and `labCases` (the author's [neural.download](https://neural.download/) Intel Arc Pro lab: `stock`, `lab-baseline`, and `tuned` rows). Lab rows never calibrate the engine; they only surface as measured references.
 
+Measured runs report the cache type and whether the source compared outputs. A `tokens-matched` result applies to the checkpoint, settings and prompts in `qualityNote`. When a paired plain run exists, divide `tokensPerSecond` by `baselineTokensPerSecond` to compare speeds on that workload. `unchecked` marks a speed measurement without output-parity evidence. Runs with unresolved output consistency remain in the evidence table.
+
 ## Other methods
 
-- `engine.sweep(request, { levels, maxContext })` — decode/prefill/memory across prompt lengths and concurrency levels (what the site's "How it scales" charts plot).
+- `engine.sweep(request, { levels, maxContext })` recalculates expected, optimized and physical decode rates for each input length and concurrency, along with prefill and memory fit.
 - `engine.listModels()` / `engine.listHardware()` — catalogs with sizes, MoE flags, and `supersededBy` for old releases.
 - `engine.setEvidence(snapshot)` — load or replace benchmark evidence after creation.
 - `engine.catalogs` — the raw `MODEL_PRESETS`, `DEVICE_TEMPLATES`, `FRAMEWORK_PROFILES`, `SPECULATION_METHODS`, `QUANT_FORMATS` tables.

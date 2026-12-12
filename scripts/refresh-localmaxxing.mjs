@@ -13,6 +13,14 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const plannerHooks = loadApp().hooks;
 
 const MODEL_PRESET_RULES = [
+  [/^qwen\/qwen4-35b-a3b(?:-fp8)?$/i, 'qwen4_35b_a3b'],
+  [/^openbmb\/minicpm5-2b$/i, 'minicpm5_2b'],
+  [/^qwen\/qwen3\.5-0\.8b(?:-base)?$/i, 'qwen3.5_0.8b'],
+  [/^qwen\/qwen3\.5-2b(?:-base)?$/i, 'qwen3.5_2b'],
+  [/^thinkingmachines\/inkling-2-mini$/i, 'inkling2_mini'],
+  [/^liquidai\/lfm3-1\.7b(?:-base)?$/i, 'lfm3_1.7b'],
+  [/^liquidai\/lfm2\.5-24b-a2b(?:-base)?$/i, 'lfm2.5_24b_a2b'],
+  [/^nvidia\/nvidia-nemotron-nano-12b-v2(?:-base)?$/i, 'nemotron_nano_12b_v2'],
   [/^qwen\/qwen3\.8-flash-next(?:-fp8)?$/i, 'qwen3.8_flash_next'],
   [/^zai-org\/glm-5\.3-flash(?:-fp8)?$/i, 'glm5.3_flash'],
   [/^deepseek-ai\/deepseek-v4\.1-flash(?:-fp8)?$/i, 'deepseek_v4.1_flash'],
@@ -196,6 +204,10 @@ function pickRule(value, rules) {
 
 function normalizeQuantization(value) {
   const quant = (value || '').toLowerCase();
+  if (/xebit|gsq[-_ ]rco|bpw$/.test(quant)) {
+    const format = plannerHooks.getQuantFormat(quant);
+    if (format) return format.family;
+  }
   if (/q6|iq6|6bit|6-bit/.test(quant)) return 'q6';
   if (/q5|iq5|5bit|5-bit/.test(quant)) return 'q5';
   if (/mxfp4|nvfp4|int4|4bit|4-bit|q4|iq4|awq|gptq|w4a16/.test(quant)) return 'q4';
@@ -236,17 +248,25 @@ function parseTags(value) {
   }
 }
 
+const blueprintKeys = new Map(Object.entries(plannerHooks.MODEL_PRESETS)
+  .filter(([, preset]) => preset.revision)
+  .map(([key, preset]) => [preset.hfId.toLowerCase(), key]));
+
 function normalizeModel(model) {
   const tags = parseTags(model.tags);
-  const presetKey = pickRule(model.hfId, MODEL_PRESET_RULES) || pickRule(model.baseModel?.hfId, MODEL_PRESET_RULES);
+  // Derived blueprints can populate the catalog without admitting their
+  // community runs into the independently reviewed calibration corpus.
+  const presetKey = pickRule(model.hfId, MODEL_PRESET_RULES) || blueprintKeys.get(model.hfId?.toLowerCase()) ||
+    pickRule(model.baseModel?.hfId, MODEL_PRESET_RULES) || blueprintKeys.get(model.baseModel?.hfId?.toLowerCase()) || null;
   const preset = plannerHooks.MODEL_PRESETS[presetKey];
+  const publisherCheckpoint = preset?.hfId?.toLowerCase() === model.hfId?.toLowerCase() && preset?.specStatus === 'verified';
   return {
     hfId: model.hfId,
     name: model.displayName,
     organization: model.organization || model.hfId?.split('/')[0] || '',
     family: model.family || '',
-    paramsB: model.params || null,
-    activeParamsB: model.activeParams || preset?.activeParamsB || null,
+    paramsB: publisherCheckpoint ? preset.totalParamsB : (model.params || null),
+    activeParamsB: (publisherCheckpoint && preset.activeParamsB) || model.activeParams || preset?.activeParamsB || null,
     isMoE: Boolean(model.isMoE || preset?.isMoE),
     modality: model.pipelineTag || 'text-generation',
     benchmarkCount: model._count?.benchmarkRuns || model.speedStats?.total || 0,
@@ -285,14 +305,13 @@ function normalizeGoldCase(run) {
   const { decodeDepthTokens, decodeMeasurementIssue } = parseLlamaBenchDecodeContext(command);
   // The structured kvCacheDtype flag is often missing while the command
   // line carries it (llama.cpp -ctk/-ctv, vLLM --kv-cache-dtype).
-  const kvFlagMatch = command.match(/(?:-ctk|--cache-type-k|--kv-cache-dtype)[=\s]+([A-Za-z0-9_]+)/);
   // Expert offload: llama.cpp --n-cpu-moe N / -ncmoe N pin N layers' routed
   // experts to the CPU; --cpu-moe or -ot ...exps=CPU pins every layer's.
   const cpuMoeMatch = command.match(/(?:--n-cpu-moe|-ncmoe)[=\s]+(\d+)/);
   const cpuMoeLayers = cpuMoeMatch
     ? (parseInt(cpuMoeMatch[1], 10) > 0 ? parseInt(cpuMoeMatch[1], 10) : null)
     : (/--cpu-moe\b|(?:-ot|--override-tensor)[=\s]+"?[^"\s]*exps[^"\s]*=CPU/i.test(command) ? 'all' : null);
-  const kvCacheDtype = run.engineFlags?.kvCacheDtype || (kvFlagMatch ? kvFlagMatch[1] : null);
+  const kvCacheDtype = plannerHooks.getEvidenceKVType({ kvCacheDtype: run.engineFlags?.kvCacheDtype, command });
   const lookupPlacement = /(?:per_layer_token_embd|ngram|engram)[^\n]{0,100}=CPU|cpu_offload["'\s:]+true/i.test(command) ? 'ram' : 'device';
   const backend = run.engine?.backend || null;
   // llama.cpp row split (-sm row) shards each matrix across GPUs, which
@@ -309,7 +328,9 @@ function normalizeGoldCase(run) {
   // method names in the command or notes.
   const specTypeMatch = command.match(/--spec-type[=\s]+([a-z0-9,_-]+)/i);
   const notes = run.notes || '';
-  const isSpeculative = Boolean(run.engineFlags?.specDecoding || run.engineFlags?.mtpEnabled) ||
+  const isSpeculative = Boolean(run.engineFlags?.specDecoding || run.engineFlags?.mtpEnabled ||
+    run.engineFlags?.specDraftModel || run.engineFlags?.specModel || Number(run.engineFlags?.specAcceptedTokens) > 0 ||
+    (run.engineFlags?.specMethod && !/^(none|off|disabled)$/i.test(run.engineFlags.specMethod))) ||
     (specTypeMatch && !/^none$/i.test(specTypeMatch[1])) ||
     /--speculative-config|--speculative-algorithm|speculative_config|(^|\s)-md\s|--model-draft|--draft-model|(^|\s)-hfd\s|--spec-draft|draft-mtp|dflash|dspark|eagle|ngram|--mtp\b|\smtp\s|speculative/i.test(command) ||
     /\b(dflash|dspark|eagle-?3?|mtp)\b[^.]{0,40}\b(on|enabled|active|draft|n-?max|accept)/i.test(notes) ||
@@ -321,7 +342,11 @@ function normalizeGoldCase(run) {
   // weights than the preset they would map to; using them as gold evidence
   // makes real runs "beat the physics ceiling".
   const variantText = `${runHfId} ${run.model?.displayName || ''} ${command}`;
-  const isModifiedVariant = /reap|prun|abliterat|experts?[-_ ]?(?:drop|remove)|depth[-_ ]?up/i.test(variantText) && !runPresetKey;
+  const preset = plannerHooks.MODEL_PRESETS[presetKey];
+  const modified = /reap|prun|abliterat|experts?[-_ ]?(?:drop|remove)|depth[-_ ]?up/i;
+  const isModifiedVariant = modified.test(variantText) && !modified.test(presetKey || '');
+  const expertOverride = command.match(/\.expert_used_count=(?:int|u32|i32):(\d+)/i);
+  if (expertOverride && Number(expertOverride[1]) !== preset?.activeExperts) return null;
   // "# Remote endpoint" rows record a served API, not a reproducible command,
   // and rows without a recognizable engine invocation cannot be re-run.
   const isRecordedEndpoint = command.trim().startsWith('#');
@@ -396,6 +421,7 @@ function normalizeGoldCase(run) {
     peakVramGb: run.peakVramGb || null,
     reproducibility,
     verified: Boolean(run.user?.verified),
+    verifiedRun: run.verifiedRun === true,
     createdAt: run.createdAt,
     command,
     source: `https://www.localmaxxing.com/en/leaderboard?hfId=${encodeURIComponent(run.model?.hfId || sourceHfId)}`
@@ -412,7 +438,7 @@ function plausiblePrefillRate(run, presetKey, hardwareTemplate, deviceCount, qua
   const preset = plannerHooks.MODEL_PRESETS?.[presetKey];
   const template = plannerHooks.DEVICE_TEMPLATES?.[hardwareTemplate];
   if (!preset || !template) return prefill;
-  const activeParamsB = run.model?.activeParams || preset.activeParamsB || run.model?.params || preset.totalParamsB;
+  const activeParamsB = preset.activeParamsB || run.model?.activeParams || preset.totalParamsB;
   if (!(activeParamsB > 0)) return prefill;
   const compute = template.computeTFlops || {};
   // Weight-only quants compute in fp16; int8/fp8 runs may use the faster paths.

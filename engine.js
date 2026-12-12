@@ -61,11 +61,22 @@ const DTYPE_SIZES = {
 // included). Llama-3-8B-class numbers; large models sit a few percent
 // lower. Matched against the quantization label in order.
 const QUANT_FORMATS = [
+    // Whole decoder widths, excluding the separate lookup table. The original
+    // XeBit4 and the newer XeBit4.9 use different mixed-precision layouts.
+    { pattern: /xebit3\.6m\b/i, family: 'q3', bitsPerWeight: 4.29, label: 'XeBit3.6m' },
+    { pattern: /xebit3\b(?!\.\d)/i, family: 'q3', bitsPerWeight: 3.98, label: 'XeBit3' },
+    { pattern: /xebit4\.3\b/i, family: 'q4', bitsPerWeight: 4.29, label: 'XeBit4.3' },
+    { pattern: /xebit4\.9\b/i, family: 'q4', bitsPerWeight: 4.91, label: 'XeBit4.9' },
+    { pattern: /xebit4\b(?!\.\d)/i, family: 'q4', bitsPerWeight: 4.92, label: 'XeBit4' },
+    { pattern: /xebit6\.1\b/i, family: 'q6', bitsPerWeight: 6.11, label: 'XeBit6.1' },
+    { pattern: /xebit8\.6\b/i, family: 'int8', bitsPerWeight: 8.56, label: 'XeBit8.6' },
+    { pattern: /gsq[-_ ]rco.*iq2_s/i, family: 'q2', bitsPerWeight: 2.75, label: 'GSQ-RCO IQ2_S' },
+    { pattern: /gsq[-_ ]rco.*q2_k_xl/i, family: 'q2', bitsPerWeight: 3, label: 'GSQ-RCO Q2_K_XL' },
     { pattern: /gsq[-_ ]rco.*q2_0/i, family: 'q2', bitsPerWeight: 2.4, label: 'GSQ-RCO Q2_0' },
     { pattern: /gsq[-_ ]rco.*iq2_xs/i, family: 'q2', bitsPerWeight: 2.5, label: 'GSQ-RCO IQ2_XS' },
     { pattern: /gsq[-_ ]rco.*iq3_xxs/i, family: 'q3', bitsPerWeight: 3.0, label: 'GSQ-RCO IQ3_XXS' },
     { pattern: /gsq[-_ ]rco.*iq3_s/i, family: 'q3', bitsPerWeight: 3.5, label: 'GSQ-RCO IQ3_S' },
-    { pattern: /ud[-_ ]?iq1|iq1_[ms]/i, family: 'q2', bitsPerWeight: 1.9, label: 'IQ1' },
+    { pattern: /ud[-_ ]?iq1|iq1_[ms]|^iq1$/i, family: 'q2', bitsPerWeight: 1.9, label: 'IQ1' },
     { pattern: /ud[-_ ]?iq2_xxs|iq2_xxs/i, family: 'q2', bitsPerWeight: 2.2, label: 'IQ2_XXS' },
     { pattern: /iq2_xs/i, family: 'q2', bitsPerWeight: 2.4, label: 'IQ2_XS' },
     { pattern: /iq2_s|iq2_m/i, family: 'q2', bitsPerWeight: 2.8, label: 'IQ2_M' },
@@ -102,12 +113,45 @@ const QUANT_FORMATS = [
 ];
 
 
-function getQuantFormat(label) {
+function getQuantFormat(label, modelConfig = null) {
     const text = String(label || '').trim();
     if (!text) return null;
-    return QUANT_FORMATS.find(format => format.pattern.test(text)) || null;
+    // EXL2 and other mixed quantizers often report the effective width
+    // directly. It includes packing, so don't add family overhead again.
+    const width = text.match(/^(?:exl2[-_ ]*)?(\d+(?:\.\d+)?)\s*bpw$/i);
+    if (width) {
+        const bitsPerWeight = Number(width[1]);
+        if (bitsPerWeight < 1 || bitsPerWeight > 8.5) return null;
+        const family = bitsPerWeight >= 7 ? 'int8' : 'q' + Math.max(2, Math.floor(bitsPerWeight));
+        return { label: text, family, bitsPerWeight };
+    }
+    // Keep distinct mixed checkpoints even when their generic family has one
+    // label for several variants (e.g. IQ2_S and IQ2_M).
+    const profiles = modelConfig?.quantProfiles || [];
+    const name = text.toLowerCase();
+    const exact = profiles.find(profile => profile.label.toLowerCase() === name ||
+        name.endsWith('-' + profile.label.toLowerCase() + '-00001-of-00002.gguf'));
+    if (exact) return exact;
+    const format = QUANT_FORMATS.find(format => format.pattern.test(text));
+    return profiles.find(profile => profile.label === format?.label) || format || null;
 }
 
+function getAvailableQuantFormats(modelConfig) {
+    const profiles = modelConfig.quantProfiles || [];
+    const formats = QUANT_FORMATS.filter(format =>
+        !/^(GSQ-RCO|XeBit)/.test(format.label) && !profiles.some(profile => profile.label === format.label ||
+            (profile.label === 'Q8_0' && format.label === 'Q8_0 / INT8')));
+    return [...profiles, ...formats];
+}
+
+function isQuantSupportedForModel(format, modelConfig) {
+    return !/^(GSQ-RCO|XeBit)/.test(format?.label || '') ||
+        Boolean(modelConfig?.quantProfiles?.some(profile => profile.label === format.label));
+}
+
+function normalizeSpecMethod(method) {
+    return /^dflash[-_ ]?2$/i.test(method) ? 'dflash' : method;
+}
 
 // PCIe bandwidth in GB/s per direction (theoretical max)
 const PCIE_BANDWIDTH = {
@@ -726,7 +770,74 @@ const MODEL_TYPES = {
 };
 
 
+// Text shards and their companion n-gram files, decimal GB. Keep the
+// lookup file out of the estimate of bytes streamed per generated token.
+const QWEN4_QUANT_PROFILES = [
+    // Original XeBit4 with the BF16 PLE used by the Arcane v1.6 sweep.
+    ['XeBit4', 'q4', 21.56, 40.96],
+    ['XeBit3', 'q3', 17.44, 20.80],
+    ['XeBit3.6m', 'q3', 18.78, 20.80],
+    ['XeBit4.3', 'q4', 18.79, 20.80],
+    ['XeBit4.9', 'q4', 21.47, 20.80],
+    ['XeBit6.1', 'q6', 26.74, 20.80],
+    ['XeBit8.6', 'int8', 37.47, 20.80],
+    ['GSQ-RCO IQ2_S', 'q2', 13.39, 40.96, 2.75],
+    ['GSQ-RCO Q2_K_XL', 'q2', 14.46, 40.96, 3.00],
+    ['GSQ-RCO IQ3_XXS', 'q3', 15.54, 40.96, 3.25],
+    ['GSQ-RCO IQ3_S', 'q3', 16.61, 40.96, 3.50],
+    ['UD-IQ1_S', 'q2', 9.75, 11.52],
+    ['UD-IQ1_M', 'q2', 10.83, 11.52],
+    ['UD-IQ2_XXS', 'q2', 11.88, 11.52],
+    ['UD-IQ2_XS', 'q2', 12.95, 11.52],
+    ['UD-IQ2_S', 'q2', 14.02, 11.52],
+    ['UD-IQ2_M', 'q2', 15.09, 11.52],
+    ['UD-Q2_K_XL', 'q2', 16.16, 11.52],
+    ['UD-IQ3_XXS', 'q3', 17.21, 11.52],
+    ['UD-IQ3_S', 'q3', 18.29, 11.52],
+    ['UD-Q3_K_XL', 'q3', 19.36, 11.52],
+    ['UD-IQ4_XS', 'q4', 20.52, 11.52],
+    ['UD-IQ4_NL', 'q4', 21.58, 11.52],
+    ['UD-Q4_K_S', 'q4', 22.66, 11.52],
+    ['UD-Q4_K_M', 'q4', 23.66, 11.52],
+    ['UD-Q4_K_XL', 'q4', 24.72, 11.52],
+    ['UD-Q5_K_S', 'q5', 25.90, 15.36],
+    ['UD-Q5_K_M', 'q5', 27.02, 15.36],
+    ['UD-Q5_K_XL', 'q5', 27.84, 15.36],
+    ['UD-Q6_K', 'q6', 29.19, 21.76],
+    ['UD-Q6_K_XL', 'q6', 30.45, 21.76],
+    ['Q8_0', 'int8', 38.23, 21.76],
+    ['UD-Q8_K_XL', 'int8', 40.53, 21.76]
+].map(([label, family, coreGB, lookupGB, bits]) => {
+    const xe = label.startsWith('XeBit');
+    const sourceUrl = xe ? 'https://huggingface.co/SergiioB/Qwen4-35B-A3B-' + label
+        : label.startsWith('GSQ') ? 'https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF'
+        : 'https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/main/' + label;
+    // Unsloth's two BF16 text shards exclude the lookup and vision files.
+    const coreParamsB = (36113704416 + 35736365888) / 2e9;
+    const bitsPerWeight = bits || (xe ? getQuantFormat(label).bitsPerWeight : Math.round(coreGB * 8 / coreParamsB * 100) / 100);
+    return { label, family, bitsPerWeight, coreGB, lookupGB, sourceUrl };
+});
+
 const MODEL_PRESETS = {
+  'qwen4_35b_a3b': {
+    label: 'Qwen4-35B-A3B', hfId: 'Qwen/Qwen4-35B-A3B',
+    architectureType: 'multimodal_transformer',
+    totalParamsB: 56.823261843, activeParamsB: 3, lookupParamsB: 20.480458752,
+    lookupLabel: 'N-gram embeddings', lookupPlacement: 'ram', lookupMinBits: 4.5,
+    vocabSize: 248320, hiddenSize: 2048, numLayers: 40,
+    numHeads: 16, numKVHeads: 2, headDim: 256, intermediateSize: 512, moeIntermediateSize: 512,
+    isMoE: true, numExperts: 256, activeExperts: 8, routingType: 'moe',
+    attentionMechanism: 'hybrid_linear', fullAttentionLayers: 10,
+    sparseAttention: { budget: 2048, groupSize: 4, heads: 4, headDim: 128 },
+    useMTP: true, mtpModules: 1, hasVision: true, contextLength: 1048576,
+    // https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2
+    dflashDraft: { hfId: 'RadixArk/Qwen4-35B-A3B-Dflash2', paramsB: 0.395158784, bytesPerParam: 2,
+        numLayers: 5, headDim: 128, numKVHeads: 2, slidingWindow: 2048 },
+    specStatus: 'verified', specSourceUrl: 'https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/config.json',
+    specNote: '35B core, 3B active per token. The full checkpoint includes n-gram embeddings, MTP and vision. Each group of four layers runs three Gated DeltaNet layers and one sparse attention layer.',
+    performanceNote: 'Assumes sparse attention kernels. The index selects up to 2,048 tokens per query while the full KV cache stays resident.',
+    quantProfiles: QWEN4_QUANT_PROFILES
+  },
   'qwen3.8_flash_next': {
     label: 'Qwen 3.8 Flash Next 125B A6B + 51B lookup',
     hfId: 'Qwen/Qwen3.8-Flash-Next',
@@ -1238,6 +1349,14 @@ const MODEL_PRESETS = {
     specStatus: 'verified',
     specSourceUrl: 'https://huggingface.co/ornith-ai/Ornith-1.5-397B/blob/main/config.json',
     specNote: 'Ornith config (Aug 2026, MIT): Qwen 3.5 397B MoE architecture. 60 layers (45 Gated DeltaNet + 15 full attention), 32 query / 2 KV heads at head_dim 256, 512 experts with top-10 routing plus a shared expert at 1024 FFN, one MTP layer, vision encoder. Active parameters follow the Qwen 3.5 397B-A17B base.'
+  },
+  'minicpm5_2b': {
+    label: 'MiniCPM5 2B', hfId: 'openbmb/MiniCPM5-2B',
+    totalParamsB: 2.51675648, vocabSize: 130560, hiddenSize: 2048, numLayers: 42,
+    numHeads: 16, numKVHeads: 2, headDim: 128, intermediateSize: 6144,
+    routingType: 'dense', attentionMechanism: 'grouped_query', contextLength: 131072,
+    specStatus: 'verified', specSourceUrl: 'https://huggingface.co/openbmb/MiniCPM5-2B/blob/main/config.json',
+    specNote: '42 dense layers with grouped-query attention, 16 query heads and 2 KV heads.'
   },
   'minicpm5_1b': {
     label: 'MiniCPM5 1B',
@@ -2217,11 +2336,43 @@ const MODEL_PRESETS = {
     slidingWindow: 128,
     contextLength: 131072
   },
+  'inkling2_mini': {
+    label: 'Inkling 2 Mini',
+    hfId: 'thinkingmachines/Inkling-2-Mini',
+    totalParamsB: 26.4, activeParamsB: 5.4, nativeBytesPerParam: 19.525870752 / 26.4,
+    vocabSize: 201024, hiddenSize: 2304, numLayers: 48,
+    numHeads: 24, numKVHeads: 8, headDim: 128, moeIntermediateSize: 1152,
+    isMoE: true, numExperts: 128, activeExperts: 8, routingType: 'moe',
+    attentionMechanism: 'sliding_window', slidingWindow: 1024, fullAttentionLayers: 8,
+    contextLength: 1048576, hasVision: true,
+    specStatus: 'verified',
+    specSourceUrl: 'https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/main/config.json',
+    specNote: 'The middle 12 of 24 weight layers run three times. Each token uses 48 layer passes and 5.4B effective active parameters. Eight passes attend the full context.'
+  },
+  'lfm3_1.7b': {
+    label: 'LFM3 1.7B', hfId: 'LiquidAI/LFM3-1.7B',
+    totalParamsB: 1.728801536, vocabSize: 128000, hiddenSize: 2048, numLayers: 24,
+    numHeads: 16, numKVHeads: 4, headDim: 128, intermediateSize: 7680,
+    routingType: 'dense', architectureType: 'hybrid_ssm_transformer', attentionMechanism: 'hybrid_ssm',
+    fullAttentionLayers: 6, slidingAttentionLayers: 5, slidingWindow: 256, contextLength: 262144,
+    specStatus: 'verified', specSourceUrl: 'https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/config.json',
+    specNote: 'Six full attention layers, five 256-token sliding layers and thirteen short convolutions.'
+  },
+  'lfm2.5_24b_a2b': {
+    label: 'LFM2.5 24B A2B', hfId: 'LiquidAI/LFM2.5-24B-A2B',
+    totalParamsB: 23.97158528, activeParamsB: 2.45, vocabSize: 128000, hiddenSize: 2048, numLayers: 40,
+    numHeads: 32, numKVHeads: 8, headDim: 64, intermediateSize: 11776, moeIntermediateSize: 1536,
+    isMoE: true, numExperts: 64, activeExperts: 4, routingType: 'moe',
+    architectureType: 'hybrid_ssm_transformer', attentionMechanism: 'hybrid_ssm',
+    fullAttentionLayers: 10, contextLength: 131072, specStatus: 'verified',
+    specSourceUrl: 'https://huggingface.co/LiquidAI/LFM2.5-24B-A2B/blob/main/config.json',
+    specNote: 'Ten attention layers and thirty short convolutions. The first two blocks have dense feed-forward layers.'
+  },
   'lfm2.5_8b_a1b': {
     label: 'LFM 2.5 8B A1B',
     hfId: 'LiquidAI/LFM2.5-8B-A1B',
-    totalParamsB: 8,
-    vocabSize: 65536,
+    totalParamsB: 8.467856832,
+    vocabSize: 128000,
     hiddenSize: 2048,
     numLayers: 24,
     numHeads: 32,
@@ -2231,7 +2382,11 @@ const MODEL_PRESETS = {
     isMoE: true,
     numExperts: 32,
     activeExperts: 4,
-    activeParamsB: 1,
+    activeParamsB: 1.5,
+    fullAttentionLayers: 6,
+    moeIntermediateSize: 1792,
+    specStatus: 'verified',
+    specSourceUrl: 'https://huggingface.co/LiquidAI/LFM2.5-8B-A1B/blob/main/config.json',
     routingType: 'moe',
     attentionMechanism: 'hybrid_ssm',
     contextLength: 128000
@@ -2324,10 +2479,29 @@ const MODEL_PRESETS = {
     specSourceUrl: 'https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/config.json',
     specNote: 'config.json: 28 layers, 16 Q / 8 KV heads at 128, 3072 FFN; 0.75B safetensors. Verified 2026-08-23.'
   },
+  'qwen3.5_0.8b': {
+    label: 'Qwen 3.5 0.8B', hfId: 'Qwen/Qwen3.5-0.8B',
+    totalParamsB: 0.873438784, activeParamsB: 0.752393024, vocabSize: 248320, hiddenSize: 1024, numLayers: 24,
+    numHeads: 8, numKVHeads: 2, headDim: 256, intermediateSize: 3584,
+    routingType: 'dense', attentionMechanism: 'hybrid_linear', fullAttentionInterval: 4,
+    contextLength: 262144, useMTP: true, mtpModules: 1, hasVision: true,
+    specStatus: 'verified', specSourceUrl: 'https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/main/config.json',
+    specNote: 'Six full attention layers, eighteen linear attention layers and one MTP head.'
+  },
+  'qwen3.5_2b': {
+    label: 'Qwen 3.5 2B', hfId: 'Qwen/Qwen3.5-2B',
+    totalParamsB: 2.274069824, activeParamsB: 1.881825088, vocabSize: 248320, hiddenSize: 2048, numLayers: 24,
+    numHeads: 8, numKVHeads: 2, headDim: 256, intermediateSize: 6144,
+    routingType: 'dense', attentionMechanism: 'hybrid_linear', fullAttentionInterval: 4,
+    contextLength: 262144, useMTP: true, mtpModules: 1, hasVision: true,
+    specStatus: 'verified', specSourceUrl: 'https://huggingface.co/Qwen/Qwen3.5-2B/blob/main/config.json',
+    specNote: 'Six full attention layers, eighteen linear attention layers and one MTP head.'
+  },
   'qwen3.5_4b': {
     label: 'Qwen 3.5 4B',
     hfId: 'Qwen/Qwen3.5-4B',
     totalParamsB: 4.66,
+    activeParamsB: 4.205751296,
     vocabSize: 248320,
     hiddenSize: 2560,
     numLayers: 32,
@@ -2341,6 +2515,7 @@ const MODEL_PRESETS = {
     contextLength: 262144,
     specStatus: 'verified',
     specSourceUrl: 'https://huggingface.co/Qwen/Qwen3.5-4B/blob/main/config.json',
+    useMTP: true, mtpModules: 1, hasVision: true,
     specNote: 'config.json (text_config): 32 layers with full attention every 4th (8 full, 24 Gated DeltaNet), 16 Q / 4 KV heads at 256, 9216 FFN; 4.66B safetensors. Verified 2026-08-23.'
   },
   // Liquid LFM2.5 small (short-conv hybrids: 6 attention layers, the rest gated short convolutions)
@@ -2426,6 +2601,15 @@ const MODEL_PRESETS = {
     specNote: 'config.json: 26 layers, 32 Q / 8 KV heads at 128, 9216 FFN; 3.85B safetensors including the vision tower, shipped FP8 (3.0B FP8 + 0.8B BF16). Verified 2026-08-23.'
   },
   // NVIDIA Nemotron Nano 9B v2 (Mamba2 hybrid: 4 attention layers in 56)
+  'nemotron_nano_12b_v2': {
+    label: 'Nemotron Nano 12B v2', hfId: 'nvidia/NVIDIA-Nemotron-Nano-12B-v2',
+    totalParamsB: 12.310001152, vocabSize: 131072, hiddenSize: 5120, numLayers: 62,
+    numHeads: 40, numKVHeads: 8, headDim: 128, intermediateSize: 20480,
+    routingType: 'dense', architectureType: 'hybrid_ssm_transformer', attentionMechanism: 'hybrid_ssm',
+    fullAttentionLayers: 6, contextLength: 131072, specStatus: 'verified',
+    specSourceUrl: 'https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-12B-v2/blob/main/config.json',
+    specNote: 'Six attention layers in the 62-block Mamba2, attention and MLP stack.'
+  },
   'nemotron_nano_9b_v2': {
     label: 'Nemotron Nano 9B v2',
     hfId: 'nvidia/NVIDIA-Nemotron-Nano-9B-v2',
@@ -2700,9 +2884,11 @@ const MODEL_PRESETS = {
     numLayers: 42,
     numHeads: 40,
     numKVHeads: 8,
+    headDim: 128,
     intermediateSize: 12544,
     architectureType: 'hybrid_ssm_transformer',
     attentionMechanism: 'hybrid_ssm',
+    fullAttentionLayers: 4,
     contextLength: 262144
   },
   'nemotron3_nano_30b_a3b': {
@@ -2723,6 +2909,7 @@ const MODEL_PRESETS = {
     routingType: 'moe',
     architectureType: 'hybrid_ssm_transformer',
     attentionMechanism: 'hybrid_ssm',
+    fullAttentionLayers: 6,
     contextLength: 262144
   },
   'nemotron3.5_lightning_30b_a3b': {
@@ -2744,6 +2931,7 @@ const MODEL_PRESETS = {
     routingType: 'moe',
     architectureType: 'hybrid_ssm_transformer',
     attentionMechanism: 'hybrid_ssm',
+    fullAttentionLayers: 6,
     useMTP: true,
     mtpModules: 1,
     contextLength: 262144,
@@ -2769,6 +2957,7 @@ const MODEL_PRESETS = {
     routingType: 'moe',
     architectureType: 'hybrid_ssm_transformer',
     attentionMechanism: 'hybrid_ssm',
+    fullAttentionLayers: 8,
     useMTP: true,
     mtpModules: 1,
     contextLength: 1048576
@@ -2779,9 +2968,10 @@ const MODEL_PRESETS = {
     totalParamsB: 550,
     vocabSize: 131072,
     hiddenSize: 8192,
-    numLayers: 106,
+    numLayers: 108,
     numHeads: 64,
     numKVHeads: 2,
+    headDim: 128,
     intermediateSize: 5120,
     isMoE: true,
     numExperts: 512,
@@ -2790,6 +2980,7 @@ const MODEL_PRESETS = {
     routingType: 'moe',
     architectureType: 'hybrid_ssm_transformer',
     attentionMechanism: 'hybrid_ssm',
+    fullAttentionLayers: 12,
     useMTP: true,
     mtpModules: 1,
     contextLength: 1048576
@@ -5088,6 +5279,198 @@ function normalizeModelConfig(modelConfig) {
 }
 
 
+// The same pinned catalog is loaded by the page and bundled into the SDK.
+// The full repository ID is the key so similarly named releases stay distinct.
+function registerModelBlueprints(rows) {
+    for (const row of rows) {
+        const { hfId, revision } = row;
+        if (Object.hasOwn(MODEL_PRESETS, hfId)) continue;
+        MODEL_PRESETS[hfId] = {
+            ...row, label: hfId, isMoE: Boolean(row.isMoE), routingType: row.isMoE ? 'moe' : 'dense',
+            architectureType: row.architectureType || 'transformer',
+            specStatus: 'derived',
+            specSourceUrl: 'https://huggingface.co/' + hfId + '/blob/' + revision + '/config.json',
+            specNote: 'Derived from the published configuration and tensor count. Active weights and speed are estimates.'
+        };
+    }
+}
+
+function parseHuggingFaceModelMetadata(apiInfo = {}, rawConfig = {}, hfId = '') {
+    let config = rawConfig && Object.keys(rawConfig).length ? rawConfig : (apiInfo.config || {});
+    if (config.llm_config && typeof config.llm_config === 'object') config = { ...config, ...config.llm_config };
+    if (config.text_config && typeof config.text_config === 'object') config = { ...config, ...config.text_config };
+    if (config.language_config && typeof config.language_config === 'object') config = { ...config, ...config.language_config };
+
+    // Known Qwen4 checkpoints include a large n-gram table and auxiliary
+    // heads. Subtracting only inactive experts would count them in every pass.
+    const id = hfId || apiInfo.id || apiInfo.modelId || '';
+    const qwen = MODEL_PRESETS.qwen4_35b_a3b;
+    if (id.toLowerCase() === qwen.hfId.toLowerCase() ||
+        (!id && config.model_type === 'qwen4_moe_text' && config.hidden_size === qwen.hiddenSize &&
+            config.num_hidden_layers === qwen.numLayers && config.num_experts === qwen.numExperts &&
+            config.num_experts_per_tok === qwen.activeExperts && config.ngram_vocab_size_base === 10000000)) {
+        return normalizeModelConfig({ ...qwen, modelPreset: 'qwen4_35b_a3b' });
+    }
+
+    const firstNumber = (...values) => {
+        const match = values.find(value => Number.isFinite(Number(value)) && Number(value) > 0);
+        return match === undefined ? undefined : Number(match);
+    };
+    const hiddenSize = firstNumber(config.hidden_size, config.d_model, config.n_embd, config.dim);
+    const numLayers = firstNumber(config.num_hidden_layers, config.n_layer, config.num_layers, config.n_layers,
+        config.layers_block_type?.length, config.layer_types?.length);
+    const numHeads = firstNumber(config.num_attention_heads, config.n_head, config.num_heads, config.n_heads);
+    const numKVHeads = firstNumber(config.num_key_value_heads, config.n_kv_heads, config.num_kv_heads, numHeads);
+    const intermediateSize = firstNumber(config.intermediate_size, config.ffn_dim, config.n_inner, config.hidden_dim, hiddenSize ? hiddenSize * 4 : undefined);
+    const numExperts = firstNumber(config.num_local_experts, config.num_experts, config.n_routed_experts, config.moe_num_experts, 1);
+    const activeExperts = firstNumber(config.num_experts_per_tok, config.num_selected_experts, config.num_experts_per_token, config.moe_top_k, config.top_k_experts, 1);
+    const headDim = firstNumber(config.head_dim, config.attention_head_dim, hiddenSize && numHeads ? hiddenSize / numHeads : undefined);
+    const moeIntermediateSize = firstNumber(config.moe_intermediate_size, config.expert_intermediate_size);
+    const sharedExperts = firstNumber(config.n_shared_experts, config.num_shared_experts, config.shared_expert_count) || 0;
+    const sharedExpertSize = firstNumber(config.shared_expert_intermediate_size, config.moe_shared_expert_intermediate_size, moeIntermediateSize);
+    const kvLoraRank = firstNumber(config.kv_lora_rank);
+    const qLoraRank = firstNumber(config.q_lora_rank);
+    const qkRopeHeadDim = firstNumber(config.qk_rope_head_dim);
+    const safetensorTotal = firstNumber(apiInfo.safetensors?.total);
+    const declaredParams = firstNumber(config.num_parameters, config.n_params, apiInfo.numParameters);
+    let totalParams = safetensorTotal || declaredParams;
+
+    // Layer mix: explicit per-layer types (Qwen 3.5+, Gemma 3/4, LFM2,
+    // Nemotron-H) or an interval (Qwen3-Next style full_attention_interval).
+    const nemotron = config.model_type === 'nemotron_h';
+    const blocks = config.layer_types || config.layers_block_type;
+    let layerTypes = Array.isArray(blocks) ? blocks.map(value => String(value).toLowerCase()) : [];
+    // Nemotron-H describes individual blocks. An MoE block does not also
+    // have attention, and the two-projection ReLU experts have no gate matrix.
+    if (nemotron && !layerTypes.length && typeof config.hybrid_override_pattern === 'string') {
+        const codes = { M: 'mamba', E: 'moe', '*': 'attention', '-': 'mlp' };
+        layerTypes = Array.from(config.hybrid_override_pattern, letter => codes[letter]);
+        if (layerTypes.length !== numLayers || layerTypes.includes(undefined)) layerTypes = [];
+    }
+    if (!layerTypes.length && Array.isArray(config.full_attn_idxs) && numLayers) {
+        const full = new Set(config.full_attn_idxs);
+        layerTypes = Array.from({ length: numLayers }, (_, layer) => full.has(layer) ? 'full_attention' : 'conv');
+    }
+    const countTypes = pattern => layerTypes.filter(value => pattern.test(value)).length;
+    const fullLayerCount = layerTypes.length ? countTypes(/^(full|global|attention$|self_attention$)/) : null;
+    const slidingLayerCount = layerTypes.length ? countTypes(/sliding|local/) : 0;
+    const linearLayerCount = layerTypes.length ? countTypes(/linear|mamba|ssm|conv|recurrent|delta|kda|gdn/) : 0;
+    const fullAttentionInterval = firstNumber(config.full_attention_interval, config.attn_layer_period);
+    const slidingWindowPattern = firstNumber(config.sliding_window_pattern);
+    const slidingWindow = config.use_sliding_window === false ? undefined : firstNumber(config.sliding_window, config.window_size);
+    let attentionMechanism = 'auto';
+    let fullAttentionLayers;
+    if (kvLoraRank) {
+        attentionMechanism = 'mla';
+        if (linearLayerCount > 0 && fullLayerCount !== null) fullAttentionLayers = fullLayerCount;
+    } else if (linearLayerCount > 0 && fullLayerCount !== null) {
+        attentionMechanism = countTypes(/mamba|ssm/) ? 'hybrid_ssm' : 'hybrid_linear';
+        fullAttentionLayers = fullLayerCount;
+    } else if (fullAttentionInterval && fullAttentionInterval > 1) {
+        attentionMechanism = 'hybrid_linear';
+    } else if (slidingWindow && layerTypes.length && fullLayerCount + slidingLayerCount === layerTypes.length) {
+        attentionMechanism = 'sliding_window';
+        fullAttentionLayers = fullLayerCount;
+    } else if (slidingWindow && !layerTypes.length && slidingWindowPattern) {
+        attentionMechanism = 'sliding_window';
+        // Gemma: every Nth layer is global, starting at layer N (1-based).
+        fullAttentionLayers = Math.floor(numLayers / slidingWindowPattern);
+    } else if (slidingWindow && slidingWindow < (firstNumber(config.max_position_embeddings) || Infinity)) {
+        attentionMechanism = 'sliding_window';
+        // A plain sliding-window config (Mistral/Phi-3) windows every
+        // layer. Do not inherit the engine's mixed-attention fallback.
+        if (!layerTypes.length) fullAttentionLayers = 0;
+    }
+
+    if (!totalParams && hiddenSize && numLayers && numHeads && intermediateSize) {
+        const attentionParams = hiddenSize * (numHeads * headDim) * 2 + hiddenSize * (numKVHeads * headDim) * 2;
+        const feedForwardParams = numExperts > 1 && moeIntermediateSize
+            ? 3 * hiddenSize * (moeIntermediateSize * numExperts + sharedExpertSize * sharedExperts)
+            : 3 * hiddenSize * intermediateSize * Math.max(1, numExperts);
+        const embeddingParams = (firstNumber(config.vocab_size, config.padded_vocab_size) || 0) * hiddenSize;
+        totalParams = numLayers * (attentionParams + feedForwardParams) + embeddingParams;
+    }
+
+    if (!totalParams || !hiddenSize || !numLayers || !numHeads) {
+        throw new Error('The public config does not expose enough architecture metadata to build this model.');
+    }
+
+    const isMoE = numExperts > 1;
+    // Active parameters: every parameter except the experts that a
+    // token does not route through.
+    let activeParamsB;
+    if (isMoE && moeIntermediateSize && (!nemotron || countTypes(/^moe$/))) {
+        const moeLayers = countTypes(/^moe$/) || numLayers - (firstNumber(config.first_k_dense_replace, config.num_dense_layers) || 0);
+        const expertWidth = nemotron ? firstNumber(config.moe_latent_size, hiddenSize) : hiddenSize;
+        const routedPerLayer = (nemotron ? 2 : 3) * expertWidth * moeIntermediateSize;
+        const inactiveParams = moeLayers * routedPerLayer * Math.max(0, numExperts - Math.min(activeExperts, numExperts));
+        activeParamsB = Math.max(0.1, (totalParams - inactiveParams) / 1e9);
+    }
+    // Qwen3.5 checkpoints can include a vision tower and an unused MTP
+    // block. Count the actual decoder matrices instead of charging those
+    // auxiliary weights on every token. Q and its output gate share a
+    // projection. Gated DeltaNet projects Q,K,V,Z,A,B and its output.
+    let prefillActiveParamsB;
+    if (['qwen3_5_text', 'qwen3_5_moe_text'].includes(config.model_type) &&
+        config.attn_output_gate === true && fullLayerCount + linearLayerCount === numLayers &&
+        linearLayerCount && config.vocab_size && !config.mlp_only_layers?.length) {
+        const keys = config.linear_num_key_heads * config.linear_key_head_dim;
+        const values = config.linear_num_value_heads * config.linear_value_head_dim;
+        const gdn = 2 * keys + 3 * values + 2 * config.linear_num_value_heads;
+        const attention = (3 * numHeads + 2 * numKVHeads) * headDim;
+        const ffn = isMoE ? 3 * (activeExperts * moeIntermediateSize + config.shared_expert_intermediate_size) + numExperts
+            : 3 * intermediateSize;
+        const matrices = hiddenSize * (fullLayerCount * attention + linearLayerCount * gdn + numLayers * ffn);
+        const decode = matrices + hiddenSize * config.vocab_size;
+        if (matrices > 0 && decode <= totalParams) {
+            prefillActiveParamsB = matrices / 1e9;
+            activeParamsB = decode / 1e9;
+        }
+    }
+    const mtpLayers = firstNumber(config.num_nextn_predict_layers, config.mtp_num_hidden_layers, config.num_mtp_layers);
+    const contextLength = firstNumber(config.max_position_embeddings, config.max_sequence_length, config.seq_length, config.n_positions);
+    const hasVision = Boolean(rawConfig?.vision_config || apiInfo?.config?.vision_config || /vision|vl|conditionalgeneration/i.test(String((config.architectures || [])[0] || '')));
+    return normalizeModelConfig({
+        hfId: hfId || apiInfo.id || apiInfo.modelId || '',
+        label: apiInfo.id || apiInfo.modelId || hfId || 'Imported model',
+        totalParamsB: totalParams / 1e9,
+        vocabSize: firstNumber(config.vocab_size, config.padded_vocab_size),
+        hiddenSize,
+        numLayers,
+        numHeads,
+        numKVHeads,
+        headDim,
+        globalHeadDim: firstNumber(config.global_head_dim),
+        globalNumKVHeads: firstNumber(config.num_global_key_value_heads),
+        intermediateSize,
+        moeIntermediateSize,
+        numExperts,
+        activeExperts: Math.min(activeExperts, numExperts),
+        activeParamsB,
+        prefillActiveParamsB,
+        routingType: isMoE ? 'moe' : 'dense',
+        architectureType: attentionMechanism === 'hybrid_ssm' ? 'hybrid_ssm_transformer' : 'transformer',
+        attentionMechanism,
+        fullAttentionLayers,
+        slidingAttentionLayers: linearLayerCount && slidingLayerCount ? slidingLayerCount : undefined,
+        fullAttentionInterval: attentionMechanism === 'hybrid_linear' && fullAttentionLayers === undefined ? fullAttentionInterval : undefined,
+        slidingWindow: attentionMechanism === 'sliding_window' || (attentionMechanism === 'hybrid_linear' && slidingWindow && slidingWindow < 4096) ? slidingWindow : undefined,
+        kvLoraRank,
+        qLoraRank,
+        qkRopeHeadDim,
+        qkNopeHeadDim: firstNumber(config.qk_nope_head_dim),
+        vHeadDim: firstNumber(config.v_head_dim),
+        useMTP: Boolean(mtpLayers && mtpLayers > 0),
+        mtpModules: mtpLayers || undefined,
+        contextLength,
+        maxSeqLength: contextLength,
+        hasVision,
+        isMoE,
+        modelType: config.model_type || '',
+        architectures: config.architectures || []
+    });
+}
+
 function getArchitectureProfile(modelConfig) {
     const normalizedConfig = normalizeModelConfig(modelConfig);
     const baseProfile = ARCHITECTURE_PROFILES[normalizedConfig.architectureType] || ARCHITECTURE_PROFILES.transformer;
@@ -5157,6 +5540,10 @@ function getAttentionLayerMix(modelConfig) {
         if (Number.isFinite(explicitFull) && explicitFull >= 0) fullLayers = clampLayers(explicitFull);
         else if (Number.isFinite(interval) && interval >= 1) fullLayers = clampLayers(numLayers / interval);
         if (fullLayers === null) return null;
+        if (hasWindow && Number.isFinite(modelConfig.slidingAttentionLayers)) {
+            const windowLayers = Math.min(numLayers - fullLayers, clampLayers(modelConfig.slidingAttentionLayers));
+            return { fullLayers, windowLayers, windowSize, linearLayers: numLayers - fullLayers - windowLayers, source: 'explicit' };
+        }
         // Some hybrids additionally window their full layers (DeepSeek V4).
         return {
             fullLayers: hasWindow ? 0 : fullLayers,
@@ -5205,6 +5592,13 @@ function getAttendedLayerTokens(modelConfig, contextTokens) {
     return (mix.fullLayers * depth) + (mix.windowLayers * windowed);
 }
 
+// Some models use a different head width and KV fan-out on global
+// layers. Only that part grows past the sliding window.
+function getGlobalLayerTokens(modelConfig, depth) {
+    if (!modelConfig.globalHeadDim && !modelConfig.globalNumKVHeads) return 0;
+    return (getAttentionLayerMix(modelConfig)?.fullLayers || 0) * depth;
+}
+
 
 // Context depth the decode phase reads per token (prompt plus the
 // average position inside the response). Separate from seqLength,
@@ -5236,9 +5630,9 @@ function getWeightBytesPerParam(modelConfig, dtypeSize) {
 // default. Natively low-bit checkpoints cannot be inflated past their
 // storage width.
 function getStoredBytesPerParam(modelConfig, dtypeSize) {
-    const format = getQuantFormat(modelConfig?.quantFormat);
+    const format = getQuantFormat(modelConfig?.quantFormat, modelConfig);
     const familyBytes = getWeightBytesPerParam(modelConfig, dtypeSize) * getWeightStorageOverhead(modelConfig?.quantizationType);
-    if (format && format.family === modelConfig?.quantizationType) {
+    if (format && format.family === modelConfig?.quantizationType && isQuantSupportedForModel(format, modelConfig)) {
         const formatBytes = format.bitsPerWeight / 8;
         const nativeBytes = modelConfig?.nativeBytesPerParam;
         return Number.isFinite(nativeBytes) && nativeBytes > 0 ? Math.min(formatBytes, nativeBytes) : formatBytes;
@@ -5265,7 +5659,7 @@ function getWeightStorageOverhead(quantizationType) {
 function getModelWeightLayout(modelConfig, dtypeSize, devicesArray = []) {
     const bytes = getStoredBytesPerParam(modelConfig, dtypeSize);
     const lookupParamsB = Math.max(0, Math.min(modelConfig.totalParamsB, Number(modelConfig.lookupParamsB) || 0));
-    const format = getQuantFormat(modelConfig.quantFormat);
+    const format = getQuantFormat(modelConfig.quantFormat, modelConfig);
     const profile = (modelConfig.quantProfiles || []).find(item => item.label === format?.label && item.family === modelConfig.quantizationType);
     const lookupGB = profile ? profile.lookupGB : lookupParamsB * Math.max(bytes, (Number(modelConfig.lookupMinBits) || 0) / 8);
     const coreGB = profile ? profile.coreGB : (modelConfig.totalParamsB - lookupParamsB) * bytes;
@@ -5277,7 +5671,7 @@ function getModelWeightLayout(modelConfig, dtypeSize, devicesArray = []) {
         hostLookupGB: onHost ? lookupGB : 0,
         placement: onHost ? 'ram' : 'device', sharedPool,
         profile: profile?.label || null,
-        sourceUrl: profile ? modelConfig.quantSourceUrl : modelConfig.specSourceUrl || null
+        sourceUrl: profile ? (profile.sourceUrl || modelConfig.quantSourceUrl) : modelConfig.specSourceUrl || null
     };
 }
 
@@ -5300,12 +5694,12 @@ function getDecodeWeightProfile(modelConfig, dtypeSize) {
     }
     const bytesPerParam = getStoredBytesPerParam(modelConfig, dtypeSize);
     const architectureProfile = getArchitectureProfile(modelConfig);
-    const format = getQuantFormat(modelConfig.quantFormat);
+    const format = getQuantFormat(modelConfig.quantFormat, modelConfig);
     return {
         aggregateWeightBytes: getActiveParamsB(modelConfig) * 1e9 * bytesPerParam * architectureProfile.decodeWeightAccessMultiplier,
         includesKv: false,
         source: 'estimated',
-        label: format && format.family === modelConfig.quantizationType
+        label: format && format.family === modelConfig.quantizationType && isQuantSupportedForModel(format, modelConfig)
             ? `${format.label} (${format.bitsPerWeight} bits/weight)`
             : `Uniform ${String(modelConfig.quantizationType || '').toUpperCase()} estimate`
     };
@@ -5318,20 +5712,36 @@ const KV_CACHE_COMPRESSION_PROFILES = {
         bitsPerChannel: null,
         quality: 'baseline'
     },
+    bf16_kv: {
+        label: 'BF16 KV',
+        bitsPerChannel: 16,
+        quality: 'baseline'
+    },
     q8_kv: {
-        label: '8-bit KV (q8_0 / fp8)',
+        label: 'Q8_0 KV',
         bitsPerChannel: 8.5,
-        quality: 'near-lossless'
+        quality: 'quantized'
+    },
+    fp8_kv: {
+        label: 'FP8 KV',
+        bitsPerChannel: 8,
+        quality: 'quantized'
+    },
+    int4_per_token_head: {
+        label: 'INT4 KV (vLLM per token and head)',
+        bitsPerChannel: 4,
+        scaleBitsPerHead: 32,
+        quality: 'quantized'
     },
     q4_kv: {
-        label: '4-bit KV (q4_0 / q4_1)',
+        label: 'Q4_0 KV',
         bitsPerChannel: 4.5,
         quality: 'quality risk on long context'
     },
     turboquant_3_5: {
         label: 'TurboQuant 3.5-bit KV',
         bitsPerChannel: 3.5,
-        quality: 'quality-neutral'
+        quality: 'quantized'
     },
     turboquant_2_5: {
         label: 'TurboQuant 2.5-bit KV',
@@ -5340,9 +5750,58 @@ const KV_CACHE_COMPRESSION_PROFILES = {
     }
 };
 
+// Keep the two cache types from llama.cpp. An omitted side of an explicit
+// -ctk/-ctv pair uses llama.cpp's f16 default. A wholly unreported cache
+// stays unknown even though the physics projection needs a fallback.
+function getEvidenceKVType(reference) {
+    const command = reference.command || '';
+    const key = command.match(/(?:^|\s)(?:-ctk|--cache-type-k)[=\s]+([\w.]+)/i)?.[1];
+    const value = command.match(/(?:^|\s)(?:-ctv|--cache-type-v)[=\s]+([\w.]+)/i)?.[1];
+    let raw = command.match(/(?:^|\s)--kv-cache-dtype[=\s]+([\w.]+)/i)?.[1] || reference.kvCacheDtype || '';
+    if (key || value) {
+        const pair = String(raw).trim().replace(/^k=(\w+)\s+v=(\w+)$/i, '$1/$2').split('/');
+        const [recordedKey, recordedValue] = pair.length === 2 ? pair : ['f16', 'f16'];
+        raw = `${key || recordedKey}/${value || recordedValue}`;
+    }
+    const parts = String(raw).trim().toLowerCase().replace(/^k=(\w+)\s+v=(\w+)$/, '$1/$2').split('/').map(part => {
+        if (/^(fp16|float16|half)$/.test(part)) return 'f16';
+        if (part === 'bfloat16') return 'bf16';
+        return part.trim();
+    });
+    if (parts.length > 2 || parts.some(part => !part || part === 'auto' || part === 'default')) return null;
+    return parts.length === 2 && parts[0] === parts[1] ? parts[0] : parts.join('/');
+}
+
+function evidenceKVMode(dtype) {
+    if (!dtype) return null;
+    const types = dtype.split('/');
+    const modes = types.map(type => {
+        if (type === 'f16') return 'none';
+        if (type === 'bf16') return 'bf16_kv';
+        if (type === 'q8_0') return 'q8_kv';
+        if (/^(?:fp8(?:_e[45]m[23])?|e[45]m[23])$/.test(type)) return 'fp8_kv';
+        if (type === 'q4_0') return 'q4_kv';
+        if (type === 'int4_per_token_head') return type;
+        if (type === 'q4_1' || type === 'q5_0') return type;
+        return null;
+    });
+    return modes.every(Boolean) ? modes.join('/') : null;
+}
 
 function getKVCacheCompressionProfile(modelConfig, dtypeSize = 2) {
-    const mode = modelConfig?.kvCacheCompression || 'none';
+    const mode = typeof modelConfig?.kvCacheCompression === 'string' ? modelConfig.kvCacheCompression : 'none';
+    if (mode.includes('/')) {
+        const [key, value] = mode.split('/');
+        const keyProfile = getKVCacheCompressionProfile({ ...modelConfig, kvCacheCompression: key }, dtypeSize);
+        const valueProfile = getKVCacheCompressionProfile({ ...modelConfig, kvCacheCompression: value }, dtypeSize);
+        return { key: mode, label: `${keyProfile.label} / ${valueProfile.label}`, quality: 'mixed KV',
+            bitsPerChannel: ((keyProfile.bitsPerChannel || 16) + (valueProfile.bitsPerChannel || 16)) / 2,
+            kvByteMultiplier: (keyProfile.kvByteMultiplier + valueProfile.kvByteMultiplier) / 2 };
+    }
+    if (mode === 'q4_1' || mode === 'q5_0') {
+        const bitsPerChannel = mode === 'q4_1' ? 5 : 5.5;
+        return { key: mode, label: mode, bitsPerChannel, quality: 'quantized', kvByteMultiplier: bitsPerChannel / (8 * dtypeSize) };
+    }
     const profile = KV_CACHE_COMPRESSION_PROFILES[mode] || KV_CACHE_COMPRESSION_PROFILES.none;
     if (!profile.bitsPerChannel) {
         return {
@@ -5353,10 +5812,12 @@ function getKVCacheCompressionProfile(modelConfig, dtypeSize = 2) {
     }
 
     const sourceBytesPerChannel = Math.max(parseFloat(dtypeSize) || 2, 0.125);
-    const compressedBytesPerChannel = profile.bitsPerChannel / 8;
+    const bitsPerChannel = profile.bitsPerChannel + (profile.scaleBitsPerHead ? profile.scaleBitsPerHead / getHeadDim(modelConfig) : 0);
+    const compressedBytesPerChannel = bitsPerChannel / 8;
     return {
         key: mode,
         ...profile,
+        bitsPerChannel,
         kvByteMultiplier: Math.min(1, compressedBytesPerChannel / sourceBytesPerChannel)
     };
 }
@@ -5455,8 +5916,10 @@ function getFrameworkProfile(modelConfig, devicesArray = defaultDevices()) {
 // engine, the UI, and the sweeps.
 function getSpeculationPlan(modelConfig, frameworkKey = null, devicesArray = null) {
     if ((modelConfig?.optimizationMode || 'none') !== 'speculative') return null;
-    const methodKey = SPECULATION_METHODS[modelConfig.specMethod] ? modelConfig.specMethod : 'draft_model';
+    const requested = normalizeSpecMethod(modelConfig.specMethod);
+    const methodKey = SPECULATION_METHODS[requested] ? requested : 'draft_model';
     const method = SPECULATION_METHODS[methodKey];
+    const draft = methodKey === 'dflash' ? modelConfig.dflashDraft : null;
     const runtimeKey = frameworkKey || modelConfig.runtimeFramework || 'llama_cpp';
     const draftTokens = Math.max(1, Math.min(16, Math.round(parseFloat(modelConfig.specTokens) || method.defaultTokens)));
     const acceptance = Number.isFinite(parseFloat(modelConfig.specAcceptance))
@@ -5487,7 +5950,10 @@ function getSpeculationPlan(modelConfig, frameworkKey = null, devicesArray = nul
     const headParamsB = vocabSize * hiddenSize / 1e9;
     let draftParamsB = 0;
     let draftLabel = method.label;
-    if (method.kind === 'autoregressive-model') {
+    if (draft) {
+        draftParamsB = draft.paramsB;
+        draftLabel = 'DFlash-2';
+    } else if (method.kind === 'autoregressive-model') {
         const ratio = Number.isFinite(parseFloat(modelConfig.specDraftRatio)) ? Math.max(0.002, Math.min(1, parseFloat(modelConfig.specDraftRatio))) : method.defaultDraftRatio;
         const named = modelConfig.specDraftModel && Object.values(MODEL_PRESETS).find(preset => preset.hfId && preset.hfId.toLowerCase() === String(modelConfig.specDraftModel).toLowerCase());
         draftParamsB = named ? named.totalParamsB : Math.max(0.1, modelConfig.totalParamsB * ratio);
@@ -5511,15 +5977,16 @@ function getSpeculationPlan(modelConfig, frameworkKey = null, devicesArray = nul
         expectedAccepted,
         tokensPerStep,
         draftParamsB,
-        draftLayers: method.kind === 'autoregressive-model' ? Math.max(8, Math.round(numLayers * Math.cbrt(draftParamsB / Math.max(modelConfig.totalParamsB, 0.1)))) : (method.draftLayersOfTarget || 0),
+        draftLayers: draft?.numLayers || (method.kind === 'autoregressive-model' ? Math.max(8, Math.round(numLayers * Math.cbrt(draftParamsB / Math.max(modelConfig.totalParamsB, 0.1)))) : (method.draftLayersOfTarget || 0)),
         reusesTargetHead: Boolean(method.reusesTargetHead),
         draftHeadParamsB: method.ownHead ? headParamsB * (method.headVocabFraction || 1) : 0,
-        draftLayerParamsB: method.kind === 'autoregressive-model' ? draftParamsB : layerParamsB * (method.draftLayersOfTarget || 0),
+        draftLayerParamsB: draft || method.kind === 'autoregressive-model' ? draftParamsB : layerParamsB * (method.draftLayersOfTarget || 0),
         // Bytes one drafted token actually streams through the draft layers.
-        draftLayerReadParamsB: method.kind === 'autoregressive-model' ? draftParamsB : layerReadParamsB * (method.draftLayersOfTarget || 0),
+        draftLayerReadParamsB: draft || method.kind === 'autoregressive-model' ? draftParamsB : layerReadParamsB * (method.draftLayersOfTarget || 0),
         headParamsB,
-        kvLayers: method.kvLayers || 0,
-        kvWindow: method.kvWindow || null,
+        draft,
+        kvLayers: draft?.numLayers || method.kvLayers || 0,
+        kvWindow: draft?.slidingWindow || method.kvWindow || null,
         bufferGB: (method.bufferGB || 0) + (method.bufferGBPerToken || 0) * draftTokens,
         lookupSeconds: method.lookupSeconds || 0,
         supported,
@@ -5533,14 +6000,17 @@ function getSpeculationPlan(modelConfig, frameworkKey = null, devicesArray = nul
 // Extra device memory a speculation plan needs: draft weights, the
 // draft's KV cache (bounded for block drafters), and scratch buffers.
 function getSpeculationMemoryBytes(modelConfig, dtypeSize, plan = null, devicesArray = null) {
-    const resolved = plan || getSpeculationPlan(modelConfig, null, devicesArray);
-    if (!resolved || resolved.kind === 'lookup') return 0;
+    if (modelConfig?.optimizationMode !== 'speculative') return 0;
+    const resolved = plan || getSpeculationPlan(modelConfig, getFrameworkProfile(modelConfig, devicesArray || defaultDevices()).key, devicesArray);
+    if (!resolved?.supported || resolved.missingModelSupport || resolved.kind === 'lookup') return 0;
     // Heads/drafts ship at or above the target's storage width (Q8 GGUF, BF16 safetensors).
-    const bytesPerParam = Math.max(getStoredBytesPerParam(modelConfig, dtypeSize), 1);
+    const bytesPerParam = resolved.draft?.bytesPerParam || Math.max(getStoredBytesPerParam(modelConfig, dtypeSize), 1);
     const weightBytes = resolved.draftParamsB * 1e9 * bytesPerParam;
     const numLayers = Math.max(1, parseFloat(modelConfig.numLayers) || 1);
     const kvDepth = resolved.kvWindow ? Math.min(resolved.kvWindow, modelConfig.seqLength || 1) : (modelConfig.seqLength || 1);
-    const targetKvPerLayer = calculateKVCacheBytes({ ...modelConfig, attentionMechanism: modelConfig.attentionMechanism === 'mla' ? 'mla' : 'grouped_query', fullAttentionLayers: undefined, fullAttentionInterval: undefined, slidingWindow: undefined }, 1, kvDepth) / numLayers;
+    const targetKvPerLayer = resolved.draft
+        ? 2 * 2 * kvDepth * (modelConfig.batchSize || 1) * resolved.draft.headDim * resolved.draft.numKVHeads
+        : calculateKVCacheBytes({ ...modelConfig, sparseAttention: undefined, attentionMechanism: modelConfig.attentionMechanism === 'mla' ? 'mla' : 'grouped_query', fullAttentionLayers: undefined, fullAttentionInterval: undefined, slidingWindow: undefined }, 1, kvDepth) / numLayers;
     const kvLayers = resolved.kind === 'autoregressive-model' ? resolved.draftLayers : resolved.kvLayers;
     return weightBytes + targetKvPerLayer * kvLayers + resolved.bufferGB * 1e9;
 }
@@ -5828,16 +6298,34 @@ function getSystemRateOptions(modelConfig) {
 }
 
 
+// Qwen sparse attention keeps the entire KV history available. Each query
+// scores one pooled key per group, then reads only the selected token blocks.
+// The pooled index is a separate FP16 key stream, even for quantized KV.
+function getSparseAttentionWork(modelConfig, depth) {
+    const index = modelConfig.sparseAttention;
+    const layers = getAttentionLayerMix(modelConfig)?.fullLayers ?? modelConfig.numLayers;
+    const groups = Math.ceil(depth / index.groupSize);
+    const selected = Math.min(depth, index.budget);
+    return {
+        selected,
+        indexBytes: layers * groups * index.headDim * 2,
+        indexFlops: layers * groups * 2 * index.heads * index.headDim,
+        // Integral of min(t, budget) over a causal prompt, divided by depth.
+        meanSelected: selected * (1 - selected / (2 * Math.max(1, depth)))
+    };
+}
+
 // KV bytes for `contextTokens` cached positions (defaults to the full
 // configured window, i.e. the allocation). Pass the decode depth to get
 // the bytes one decode step actually reads.
-function calculateKVCacheBytes(modelConfig, kvScale = 1, contextTokens = null) {
+function calculateKVCacheBytes(modelConfig, kvScale = 1, contextTokens = null, readOnly = false) {
     const kvCacheDtypeSize = 2;
     const kvCompressionProfile = getKVCacheCompressionProfile(modelConfig, kvCacheDtypeSize);
     const batchSize = Math.max(parseFloat(modelConfig.batchSize) || 1, 1);
     const seqLength = Math.max(parseFloat(modelConfig.seqLength) || 1, 1);
     const depth = Math.max(0, Number.isFinite(parseFloat(contextTokens)) ? parseFloat(contextTokens) : seqLength);
-    const layerTokens = getAttendedLayerTokens(modelConfig, depth);
+    const sparse = modelConfig.sparseAttention && getSparseAttentionWork(modelConfig, depth);
+    const layerTokens = getAttendedLayerTokens(modelConfig, readOnly && sparse ? sparse.selected : depth);
 
     // MLA stores one compressed latent vector plus the RoPE key
     // component per token/layer; applying a generic GQA head count on
@@ -5850,8 +6338,11 @@ function calculateKVCacheBytes(modelConfig, kvScale = 1, contextTokens = null) {
 
     const headDim = getHeadDim(modelConfig);
     const kvHeads = getKVHeads(modelConfig);
-    return 2 * batchSize * layerTokens * headDim * kvHeads * kvCacheDtypeSize *
-        kvCompressionProfile.kvByteMultiplier * kvScale;
+    const globalTokens = getGlobalLayerTokens(modelConfig, depth);
+    const channels = (layerTokens - globalTokens) * headDim * kvHeads +
+        globalTokens * (modelConfig.globalHeadDim || headDim) * (modelConfig.globalNumKVHeads || kvHeads);
+    const kvBytes = 2 * channels * kvCacheDtypeSize * kvCompressionProfile.kvByteMultiplier;
+    return batchSize * (kvBytes + (sparse ? sparse.indexBytes : 0)) * kvScale;
 }
 
 function calculateMemoryBreakdown(modelConfig, dtypeSize, deviceCount, isPipeline, deviceIndex, devicesArray = defaultDevices()) {
@@ -5933,11 +6424,14 @@ function calculateTransformerFlops(modelConfig) {
     const numHeads = Math.max(parseFloat(modelConfig.numHeads) || 1, 1);
     const headDim = getPrefillAttentionDim(modelConfig);
     const activeParams = Math.max(Number(modelConfig.prefillActiveParamsB) || getActiveParamsB(modelConfig), 0.001) * 1e9;
-    const layerTokens = getAttendedLayerTokens(modelConfig, seqLength);
+    const sparse = modelConfig.sparseAttention && getSparseAttentionWork(modelConfig, seqLength);
+    const layerTokens = getAttendedLayerTokens(modelConfig, sparse ? sparse.meanSelected * 2 : seqLength);
     // Average causal span is half the prompt; per-layer attended tokens
     // already encode windows and linear layers.
-    const scoreFlopsPerToken = 4 * numHeads * headDim * (layerTokens / 2);
-    return batchSize * seqLength * ((2 * activeParams) + scoreFlopsPerToken);
+    const globalTokens = getGlobalLayerTokens(modelConfig, seqLength);
+    const scoreFlopsPerToken = 2 * numHeads * (headDim * (layerTokens - globalTokens) +
+        globalTokens * (modelConfig.globalHeadDim || headDim));
+    return batchSize * seqLength * ((2 * activeParams) + scoreFlopsPerToken + (sparse ? sparse.indexFlops / 2 : 0));
 }
 
 // A template's prefillEfficiencyScale is a number, or a per-runtime map
@@ -5991,8 +6485,12 @@ function calculateDecodeAttentionFlops(modelConfig) {
     const batchSize = Math.max(parseFloat(modelConfig.batchSize) || 1, 1);
     const depth = Math.max(parseFloat(modelConfig.seqLength) || 1, 1);
     const numHeads = Math.max(parseFloat(modelConfig.numHeads) || 1, 1);
-    const layerTokens = getAttendedLayerTokens(modelConfig, depth);
-    return batchSize * 4 * numHeads * getDecodeAttentionDim(modelConfig) * layerTokens;
+    const sparse = modelConfig.sparseAttention && getSparseAttentionWork(modelConfig, depth);
+    const layerTokens = getAttendedLayerTokens(modelConfig, sparse ? sparse.selected : depth);
+    const globalTokens = getGlobalLayerTokens(modelConfig, depth);
+    const width = getDecodeAttentionDim(modelConfig);
+    return batchSize * (4 * numHeads * (width * (layerTokens - globalTokens) +
+        globalTokens * (modelConfig.globalHeadDim || width)) + (sparse ? sparse.indexFlops : 0));
 }
 
 // Decode FLOPs for one step over `batchSize` sequences at the
@@ -6003,7 +6501,76 @@ function calculateDecodeFlops(modelConfig) {
 }
 
 function calculateDecodeKVCacheBytes(modelConfig, dtypeSize, kvScale = 1) {
-    return calculateKVCacheBytes(modelConfig, kvScale, getDecodeContextTokens(modelConfig));
+    return calculateKVCacheBytes(modelConfig, kvScale, getDecodeContextTokens(modelConfig), true);
+}
+
+// A single-request, target-only trace. Use the same layer and FLOP functions
+// as predict(), but strip quantization, execution overrides and speculation.
+// Cold, batch-one target pass. Count logical bytes, before hardware-specific
+// reuse, kernel efficiency, parallelism, offload or draft acceptance.
+function scoreModelTraffic(modelConfig) {
+    const config = normalizeModelConfig({ ...modelConfig, batchSize: 1, optimizationMode: 'none' });
+    const dtype = DTYPE_SIZES[config.quantizationType];
+    const depth = getDecodeContextTokens(config);
+    const layout = getModelWeightLayout(config, dtype);
+    const activeGB = getActiveParamsB(config) * getStoredBytesPerParam(config, dtype);
+    const kvGB = calculateDecodeKVCacheBytes(config, dtype) / 1e9;
+    const totalGB = activeGB + kvGB;
+    const limit = Math.floor(config.contextLength || config.maxPositionEmbeddings || 0);
+    // Sliding windows and sparse attention can plateau before the crossover.
+    const kvAt = tokens => calculateKVCacheBytes(config, 1, tokens, true) / 1e9;
+    let kvCrossoverTokens = null;
+    if (Number.isSafeInteger(limit) && limit > 0 && kvAt(limit) >= activeGB) {
+        let lo = 1, hi = limit;
+        while (lo < hi) {
+            const mid = lo + Math.floor((hi - lo) / 2);
+            if (kvAt(mid) >= activeGB) hi = mid;
+            else lo = mid + 1;
+        }
+        kvCrossoverTokens = lo;
+    }
+    return {
+        promptTokens: config.promptTokens, outputTokens: config.outputTokens, decodeDepthTokens: depth,
+        checkpointGB: layout.totalGB, lookupGB: layout.lookupGB,
+        residentKvGB: calculateKVCacheBytes(config) / 1e9,
+        activeWeightReadGB: activeGB, kvReadGB: kvGB, totalReadGB: totalGB,
+        tokensPerTB: 1000 / totalGB, kvCrossoverTokens,
+        decodeGFlops: calculateDecodeFlops({ ...config, seqLength: depth }) / 1e9,
+        prefillTFlops: calculateTransformerFlops({ ...config, seqLength: config.promptTokens }) / 1e12,
+        exceedsModelLimit: limit > 0 && config.seqLength > limit
+    };
+}
+
+// BF16 is a reference width, even for checkpoints only shipped in low bits.
+function measureModelBlueprint(modelConfig) {
+    const config = normalizeModelConfig({
+        ...modelConfig, batchSize: 1, optimizationMode: 'none',
+        quantizationType: 'bfloat16', quantFormat: '', kvCacheCompression: 'none',
+        decodeBytesPerPassGB: null, nativeBytesPerParam: null
+    });
+    const mix = getAttentionLayerMix(config);
+    const depth = getDecodeContextTokens(config);
+    const lookup = Number(config.lookupParamsB) || 0;
+    const sparse = config.sparseAttention;
+    return {
+        totalParamsB: config.totalParamsB, activeParamsB: config.activeParamsB,
+        lookupParamsB: lookup, numLayers: config.numLayers, numHeads: config.numHeads,
+        numKVHeads: config.numKVHeads, headDim: config.headDim,
+        activeExperts: config.isMoE ? config.activeExperts : 0,
+        numExperts: config.isMoE ? config.numExperts : 0,
+        fullLayers: mix ? (sparse ? 0 : mix.fullLayers) : null,
+        sparseLayers: sparse ? (mix?.fullLayers ?? config.numLayers) : 0, sparseBudget: sparse?.budget || 0,
+        linearLayers: mix?.linearLayers ?? null, windowLayers: mix?.windowLayers ?? null,
+        promptTokens: config.promptTokens, outputTokens: config.outputTokens, decodeDepthTokens: depth,
+        bf16: {
+            checkpointGB: config.totalParamsB * 2, lookupGB: lookup * 2,
+            activeWeightGB: getDecodeWeightProfile(config, 2).aggregateWeightBytes / 1e9,
+            residentKvBytes: calculateKVCacheBytes(config),
+            decodeKvReadBytes: calculateDecodeKVCacheBytes(config, 2)
+        },
+        prefillFlops: calculateTransformerFlops({ ...config, seqLength: config.promptTokens }),
+        decodeFlopsPerToken: calculateDecodeFlops({ ...config, seqLength: depth })
+    };
 }
 
 // Runtimes that can park routed experts in system RAM while the rest of
@@ -6330,11 +6897,12 @@ function calculateDecodeRuntimeOverheadSeconds(modelConfig, frameworkProfile, de
 // (measured: 3060 Ti q4_0 KV ~1 TFLOP/s, V100 f16 ~3 / q8 ~1.4 /
 // q4 ~1.05 TFLOP/s, 5090 f16 ~16 TFLOP/s). Below ~8k tokens the work
 // hides under the KV read; past it, attention becomes the limiter.
-const DECODE_ATTENTION_EFFICIENCY = { none: 0.2, q8_kv: 0.1, q4_kv: 0.06 };
+const DECODE_ATTENTION_EFFICIENCY = { none: 0.2, bf16_kv: 0.2, q8_kv: 0.1, fp8_kv: 0.1, q4_kv: 0.06 };
 
 function getDecodeAttentionEfficiency(modelConfig, device) {
-    const mode = modelConfig.kvCacheCompression || 'none';
-    const base = DECODE_ATTENTION_EFFICIENCY[mode] ?? (mode === 'none' ? DECODE_ATTENTION_EFFICIENCY.none : DECODE_ATTENTION_EFFICIENCY.q4_kv);
+    const mode = typeof modelConfig.kvCacheCompression === 'string' ? modelConfig.kvCacheCompression : 'none';
+    const modes = mode.split('/');
+    const base = modes.length / modes.reduce((sum, type) => sum + 1 / (DECODE_ATTENTION_EFFICIENCY[type] || DECODE_ATTENTION_EFFICIENCY.q4_kv), 0);
     const deviceScale = Number.isFinite(device?.kernelOverheadScale) && device.kernelOverheadScale > 0 ? device.kernelOverheadScale : 1;
     // Backends with slower dispatch also run the attention kernels slower;
     // a faster-dispatch backend (Apple M5) is not credited without data.
@@ -6438,7 +7006,6 @@ function calculateDecodeTokenRate(device, modelConfig, dtypeSize, allDevices, de
     const core = combineDecodeCoreSeconds(realisticMemorySeconds - kvSeconds, kvSeconds, gemmComputeSeconds, attentionComputeSeconds);
     const coreSeconds = core.seconds;
     const plainPassSeconds = (coreSeconds + runtimeOverheadSeconds) / Math.max(efficiencyMultiplier, 0.05);
-    const baselineTokensPerSec = plainPassSeconds > 0 ? 1 / plainPassSeconds : 0;
     let speculation = null;
     let stepSeconds = plainPassSeconds;
     let tokensPerStep = 1;
@@ -6471,7 +7038,7 @@ function calculateDecodeTokenRate(device, modelConfig, dtypeSize, allDevices, de
         const verifyAttentionSeconds = calculateDecodeAttentionSeconds(verifyBatchConfig, device, frameworkProfile, computeScale);
         const verifyComputeSeconds = verifyGemmSeconds + verifyAttentionSeconds;
         // Draft cost.
-        const draftBytesPerParam = Math.max(getStoredBytesPerParam(modelConfig, dtypeSize), 1);
+        const draftBytesPerParam = plan.draft?.bytesPerParam || Math.max(getStoredBytesPerParam(modelConfig, dtypeSize), 1);
         // Per-draft-token reads: the draft's transformer layers plus the
         // vocabulary projection it runs (the target head for MTP, a
         // reduced-vocab head for EAGLE-3); embedding rows are lookups.
@@ -6527,6 +7094,10 @@ function calculateDecodeTokenRate(device, modelConfig, dtypeSize, allDevices, de
         };
     }
     const actualTokensPerSec = stepSeconds > 0 ? tokensPerStep / stepSeconds : 0;
+    const targetOnlyPassSeconds = speculation?.effective && bandwidthInfo.hasOverflow
+        ? calculateDecodeTokenRate(device, { ...modelConfig, optimizationMode: 'none' }, dtypeSize, allDevices, deviceIndex).plainPassSeconds
+        : plainPassSeconds;
+    const baselineTokensPerSec = targetOnlyPassSeconds > 0 ? 1 / targetOnlyPassSeconds : 0;
     const speculationMultiplier = baselineTokensPerSec > 0 ? actualTokensPerSec / baselineTokensPerSec : 1;
 
     return {
@@ -6538,7 +7109,7 @@ function calculateDecodeTokenRate(device, modelConfig, dtypeSize, allDevices, de
         speculation,
         tokensPerStep,
         stepSeconds,
-        plainPassSeconds,
+        plainPassSeconds: targetOnlyPassSeconds,
         efficiencyMultiplier,
         theoreticalMax: theoreticalTokensPerSec,
         modelSizeGB: modelSizeBytes / 1e9,
@@ -6712,7 +7283,7 @@ function findOptimalStrategy(configOverride = null, devicesArray = null) {
         const deviceRates = [];
 
         devices.forEach((device, deviceIndex) => {
-            const memoryBreakdown = calculateMemoryBreakdown(tempConfig, dtypeSize, deviceCount, isPipeline, deviceIndex);
+            const memoryBreakdown = calculateMemoryBreakdown(tempConfig, dtypeSize, deviceCount, isPipeline, deviceIndex, devices);
             const tokenRateInfo = calculateDecodeTokenRate(device, tempConfig, dtypeSize, devices, deviceIndex);
             const hasProfiledOverhead = Number.isFinite(tempConfig.decodeOverheadMs) && tempConfig.decodeOverheadMs >= 0;
             const overheadScale = strat.value === 'pipeline'
@@ -7370,6 +7941,54 @@ function buildContextSweepPoints(maxContext) {
     return points;
 }
 
+// Compare complete plans, keeping the chosen sharding, cache and workload
+// fixed. A different checkpoint may move the model across the offload cliff.
+function calculateQuantizationSweep(config, devicesArray, labels = null) {
+    const strategy = config.parallelismStrategy === 'auto'
+        ? findOptimalStrategy(config, devicesArray).strategy : config.parallelismStrategy;
+    const defaults = ['BF16', 'Q8_0', 'Q6_K', 'Q5_K_M', 'Q4_K_M', 'IQ4_XS', 'IQ3_S', 'Q2_K'];
+    const xe = devicesArray.every(device => device.backend === 'sycl');
+    const profiles = (config.quantProfiles || []).filter(profile => xe || !profile.label.startsWith('XeBit'));
+    const current = config.quantFormat || config.quantizationType;
+    const labFormats = xe ? getLabEvidenceRows().filter(row => row.runtimeKey === 'arcane' &&
+        row.presetKey === config.modelPreset && row.deviceCount === devicesArray.length &&
+        row.hardwareTemplate === devicesArray[0]?.template && row.mode === 'lossless')
+        .map(row => row.quantization) : [];
+    const names = labels || [...new Set([current, ...labFormats, ...defaults, ...profiles.map(profile => profile.label)])];
+    const project = label => {
+        const family = Object.hasOwn(DTYPE_SIZES, label);
+        const format = family ? null : getQuantFormat(label, config);
+        if (!family && (!format || !isQuantSupportedForModel(format, config))) {
+            throw new Error('Unknown or incompatible quantization "' + label + '".');
+        }
+        const quantizationType = family ? label : format.family;
+        const plan = { ...config, parallelismStrategy: strategy, quantizationType, dtype: quantizationType,
+            quantFormat: family ? '' : label };
+        const metrics = calculateMetricsForConfig(plan, devicesArray);
+        const raw = getSystemDecodeRateForMetrics(plan, metrics, devicesArray, strategy);
+        const forecast = calculateCurrentCalibration(plan, metrics, raw, strategy, devicesArray);
+        const layout = getModelWeightLayout(plan, DTYPE_SIZES[quantizationType], devicesArray);
+        return {
+            label, family: quantizationType, strategy, deviceWeightsGB: layout.deviceWeightsGB,
+            hostLookupGB: layout.hostLookupGB, fits: metrics.every(metric => !metric.hasOverflow),
+            synthetic: scoreModelTraffic(plan),
+            arcane: xe ? getArcaneComparison(buildEvidenceTarget(plan, devicesArray, metrics)) : null,
+            prefillTokS: getSystemPrefillRateForMetrics(plan, metrics, devicesArray, strategy),
+            expectedDecodeTokS: forecast.expectedTokS, optimizedDecodeTokS: forecast.optimizedTokS,
+            physicalDecodeTokS: forecast.physicalTokS, confidence: forecast.confidence, peers: forecast.peers
+        };
+    };
+    const rows = names.map(project);
+    const baseline = rows.find(row => row.label === current) || project(current);
+    for (const row of rows) {
+        // Extra *exposed* time per emitted token that would erase the
+        // forecast improvement. A negative value is time we need to save.
+        row.deltaMsPerToken = 1000 / baseline.expectedDecodeTokS - 1000 / row.expectedDecodeTokS;
+        row.trafficSpeedup = row.synthetic.tokensPerTB / baseline.synthetic.tokensPerTB;
+    }
+    return rows;
+}
+
 
 // Decode / prefill / memory fit across input lengths. Each point is
 // "a prompt of N tokens followed by the plan's response length", so
@@ -7386,6 +8005,10 @@ function calculateContextSweep(modelConfig, devicesArray = defaultDevices(), opt
         tokenLengths.promptTokens
     );
     const prompts = buildContextSweepPoints(Math.max(512, maxPrompt));
+    if (options.calibrate && !prompts.includes(tokenLengths.promptTokens)) {
+        prompts.push(tokenLengths.promptTokens);
+        prompts.sort((a, b) => a - b);
+    }
     const correction = Number.isFinite(options.correctionFactor) && options.correctionFactor > 0 ? options.correctionFactor : 1;
     const points = prompts.map(promptTokens => {
         const contextTokens = promptTokens + outputTokens;
@@ -7399,13 +8022,16 @@ function calculateContextSweep(modelConfig, devicesArray = defaultDevices(), opt
         });
         const metricsArray = calculateMetricsForConfig(config, devicesArray);
         const decodeTokS = getSystemDecodeRateForMetrics(config, metricsArray, devicesArray, strategy);
+        const forecast = options.calibrate && calculateCurrentCalibration(config, metricsArray, decodeTokS, strategy, devicesArray);
         const prefillTokS = getSystemPrefillRateForMetrics(config, metricsArray, devicesArray, strategy);
         const worst = metricsArray.reduce((a, b) => (b.memoryUtilization || 0) > (a.memoryUtilization || 0) ? b : a, metricsArray[0]);
         return {
             contextTokens,
             promptTokens,
             decodeTokS,
-            expectedDecodeTokS: decodeTokS * correction,
+            expectedDecodeTokS: forecast ? forecast.expectedTokS : decodeTokS * correction,
+            ...(forecast ? { optimizedDecodeTokS: forecast.optimizedTokS, physicalDecodeTokS: forecast.physicalTokS,
+                peers: forecast.peers, confidence: forecast.confidence, correctionFactor: forecast.correctionFactor } : {}),
             prefillTokS,
             ttftSeconds: prefillTokS > 0 ? promptTokens / prefillTokS : Infinity,
             kvReadGB: worst?.decodeKvCacheGB || 0,
@@ -7422,7 +8048,7 @@ function calculateContextSweep(modelConfig, devicesArray = defaultDevices(), opt
         currentPromptTokens: tokenLengths.promptTokens,
         currentContextTokens: tokenLengths.seqLength,
         modelLimit: modelLimit || null,
-        correctionFactor: correction,
+        correctionFactor: options.calibrate ? points.find(point => point.isCurrent)?.correctionFactor ?? null : correction,
         points
     };
 }
@@ -7442,6 +8068,8 @@ function calculateConcurrencySweep(modelConfig, devicesArray = defaultDevices(),
         const config = normalizeModelConfig({ ...modelConfig, parallelismStrategy: strategy, batchSize: concurrency, decodeContextTokens: null });
         const metricsArray = calculateMetricsForConfig(config, devicesArray);
         const perUserTokS = getSystemDecodeRateForMetrics(config, metricsArray, devicesArray, strategy);
+        const forecast = options.calibrate && calculateCurrentCalibration(config, metricsArray, perUserTokS, strategy, devicesArray);
+        const expectedPerUserTokS = forecast ? forecast.expectedTokS : perUserTokS * correction;
         const prefillTokS = getSystemPrefillRateForMetrics(config, metricsArray, devicesArray, strategy);
         const worst = metricsArray.reduce((a, b) => (b.memoryUtilization || 0) > (a.memoryUtilization || 0) ? b : a, metricsArray[0]);
         const fits = !metricsArray.some(metric => metric.hasOverflow || (metric.memoryUtilization || 0) > 100);
@@ -7449,9 +8077,11 @@ function calculateConcurrencySweep(modelConfig, devicesArray = defaultDevices(),
         points.push({
             concurrency,
             perUserTokS,
-            expectedPerUserTokS: perUserTokS * correction,
+            expectedPerUserTokS,
             aggregateTokS: perUserTokS * concurrency,
-            expectedAggregateTokS: perUserTokS * concurrency * correction,
+            expectedAggregateTokS: expectedPerUserTokS * concurrency,
+            ...(forecast ? { optimizedPerUserTokS: forecast.optimizedTokS, physicalPerUserTokS: forecast.physicalTokS,
+                peers: forecast.peers, confidence: forecast.confidence, correctionFactor: forecast.correctionFactor } : {}),
             speculationMultiplier: metricsArray[0]?.speculationMultiplier || 1,
             prefillTokS,
             kvGB: metricsArray.reduce((sum, metric) => sum + (metric.residentKvCacheGB || 0), 0),
@@ -7466,13 +8096,13 @@ function calculateConcurrencySweep(modelConfig, devicesArray = defaultDevices(),
         }
     }
     const fitting = points.filter(point => point.fits);
-    const best = fitting.reduce((a, b) => (b.aggregateTokS > (a?.aggregateTokS || 0) ? b : a), fitting[0] || null);
+    const best = fitting.reduce((a, b) => (b.expectedAggregateTokS > (a?.expectedAggregateTokS || 0) ? b : a), fitting[0] || null);
     const speculationLoses = fitting.find(point => Number.isFinite(point.speculationMultiplier) && point.speculationMultiplier < 1);
     return {
         strategy,
         frameworkLabel: frameworkProfile.label,
         frameworkKey: frameworkProfile.key,
-        correctionFactor: correction,
+        correctionFactor: options.calibrate ? points.find(point => point.concurrency === modelConfig.batchSize)?.correctionFactor ?? null : correction,
         maxFittingConcurrency: fitting.length ? fitting[fitting.length - 1].concurrency : 0,
         bestAggregate: best,
         speculationBreakEven: speculationLoses ? speculationLoses.concurrency : null,
@@ -7678,8 +8308,8 @@ function calculateGoldCaseProjection(reference) {
         : (promptTokens === null
             ? Math.max(1, contextLength - 1)
             : Math.max(1, promptTokens + outputTokens / 2));
-    const kvDtype = String(reference.kvCacheDtype || '').toLowerCase();
-    const kvCacheCompression = /q8|fp8|int8|e4m3|e5m2/.test(kvDtype) ? 'q8_kv' : (/q4/.test(kvDtype) ? 'q4_kv' : 'none');
+    const kvCacheDtype = getEvidenceKVType(reference);
+    const kvCacheCompression = evidenceKVMode(kvCacheDtype);
     // A recorded peak residency below the device pool proves the run
     // fit. Mixed-precision community quants ("UD-IQ4_XS") can be far
     // smaller than the uniform byte estimate, so trust the recorded
@@ -7743,6 +8373,8 @@ function calculateGoldCaseProjection(reference) {
     return {
         ...reference,
         strategy,
+        kvCacheDtype,
+        kvCacheCompression,
         decodeContextTokens: modelConfig.decodeContextTokens,
         hasOverflow,
         genericTokS,
@@ -7788,19 +8420,30 @@ function getGoldSimilarity(target, peer) {
 
 
 function getPeerCorrection(target, rows, excludeId = null) {
+    // For a newly derived blueprint, a different model on the same GPU
+    // is insufficient evidence for a speed correction. The kernel and
+    // architecture mix can differ even at the same weight precision.
+    const derived = target.derivedBlueprint || MODEL_PRESETS[target.presetKey]?.revision;
     // A run is comparable only when it shares the runtime and either
     // the hardware or the model: an observed/predicted ratio carries
     // stack and kernel behaviour, which does not transfer from a
     // different engine on a different GPU.
     const isComparable = row => row.runtimeKey === target.runtimeKey &&
         Boolean(row.hasOverflow) === Boolean(target.hasOverflow) &&
+        (!derived || (target.presetKey && row.presetKey === target.presetKey)) &&
         ((target.hardwareTemplate && row.hardwareTemplate === target.hardwareTemplate) ||
             (target.presetKey && row.presetKey === target.presetKey));
     const validRows = rows.filter(row => row.id !== excludeId &&
+        !row.decodeMeasurementIssue && !row.speculation && row.qualityStatus !== 'unresolved' &&
         Number.isFinite(row.observedToGeneric) && row.observedToGeneric >= 0.02 && row.observedToGeneric <= 30 &&
         (!Number.isFinite(row.observedToPhysical) || row.observedToPhysical <= 1.05));
-    const candidates = validRows
-        .filter(isComparable)
+    // A slower stack can bound a projection when direct evidence is sparse.
+    // Only a measurement at the requested precision can lift its throughput.
+    const precisionRows = validRows.filter(row => row.quantKey === target.quantKey &&
+        row.kvCacheCompression != null && row.kvCacheCompression === target.kvCacheCompression &&
+        (!target.quantization || String(row.quantization).toLowerCase() === target.quantization.toLowerCase()));
+    const direct = precisionRows.filter(isComparable);
+    const candidates = (direct.length || derived ? direct : validRows.filter(isComparable))
         .map(row => ({ row, score: getGoldSimilarity(target, row) }))
         .sort((a, b) => b.score - a.score || b.row.reproducibility - a.row.reproducibility);
     const bestScore = candidates[0]?.score || 0;
@@ -7817,15 +8460,15 @@ function getPeerCorrection(target, rows, excludeId = null) {
     // latency-aware roofline, so an immature local stack cannot
     // define the ideal.
     const globalOptimizedEfficiency = percentile(
-        validRows.map(row => row.observedToLatencyBound), 0.90
+        precisionRows.map(row => row.observedToLatencyBound), 0.90
     );
     const localOptimizedEfficiency = percentile(
-        (envelope.length ? envelope : chosen).map(candidate => candidate.row.observedToLatencyBound), 0.90
+        direct.length ? (envelope.length ? envelope : chosen).map(candidate => candidate.row.observedToLatencyBound) : [], 0.90
     );
-    const factor = Math.max(0.05, Math.min(8, correction || 1));
+    const factor = Math.max(0.05, Math.min(direct.length ? 8 : 1, correction || 1));
     return {
         factor,
-        upperFactor: Math.max(factor, Math.max(0.05, Math.min(8, upperCorrection || factor))),
+        upperFactor: Math.max(factor, Math.max(0.05, Math.min(direct.length ? 8 : 1, upperCorrection || factor))),
         // A globally demonstrated 90th-percentile fraction of the
         // latency-aware roofline keeps the optimized result ambitious
         // without making an immature vendor/runtime stack the ideal.
@@ -7834,8 +8477,9 @@ function getPeerCorrection(target, rows, excludeId = null) {
             Math.max(globalOptimizedEfficiency || 0.85, localOptimizedEfficiency || 0)
         )),
         peers: chosen.length,
-        envelopePeers: envelope.length,
-        verifiedPeers: chosen.filter(candidate => candidate.row.verified).length,
+        precisionPeers: direct.length ? chosen.length : 0,
+        envelopePeers: direct.length ? envelope.length : 0,
+        verifiedPeers: chosen.filter(candidate => candidate.row.verifiedRun === true).length,
         bestScore
     };
 }
@@ -7879,7 +8523,7 @@ function normalizeLabEvidenceRow(row, overrides = {}) {
     const preset = MODEL_PRESETS[row.presetKey];
     const template = DEVICE_TEMPLATES[row.hardwareTemplate];
     if (!preset || !template) return null;
-    const format = getQuantFormat(row.quantization);
+    const format = getQuantFormat(row.quantization, preset);
     const quantKey = format ? format.family : String(row.quantization || 'q4').toLowerCase();
     const promptTokens = Number.isFinite(overrides.promptTokens) ? overrides.promptTokens : (Number.isFinite(row.promptTokens) ? row.promptTokens : 128);
     const outputTokens = Number.isFinite(row.outputTokens) && row.outputTokens > 0 ? row.outputTokens : 128;
@@ -7895,6 +8539,9 @@ function normalizeLabEvidenceRow(row, overrides = {}) {
         origin: LAB_EVIDENCE_ORIGIN,
         isLab: true,
         stack: row.stack || 'stock',
+        qualityStatus: overrides.qualityStatus || row.qualityStatus || 'unchecked',
+        qualityNote: row.qualityNote || '',
+        baselineTokS: row.baselineTokS || null,
         lookupPlacement: row.lookupPlacement || 'device',
         source: row.url || '',
         url: row.url || '',
@@ -7906,9 +8553,14 @@ function normalizeLabEvidenceRow(row, overrides = {}) {
         hardwareTemplate: row.hardwareTemplate,
         deviceCount,
         runtimeKey: row.runtimeKey,
-        engine: runtime ? runtime.label : row.runtimeKey,
+        engine: runtime ? runtime.label : (row.runtimeLabel || row.runtimeKey),
+        engineVersion: row.engineVersion || '',
+        mode: row.mode || null,
+        samples: row.samples || null,
         quantization: row.quantization || quantKey,
         quantKey,
+        kvCacheDtype: getEvidenceKVType(row),
+        kvCacheCompression: evidenceKVMode(getEvidenceKVType(row)),
         strategy,
         speculation,
         promptTokens,
@@ -7935,6 +8587,22 @@ function getLabEvidenceRows() {
         if (!row || typeof row !== 'object' || !row.id) continue;
         const base = normalizeLabEvidenceRow(row);
         if (base) rows.push(base);
+        // One mean per quality mode. A configured context limit is not the
+        // prompt length. Retain the individual prompts and actual EOS lengths.
+        for (const run of Array.isArray(row.modeSweep) ? row.modeSweep : []) {
+            const samples = run.samples;
+            if (!Array.isArray(samples) || !samples.length || !samples.every(sample =>
+                ['promptTokens', 'outputTokens', 'prefillTokS', 'decodeTokS'].every(key =>
+                    Number.isFinite(sample?.[key]) && sample[key] > 0))) continue;
+            const mean = key => samples.reduce((sum, sample) => sum + sample[key], 0) / samples.length;
+            const point = normalizeLabEvidenceRow({
+                ...row, id: row.id + '@' + run.mode, samples, mode: run.mode,
+                kvCacheDtype: run.kvCacheDtype, promptTokens: Math.round(mean('promptTokens')),
+                outputTokens: Math.round(mean('outputTokens')), prefillTokS: mean('prefillTokS'),
+                observedTokS: mean('decodeTokS')
+            });
+            if (point) rows.push(point);
+        }
         for (const point of Array.isArray(row.depthSweep) ? row.depthSweep : []) {
             const swept = normalizeLabEvidenceRow(row, {
                 id: `${row.id}@${point.promptTokens}`,
@@ -7960,6 +8628,7 @@ function getLabEvidenceRows() {
             const batched = normalizeLabEvidenceRow(row, {
                 id: `${row.id}@u${users}`,
                 batchSize: users,
+                qualityStatus: level.qualityStatus,
                 observedTokS: perUser,
                 aggregateTokS: Number.isFinite(level.aggregateTokS) ? level.aggregateTokS : perUser * users
             });
@@ -7970,16 +8639,76 @@ function getLabEvidenceRows() {
     return rows;
 }
 
+// A separate comparison for tuned builds. Match the exact checkpoint and
+// draft. Never pass these measurements into the community correction.
+function matchesArcaneRun(target, row) {
+    if (row.runtimeKey !== 'arcane' || row.qualityStatus === 'unresolved' || !row.mode ||
+        !target.quantization || !target.speculation || target.hasOverflow || target.customSetup ||
+        target.presetKey !== row.presetKey || target.hardwareTemplate !== row.hardwareTemplate ||
+        target.deviceCount !== row.deviceCount || !sameBatch(target, row) ||
+        target.speculation.method !== row.speculation?.method || target.speculation.tokens !== row.speculation.tokens ||
+        target.lookupPlacement !== row.lookupPlacement) return false;
+    return getQuantFormat(target.quantization, MODEL_PRESETS[target.presetKey])?.label === row.quantization;
+}
+
+function getArcaneComparison(target) {
+    const rows = getLabEvidenceRows().filter(row => matchesArcaneRun(target, row));
+    if (!rows.length) return null;
+    const modes = [];
+    for (const mode of ['lossless', 'balanced', 'speed']) {
+        const runs = rows.filter(row => row.mode === mode);
+        if (!runs.length) continue;
+        const short = runs.find(row => row.samples);
+        const curve = runs.filter(row => !row.samples).sort((a, b) => a.promptTokens - b.promptTokens);
+        // Interpolate time per token within the same cold-code sweep only.
+        // Short mixed prompts are a different workload on a different build.
+        const lo = curve.filter(row => row.promptTokens <= target.promptTokens).pop();
+        const hi = curve.find(row => row.promptTokens >= target.promptTokens);
+        let atPrompt = null;
+        if (lo && hi && lo.engineVersion === hi.engineVersion && lo.outputTokens === hi.outputTokens &&
+            lo.kvCacheDtype === hi.kvCacheDtype && lo.prefillTokS > 0 && hi.prefillTokS > 0) {
+            const fraction = hi === lo ? 0 : (target.promptTokens - lo.promptTokens) / (hi.promptTokens - lo.promptTokens);
+            const rate = field => 1 / ((1 - fraction) / lo[field] + fraction / hi[field]);
+            atPrompt = {
+                source: hi === lo ? 'measured' : 'interpolated', promptTokens: target.promptTokens,
+                outputTokens: lo.outputTokens, prefillTokS: rate('prefillTokS'), decodeTokS: rate('observedTokS'),
+                lowerPrompt: lo.promptTokens, upperPrompt: hi.promptTokens, version: lo.engineVersion, url: lo.url
+            };
+        }
+        if (!short && !atPrompt) continue;
+        modes.push({
+            mode, lossy: mode !== 'lossless', kvCacheDtype: runs[0].kvCacheDtype,
+            short: short ? {
+                prefillTokS: short.prefillTokS, decodeTokS: short.observedTokS,
+                samples: short.samples.map(sample => ({ ...sample })), version: short.engineVersion, url: short.url
+            } : null,
+            atPrompt
+        });
+    }
+    return modes.length ? { quantization: rows[0].quantization, deviceCount: target.deviceCount,
+        strategy: rows[0].strategy, speculation: { ...target.speculation }, modes } : null;
+}
+
 // Rows that can stand in as the plan's "nearest measured" run: community
 // gold runs plus the lab's stock / baseline rows without speculation. A
 // tuned stack is not a stock reference.
+function isUsableGoldReference(row) {
+    return !row.decodeMeasurementIssue && !row.speculation && row.qualityStatus !== 'unresolved' && row.observedToPhysical <= 1.05;
+}
+
 function getMeasuredReferenceRows() {
-    return getGoldValidationRows().concat(getLabEvidenceRows().filter(row => row.stack !== 'tuned' && !row.speculation));
+    return getGoldValidationRows().filter(isUsableGoldReference)
+        .concat(getLabEvidenceRows().filter(row => row.stack !== 'tuned' && row.qualityStatus !== 'unresolved'));
 }
 
 function describeSameSetup(target, row) {
-    return row.runtimeKey === target.runtimeKey && row.quantKey === target.quantKey &&
-        (row.deviceCount || 1) === (target.deviceCount || 1);
+    const sameFormat = !target.quantization ||
+        target.quantization.toLowerCase() === String(row.quantization || '').toLowerCase();
+    return row.runtimeKey === target.runtimeKey && row.quantKey === target.quantKey && sameFormat &&
+        row.kvCacheCompression != null && row.kvCacheCompression === target.kvCacheCompression &&
+        (row.speculation?.method || null) === (target.speculation?.method || null) &&
+        (row.speculation?.tokens || 0) === (target.speculation?.tokens || 0) &&
+        (row.deviceCount || 1) === (target.deviceCount || 1) && sameBatch(target, row);
 }
 
 // A reference run must serve the same number of concurrent requests as
@@ -8000,9 +8729,10 @@ function depthDistance(target, row) {
 function findNearestMeasuredRun(target) {
     if (!target?.presetKey || !target.hardwareTemplate) return null;
     const candidates = getMeasuredReferenceRows()
-        .filter(row => row.presetKey === target.presetKey && row.hardwareTemplate === target.hardwareTemplate && sameBatch(target, row))
+        .filter(row => row.presetKey === target.presetKey && row.hardwareTemplate === target.hardwareTemplate && sameBatch(target, row) &&
+            (!row.speculation || describeSameSetup(target, row)))
         .map(row => ({ row, score: getGoldSimilarity(target, row) }))
-        .sort((a, b) => b.score - a.score ||
+        .sort((a, b) => Number(describeSameSetup(target, b.row)) - Number(describeSameSetup(target, a.row)) || b.score - a.score ||
             depthDistance(target, a.row) - depthDistance(target, b.row) ||
             (b.row.reproducibility || 0) - (a.row.reproducibility || 0));
     const best = candidates[0];
@@ -8018,10 +8748,11 @@ function findNearestMeasuredRun(target) {
 function findLabTunedRun(target) {
     if (!target?.presetKey || !target.hardwareTemplate) return null;
     const candidates = getLabEvidenceRows()
-        .filter(row => row.stack === 'tuned' && row.presetKey === target.presetKey &&
+        .filter(row => row.stack === 'tuned' && row.qualityStatus !== 'unresolved' && row.presetKey === target.presetKey &&
+            (row.runtimeKey !== 'arcane' || (row.mode === 'lossless' && row.kvCacheCompression === target.kvCacheCompression && matchesArcaneRun(target, row))) &&
             row.hardwareTemplate === target.hardwareTemplate && (row.deviceCount || 1) === (target.deviceCount || 1) && sameBatch(target, row))
         .map(row => ({ row, score: getGoldSimilarity(target, row) }))
-        .sort((a, b) => b.score - a.score ||
+        .sort((a, b) => Number(describeSameSetup(target, b.row)) - Number(describeSameSetup(target, a.row)) || b.score - a.score ||
             depthDistance(target, a.row) - depthDistance(target, b.row) ||
             b.row.observedTokS - a.row.observedTokS);
     const best = candidates[0];
@@ -8030,13 +8761,34 @@ function findLabTunedRun(target) {
 }
 
 function buildEvidenceTarget(modelConfig, devicesArray, metrics = null) {
+    const runtime = getFrameworkProfile(modelConfig, devicesArray).key;
+    const spec = getSpeculationPlan(modelConfig, runtime, devicesArray);
+    const preset = MODEL_PRESETS[modelConfig.modelPreset];
+    const customSetup = !preset || ['totalParamsB', 'activeParamsB', 'numLayers', 'hiddenSize', 'numHeads',
+        'numKVHeads', 'headDim', 'numExperts', 'activeExperts', 'fullAttentionLayers', 'lookupParamsB',
+        'attentionMechanism'].some(key => preset[key] != null && modelConfig[key] !== preset[key]) ||
+        ['budget', 'groupSize', 'heads', 'headDim'].some(key => modelConfig.sparseAttention?.[key] !== preset.sparseAttention?.[key]) ||
+        (spec?.method === 'dflash' && modelConfig.specDraftModel &&
+            String(modelConfig.specDraftModel).toLowerCase() !== preset.dflashDraft?.hfId?.toLowerCase()) ||
+        modelConfig.cpuMoeLayers > 0 || modelConfig.decodeBytesPerPassGB > 0 || modelConfig.residentWeightsGB > 0 ||
+        devicesArray.some(device => device.isEdited || device.sustainedBandwidthGBps > 0 ||
+            device.localBandwidthGBps !== DEVICE_TEMPLATES[device.template]?.localBandwidthGBps ||
+            device.memoryGB !== DEVICE_TEMPLATES[device.template]?.memoryGB ||
+            device.networkBandwidthGBps !== DEVICE_TEMPLATES[device.template]?.networkBandwidthGBps ||
+            Object.keys(DEVICE_TEMPLATES[device.template]?.computeTFlops || {}).some(key =>
+                device.computeTFlops?.[key] !== DEVICE_TEMPLATES[device.template].computeTFlops[key]));
     return {
+        customSetup, promptTokens: modelConfig.promptTokens,
+        derivedBlueprint: Boolean(modelConfig.revision || (!preset && modelConfig.modelType && modelConfig.hfId)),
+        lookupPlacement: preset?.lookupParamsB ? modelConfig.lookupPlacement || 'device' : 'device',
         hfId: modelConfig.hfId,
         presetKey: modelConfig.modelPreset,
-        hardwareTemplate: devicesArray[0]?.template || '',
-        runtimeKey: getFrameworkProfile(modelConfig, devicesArray).key,
+        hardwareTemplate: devicesArray.every(device => device.template === devicesArray[0]?.template) ? devicesArray[0]?.template || '' : '',
+        runtimeKey: runtime,
         quantKey: modelConfig.quantizationType,
         quantization: modelConfig.quantFormat || '',
+        kvCacheCompression: modelConfig.kvCacheCompression || 'none',
+        speculation: spec?.supported && !spec.missingModelSupport ? { method: spec.method, tokens: spec.draftTokens } : null,
         deviceCount: devicesArray.length,
         contextLength: modelConfig.seqLength,
         decodeContextTokens: getDecodeContextTokens(modelConfig),
@@ -8054,6 +8806,8 @@ function calculateLabCaseProjection(row) {
     const preset = MODEL_PRESETS[row.presetKey];
     const template = DEVICE_TEMPLATES[row.hardwareTemplate];
     if (!preset || !template || !DTYPE_SIZES[row.quantKey]) return null;
+    // A measured custom engine has no stock profile to compare against.
+    if (!FRAMEWORK_PROFILES[row.runtimeKey]) return { ...row, expectedTokS: null, optimizedTokS: null };
     const devices = Array.from({ length: row.deviceCount }, (_, index) => ({
         id: index + 1,
         template: row.hardwareTemplate,
@@ -8075,7 +8829,7 @@ function calculateLabCaseProjection(row) {
         specTokens: spec ? spec.tokens : null,
         specAcceptance: spec && Number.isFinite(spec.acceptance) ? spec.acceptance : null,
         specDraftRatio: spec && Number.isFinite(spec.draftRatio) ? spec.draftRatio : null,
-        kvCacheCompression: 'none',
+        kvCacheCompression: row.kvCacheCompression || 'none',
         batchSize: row.batchSize || 1,
         promptTokens: row.promptTokens,
         outputTokens: row.outputTokens,
@@ -8115,18 +8869,7 @@ function calculateCurrentCalibration(modelConfig, metrics, genericSystemRate, st
     const devices = devicesArray || defaultDevices();
     if (!metrics?.length || !Number.isFinite(genericSystemRate)) return null;
     const bounds = calculateProjectionBounds(modelConfig, metrics, strategy, devices);
-    const target = {
-        hfId: modelConfig.hfId,
-        presetKey: modelConfig.modelPreset,
-        hardwareTemplate: devices[0]?.template || '',
-        runtimeKey: getFrameworkProfile(modelConfig, devices).key,
-        quantKey: modelConfig.quantizationType,
-        deviceCount: devices.length,
-        contextLength: modelConfig.seqLength,
-        decodeContextTokens: getDecodeContextTokens(modelConfig),
-        hasOverflow: metrics.some(metric => metric.hasOverflow),
-        batchSize: modelConfig.batchSize || 1
-    };
+    const target = buildEvidenceTarget(modelConfig, devices, metrics);
     const validationRows = getGoldValidationRows();
     const peerCalibration = getPeerCorrection(target, validationRows);
     const hasComparablePeers = peerCalibration.bestScore >= 6 && peerCalibration.peers > 0;
@@ -8143,10 +8886,21 @@ function calculateCurrentCalibration(modelConfig, metrics, genericSystemRate, st
     );
     const confidence = hasExplicitExecutionProfile
         ? 'input-derived'
-        : (hasComparablePeers && peerCalibration.bestScore >= 10 && peerCalibration.peers >= 3 && peerCalibration.verifiedPeers > 0
+        : (hasComparablePeers && peerCalibration.bestScore >= 10 && peerCalibration.precisionPeers >= 3 && peerCalibration.verifiedPeers > 0
             ? 'strong'
             : (hasComparablePeers ? 'directional' : 'uncalibrated'));
+    // Removing the drafter can bring a spilled target back into VRAM. Compare
+    // complete system rates at the same batch, placement and workload.
+    let withoutSpeculation = null;
+    if (metrics.some(metric => metric.speculation?.effective)) {
+        const plainConfig = { ...modelConfig, parallelismStrategy: strategy, optimizationMode: 'none' };
+        const plainMetrics = calculateMetricsForConfig(plainConfig, devices);
+        const plainRate = getSystemDecodeRateForMetrics(plainConfig, plainMetrics, devices, strategy);
+        const plain = calculateCurrentCalibration(plainConfig, plainMetrics, plainRate, strategy, devices);
+        withoutSpeculation = { genericTokS: plainRate, expectedTokS: plain.expectedTokS };
+    }
     return {
+        withoutSpeculation,
         // idealTokS remains as a compatibility alias, but now means
         // the evidence-capped optimized target rather than a
         // zero-overhead physical fantasy.

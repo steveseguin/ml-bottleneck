@@ -65,11 +65,22 @@ function createEngine(options = {}) {
     // included). Llama-3-8B-class numbers; large models sit a few percent
     // lower. Matched against the quantization label in order.
     const QUANT_FORMATS = [
+        // Whole decoder widths, excluding the separate lookup table. The original
+        // XeBit4 and the newer XeBit4.9 use different mixed-precision layouts.
+        { pattern: /xebit3\.6m\b/i, family: 'q3', bitsPerWeight: 4.29, label: 'XeBit3.6m' },
+        { pattern: /xebit3\b(?!\.\d)/i, family: 'q3', bitsPerWeight: 3.98, label: 'XeBit3' },
+        { pattern: /xebit4\.3\b/i, family: 'q4', bitsPerWeight: 4.29, label: 'XeBit4.3' },
+        { pattern: /xebit4\.9\b/i, family: 'q4', bitsPerWeight: 4.91, label: 'XeBit4.9' },
+        { pattern: /xebit4\b(?!\.\d)/i, family: 'q4', bitsPerWeight: 4.92, label: 'XeBit4' },
+        { pattern: /xebit6\.1\b/i, family: 'q6', bitsPerWeight: 6.11, label: 'XeBit6.1' },
+        { pattern: /xebit8\.6\b/i, family: 'int8', bitsPerWeight: 8.56, label: 'XeBit8.6' },
+        { pattern: /gsq[-_ ]rco.*iq2_s/i, family: 'q2', bitsPerWeight: 2.75, label: 'GSQ-RCO IQ2_S' },
+        { pattern: /gsq[-_ ]rco.*q2_k_xl/i, family: 'q2', bitsPerWeight: 3, label: 'GSQ-RCO Q2_K_XL' },
         { pattern: /gsq[-_ ]rco.*q2_0/i, family: 'q2', bitsPerWeight: 2.4, label: 'GSQ-RCO Q2_0' },
         { pattern: /gsq[-_ ]rco.*iq2_xs/i, family: 'q2', bitsPerWeight: 2.5, label: 'GSQ-RCO IQ2_XS' },
         { pattern: /gsq[-_ ]rco.*iq3_xxs/i, family: 'q3', bitsPerWeight: 3.0, label: 'GSQ-RCO IQ3_XXS' },
         { pattern: /gsq[-_ ]rco.*iq3_s/i, family: 'q3', bitsPerWeight: 3.5, label: 'GSQ-RCO IQ3_S' },
-        { pattern: /ud[-_ ]?iq1|iq1_[ms]/i, family: 'q2', bitsPerWeight: 1.9, label: 'IQ1' },
+        { pattern: /ud[-_ ]?iq1|iq1_[ms]|^iq1$/i, family: 'q2', bitsPerWeight: 1.9, label: 'IQ1' },
         { pattern: /ud[-_ ]?iq2_xxs|iq2_xxs/i, family: 'q2', bitsPerWeight: 2.2, label: 'IQ2_XXS' },
         { pattern: /iq2_xs/i, family: 'q2', bitsPerWeight: 2.4, label: 'IQ2_XS' },
         { pattern: /iq2_s|iq2_m/i, family: 'q2', bitsPerWeight: 2.8, label: 'IQ2_M' },
@@ -106,12 +117,45 @@ function createEngine(options = {}) {
     ];
 
 
-    function getQuantFormat(label) {
+    function getQuantFormat(label, modelConfig = null) {
         const text = String(label || '').trim();
         if (!text) return null;
-        return QUANT_FORMATS.find(format => format.pattern.test(text)) || null;
+        // EXL2 and other mixed quantizers often report the effective width
+        // directly. It includes packing, so don't add family overhead again.
+        const width = text.match(/^(?:exl2[-_ ]*)?(\d+(?:\.\d+)?)\s*bpw$/i);
+        if (width) {
+            const bitsPerWeight = Number(width[1]);
+            if (bitsPerWeight < 1 || bitsPerWeight > 8.5) return null;
+            const family = bitsPerWeight >= 7 ? 'int8' : 'q' + Math.max(2, Math.floor(bitsPerWeight));
+            return { label: text, family, bitsPerWeight };
+        }
+        // Keep distinct mixed checkpoints even when their generic family has one
+        // label for several variants (e.g. IQ2_S and IQ2_M).
+        const profiles = modelConfig?.quantProfiles || [];
+        const name = text.toLowerCase();
+        const exact = profiles.find(profile => profile.label.toLowerCase() === name ||
+            name.endsWith('-' + profile.label.toLowerCase() + '-00001-of-00002.gguf'));
+        if (exact) return exact;
+        const format = QUANT_FORMATS.find(format => format.pattern.test(text));
+        return profiles.find(profile => profile.label === format?.label) || format || null;
     }
 
+    function getAvailableQuantFormats(modelConfig) {
+        const profiles = modelConfig.quantProfiles || [];
+        const formats = QUANT_FORMATS.filter(format =>
+            !/^(GSQ-RCO|XeBit)/.test(format.label) && !profiles.some(profile => profile.label === format.label ||
+                (profile.label === 'Q8_0' && format.label === 'Q8_0 / INT8')));
+        return [...profiles, ...formats];
+    }
+
+    function isQuantSupportedForModel(format, modelConfig) {
+        return !/^(GSQ-RCO|XeBit)/.test(format?.label || '') ||
+            Boolean(modelConfig?.quantProfiles?.some(profile => profile.label === format.label));
+    }
+
+    function normalizeSpecMethod(method) {
+        return /^dflash[-_ ]?2$/i.test(method) ? 'dflash' : method;
+    }
 
     // PCIe bandwidth in GB/s per direction (theoretical max)
     const PCIE_BANDWIDTH = {
@@ -730,7 +774,74 @@ function createEngine(options = {}) {
     };
 
 
+    // Text shards and their companion n-gram files, decimal GB. Keep the
+    // lookup file out of the estimate of bytes streamed per generated token.
+    const QWEN4_QUANT_PROFILES = [
+        // Original XeBit4 with the BF16 PLE used by the Arcane v1.6 sweep.
+        ['XeBit4', 'q4', 21.56, 40.96],
+        ['XeBit3', 'q3', 17.44, 20.80],
+        ['XeBit3.6m', 'q3', 18.78, 20.80],
+        ['XeBit4.3', 'q4', 18.79, 20.80],
+        ['XeBit4.9', 'q4', 21.47, 20.80],
+        ['XeBit6.1', 'q6', 26.74, 20.80],
+        ['XeBit8.6', 'int8', 37.47, 20.80],
+        ['GSQ-RCO IQ2_S', 'q2', 13.39, 40.96, 2.75],
+        ['GSQ-RCO Q2_K_XL', 'q2', 14.46, 40.96, 3.00],
+        ['GSQ-RCO IQ3_XXS', 'q3', 15.54, 40.96, 3.25],
+        ['GSQ-RCO IQ3_S', 'q3', 16.61, 40.96, 3.50],
+        ['UD-IQ1_S', 'q2', 9.75, 11.52],
+        ['UD-IQ1_M', 'q2', 10.83, 11.52],
+        ['UD-IQ2_XXS', 'q2', 11.88, 11.52],
+        ['UD-IQ2_XS', 'q2', 12.95, 11.52],
+        ['UD-IQ2_S', 'q2', 14.02, 11.52],
+        ['UD-IQ2_M', 'q2', 15.09, 11.52],
+        ['UD-Q2_K_XL', 'q2', 16.16, 11.52],
+        ['UD-IQ3_XXS', 'q3', 17.21, 11.52],
+        ['UD-IQ3_S', 'q3', 18.29, 11.52],
+        ['UD-Q3_K_XL', 'q3', 19.36, 11.52],
+        ['UD-IQ4_XS', 'q4', 20.52, 11.52],
+        ['UD-IQ4_NL', 'q4', 21.58, 11.52],
+        ['UD-Q4_K_S', 'q4', 22.66, 11.52],
+        ['UD-Q4_K_M', 'q4', 23.66, 11.52],
+        ['UD-Q4_K_XL', 'q4', 24.72, 11.52],
+        ['UD-Q5_K_S', 'q5', 25.90, 15.36],
+        ['UD-Q5_K_M', 'q5', 27.02, 15.36],
+        ['UD-Q5_K_XL', 'q5', 27.84, 15.36],
+        ['UD-Q6_K', 'q6', 29.19, 21.76],
+        ['UD-Q6_K_XL', 'q6', 30.45, 21.76],
+        ['Q8_0', 'int8', 38.23, 21.76],
+        ['UD-Q8_K_XL', 'int8', 40.53, 21.76]
+    ].map(([label, family, coreGB, lookupGB, bits]) => {
+        const xe = label.startsWith('XeBit');
+        const sourceUrl = xe ? 'https://huggingface.co/SergiioB/Qwen4-35B-A3B-' + label
+            : label.startsWith('GSQ') ? 'https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF'
+            : 'https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/main/' + label;
+        // Unsloth's two BF16 text shards exclude the lookup and vision files.
+        const coreParamsB = (36113704416 + 35736365888) / 2e9;
+        const bitsPerWeight = bits || (xe ? getQuantFormat(label).bitsPerWeight : Math.round(coreGB * 8 / coreParamsB * 100) / 100);
+        return { label, family, bitsPerWeight, coreGB, lookupGB, sourceUrl };
+    });
+
     const MODEL_PRESETS = {
+      'qwen4_35b_a3b': {
+        label: 'Qwen4-35B-A3B', hfId: 'Qwen/Qwen4-35B-A3B',
+        architectureType: 'multimodal_transformer',
+        totalParamsB: 56.823261843, activeParamsB: 3, lookupParamsB: 20.480458752,
+        lookupLabel: 'N-gram embeddings', lookupPlacement: 'ram', lookupMinBits: 4.5,
+        vocabSize: 248320, hiddenSize: 2048, numLayers: 40,
+        numHeads: 16, numKVHeads: 2, headDim: 256, intermediateSize: 512, moeIntermediateSize: 512,
+        isMoE: true, numExperts: 256, activeExperts: 8, routingType: 'moe',
+        attentionMechanism: 'hybrid_linear', fullAttentionLayers: 10,
+        sparseAttention: { budget: 2048, groupSize: 4, heads: 4, headDim: 128 },
+        useMTP: true, mtpModules: 1, hasVision: true, contextLength: 1048576,
+        // https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2
+        dflashDraft: { hfId: 'RadixArk/Qwen4-35B-A3B-Dflash2', paramsB: 0.395158784, bytesPerParam: 2,
+            numLayers: 5, headDim: 128, numKVHeads: 2, slidingWindow: 2048 },
+        specStatus: 'verified', specSourceUrl: 'https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/config.json',
+        specNote: '35B core, 3B active per token. The full checkpoint includes n-gram embeddings, MTP and vision. Each group of four layers runs three Gated DeltaNet layers and one sparse attention layer.',
+        performanceNote: 'Assumes sparse attention kernels. The index selects up to 2,048 tokens per query while the full KV cache stays resident.',
+        quantProfiles: QWEN4_QUANT_PROFILES
+      },
       'qwen3.8_flash_next': {
         label: 'Qwen 3.8 Flash Next 125B A6B + 51B lookup',
         hfId: 'Qwen/Qwen3.8-Flash-Next',
@@ -1242,6 +1353,14 @@ function createEngine(options = {}) {
         specStatus: 'verified',
         specSourceUrl: 'https://huggingface.co/ornith-ai/Ornith-1.5-397B/blob/main/config.json',
         specNote: 'Ornith config (Aug 2026, MIT): Qwen 3.5 397B MoE architecture. 60 layers (45 Gated DeltaNet + 15 full attention), 32 query / 2 KV heads at head_dim 256, 512 experts with top-10 routing plus a shared expert at 1024 FFN, one MTP layer, vision encoder. Active parameters follow the Qwen 3.5 397B-A17B base.'
+      },
+      'minicpm5_2b': {
+        label: 'MiniCPM5 2B', hfId: 'openbmb/MiniCPM5-2B',
+        totalParamsB: 2.51675648, vocabSize: 130560, hiddenSize: 2048, numLayers: 42,
+        numHeads: 16, numKVHeads: 2, headDim: 128, intermediateSize: 6144,
+        routingType: 'dense', attentionMechanism: 'grouped_query', contextLength: 131072,
+        specStatus: 'verified', specSourceUrl: 'https://huggingface.co/openbmb/MiniCPM5-2B/blob/main/config.json',
+        specNote: '42 dense layers with grouped-query attention, 16 query heads and 2 KV heads.'
       },
       'minicpm5_1b': {
         label: 'MiniCPM5 1B',
@@ -2221,11 +2340,43 @@ function createEngine(options = {}) {
         slidingWindow: 128,
         contextLength: 131072
       },
+      'inkling2_mini': {
+        label: 'Inkling 2 Mini',
+        hfId: 'thinkingmachines/Inkling-2-Mini',
+        totalParamsB: 26.4, activeParamsB: 5.4, nativeBytesPerParam: 19.525870752 / 26.4,
+        vocabSize: 201024, hiddenSize: 2304, numLayers: 48,
+        numHeads: 24, numKVHeads: 8, headDim: 128, moeIntermediateSize: 1152,
+        isMoE: true, numExperts: 128, activeExperts: 8, routingType: 'moe',
+        attentionMechanism: 'sliding_window', slidingWindow: 1024, fullAttentionLayers: 8,
+        contextLength: 1048576, hasVision: true,
+        specStatus: 'verified',
+        specSourceUrl: 'https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/main/config.json',
+        specNote: 'The middle 12 of 24 weight layers run three times. Each token uses 48 layer passes and 5.4B effective active parameters. Eight passes attend the full context.'
+      },
+      'lfm3_1.7b': {
+        label: 'LFM3 1.7B', hfId: 'LiquidAI/LFM3-1.7B',
+        totalParamsB: 1.728801536, vocabSize: 128000, hiddenSize: 2048, numLayers: 24,
+        numHeads: 16, numKVHeads: 4, headDim: 128, intermediateSize: 7680,
+        routingType: 'dense', architectureType: 'hybrid_ssm_transformer', attentionMechanism: 'hybrid_ssm',
+        fullAttentionLayers: 6, slidingAttentionLayers: 5, slidingWindow: 256, contextLength: 262144,
+        specStatus: 'verified', specSourceUrl: 'https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/config.json',
+        specNote: 'Six full attention layers, five 256-token sliding layers and thirteen short convolutions.'
+      },
+      'lfm2.5_24b_a2b': {
+        label: 'LFM2.5 24B A2B', hfId: 'LiquidAI/LFM2.5-24B-A2B',
+        totalParamsB: 23.97158528, activeParamsB: 2.45, vocabSize: 128000, hiddenSize: 2048, numLayers: 40,
+        numHeads: 32, numKVHeads: 8, headDim: 64, intermediateSize: 11776, moeIntermediateSize: 1536,
+        isMoE: true, numExperts: 64, activeExperts: 4, routingType: 'moe',
+        architectureType: 'hybrid_ssm_transformer', attentionMechanism: 'hybrid_ssm',
+        fullAttentionLayers: 10, contextLength: 131072, specStatus: 'verified',
+        specSourceUrl: 'https://huggingface.co/LiquidAI/LFM2.5-24B-A2B/blob/main/config.json',
+        specNote: 'Ten attention layers and thirty short convolutions. The first two blocks have dense feed-forward layers.'
+      },
       'lfm2.5_8b_a1b': {
         label: 'LFM 2.5 8B A1B',
         hfId: 'LiquidAI/LFM2.5-8B-A1B',
-        totalParamsB: 8,
-        vocabSize: 65536,
+        totalParamsB: 8.467856832,
+        vocabSize: 128000,
         hiddenSize: 2048,
         numLayers: 24,
         numHeads: 32,
@@ -2235,7 +2386,11 @@ function createEngine(options = {}) {
         isMoE: true,
         numExperts: 32,
         activeExperts: 4,
-        activeParamsB: 1,
+        activeParamsB: 1.5,
+        fullAttentionLayers: 6,
+        moeIntermediateSize: 1792,
+        specStatus: 'verified',
+        specSourceUrl: 'https://huggingface.co/LiquidAI/LFM2.5-8B-A1B/blob/main/config.json',
         routingType: 'moe',
         attentionMechanism: 'hybrid_ssm',
         contextLength: 128000
@@ -2328,10 +2483,29 @@ function createEngine(options = {}) {
         specSourceUrl: 'https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/config.json',
         specNote: 'config.json: 28 layers, 16 Q / 8 KV heads at 128, 3072 FFN; 0.75B safetensors. Verified 2026-08-23.'
       },
+      'qwen3.5_0.8b': {
+        label: 'Qwen 3.5 0.8B', hfId: 'Qwen/Qwen3.5-0.8B',
+        totalParamsB: 0.873438784, activeParamsB: 0.752393024, vocabSize: 248320, hiddenSize: 1024, numLayers: 24,
+        numHeads: 8, numKVHeads: 2, headDim: 256, intermediateSize: 3584,
+        routingType: 'dense', attentionMechanism: 'hybrid_linear', fullAttentionInterval: 4,
+        contextLength: 262144, useMTP: true, mtpModules: 1, hasVision: true,
+        specStatus: 'verified', specSourceUrl: 'https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/main/config.json',
+        specNote: 'Six full attention layers, eighteen linear attention layers and one MTP head.'
+      },
+      'qwen3.5_2b': {
+        label: 'Qwen 3.5 2B', hfId: 'Qwen/Qwen3.5-2B',
+        totalParamsB: 2.274069824, activeParamsB: 1.881825088, vocabSize: 248320, hiddenSize: 2048, numLayers: 24,
+        numHeads: 8, numKVHeads: 2, headDim: 256, intermediateSize: 6144,
+        routingType: 'dense', attentionMechanism: 'hybrid_linear', fullAttentionInterval: 4,
+        contextLength: 262144, useMTP: true, mtpModules: 1, hasVision: true,
+        specStatus: 'verified', specSourceUrl: 'https://huggingface.co/Qwen/Qwen3.5-2B/blob/main/config.json',
+        specNote: 'Six full attention layers, eighteen linear attention layers and one MTP head.'
+      },
       'qwen3.5_4b': {
         label: 'Qwen 3.5 4B',
         hfId: 'Qwen/Qwen3.5-4B',
         totalParamsB: 4.66,
+        activeParamsB: 4.205751296,
         vocabSize: 248320,
         hiddenSize: 2560,
         numLayers: 32,
@@ -2345,6 +2519,7 @@ function createEngine(options = {}) {
         contextLength: 262144,
         specStatus: 'verified',
         specSourceUrl: 'https://huggingface.co/Qwen/Qwen3.5-4B/blob/main/config.json',
+        useMTP: true, mtpModules: 1, hasVision: true,
         specNote: 'config.json (text_config): 32 layers with full attention every 4th (8 full, 24 Gated DeltaNet), 16 Q / 4 KV heads at 256, 9216 FFN; 4.66B safetensors. Verified 2026-08-23.'
       },
       // Liquid LFM2.5 small (short-conv hybrids: 6 attention layers, the rest gated short convolutions)
@@ -2430,6 +2605,15 @@ function createEngine(options = {}) {
         specNote: 'config.json: 26 layers, 32 Q / 8 KV heads at 128, 9216 FFN; 3.85B safetensors including the vision tower, shipped FP8 (3.0B FP8 + 0.8B BF16). Verified 2026-08-23.'
       },
       // NVIDIA Nemotron Nano 9B v2 (Mamba2 hybrid: 4 attention layers in 56)
+      'nemotron_nano_12b_v2': {
+        label: 'Nemotron Nano 12B v2', hfId: 'nvidia/NVIDIA-Nemotron-Nano-12B-v2',
+        totalParamsB: 12.310001152, vocabSize: 131072, hiddenSize: 5120, numLayers: 62,
+        numHeads: 40, numKVHeads: 8, headDim: 128, intermediateSize: 20480,
+        routingType: 'dense', architectureType: 'hybrid_ssm_transformer', attentionMechanism: 'hybrid_ssm',
+        fullAttentionLayers: 6, contextLength: 131072, specStatus: 'verified',
+        specSourceUrl: 'https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-12B-v2/blob/main/config.json',
+        specNote: 'Six attention layers in the 62-block Mamba2, attention and MLP stack.'
+      },
       'nemotron_nano_9b_v2': {
         label: 'Nemotron Nano 9B v2',
         hfId: 'nvidia/NVIDIA-Nemotron-Nano-9B-v2',
@@ -2704,9 +2888,11 @@ function createEngine(options = {}) {
         numLayers: 42,
         numHeads: 40,
         numKVHeads: 8,
+        headDim: 128,
         intermediateSize: 12544,
         architectureType: 'hybrid_ssm_transformer',
         attentionMechanism: 'hybrid_ssm',
+        fullAttentionLayers: 4,
         contextLength: 262144
       },
       'nemotron3_nano_30b_a3b': {
@@ -2727,6 +2913,7 @@ function createEngine(options = {}) {
         routingType: 'moe',
         architectureType: 'hybrid_ssm_transformer',
         attentionMechanism: 'hybrid_ssm',
+        fullAttentionLayers: 6,
         contextLength: 262144
       },
       'nemotron3.5_lightning_30b_a3b': {
@@ -2748,6 +2935,7 @@ function createEngine(options = {}) {
         routingType: 'moe',
         architectureType: 'hybrid_ssm_transformer',
         attentionMechanism: 'hybrid_ssm',
+        fullAttentionLayers: 6,
         useMTP: true,
         mtpModules: 1,
         contextLength: 262144,
@@ -2773,6 +2961,7 @@ function createEngine(options = {}) {
         routingType: 'moe',
         architectureType: 'hybrid_ssm_transformer',
         attentionMechanism: 'hybrid_ssm',
+        fullAttentionLayers: 8,
         useMTP: true,
         mtpModules: 1,
         contextLength: 1048576
@@ -2783,9 +2972,10 @@ function createEngine(options = {}) {
         totalParamsB: 550,
         vocabSize: 131072,
         hiddenSize: 8192,
-        numLayers: 106,
+        numLayers: 108,
         numHeads: 64,
         numKVHeads: 2,
+        headDim: 128,
         intermediateSize: 5120,
         isMoE: true,
         numExperts: 512,
@@ -2794,6 +2984,7 @@ function createEngine(options = {}) {
         routingType: 'moe',
         architectureType: 'hybrid_ssm_transformer',
         attentionMechanism: 'hybrid_ssm',
+        fullAttentionLayers: 12,
         useMTP: true,
         mtpModules: 1,
         contextLength: 1048576
@@ -5092,6 +5283,198 @@ function createEngine(options = {}) {
     }
 
 
+    // The same pinned catalog is loaded by the page and bundled into the SDK.
+    // The full repository ID is the key so similarly named releases stay distinct.
+    function registerModelBlueprints(rows) {
+        for (const row of rows) {
+            const { hfId, revision } = row;
+            if (Object.hasOwn(MODEL_PRESETS, hfId)) continue;
+            MODEL_PRESETS[hfId] = {
+                ...row, label: hfId, isMoE: Boolean(row.isMoE), routingType: row.isMoE ? 'moe' : 'dense',
+                architectureType: row.architectureType || 'transformer',
+                specStatus: 'derived',
+                specSourceUrl: 'https://huggingface.co/' + hfId + '/blob/' + revision + '/config.json',
+                specNote: 'Derived from the published configuration and tensor count. Active weights and speed are estimates.'
+            };
+        }
+    }
+
+    function parseHuggingFaceModelMetadata(apiInfo = {}, rawConfig = {}, hfId = '') {
+        let config = rawConfig && Object.keys(rawConfig).length ? rawConfig : (apiInfo.config || {});
+        if (config.llm_config && typeof config.llm_config === 'object') config = { ...config, ...config.llm_config };
+        if (config.text_config && typeof config.text_config === 'object') config = { ...config, ...config.text_config };
+        if (config.language_config && typeof config.language_config === 'object') config = { ...config, ...config.language_config };
+
+        // Known Qwen4 checkpoints include a large n-gram table and auxiliary
+        // heads. Subtracting only inactive experts would count them in every pass.
+        const id = hfId || apiInfo.id || apiInfo.modelId || '';
+        const qwen = MODEL_PRESETS.qwen4_35b_a3b;
+        if (id.toLowerCase() === qwen.hfId.toLowerCase() ||
+            (!id && config.model_type === 'qwen4_moe_text' && config.hidden_size === qwen.hiddenSize &&
+                config.num_hidden_layers === qwen.numLayers && config.num_experts === qwen.numExperts &&
+                config.num_experts_per_tok === qwen.activeExperts && config.ngram_vocab_size_base === 10000000)) {
+            return normalizeModelConfig({ ...qwen, modelPreset: 'qwen4_35b_a3b' });
+        }
+
+        const firstNumber = (...values) => {
+            const match = values.find(value => Number.isFinite(Number(value)) && Number(value) > 0);
+            return match === undefined ? undefined : Number(match);
+        };
+        const hiddenSize = firstNumber(config.hidden_size, config.d_model, config.n_embd, config.dim);
+        const numLayers = firstNumber(config.num_hidden_layers, config.n_layer, config.num_layers, config.n_layers,
+            config.layers_block_type?.length, config.layer_types?.length);
+        const numHeads = firstNumber(config.num_attention_heads, config.n_head, config.num_heads, config.n_heads);
+        const numKVHeads = firstNumber(config.num_key_value_heads, config.n_kv_heads, config.num_kv_heads, numHeads);
+        const intermediateSize = firstNumber(config.intermediate_size, config.ffn_dim, config.n_inner, config.hidden_dim, hiddenSize ? hiddenSize * 4 : undefined);
+        const numExperts = firstNumber(config.num_local_experts, config.num_experts, config.n_routed_experts, config.moe_num_experts, 1);
+        const activeExperts = firstNumber(config.num_experts_per_tok, config.num_selected_experts, config.num_experts_per_token, config.moe_top_k, config.top_k_experts, 1);
+        const headDim = firstNumber(config.head_dim, config.attention_head_dim, hiddenSize && numHeads ? hiddenSize / numHeads : undefined);
+        const moeIntermediateSize = firstNumber(config.moe_intermediate_size, config.expert_intermediate_size);
+        const sharedExperts = firstNumber(config.n_shared_experts, config.num_shared_experts, config.shared_expert_count) || 0;
+        const sharedExpertSize = firstNumber(config.shared_expert_intermediate_size, config.moe_shared_expert_intermediate_size, moeIntermediateSize);
+        const kvLoraRank = firstNumber(config.kv_lora_rank);
+        const qLoraRank = firstNumber(config.q_lora_rank);
+        const qkRopeHeadDim = firstNumber(config.qk_rope_head_dim);
+        const safetensorTotal = firstNumber(apiInfo.safetensors?.total);
+        const declaredParams = firstNumber(config.num_parameters, config.n_params, apiInfo.numParameters);
+        let totalParams = safetensorTotal || declaredParams;
+
+        // Layer mix: explicit per-layer types (Qwen 3.5+, Gemma 3/4, LFM2,
+        // Nemotron-H) or an interval (Qwen3-Next style full_attention_interval).
+        const nemotron = config.model_type === 'nemotron_h';
+        const blocks = config.layer_types || config.layers_block_type;
+        let layerTypes = Array.isArray(blocks) ? blocks.map(value => String(value).toLowerCase()) : [];
+        // Nemotron-H describes individual blocks. An MoE block does not also
+        // have attention, and the two-projection ReLU experts have no gate matrix.
+        if (nemotron && !layerTypes.length && typeof config.hybrid_override_pattern === 'string') {
+            const codes = { M: 'mamba', E: 'moe', '*': 'attention', '-': 'mlp' };
+            layerTypes = Array.from(config.hybrid_override_pattern, letter => codes[letter]);
+            if (layerTypes.length !== numLayers || layerTypes.includes(undefined)) layerTypes = [];
+        }
+        if (!layerTypes.length && Array.isArray(config.full_attn_idxs) && numLayers) {
+            const full = new Set(config.full_attn_idxs);
+            layerTypes = Array.from({ length: numLayers }, (_, layer) => full.has(layer) ? 'full_attention' : 'conv');
+        }
+        const countTypes = pattern => layerTypes.filter(value => pattern.test(value)).length;
+        const fullLayerCount = layerTypes.length ? countTypes(/^(full|global|attention$|self_attention$)/) : null;
+        const slidingLayerCount = layerTypes.length ? countTypes(/sliding|local/) : 0;
+        const linearLayerCount = layerTypes.length ? countTypes(/linear|mamba|ssm|conv|recurrent|delta|kda|gdn/) : 0;
+        const fullAttentionInterval = firstNumber(config.full_attention_interval, config.attn_layer_period);
+        const slidingWindowPattern = firstNumber(config.sliding_window_pattern);
+        const slidingWindow = config.use_sliding_window === false ? undefined : firstNumber(config.sliding_window, config.window_size);
+        let attentionMechanism = 'auto';
+        let fullAttentionLayers;
+        if (kvLoraRank) {
+            attentionMechanism = 'mla';
+            if (linearLayerCount > 0 && fullLayerCount !== null) fullAttentionLayers = fullLayerCount;
+        } else if (linearLayerCount > 0 && fullLayerCount !== null) {
+            attentionMechanism = countTypes(/mamba|ssm/) ? 'hybrid_ssm' : 'hybrid_linear';
+            fullAttentionLayers = fullLayerCount;
+        } else if (fullAttentionInterval && fullAttentionInterval > 1) {
+            attentionMechanism = 'hybrid_linear';
+        } else if (slidingWindow && layerTypes.length && fullLayerCount + slidingLayerCount === layerTypes.length) {
+            attentionMechanism = 'sliding_window';
+            fullAttentionLayers = fullLayerCount;
+        } else if (slidingWindow && !layerTypes.length && slidingWindowPattern) {
+            attentionMechanism = 'sliding_window';
+            // Gemma: every Nth layer is global, starting at layer N (1-based).
+            fullAttentionLayers = Math.floor(numLayers / slidingWindowPattern);
+        } else if (slidingWindow && slidingWindow < (firstNumber(config.max_position_embeddings) || Infinity)) {
+            attentionMechanism = 'sliding_window';
+            // A plain sliding-window config (Mistral/Phi-3) windows every
+            // layer. Do not inherit the engine's mixed-attention fallback.
+            if (!layerTypes.length) fullAttentionLayers = 0;
+        }
+
+        if (!totalParams && hiddenSize && numLayers && numHeads && intermediateSize) {
+            const attentionParams = hiddenSize * (numHeads * headDim) * 2 + hiddenSize * (numKVHeads * headDim) * 2;
+            const feedForwardParams = numExperts > 1 && moeIntermediateSize
+                ? 3 * hiddenSize * (moeIntermediateSize * numExperts + sharedExpertSize * sharedExperts)
+                : 3 * hiddenSize * intermediateSize * Math.max(1, numExperts);
+            const embeddingParams = (firstNumber(config.vocab_size, config.padded_vocab_size) || 0) * hiddenSize;
+            totalParams = numLayers * (attentionParams + feedForwardParams) + embeddingParams;
+        }
+
+        if (!totalParams || !hiddenSize || !numLayers || !numHeads) {
+            throw new Error('The public config does not expose enough architecture metadata to build this model.');
+        }
+
+        const isMoE = numExperts > 1;
+        // Active parameters: every parameter except the experts that a
+        // token does not route through.
+        let activeParamsB;
+        if (isMoE && moeIntermediateSize && (!nemotron || countTypes(/^moe$/))) {
+            const moeLayers = countTypes(/^moe$/) || numLayers - (firstNumber(config.first_k_dense_replace, config.num_dense_layers) || 0);
+            const expertWidth = nemotron ? firstNumber(config.moe_latent_size, hiddenSize) : hiddenSize;
+            const routedPerLayer = (nemotron ? 2 : 3) * expertWidth * moeIntermediateSize;
+            const inactiveParams = moeLayers * routedPerLayer * Math.max(0, numExperts - Math.min(activeExperts, numExperts));
+            activeParamsB = Math.max(0.1, (totalParams - inactiveParams) / 1e9);
+        }
+        // Qwen3.5 checkpoints can include a vision tower and an unused MTP
+        // block. Count the actual decoder matrices instead of charging those
+        // auxiliary weights on every token. Q and its output gate share a
+        // projection. Gated DeltaNet projects Q,K,V,Z,A,B and its output.
+        let prefillActiveParamsB;
+        if (['qwen3_5_text', 'qwen3_5_moe_text'].includes(config.model_type) &&
+            config.attn_output_gate === true && fullLayerCount + linearLayerCount === numLayers &&
+            linearLayerCount && config.vocab_size && !config.mlp_only_layers?.length) {
+            const keys = config.linear_num_key_heads * config.linear_key_head_dim;
+            const values = config.linear_num_value_heads * config.linear_value_head_dim;
+            const gdn = 2 * keys + 3 * values + 2 * config.linear_num_value_heads;
+            const attention = (3 * numHeads + 2 * numKVHeads) * headDim;
+            const ffn = isMoE ? 3 * (activeExperts * moeIntermediateSize + config.shared_expert_intermediate_size) + numExperts
+                : 3 * intermediateSize;
+            const matrices = hiddenSize * (fullLayerCount * attention + linearLayerCount * gdn + numLayers * ffn);
+            const decode = matrices + hiddenSize * config.vocab_size;
+            if (matrices > 0 && decode <= totalParams) {
+                prefillActiveParamsB = matrices / 1e9;
+                activeParamsB = decode / 1e9;
+            }
+        }
+        const mtpLayers = firstNumber(config.num_nextn_predict_layers, config.mtp_num_hidden_layers, config.num_mtp_layers);
+        const contextLength = firstNumber(config.max_position_embeddings, config.max_sequence_length, config.seq_length, config.n_positions);
+        const hasVision = Boolean(rawConfig?.vision_config || apiInfo?.config?.vision_config || /vision|vl|conditionalgeneration/i.test(String((config.architectures || [])[0] || '')));
+        return normalizeModelConfig({
+            hfId: hfId || apiInfo.id || apiInfo.modelId || '',
+            label: apiInfo.id || apiInfo.modelId || hfId || 'Imported model',
+            totalParamsB: totalParams / 1e9,
+            vocabSize: firstNumber(config.vocab_size, config.padded_vocab_size),
+            hiddenSize,
+            numLayers,
+            numHeads,
+            numKVHeads,
+            headDim,
+            globalHeadDim: firstNumber(config.global_head_dim),
+            globalNumKVHeads: firstNumber(config.num_global_key_value_heads),
+            intermediateSize,
+            moeIntermediateSize,
+            numExperts,
+            activeExperts: Math.min(activeExperts, numExperts),
+            activeParamsB,
+            prefillActiveParamsB,
+            routingType: isMoE ? 'moe' : 'dense',
+            architectureType: attentionMechanism === 'hybrid_ssm' ? 'hybrid_ssm_transformer' : 'transformer',
+            attentionMechanism,
+            fullAttentionLayers,
+            slidingAttentionLayers: linearLayerCount && slidingLayerCount ? slidingLayerCount : undefined,
+            fullAttentionInterval: attentionMechanism === 'hybrid_linear' && fullAttentionLayers === undefined ? fullAttentionInterval : undefined,
+            slidingWindow: attentionMechanism === 'sliding_window' || (attentionMechanism === 'hybrid_linear' && slidingWindow && slidingWindow < 4096) ? slidingWindow : undefined,
+            kvLoraRank,
+            qLoraRank,
+            qkRopeHeadDim,
+            qkNopeHeadDim: firstNumber(config.qk_nope_head_dim),
+            vHeadDim: firstNumber(config.v_head_dim),
+            useMTP: Boolean(mtpLayers && mtpLayers > 0),
+            mtpModules: mtpLayers || undefined,
+            contextLength,
+            maxSeqLength: contextLength,
+            hasVision,
+            isMoE,
+            modelType: config.model_type || '',
+            architectures: config.architectures || []
+        });
+    }
+
     function getArchitectureProfile(modelConfig) {
         const normalizedConfig = normalizeModelConfig(modelConfig);
         const baseProfile = ARCHITECTURE_PROFILES[normalizedConfig.architectureType] || ARCHITECTURE_PROFILES.transformer;
@@ -5161,6 +5544,10 @@ function createEngine(options = {}) {
             if (Number.isFinite(explicitFull) && explicitFull >= 0) fullLayers = clampLayers(explicitFull);
             else if (Number.isFinite(interval) && interval >= 1) fullLayers = clampLayers(numLayers / interval);
             if (fullLayers === null) return null;
+            if (hasWindow && Number.isFinite(modelConfig.slidingAttentionLayers)) {
+                const windowLayers = Math.min(numLayers - fullLayers, clampLayers(modelConfig.slidingAttentionLayers));
+                return { fullLayers, windowLayers, windowSize, linearLayers: numLayers - fullLayers - windowLayers, source: 'explicit' };
+            }
             // Some hybrids additionally window their full layers (DeepSeek V4).
             return {
                 fullLayers: hasWindow ? 0 : fullLayers,
@@ -5209,6 +5596,13 @@ function createEngine(options = {}) {
         return (mix.fullLayers * depth) + (mix.windowLayers * windowed);
     }
 
+    // Some models use a different head width and KV fan-out on global
+    // layers. Only that part grows past the sliding window.
+    function getGlobalLayerTokens(modelConfig, depth) {
+        if (!modelConfig.globalHeadDim && !modelConfig.globalNumKVHeads) return 0;
+        return (getAttentionLayerMix(modelConfig)?.fullLayers || 0) * depth;
+    }
+
 
     // Context depth the decode phase reads per token (prompt plus the
     // average position inside the response). Separate from seqLength,
@@ -5240,9 +5634,9 @@ function createEngine(options = {}) {
     // default. Natively low-bit checkpoints cannot be inflated past their
     // storage width.
     function getStoredBytesPerParam(modelConfig, dtypeSize) {
-        const format = getQuantFormat(modelConfig?.quantFormat);
+        const format = getQuantFormat(modelConfig?.quantFormat, modelConfig);
         const familyBytes = getWeightBytesPerParam(modelConfig, dtypeSize) * getWeightStorageOverhead(modelConfig?.quantizationType);
-        if (format && format.family === modelConfig?.quantizationType) {
+        if (format && format.family === modelConfig?.quantizationType && isQuantSupportedForModel(format, modelConfig)) {
             const formatBytes = format.bitsPerWeight / 8;
             const nativeBytes = modelConfig?.nativeBytesPerParam;
             return Number.isFinite(nativeBytes) && nativeBytes > 0 ? Math.min(formatBytes, nativeBytes) : formatBytes;
@@ -5269,7 +5663,7 @@ function createEngine(options = {}) {
     function getModelWeightLayout(modelConfig, dtypeSize, devicesArray = []) {
         const bytes = getStoredBytesPerParam(modelConfig, dtypeSize);
         const lookupParamsB = Math.max(0, Math.min(modelConfig.totalParamsB, Number(modelConfig.lookupParamsB) || 0));
-        const format = getQuantFormat(modelConfig.quantFormat);
+        const format = getQuantFormat(modelConfig.quantFormat, modelConfig);
         const profile = (modelConfig.quantProfiles || []).find(item => item.label === format?.label && item.family === modelConfig.quantizationType);
         const lookupGB = profile ? profile.lookupGB : lookupParamsB * Math.max(bytes, (Number(modelConfig.lookupMinBits) || 0) / 8);
         const coreGB = profile ? profile.coreGB : (modelConfig.totalParamsB - lookupParamsB) * bytes;
@@ -5281,7 +5675,7 @@ function createEngine(options = {}) {
             hostLookupGB: onHost ? lookupGB : 0,
             placement: onHost ? 'ram' : 'device', sharedPool,
             profile: profile?.label || null,
-            sourceUrl: profile ? modelConfig.quantSourceUrl : modelConfig.specSourceUrl || null
+            sourceUrl: profile ? (profile.sourceUrl || modelConfig.quantSourceUrl) : modelConfig.specSourceUrl || null
         };
     }
 
@@ -5304,12 +5698,12 @@ function createEngine(options = {}) {
         }
         const bytesPerParam = getStoredBytesPerParam(modelConfig, dtypeSize);
         const architectureProfile = getArchitectureProfile(modelConfig);
-        const format = getQuantFormat(modelConfig.quantFormat);
+        const format = getQuantFormat(modelConfig.quantFormat, modelConfig);
         return {
             aggregateWeightBytes: getActiveParamsB(modelConfig) * 1e9 * bytesPerParam * architectureProfile.decodeWeightAccessMultiplier,
             includesKv: false,
             source: 'estimated',
-            label: format && format.family === modelConfig.quantizationType
+            label: format && format.family === modelConfig.quantizationType && isQuantSupportedForModel(format, modelConfig)
                 ? `${format.label} (${format.bitsPerWeight} bits/weight)`
                 : `Uniform ${String(modelConfig.quantizationType || '').toUpperCase()} estimate`
         };
@@ -5322,20 +5716,36 @@ function createEngine(options = {}) {
             bitsPerChannel: null,
             quality: 'baseline'
         },
+        bf16_kv: {
+            label: 'BF16 KV',
+            bitsPerChannel: 16,
+            quality: 'baseline'
+        },
         q8_kv: {
-            label: '8-bit KV (q8_0 / fp8)',
+            label: 'Q8_0 KV',
             bitsPerChannel: 8.5,
-            quality: 'near-lossless'
+            quality: 'quantized'
+        },
+        fp8_kv: {
+            label: 'FP8 KV',
+            bitsPerChannel: 8,
+            quality: 'quantized'
+        },
+        int4_per_token_head: {
+            label: 'INT4 KV (vLLM per token and head)',
+            bitsPerChannel: 4,
+            scaleBitsPerHead: 32,
+            quality: 'quantized'
         },
         q4_kv: {
-            label: '4-bit KV (q4_0 / q4_1)',
+            label: 'Q4_0 KV',
             bitsPerChannel: 4.5,
             quality: 'quality risk on long context'
         },
         turboquant_3_5: {
             label: 'TurboQuant 3.5-bit KV',
             bitsPerChannel: 3.5,
-            quality: 'quality-neutral'
+            quality: 'quantized'
         },
         turboquant_2_5: {
             label: 'TurboQuant 2.5-bit KV',
@@ -5344,9 +5754,58 @@ function createEngine(options = {}) {
         }
     };
 
+    // Keep the two cache types from llama.cpp. An omitted side of an explicit
+    // -ctk/-ctv pair uses llama.cpp's f16 default. A wholly unreported cache
+    // stays unknown even though the physics projection needs a fallback.
+    function getEvidenceKVType(reference) {
+        const command = reference.command || '';
+        const key = command.match(/(?:^|\s)(?:-ctk|--cache-type-k)[=\s]+([\w.]+)/i)?.[1];
+        const value = command.match(/(?:^|\s)(?:-ctv|--cache-type-v)[=\s]+([\w.]+)/i)?.[1];
+        let raw = command.match(/(?:^|\s)--kv-cache-dtype[=\s]+([\w.]+)/i)?.[1] || reference.kvCacheDtype || '';
+        if (key || value) {
+            const pair = String(raw).trim().replace(/^k=(\w+)\s+v=(\w+)$/i, '$1/$2').split('/');
+            const [recordedKey, recordedValue] = pair.length === 2 ? pair : ['f16', 'f16'];
+            raw = `${key || recordedKey}/${value || recordedValue}`;
+        }
+        const parts = String(raw).trim().toLowerCase().replace(/^k=(\w+)\s+v=(\w+)$/, '$1/$2').split('/').map(part => {
+            if (/^(fp16|float16|half)$/.test(part)) return 'f16';
+            if (part === 'bfloat16') return 'bf16';
+            return part.trim();
+        });
+        if (parts.length > 2 || parts.some(part => !part || part === 'auto' || part === 'default')) return null;
+        return parts.length === 2 && parts[0] === parts[1] ? parts[0] : parts.join('/');
+    }
+
+    function evidenceKVMode(dtype) {
+        if (!dtype) return null;
+        const types = dtype.split('/');
+        const modes = types.map(type => {
+            if (type === 'f16') return 'none';
+            if (type === 'bf16') return 'bf16_kv';
+            if (type === 'q8_0') return 'q8_kv';
+            if (/^(?:fp8(?:_e[45]m[23])?|e[45]m[23])$/.test(type)) return 'fp8_kv';
+            if (type === 'q4_0') return 'q4_kv';
+            if (type === 'int4_per_token_head') return type;
+            if (type === 'q4_1' || type === 'q5_0') return type;
+            return null;
+        });
+        return modes.every(Boolean) ? modes.join('/') : null;
+    }
 
     function getKVCacheCompressionProfile(modelConfig, dtypeSize = 2) {
-        const mode = modelConfig?.kvCacheCompression || 'none';
+        const mode = typeof modelConfig?.kvCacheCompression === 'string' ? modelConfig.kvCacheCompression : 'none';
+        if (mode.includes('/')) {
+            const [key, value] = mode.split('/');
+            const keyProfile = getKVCacheCompressionProfile({ ...modelConfig, kvCacheCompression: key }, dtypeSize);
+            const valueProfile = getKVCacheCompressionProfile({ ...modelConfig, kvCacheCompression: value }, dtypeSize);
+            return { key: mode, label: `${keyProfile.label} / ${valueProfile.label}`, quality: 'mixed KV',
+                bitsPerChannel: ((keyProfile.bitsPerChannel || 16) + (valueProfile.bitsPerChannel || 16)) / 2,
+                kvByteMultiplier: (keyProfile.kvByteMultiplier + valueProfile.kvByteMultiplier) / 2 };
+        }
+        if (mode === 'q4_1' || mode === 'q5_0') {
+            const bitsPerChannel = mode === 'q4_1' ? 5 : 5.5;
+            return { key: mode, label: mode, bitsPerChannel, quality: 'quantized', kvByteMultiplier: bitsPerChannel / (8 * dtypeSize) };
+        }
         const profile = KV_CACHE_COMPRESSION_PROFILES[mode] || KV_CACHE_COMPRESSION_PROFILES.none;
         if (!profile.bitsPerChannel) {
             return {
@@ -5357,10 +5816,12 @@ function createEngine(options = {}) {
         }
 
         const sourceBytesPerChannel = Math.max(parseFloat(dtypeSize) || 2, 0.125);
-        const compressedBytesPerChannel = profile.bitsPerChannel / 8;
+        const bitsPerChannel = profile.bitsPerChannel + (profile.scaleBitsPerHead ? profile.scaleBitsPerHead / getHeadDim(modelConfig) : 0);
+        const compressedBytesPerChannel = bitsPerChannel / 8;
         return {
             key: mode,
             ...profile,
+            bitsPerChannel,
             kvByteMultiplier: Math.min(1, compressedBytesPerChannel / sourceBytesPerChannel)
         };
     }
@@ -5459,8 +5920,10 @@ function createEngine(options = {}) {
     // engine, the UI, and the sweeps.
     function getSpeculationPlan(modelConfig, frameworkKey = null, devicesArray = null) {
         if ((modelConfig?.optimizationMode || 'none') !== 'speculative') return null;
-        const methodKey = SPECULATION_METHODS[modelConfig.specMethod] ? modelConfig.specMethod : 'draft_model';
+        const requested = normalizeSpecMethod(modelConfig.specMethod);
+        const methodKey = SPECULATION_METHODS[requested] ? requested : 'draft_model';
         const method = SPECULATION_METHODS[methodKey];
+        const draft = methodKey === 'dflash' ? modelConfig.dflashDraft : null;
         const runtimeKey = frameworkKey || modelConfig.runtimeFramework || 'llama_cpp';
         const draftTokens = Math.max(1, Math.min(16, Math.round(parseFloat(modelConfig.specTokens) || method.defaultTokens)));
         const acceptance = Number.isFinite(parseFloat(modelConfig.specAcceptance))
@@ -5491,7 +5954,10 @@ function createEngine(options = {}) {
         const headParamsB = vocabSize * hiddenSize / 1e9;
         let draftParamsB = 0;
         let draftLabel = method.label;
-        if (method.kind === 'autoregressive-model') {
+        if (draft) {
+            draftParamsB = draft.paramsB;
+            draftLabel = 'DFlash-2';
+        } else if (method.kind === 'autoregressive-model') {
             const ratio = Number.isFinite(parseFloat(modelConfig.specDraftRatio)) ? Math.max(0.002, Math.min(1, parseFloat(modelConfig.specDraftRatio))) : method.defaultDraftRatio;
             const named = modelConfig.specDraftModel && Object.values(MODEL_PRESETS).find(preset => preset.hfId && preset.hfId.toLowerCase() === String(modelConfig.specDraftModel).toLowerCase());
             draftParamsB = named ? named.totalParamsB : Math.max(0.1, modelConfig.totalParamsB * ratio);
@@ -5515,15 +5981,16 @@ function createEngine(options = {}) {
             expectedAccepted,
             tokensPerStep,
             draftParamsB,
-            draftLayers: method.kind === 'autoregressive-model' ? Math.max(8, Math.round(numLayers * Math.cbrt(draftParamsB / Math.max(modelConfig.totalParamsB, 0.1)))) : (method.draftLayersOfTarget || 0),
+            draftLayers: draft?.numLayers || (method.kind === 'autoregressive-model' ? Math.max(8, Math.round(numLayers * Math.cbrt(draftParamsB / Math.max(modelConfig.totalParamsB, 0.1)))) : (method.draftLayersOfTarget || 0)),
             reusesTargetHead: Boolean(method.reusesTargetHead),
             draftHeadParamsB: method.ownHead ? headParamsB * (method.headVocabFraction || 1) : 0,
-            draftLayerParamsB: method.kind === 'autoregressive-model' ? draftParamsB : layerParamsB * (method.draftLayersOfTarget || 0),
+            draftLayerParamsB: draft || method.kind === 'autoregressive-model' ? draftParamsB : layerParamsB * (method.draftLayersOfTarget || 0),
             // Bytes one drafted token actually streams through the draft layers.
-            draftLayerReadParamsB: method.kind === 'autoregressive-model' ? draftParamsB : layerReadParamsB * (method.draftLayersOfTarget || 0),
+            draftLayerReadParamsB: draft || method.kind === 'autoregressive-model' ? draftParamsB : layerReadParamsB * (method.draftLayersOfTarget || 0),
             headParamsB,
-            kvLayers: method.kvLayers || 0,
-            kvWindow: method.kvWindow || null,
+            draft,
+            kvLayers: draft?.numLayers || method.kvLayers || 0,
+            kvWindow: draft?.slidingWindow || method.kvWindow || null,
             bufferGB: (method.bufferGB || 0) + (method.bufferGBPerToken || 0) * draftTokens,
             lookupSeconds: method.lookupSeconds || 0,
             supported,
@@ -5537,14 +6004,17 @@ function createEngine(options = {}) {
     // Extra device memory a speculation plan needs: draft weights, the
     // draft's KV cache (bounded for block drafters), and scratch buffers.
     function getSpeculationMemoryBytes(modelConfig, dtypeSize, plan = null, devicesArray = null) {
-        const resolved = plan || getSpeculationPlan(modelConfig, null, devicesArray);
-        if (!resolved || resolved.kind === 'lookup') return 0;
+        if (modelConfig?.optimizationMode !== 'speculative') return 0;
+        const resolved = plan || getSpeculationPlan(modelConfig, getFrameworkProfile(modelConfig, devicesArray || defaultDevices()).key, devicesArray);
+        if (!resolved?.supported || resolved.missingModelSupport || resolved.kind === 'lookup') return 0;
         // Heads/drafts ship at or above the target's storage width (Q8 GGUF, BF16 safetensors).
-        const bytesPerParam = Math.max(getStoredBytesPerParam(modelConfig, dtypeSize), 1);
+        const bytesPerParam = resolved.draft?.bytesPerParam || Math.max(getStoredBytesPerParam(modelConfig, dtypeSize), 1);
         const weightBytes = resolved.draftParamsB * 1e9 * bytesPerParam;
         const numLayers = Math.max(1, parseFloat(modelConfig.numLayers) || 1);
         const kvDepth = resolved.kvWindow ? Math.min(resolved.kvWindow, modelConfig.seqLength || 1) : (modelConfig.seqLength || 1);
-        const targetKvPerLayer = calculateKVCacheBytes({ ...modelConfig, attentionMechanism: modelConfig.attentionMechanism === 'mla' ? 'mla' : 'grouped_query', fullAttentionLayers: undefined, fullAttentionInterval: undefined, slidingWindow: undefined }, 1, kvDepth) / numLayers;
+        const targetKvPerLayer = resolved.draft
+            ? 2 * 2 * kvDepth * (modelConfig.batchSize || 1) * resolved.draft.headDim * resolved.draft.numKVHeads
+            : calculateKVCacheBytes({ ...modelConfig, sparseAttention: undefined, attentionMechanism: modelConfig.attentionMechanism === 'mla' ? 'mla' : 'grouped_query', fullAttentionLayers: undefined, fullAttentionInterval: undefined, slidingWindow: undefined }, 1, kvDepth) / numLayers;
         const kvLayers = resolved.kind === 'autoregressive-model' ? resolved.draftLayers : resolved.kvLayers;
         return weightBytes + targetKvPerLayer * kvLayers + resolved.bufferGB * 1e9;
     }
@@ -5832,16 +6302,34 @@ function createEngine(options = {}) {
     }
 
 
+    // Qwen sparse attention keeps the entire KV history available. Each query
+    // scores one pooled key per group, then reads only the selected token blocks.
+    // The pooled index is a separate FP16 key stream, even for quantized KV.
+    function getSparseAttentionWork(modelConfig, depth) {
+        const index = modelConfig.sparseAttention;
+        const layers = getAttentionLayerMix(modelConfig)?.fullLayers ?? modelConfig.numLayers;
+        const groups = Math.ceil(depth / index.groupSize);
+        const selected = Math.min(depth, index.budget);
+        return {
+            selected,
+            indexBytes: layers * groups * index.headDim * 2,
+            indexFlops: layers * groups * 2 * index.heads * index.headDim,
+            // Integral of min(t, budget) over a causal prompt, divided by depth.
+            meanSelected: selected * (1 - selected / (2 * Math.max(1, depth)))
+        };
+    }
+
     // KV bytes for `contextTokens` cached positions (defaults to the full
     // configured window, i.e. the allocation). Pass the decode depth to get
     // the bytes one decode step actually reads.
-    function calculateKVCacheBytes(modelConfig, kvScale = 1, contextTokens = null) {
+    function calculateKVCacheBytes(modelConfig, kvScale = 1, contextTokens = null, readOnly = false) {
         const kvCacheDtypeSize = 2;
         const kvCompressionProfile = getKVCacheCompressionProfile(modelConfig, kvCacheDtypeSize);
         const batchSize = Math.max(parseFloat(modelConfig.batchSize) || 1, 1);
         const seqLength = Math.max(parseFloat(modelConfig.seqLength) || 1, 1);
         const depth = Math.max(0, Number.isFinite(parseFloat(contextTokens)) ? parseFloat(contextTokens) : seqLength);
-        const layerTokens = getAttendedLayerTokens(modelConfig, depth);
+        const sparse = modelConfig.sparseAttention && getSparseAttentionWork(modelConfig, depth);
+        const layerTokens = getAttendedLayerTokens(modelConfig, readOnly && sparse ? sparse.selected : depth);
 
         // MLA stores one compressed latent vector plus the RoPE key
         // component per token/layer; applying a generic GQA head count on
@@ -5854,8 +6342,11 @@ function createEngine(options = {}) {
 
         const headDim = getHeadDim(modelConfig);
         const kvHeads = getKVHeads(modelConfig);
-        return 2 * batchSize * layerTokens * headDim * kvHeads * kvCacheDtypeSize *
-            kvCompressionProfile.kvByteMultiplier * kvScale;
+        const globalTokens = getGlobalLayerTokens(modelConfig, depth);
+        const channels = (layerTokens - globalTokens) * headDim * kvHeads +
+            globalTokens * (modelConfig.globalHeadDim || headDim) * (modelConfig.globalNumKVHeads || kvHeads);
+        const kvBytes = 2 * channels * kvCacheDtypeSize * kvCompressionProfile.kvByteMultiplier;
+        return batchSize * (kvBytes + (sparse ? sparse.indexBytes : 0)) * kvScale;
     }
 
     function calculateMemoryBreakdown(modelConfig, dtypeSize, deviceCount, isPipeline, deviceIndex, devicesArray = defaultDevices()) {
@@ -5937,11 +6428,14 @@ function createEngine(options = {}) {
         const numHeads = Math.max(parseFloat(modelConfig.numHeads) || 1, 1);
         const headDim = getPrefillAttentionDim(modelConfig);
         const activeParams = Math.max(Number(modelConfig.prefillActiveParamsB) || getActiveParamsB(modelConfig), 0.001) * 1e9;
-        const layerTokens = getAttendedLayerTokens(modelConfig, seqLength);
+        const sparse = modelConfig.sparseAttention && getSparseAttentionWork(modelConfig, seqLength);
+        const layerTokens = getAttendedLayerTokens(modelConfig, sparse ? sparse.meanSelected * 2 : seqLength);
         // Average causal span is half the prompt; per-layer attended tokens
         // already encode windows and linear layers.
-        const scoreFlopsPerToken = 4 * numHeads * headDim * (layerTokens / 2);
-        return batchSize * seqLength * ((2 * activeParams) + scoreFlopsPerToken);
+        const globalTokens = getGlobalLayerTokens(modelConfig, seqLength);
+        const scoreFlopsPerToken = 2 * numHeads * (headDim * (layerTokens - globalTokens) +
+            globalTokens * (modelConfig.globalHeadDim || headDim));
+        return batchSize * seqLength * ((2 * activeParams) + scoreFlopsPerToken + (sparse ? sparse.indexFlops / 2 : 0));
     }
 
     // A template's prefillEfficiencyScale is a number, or a per-runtime map
@@ -5995,8 +6489,12 @@ function createEngine(options = {}) {
         const batchSize = Math.max(parseFloat(modelConfig.batchSize) || 1, 1);
         const depth = Math.max(parseFloat(modelConfig.seqLength) || 1, 1);
         const numHeads = Math.max(parseFloat(modelConfig.numHeads) || 1, 1);
-        const layerTokens = getAttendedLayerTokens(modelConfig, depth);
-        return batchSize * 4 * numHeads * getDecodeAttentionDim(modelConfig) * layerTokens;
+        const sparse = modelConfig.sparseAttention && getSparseAttentionWork(modelConfig, depth);
+        const layerTokens = getAttendedLayerTokens(modelConfig, sparse ? sparse.selected : depth);
+        const globalTokens = getGlobalLayerTokens(modelConfig, depth);
+        const width = getDecodeAttentionDim(modelConfig);
+        return batchSize * (4 * numHeads * (width * (layerTokens - globalTokens) +
+            globalTokens * (modelConfig.globalHeadDim || width)) + (sparse ? sparse.indexFlops : 0));
     }
 
     // Decode FLOPs for one step over `batchSize` sequences at the
@@ -6007,7 +6505,76 @@ function createEngine(options = {}) {
     }
 
     function calculateDecodeKVCacheBytes(modelConfig, dtypeSize, kvScale = 1) {
-        return calculateKVCacheBytes(modelConfig, kvScale, getDecodeContextTokens(modelConfig));
+        return calculateKVCacheBytes(modelConfig, kvScale, getDecodeContextTokens(modelConfig), true);
+    }
+
+    // A single-request, target-only trace. Use the same layer and FLOP functions
+    // as predict(), but strip quantization, execution overrides and speculation.
+    // Cold, batch-one target pass. Count logical bytes, before hardware-specific
+    // reuse, kernel efficiency, parallelism, offload or draft acceptance.
+    function scoreModelTraffic(modelConfig) {
+        const config = normalizeModelConfig({ ...modelConfig, batchSize: 1, optimizationMode: 'none' });
+        const dtype = DTYPE_SIZES[config.quantizationType];
+        const depth = getDecodeContextTokens(config);
+        const layout = getModelWeightLayout(config, dtype);
+        const activeGB = getActiveParamsB(config) * getStoredBytesPerParam(config, dtype);
+        const kvGB = calculateDecodeKVCacheBytes(config, dtype) / 1e9;
+        const totalGB = activeGB + kvGB;
+        const limit = Math.floor(config.contextLength || config.maxPositionEmbeddings || 0);
+        // Sliding windows and sparse attention can plateau before the crossover.
+        const kvAt = tokens => calculateKVCacheBytes(config, 1, tokens, true) / 1e9;
+        let kvCrossoverTokens = null;
+        if (Number.isSafeInteger(limit) && limit > 0 && kvAt(limit) >= activeGB) {
+            let lo = 1, hi = limit;
+            while (lo < hi) {
+                const mid = lo + Math.floor((hi - lo) / 2);
+                if (kvAt(mid) >= activeGB) hi = mid;
+                else lo = mid + 1;
+            }
+            kvCrossoverTokens = lo;
+        }
+        return {
+            promptTokens: config.promptTokens, outputTokens: config.outputTokens, decodeDepthTokens: depth,
+            checkpointGB: layout.totalGB, lookupGB: layout.lookupGB,
+            residentKvGB: calculateKVCacheBytes(config) / 1e9,
+            activeWeightReadGB: activeGB, kvReadGB: kvGB, totalReadGB: totalGB,
+            tokensPerTB: 1000 / totalGB, kvCrossoverTokens,
+            decodeGFlops: calculateDecodeFlops({ ...config, seqLength: depth }) / 1e9,
+            prefillTFlops: calculateTransformerFlops({ ...config, seqLength: config.promptTokens }) / 1e12,
+            exceedsModelLimit: limit > 0 && config.seqLength > limit
+        };
+    }
+
+    // BF16 is a reference width, even for checkpoints only shipped in low bits.
+    function measureModelBlueprint(modelConfig) {
+        const config = normalizeModelConfig({
+            ...modelConfig, batchSize: 1, optimizationMode: 'none',
+            quantizationType: 'bfloat16', quantFormat: '', kvCacheCompression: 'none',
+            decodeBytesPerPassGB: null, nativeBytesPerParam: null
+        });
+        const mix = getAttentionLayerMix(config);
+        const depth = getDecodeContextTokens(config);
+        const lookup = Number(config.lookupParamsB) || 0;
+        const sparse = config.sparseAttention;
+        return {
+            totalParamsB: config.totalParamsB, activeParamsB: config.activeParamsB,
+            lookupParamsB: lookup, numLayers: config.numLayers, numHeads: config.numHeads,
+            numKVHeads: config.numKVHeads, headDim: config.headDim,
+            activeExperts: config.isMoE ? config.activeExperts : 0,
+            numExperts: config.isMoE ? config.numExperts : 0,
+            fullLayers: mix ? (sparse ? 0 : mix.fullLayers) : null,
+            sparseLayers: sparse ? (mix?.fullLayers ?? config.numLayers) : 0, sparseBudget: sparse?.budget || 0,
+            linearLayers: mix?.linearLayers ?? null, windowLayers: mix?.windowLayers ?? null,
+            promptTokens: config.promptTokens, outputTokens: config.outputTokens, decodeDepthTokens: depth,
+            bf16: {
+                checkpointGB: config.totalParamsB * 2, lookupGB: lookup * 2,
+                activeWeightGB: getDecodeWeightProfile(config, 2).aggregateWeightBytes / 1e9,
+                residentKvBytes: calculateKVCacheBytes(config),
+                decodeKvReadBytes: calculateDecodeKVCacheBytes(config, 2)
+            },
+            prefillFlops: calculateTransformerFlops({ ...config, seqLength: config.promptTokens }),
+            decodeFlopsPerToken: calculateDecodeFlops({ ...config, seqLength: depth })
+        };
     }
 
     // Runtimes that can park routed experts in system RAM while the rest of
@@ -6334,11 +6901,12 @@ function createEngine(options = {}) {
     // (measured: 3060 Ti q4_0 KV ~1 TFLOP/s, V100 f16 ~3 / q8 ~1.4 /
     // q4 ~1.05 TFLOP/s, 5090 f16 ~16 TFLOP/s). Below ~8k tokens the work
     // hides under the KV read; past it, attention becomes the limiter.
-    const DECODE_ATTENTION_EFFICIENCY = { none: 0.2, q8_kv: 0.1, q4_kv: 0.06 };
+    const DECODE_ATTENTION_EFFICIENCY = { none: 0.2, bf16_kv: 0.2, q8_kv: 0.1, fp8_kv: 0.1, q4_kv: 0.06 };
 
     function getDecodeAttentionEfficiency(modelConfig, device) {
-        const mode = modelConfig.kvCacheCompression || 'none';
-        const base = DECODE_ATTENTION_EFFICIENCY[mode] ?? (mode === 'none' ? DECODE_ATTENTION_EFFICIENCY.none : DECODE_ATTENTION_EFFICIENCY.q4_kv);
+        const mode = typeof modelConfig.kvCacheCompression === 'string' ? modelConfig.kvCacheCompression : 'none';
+        const modes = mode.split('/');
+        const base = modes.length / modes.reduce((sum, type) => sum + 1 / (DECODE_ATTENTION_EFFICIENCY[type] || DECODE_ATTENTION_EFFICIENCY.q4_kv), 0);
         const deviceScale = Number.isFinite(device?.kernelOverheadScale) && device.kernelOverheadScale > 0 ? device.kernelOverheadScale : 1;
         // Backends with slower dispatch also run the attention kernels slower;
         // a faster-dispatch backend (Apple M5) is not credited without data.
@@ -6442,7 +7010,6 @@ function createEngine(options = {}) {
         const core = combineDecodeCoreSeconds(realisticMemorySeconds - kvSeconds, kvSeconds, gemmComputeSeconds, attentionComputeSeconds);
         const coreSeconds = core.seconds;
         const plainPassSeconds = (coreSeconds + runtimeOverheadSeconds) / Math.max(efficiencyMultiplier, 0.05);
-        const baselineTokensPerSec = plainPassSeconds > 0 ? 1 / plainPassSeconds : 0;
         let speculation = null;
         let stepSeconds = plainPassSeconds;
         let tokensPerStep = 1;
@@ -6475,7 +7042,7 @@ function createEngine(options = {}) {
             const verifyAttentionSeconds = calculateDecodeAttentionSeconds(verifyBatchConfig, device, frameworkProfile, computeScale);
             const verifyComputeSeconds = verifyGemmSeconds + verifyAttentionSeconds;
             // Draft cost.
-            const draftBytesPerParam = Math.max(getStoredBytesPerParam(modelConfig, dtypeSize), 1);
+            const draftBytesPerParam = plan.draft?.bytesPerParam || Math.max(getStoredBytesPerParam(modelConfig, dtypeSize), 1);
             // Per-draft-token reads: the draft's transformer layers plus the
             // vocabulary projection it runs (the target head for MTP, a
             // reduced-vocab head for EAGLE-3); embedding rows are lookups.
@@ -6531,6 +7098,10 @@ function createEngine(options = {}) {
             };
         }
         const actualTokensPerSec = stepSeconds > 0 ? tokensPerStep / stepSeconds : 0;
+        const targetOnlyPassSeconds = speculation?.effective && bandwidthInfo.hasOverflow
+            ? calculateDecodeTokenRate(device, { ...modelConfig, optimizationMode: 'none' }, dtypeSize, allDevices, deviceIndex).plainPassSeconds
+            : plainPassSeconds;
+        const baselineTokensPerSec = targetOnlyPassSeconds > 0 ? 1 / targetOnlyPassSeconds : 0;
         const speculationMultiplier = baselineTokensPerSec > 0 ? actualTokensPerSec / baselineTokensPerSec : 1;
 
         return {
@@ -6542,7 +7113,7 @@ function createEngine(options = {}) {
             speculation,
             tokensPerStep,
             stepSeconds,
-            plainPassSeconds,
+            plainPassSeconds: targetOnlyPassSeconds,
             efficiencyMultiplier,
             theoreticalMax: theoreticalTokensPerSec,
             modelSizeGB: modelSizeBytes / 1e9,
@@ -6716,7 +7287,7 @@ function createEngine(options = {}) {
             const deviceRates = [];
 
             devices.forEach((device, deviceIndex) => {
-                const memoryBreakdown = calculateMemoryBreakdown(tempConfig, dtypeSize, deviceCount, isPipeline, deviceIndex);
+                const memoryBreakdown = calculateMemoryBreakdown(tempConfig, dtypeSize, deviceCount, isPipeline, deviceIndex, devices);
                 const tokenRateInfo = calculateDecodeTokenRate(device, tempConfig, dtypeSize, devices, deviceIndex);
                 const hasProfiledOverhead = Number.isFinite(tempConfig.decodeOverheadMs) && tempConfig.decodeOverheadMs >= 0;
                 const overheadScale = strat.value === 'pipeline'
@@ -7374,6 +7945,54 @@ function createEngine(options = {}) {
         return points;
     }
 
+    // Compare complete plans, keeping the chosen sharding, cache and workload
+    // fixed. A different checkpoint may move the model across the offload cliff.
+    function calculateQuantizationSweep(config, devicesArray, labels = null) {
+        const strategy = config.parallelismStrategy === 'auto'
+            ? findOptimalStrategy(config, devicesArray).strategy : config.parallelismStrategy;
+        const defaults = ['BF16', 'Q8_0', 'Q6_K', 'Q5_K_M', 'Q4_K_M', 'IQ4_XS', 'IQ3_S', 'Q2_K'];
+        const xe = devicesArray.every(device => device.backend === 'sycl');
+        const profiles = (config.quantProfiles || []).filter(profile => xe || !profile.label.startsWith('XeBit'));
+        const current = config.quantFormat || config.quantizationType;
+        const labFormats = xe ? getLabEvidenceRows().filter(row => row.runtimeKey === 'arcane' &&
+            row.presetKey === config.modelPreset && row.deviceCount === devicesArray.length &&
+            row.hardwareTemplate === devicesArray[0]?.template && row.mode === 'lossless')
+            .map(row => row.quantization) : [];
+        const names = labels || [...new Set([current, ...labFormats, ...defaults, ...profiles.map(profile => profile.label)])];
+        const project = label => {
+            const family = Object.hasOwn(DTYPE_SIZES, label);
+            const format = family ? null : getQuantFormat(label, config);
+            if (!family && (!format || !isQuantSupportedForModel(format, config))) {
+                throw new Error('Unknown or incompatible quantization "' + label + '".');
+            }
+            const quantizationType = family ? label : format.family;
+            const plan = { ...config, parallelismStrategy: strategy, quantizationType, dtype: quantizationType,
+                quantFormat: family ? '' : label };
+            const metrics = calculateMetricsForConfig(plan, devicesArray);
+            const raw = getSystemDecodeRateForMetrics(plan, metrics, devicesArray, strategy);
+            const forecast = calculateCurrentCalibration(plan, metrics, raw, strategy, devicesArray);
+            const layout = getModelWeightLayout(plan, DTYPE_SIZES[quantizationType], devicesArray);
+            return {
+                label, family: quantizationType, strategy, deviceWeightsGB: layout.deviceWeightsGB,
+                hostLookupGB: layout.hostLookupGB, fits: metrics.every(metric => !metric.hasOverflow),
+                synthetic: scoreModelTraffic(plan),
+                arcane: xe ? getArcaneComparison(buildEvidenceTarget(plan, devicesArray, metrics)) : null,
+                prefillTokS: getSystemPrefillRateForMetrics(plan, metrics, devicesArray, strategy),
+                expectedDecodeTokS: forecast.expectedTokS, optimizedDecodeTokS: forecast.optimizedTokS,
+                physicalDecodeTokS: forecast.physicalTokS, confidence: forecast.confidence, peers: forecast.peers
+            };
+        };
+        const rows = names.map(project);
+        const baseline = rows.find(row => row.label === current) || project(current);
+        for (const row of rows) {
+            // Extra *exposed* time per emitted token that would erase the
+            // forecast improvement. A negative value is time we need to save.
+            row.deltaMsPerToken = 1000 / baseline.expectedDecodeTokS - 1000 / row.expectedDecodeTokS;
+            row.trafficSpeedup = row.synthetic.tokensPerTB / baseline.synthetic.tokensPerTB;
+        }
+        return rows;
+    }
+
 
     // Decode / prefill / memory fit across input lengths. Each point is
     // "a prompt of N tokens followed by the plan's response length", so
@@ -7390,6 +8009,10 @@ function createEngine(options = {}) {
             tokenLengths.promptTokens
         );
         const prompts = buildContextSweepPoints(Math.max(512, maxPrompt));
+        if (options.calibrate && !prompts.includes(tokenLengths.promptTokens)) {
+            prompts.push(tokenLengths.promptTokens);
+            prompts.sort((a, b) => a - b);
+        }
         const correction = Number.isFinite(options.correctionFactor) && options.correctionFactor > 0 ? options.correctionFactor : 1;
         const points = prompts.map(promptTokens => {
             const contextTokens = promptTokens + outputTokens;
@@ -7403,13 +8026,16 @@ function createEngine(options = {}) {
             });
             const metricsArray = calculateMetricsForConfig(config, devicesArray);
             const decodeTokS = getSystemDecodeRateForMetrics(config, metricsArray, devicesArray, strategy);
+            const forecast = options.calibrate && calculateCurrentCalibration(config, metricsArray, decodeTokS, strategy, devicesArray);
             const prefillTokS = getSystemPrefillRateForMetrics(config, metricsArray, devicesArray, strategy);
             const worst = metricsArray.reduce((a, b) => (b.memoryUtilization || 0) > (a.memoryUtilization || 0) ? b : a, metricsArray[0]);
             return {
                 contextTokens,
                 promptTokens,
                 decodeTokS,
-                expectedDecodeTokS: decodeTokS * correction,
+                expectedDecodeTokS: forecast ? forecast.expectedTokS : decodeTokS * correction,
+                ...(forecast ? { optimizedDecodeTokS: forecast.optimizedTokS, physicalDecodeTokS: forecast.physicalTokS,
+                    peers: forecast.peers, confidence: forecast.confidence, correctionFactor: forecast.correctionFactor } : {}),
                 prefillTokS,
                 ttftSeconds: prefillTokS > 0 ? promptTokens / prefillTokS : Infinity,
                 kvReadGB: worst?.decodeKvCacheGB || 0,
@@ -7426,7 +8052,7 @@ function createEngine(options = {}) {
             currentPromptTokens: tokenLengths.promptTokens,
             currentContextTokens: tokenLengths.seqLength,
             modelLimit: modelLimit || null,
-            correctionFactor: correction,
+            correctionFactor: options.calibrate ? points.find(point => point.isCurrent)?.correctionFactor ?? null : correction,
             points
         };
     }
@@ -7446,6 +8072,8 @@ function createEngine(options = {}) {
             const config = normalizeModelConfig({ ...modelConfig, parallelismStrategy: strategy, batchSize: concurrency, decodeContextTokens: null });
             const metricsArray = calculateMetricsForConfig(config, devicesArray);
             const perUserTokS = getSystemDecodeRateForMetrics(config, metricsArray, devicesArray, strategy);
+            const forecast = options.calibrate && calculateCurrentCalibration(config, metricsArray, perUserTokS, strategy, devicesArray);
+            const expectedPerUserTokS = forecast ? forecast.expectedTokS : perUserTokS * correction;
             const prefillTokS = getSystemPrefillRateForMetrics(config, metricsArray, devicesArray, strategy);
             const worst = metricsArray.reduce((a, b) => (b.memoryUtilization || 0) > (a.memoryUtilization || 0) ? b : a, metricsArray[0]);
             const fits = !metricsArray.some(metric => metric.hasOverflow || (metric.memoryUtilization || 0) > 100);
@@ -7453,9 +8081,11 @@ function createEngine(options = {}) {
             points.push({
                 concurrency,
                 perUserTokS,
-                expectedPerUserTokS: perUserTokS * correction,
+                expectedPerUserTokS,
                 aggregateTokS: perUserTokS * concurrency,
-                expectedAggregateTokS: perUserTokS * concurrency * correction,
+                expectedAggregateTokS: expectedPerUserTokS * concurrency,
+                ...(forecast ? { optimizedPerUserTokS: forecast.optimizedTokS, physicalPerUserTokS: forecast.physicalTokS,
+                    peers: forecast.peers, confidence: forecast.confidence, correctionFactor: forecast.correctionFactor } : {}),
                 speculationMultiplier: metricsArray[0]?.speculationMultiplier || 1,
                 prefillTokS,
                 kvGB: metricsArray.reduce((sum, metric) => sum + (metric.residentKvCacheGB || 0), 0),
@@ -7470,13 +8100,13 @@ function createEngine(options = {}) {
             }
         }
         const fitting = points.filter(point => point.fits);
-        const best = fitting.reduce((a, b) => (b.aggregateTokS > (a?.aggregateTokS || 0) ? b : a), fitting[0] || null);
+        const best = fitting.reduce((a, b) => (b.expectedAggregateTokS > (a?.expectedAggregateTokS || 0) ? b : a), fitting[0] || null);
         const speculationLoses = fitting.find(point => Number.isFinite(point.speculationMultiplier) && point.speculationMultiplier < 1);
         return {
             strategy,
             frameworkLabel: frameworkProfile.label,
             frameworkKey: frameworkProfile.key,
-            correctionFactor: correction,
+            correctionFactor: options.calibrate ? points.find(point => point.concurrency === modelConfig.batchSize)?.correctionFactor ?? null : correction,
             maxFittingConcurrency: fitting.length ? fitting[fitting.length - 1].concurrency : 0,
             bestAggregate: best,
             speculationBreakEven: speculationLoses ? speculationLoses.concurrency : null,
@@ -7682,8 +8312,8 @@ function createEngine(options = {}) {
             : (promptTokens === null
                 ? Math.max(1, contextLength - 1)
                 : Math.max(1, promptTokens + outputTokens / 2));
-        const kvDtype = String(reference.kvCacheDtype || '').toLowerCase();
-        const kvCacheCompression = /q8|fp8|int8|e4m3|e5m2/.test(kvDtype) ? 'q8_kv' : (/q4/.test(kvDtype) ? 'q4_kv' : 'none');
+        const kvCacheDtype = getEvidenceKVType(reference);
+        const kvCacheCompression = evidenceKVMode(kvCacheDtype);
         // A recorded peak residency below the device pool proves the run
         // fit. Mixed-precision community quants ("UD-IQ4_XS") can be far
         // smaller than the uniform byte estimate, so trust the recorded
@@ -7747,6 +8377,8 @@ function createEngine(options = {}) {
         return {
             ...reference,
             strategy,
+            kvCacheDtype,
+            kvCacheCompression,
             decodeContextTokens: modelConfig.decodeContextTokens,
             hasOverflow,
             genericTokS,
@@ -7792,19 +8424,30 @@ function createEngine(options = {}) {
 
 
     function getPeerCorrection(target, rows, excludeId = null) {
+        // For a newly derived blueprint, a different model on the same GPU
+        // is insufficient evidence for a speed correction. The kernel and
+        // architecture mix can differ even at the same weight precision.
+        const derived = target.derivedBlueprint || MODEL_PRESETS[target.presetKey]?.revision;
         // A run is comparable only when it shares the runtime and either
         // the hardware or the model: an observed/predicted ratio carries
         // stack and kernel behaviour, which does not transfer from a
         // different engine on a different GPU.
         const isComparable = row => row.runtimeKey === target.runtimeKey &&
             Boolean(row.hasOverflow) === Boolean(target.hasOverflow) &&
+            (!derived || (target.presetKey && row.presetKey === target.presetKey)) &&
             ((target.hardwareTemplate && row.hardwareTemplate === target.hardwareTemplate) ||
                 (target.presetKey && row.presetKey === target.presetKey));
         const validRows = rows.filter(row => row.id !== excludeId &&
+            !row.decodeMeasurementIssue && !row.speculation && row.qualityStatus !== 'unresolved' &&
             Number.isFinite(row.observedToGeneric) && row.observedToGeneric >= 0.02 && row.observedToGeneric <= 30 &&
             (!Number.isFinite(row.observedToPhysical) || row.observedToPhysical <= 1.05));
-        const candidates = validRows
-            .filter(isComparable)
+        // A slower stack can bound a projection when direct evidence is sparse.
+        // Only a measurement at the requested precision can lift its throughput.
+        const precisionRows = validRows.filter(row => row.quantKey === target.quantKey &&
+            row.kvCacheCompression != null && row.kvCacheCompression === target.kvCacheCompression &&
+            (!target.quantization || String(row.quantization).toLowerCase() === target.quantization.toLowerCase()));
+        const direct = precisionRows.filter(isComparable);
+        const candidates = (direct.length || derived ? direct : validRows.filter(isComparable))
             .map(row => ({ row, score: getGoldSimilarity(target, row) }))
             .sort((a, b) => b.score - a.score || b.row.reproducibility - a.row.reproducibility);
         const bestScore = candidates[0]?.score || 0;
@@ -7821,15 +8464,15 @@ function createEngine(options = {}) {
         // latency-aware roofline, so an immature local stack cannot
         // define the ideal.
         const globalOptimizedEfficiency = percentile(
-            validRows.map(row => row.observedToLatencyBound), 0.90
+            precisionRows.map(row => row.observedToLatencyBound), 0.90
         );
         const localOptimizedEfficiency = percentile(
-            (envelope.length ? envelope : chosen).map(candidate => candidate.row.observedToLatencyBound), 0.90
+            direct.length ? (envelope.length ? envelope : chosen).map(candidate => candidate.row.observedToLatencyBound) : [], 0.90
         );
-        const factor = Math.max(0.05, Math.min(8, correction || 1));
+        const factor = Math.max(0.05, Math.min(direct.length ? 8 : 1, correction || 1));
         return {
             factor,
-            upperFactor: Math.max(factor, Math.max(0.05, Math.min(8, upperCorrection || factor))),
+            upperFactor: Math.max(factor, Math.max(0.05, Math.min(direct.length ? 8 : 1, upperCorrection || factor))),
             // A globally demonstrated 90th-percentile fraction of the
             // latency-aware roofline keeps the optimized result ambitious
             // without making an immature vendor/runtime stack the ideal.
@@ -7838,8 +8481,9 @@ function createEngine(options = {}) {
                 Math.max(globalOptimizedEfficiency || 0.85, localOptimizedEfficiency || 0)
             )),
             peers: chosen.length,
-            envelopePeers: envelope.length,
-            verifiedPeers: chosen.filter(candidate => candidate.row.verified).length,
+            precisionPeers: direct.length ? chosen.length : 0,
+            envelopePeers: direct.length ? envelope.length : 0,
+            verifiedPeers: chosen.filter(candidate => candidate.row.verifiedRun === true).length,
             bestScore
         };
     }
@@ -7883,7 +8527,7 @@ function createEngine(options = {}) {
         const preset = MODEL_PRESETS[row.presetKey];
         const template = DEVICE_TEMPLATES[row.hardwareTemplate];
         if (!preset || !template) return null;
-        const format = getQuantFormat(row.quantization);
+        const format = getQuantFormat(row.quantization, preset);
         const quantKey = format ? format.family : String(row.quantization || 'q4').toLowerCase();
         const promptTokens = Number.isFinite(overrides.promptTokens) ? overrides.promptTokens : (Number.isFinite(row.promptTokens) ? row.promptTokens : 128);
         const outputTokens = Number.isFinite(row.outputTokens) && row.outputTokens > 0 ? row.outputTokens : 128;
@@ -7899,6 +8543,9 @@ function createEngine(options = {}) {
             origin: LAB_EVIDENCE_ORIGIN,
             isLab: true,
             stack: row.stack || 'stock',
+            qualityStatus: overrides.qualityStatus || row.qualityStatus || 'unchecked',
+            qualityNote: row.qualityNote || '',
+            baselineTokS: row.baselineTokS || null,
             lookupPlacement: row.lookupPlacement || 'device',
             source: row.url || '',
             url: row.url || '',
@@ -7910,9 +8557,14 @@ function createEngine(options = {}) {
             hardwareTemplate: row.hardwareTemplate,
             deviceCount,
             runtimeKey: row.runtimeKey,
-            engine: runtime ? runtime.label : row.runtimeKey,
+            engine: runtime ? runtime.label : (row.runtimeLabel || row.runtimeKey),
+            engineVersion: row.engineVersion || '',
+            mode: row.mode || null,
+            samples: row.samples || null,
             quantization: row.quantization || quantKey,
             quantKey,
+            kvCacheDtype: getEvidenceKVType(row),
+            kvCacheCompression: evidenceKVMode(getEvidenceKVType(row)),
             strategy,
             speculation,
             promptTokens,
@@ -7939,6 +8591,22 @@ function createEngine(options = {}) {
             if (!row || typeof row !== 'object' || !row.id) continue;
             const base = normalizeLabEvidenceRow(row);
             if (base) rows.push(base);
+            // One mean per quality mode. A configured context limit is not the
+            // prompt length. Retain the individual prompts and actual EOS lengths.
+            for (const run of Array.isArray(row.modeSweep) ? row.modeSweep : []) {
+                const samples = run.samples;
+                if (!Array.isArray(samples) || !samples.length || !samples.every(sample =>
+                    ['promptTokens', 'outputTokens', 'prefillTokS', 'decodeTokS'].every(key =>
+                        Number.isFinite(sample?.[key]) && sample[key] > 0))) continue;
+                const mean = key => samples.reduce((sum, sample) => sum + sample[key], 0) / samples.length;
+                const point = normalizeLabEvidenceRow({
+                    ...row, id: row.id + '@' + run.mode, samples, mode: run.mode,
+                    kvCacheDtype: run.kvCacheDtype, promptTokens: Math.round(mean('promptTokens')),
+                    outputTokens: Math.round(mean('outputTokens')), prefillTokS: mean('prefillTokS'),
+                    observedTokS: mean('decodeTokS')
+                });
+                if (point) rows.push(point);
+            }
             for (const point of Array.isArray(row.depthSweep) ? row.depthSweep : []) {
                 const swept = normalizeLabEvidenceRow(row, {
                     id: `${row.id}@${point.promptTokens}`,
@@ -7964,6 +8632,7 @@ function createEngine(options = {}) {
                 const batched = normalizeLabEvidenceRow(row, {
                     id: `${row.id}@u${users}`,
                     batchSize: users,
+                    qualityStatus: level.qualityStatus,
                     observedTokS: perUser,
                     aggregateTokS: Number.isFinite(level.aggregateTokS) ? level.aggregateTokS : perUser * users
                 });
@@ -7974,16 +8643,76 @@ function createEngine(options = {}) {
         return rows;
     }
 
+    // A separate comparison for tuned builds. Match the exact checkpoint and
+    // draft. Never pass these measurements into the community correction.
+    function matchesArcaneRun(target, row) {
+        if (row.runtimeKey !== 'arcane' || row.qualityStatus === 'unresolved' || !row.mode ||
+            !target.quantization || !target.speculation || target.hasOverflow || target.customSetup ||
+            target.presetKey !== row.presetKey || target.hardwareTemplate !== row.hardwareTemplate ||
+            target.deviceCount !== row.deviceCount || !sameBatch(target, row) ||
+            target.speculation.method !== row.speculation?.method || target.speculation.tokens !== row.speculation.tokens ||
+            target.lookupPlacement !== row.lookupPlacement) return false;
+        return getQuantFormat(target.quantization, MODEL_PRESETS[target.presetKey])?.label === row.quantization;
+    }
+
+    function getArcaneComparison(target) {
+        const rows = getLabEvidenceRows().filter(row => matchesArcaneRun(target, row));
+        if (!rows.length) return null;
+        const modes = [];
+        for (const mode of ['lossless', 'balanced', 'speed']) {
+            const runs = rows.filter(row => row.mode === mode);
+            if (!runs.length) continue;
+            const short = runs.find(row => row.samples);
+            const curve = runs.filter(row => !row.samples).sort((a, b) => a.promptTokens - b.promptTokens);
+            // Interpolate time per token within the same cold-code sweep only.
+            // Short mixed prompts are a different workload on a different build.
+            const lo = curve.filter(row => row.promptTokens <= target.promptTokens).pop();
+            const hi = curve.find(row => row.promptTokens >= target.promptTokens);
+            let atPrompt = null;
+            if (lo && hi && lo.engineVersion === hi.engineVersion && lo.outputTokens === hi.outputTokens &&
+                lo.kvCacheDtype === hi.kvCacheDtype && lo.prefillTokS > 0 && hi.prefillTokS > 0) {
+                const fraction = hi === lo ? 0 : (target.promptTokens - lo.promptTokens) / (hi.promptTokens - lo.promptTokens);
+                const rate = field => 1 / ((1 - fraction) / lo[field] + fraction / hi[field]);
+                atPrompt = {
+                    source: hi === lo ? 'measured' : 'interpolated', promptTokens: target.promptTokens,
+                    outputTokens: lo.outputTokens, prefillTokS: rate('prefillTokS'), decodeTokS: rate('observedTokS'),
+                    lowerPrompt: lo.promptTokens, upperPrompt: hi.promptTokens, version: lo.engineVersion, url: lo.url
+                };
+            }
+            if (!short && !atPrompt) continue;
+            modes.push({
+                mode, lossy: mode !== 'lossless', kvCacheDtype: runs[0].kvCacheDtype,
+                short: short ? {
+                    prefillTokS: short.prefillTokS, decodeTokS: short.observedTokS,
+                    samples: short.samples.map(sample => ({ ...sample })), version: short.engineVersion, url: short.url
+                } : null,
+                atPrompt
+            });
+        }
+        return modes.length ? { quantization: rows[0].quantization, deviceCount: target.deviceCount,
+            strategy: rows[0].strategy, speculation: { ...target.speculation }, modes } : null;
+    }
+
     // Rows that can stand in as the plan's "nearest measured" run: community
     // gold runs plus the lab's stock / baseline rows without speculation. A
     // tuned stack is not a stock reference.
+    function isUsableGoldReference(row) {
+        return !row.decodeMeasurementIssue && !row.speculation && row.qualityStatus !== 'unresolved' && row.observedToPhysical <= 1.05;
+    }
+
     function getMeasuredReferenceRows() {
-        return getGoldValidationRows().concat(getLabEvidenceRows().filter(row => row.stack !== 'tuned' && !row.speculation));
+        return getGoldValidationRows().filter(isUsableGoldReference)
+            .concat(getLabEvidenceRows().filter(row => row.stack !== 'tuned' && row.qualityStatus !== 'unresolved'));
     }
 
     function describeSameSetup(target, row) {
-        return row.runtimeKey === target.runtimeKey && row.quantKey === target.quantKey &&
-            (row.deviceCount || 1) === (target.deviceCount || 1);
+        const sameFormat = !target.quantization ||
+            target.quantization.toLowerCase() === String(row.quantization || '').toLowerCase();
+        return row.runtimeKey === target.runtimeKey && row.quantKey === target.quantKey && sameFormat &&
+            row.kvCacheCompression != null && row.kvCacheCompression === target.kvCacheCompression &&
+            (row.speculation?.method || null) === (target.speculation?.method || null) &&
+            (row.speculation?.tokens || 0) === (target.speculation?.tokens || 0) &&
+            (row.deviceCount || 1) === (target.deviceCount || 1) && sameBatch(target, row);
     }
 
     // A reference run must serve the same number of concurrent requests as
@@ -8004,9 +8733,10 @@ function createEngine(options = {}) {
     function findNearestMeasuredRun(target) {
         if (!target?.presetKey || !target.hardwareTemplate) return null;
         const candidates = getMeasuredReferenceRows()
-            .filter(row => row.presetKey === target.presetKey && row.hardwareTemplate === target.hardwareTemplate && sameBatch(target, row))
+            .filter(row => row.presetKey === target.presetKey && row.hardwareTemplate === target.hardwareTemplate && sameBatch(target, row) &&
+                (!row.speculation || describeSameSetup(target, row)))
             .map(row => ({ row, score: getGoldSimilarity(target, row) }))
-            .sort((a, b) => b.score - a.score ||
+            .sort((a, b) => Number(describeSameSetup(target, b.row)) - Number(describeSameSetup(target, a.row)) || b.score - a.score ||
                 depthDistance(target, a.row) - depthDistance(target, b.row) ||
                 (b.row.reproducibility || 0) - (a.row.reproducibility || 0));
         const best = candidates[0];
@@ -8022,10 +8752,11 @@ function createEngine(options = {}) {
     function findLabTunedRun(target) {
         if (!target?.presetKey || !target.hardwareTemplate) return null;
         const candidates = getLabEvidenceRows()
-            .filter(row => row.stack === 'tuned' && row.presetKey === target.presetKey &&
+            .filter(row => row.stack === 'tuned' && row.qualityStatus !== 'unresolved' && row.presetKey === target.presetKey &&
+                (row.runtimeKey !== 'arcane' || (row.mode === 'lossless' && row.kvCacheCompression === target.kvCacheCompression && matchesArcaneRun(target, row))) &&
                 row.hardwareTemplate === target.hardwareTemplate && (row.deviceCount || 1) === (target.deviceCount || 1) && sameBatch(target, row))
             .map(row => ({ row, score: getGoldSimilarity(target, row) }))
-            .sort((a, b) => b.score - a.score ||
+            .sort((a, b) => Number(describeSameSetup(target, b.row)) - Number(describeSameSetup(target, a.row)) || b.score - a.score ||
                 depthDistance(target, a.row) - depthDistance(target, b.row) ||
                 b.row.observedTokS - a.row.observedTokS);
         const best = candidates[0];
@@ -8034,13 +8765,34 @@ function createEngine(options = {}) {
     }
 
     function buildEvidenceTarget(modelConfig, devicesArray, metrics = null) {
+        const runtime = getFrameworkProfile(modelConfig, devicesArray).key;
+        const spec = getSpeculationPlan(modelConfig, runtime, devicesArray);
+        const preset = MODEL_PRESETS[modelConfig.modelPreset];
+        const customSetup = !preset || ['totalParamsB', 'activeParamsB', 'numLayers', 'hiddenSize', 'numHeads',
+            'numKVHeads', 'headDim', 'numExperts', 'activeExperts', 'fullAttentionLayers', 'lookupParamsB',
+            'attentionMechanism'].some(key => preset[key] != null && modelConfig[key] !== preset[key]) ||
+            ['budget', 'groupSize', 'heads', 'headDim'].some(key => modelConfig.sparseAttention?.[key] !== preset.sparseAttention?.[key]) ||
+            (spec?.method === 'dflash' && modelConfig.specDraftModel &&
+                String(modelConfig.specDraftModel).toLowerCase() !== preset.dflashDraft?.hfId?.toLowerCase()) ||
+            modelConfig.cpuMoeLayers > 0 || modelConfig.decodeBytesPerPassGB > 0 || modelConfig.residentWeightsGB > 0 ||
+            devicesArray.some(device => device.isEdited || device.sustainedBandwidthGBps > 0 ||
+                device.localBandwidthGBps !== DEVICE_TEMPLATES[device.template]?.localBandwidthGBps ||
+                device.memoryGB !== DEVICE_TEMPLATES[device.template]?.memoryGB ||
+                device.networkBandwidthGBps !== DEVICE_TEMPLATES[device.template]?.networkBandwidthGBps ||
+                Object.keys(DEVICE_TEMPLATES[device.template]?.computeTFlops || {}).some(key =>
+                    device.computeTFlops?.[key] !== DEVICE_TEMPLATES[device.template].computeTFlops[key]));
         return {
+            customSetup, promptTokens: modelConfig.promptTokens,
+            derivedBlueprint: Boolean(modelConfig.revision || (!preset && modelConfig.modelType && modelConfig.hfId)),
+            lookupPlacement: preset?.lookupParamsB ? modelConfig.lookupPlacement || 'device' : 'device',
             hfId: modelConfig.hfId,
             presetKey: modelConfig.modelPreset,
-            hardwareTemplate: devicesArray[0]?.template || '',
-            runtimeKey: getFrameworkProfile(modelConfig, devicesArray).key,
+            hardwareTemplate: devicesArray.every(device => device.template === devicesArray[0]?.template) ? devicesArray[0]?.template || '' : '',
+            runtimeKey: runtime,
             quantKey: modelConfig.quantizationType,
             quantization: modelConfig.quantFormat || '',
+            kvCacheCompression: modelConfig.kvCacheCompression || 'none',
+            speculation: spec?.supported && !spec.missingModelSupport ? { method: spec.method, tokens: spec.draftTokens } : null,
             deviceCount: devicesArray.length,
             contextLength: modelConfig.seqLength,
             decodeContextTokens: getDecodeContextTokens(modelConfig),
@@ -8058,6 +8810,8 @@ function createEngine(options = {}) {
         const preset = MODEL_PRESETS[row.presetKey];
         const template = DEVICE_TEMPLATES[row.hardwareTemplate];
         if (!preset || !template || !DTYPE_SIZES[row.quantKey]) return null;
+        // A measured custom engine has no stock profile to compare against.
+        if (!FRAMEWORK_PROFILES[row.runtimeKey]) return { ...row, expectedTokS: null, optimizedTokS: null };
         const devices = Array.from({ length: row.deviceCount }, (_, index) => ({
             id: index + 1,
             template: row.hardwareTemplate,
@@ -8079,7 +8833,7 @@ function createEngine(options = {}) {
             specTokens: spec ? spec.tokens : null,
             specAcceptance: spec && Number.isFinite(spec.acceptance) ? spec.acceptance : null,
             specDraftRatio: spec && Number.isFinite(spec.draftRatio) ? spec.draftRatio : null,
-            kvCacheCompression: 'none',
+            kvCacheCompression: row.kvCacheCompression || 'none',
             batchSize: row.batchSize || 1,
             promptTokens: row.promptTokens,
             outputTokens: row.outputTokens,
@@ -8119,18 +8873,7 @@ function createEngine(options = {}) {
         const devices = devicesArray || defaultDevices();
         if (!metrics?.length || !Number.isFinite(genericSystemRate)) return null;
         const bounds = calculateProjectionBounds(modelConfig, metrics, strategy, devices);
-        const target = {
-            hfId: modelConfig.hfId,
-            presetKey: modelConfig.modelPreset,
-            hardwareTemplate: devices[0]?.template || '',
-            runtimeKey: getFrameworkProfile(modelConfig, devices).key,
-            quantKey: modelConfig.quantizationType,
-            deviceCount: devices.length,
-            contextLength: modelConfig.seqLength,
-            decodeContextTokens: getDecodeContextTokens(modelConfig),
-            hasOverflow: metrics.some(metric => metric.hasOverflow),
-            batchSize: modelConfig.batchSize || 1
-        };
+        const target = buildEvidenceTarget(modelConfig, devices, metrics);
         const validationRows = getGoldValidationRows();
         const peerCalibration = getPeerCorrection(target, validationRows);
         const hasComparablePeers = peerCalibration.bestScore >= 6 && peerCalibration.peers > 0;
@@ -8147,10 +8890,21 @@ function createEngine(options = {}) {
         );
         const confidence = hasExplicitExecutionProfile
             ? 'input-derived'
-            : (hasComparablePeers && peerCalibration.bestScore >= 10 && peerCalibration.peers >= 3 && peerCalibration.verifiedPeers > 0
+            : (hasComparablePeers && peerCalibration.bestScore >= 10 && peerCalibration.precisionPeers >= 3 && peerCalibration.verifiedPeers > 0
                 ? 'strong'
                 : (hasComparablePeers ? 'directional' : 'uncalibrated'));
+        // Removing the drafter can bring a spilled target back into VRAM. Compare
+        // complete system rates at the same batch, placement and workload.
+        let withoutSpeculation = null;
+        if (metrics.some(metric => metric.speculation?.effective)) {
+            const plainConfig = { ...modelConfig, parallelismStrategy: strategy, optimizationMode: 'none' };
+            const plainMetrics = calculateMetricsForConfig(plainConfig, devices);
+            const plainRate = getSystemDecodeRateForMetrics(plainConfig, plainMetrics, devices, strategy);
+            const plain = calculateCurrentCalibration(plainConfig, plainMetrics, plainRate, strategy, devices);
+            withoutSpeculation = { genericTokS: plainRate, expectedTokS: plain.expectedTokS };
+        }
         return {
+            withoutSpeculation,
             // idealTokS remains as a compatibility alias, but now means
             // the evidence-capped optimized target rather than a
             // zero-overhead physical fantasy.
@@ -8228,6 +8982,244 @@ function createEngine(options = {}) {
         return key && MODEL_PRESETS[key] ? key : null;
     }
 
+    // Model dimensions derived from the pinned Hugging Face configs and Safetensors metadata.
+    registerModelBlueprints([
+        {"hfId":"0xSero/Gemma-4-19B","revision":"399f8d1bd692322e489d30a13cd6e146d48f05e6","totalParamsB":19.022697946,"hiddenSize":2816,"numLayers":30,"numHeads":16,"numKVHeads":8,"headDim":256,"globalHeadDim":512,"globalNumKVHeads":2,"intermediateSize":2112,"vocabSize":262144,"attentionMechanism":"sliding_window","fullAttentionLayers":5,"slidingWindow":1024,"contextLength":262144,"isMoE":true,"numExperts":90,"activeExperts":8,"moeIntermediateSize":704,"activeParamsB":4.392113626,"hasVision":true},
+        {"hfId":"0xSero/GLM-4.7-185B","revision":"948d7ed5cdd7d5ac0003482798640675500f50aa","totalParamsB":184.779485184,"hiddenSize":5120,"numLayers":92,"numHeads":96,"numKVHeads":8,"headDim":128,"intermediateSize":12288,"vocabSize":151552,"attentionMechanism":"grouped_query","contextLength":202752,"isMoE":true,"numExperts":80,"activeExperts":8,"moeIntermediateSize":1536,"activeParamsB":33.595797504,"useMTP":true,"mtpModules":1},
+        {"hfId":"0xSero/Qwen3.5-99B","revision":"7c64937dca47f5fc632511123a13736b77a1393a","totalParamsB":99.001780224,"hiddenSize":3072,"numLayers":48,"numHeads":32,"numKVHeads":2,"headDim":256,"intermediateSize":12288,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":12,"contextLength":262144,"isMoE":true,"numExperts":205,"activeExperts":8,"moeIntermediateSize":1024,"activeParamsB":8.998699008,"prefillActiveParamsB":8.235859968,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"AEON-7/Ornith-1.0-35B-AEON-Ultimate-Uncensored-BF16","revision":"c7092b90fc2fdea497f29c38f884da0977c38966","totalParamsB":35.107181936,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"AEON-7/Qwen3.6-27B-AEON-Ultimate-Uncensored-BF16","revision":"ab5dd22a0869e3f6d5353614bc08122081919b45","totalParamsB":27.35672856,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"AlexWortega/SIQ-1-35B","revision":"623ed3a96ed451b9e7da77bd083f52f8c685316b","totalParamsB":34.660610688,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"useMTP":true,"mtpModules":1},
+        {"hfId":"allenai/OLMo-2-0425-1B","revision":"a1847dff35000b4271fa70afc5db10fd29fedbdf","totalParamsB":1.484916736,"hiddenSize":2048,"numLayers":16,"numHeads":16,"numKVHeads":16,"headDim":128,"intermediateSize":8192,"vocabSize":100352,"attentionMechanism":"standard","contextLength":4096},
+        {"hfId":"allenai/OLMo-2-0425-1B-RLVR1","revision":"12cb33498d26b411c38ac3ca9df27180a1d291b8","totalParamsB":1.484916736,"hiddenSize":2048,"numLayers":16,"numHeads":16,"numKVHeads":16,"headDim":128,"intermediateSize":8192,"vocabSize":100352,"attentionMechanism":"standard","contextLength":4096},
+        {"hfId":"allenai/Olmo-3-1025-7B","revision":"a81bae42db3975be1671e27b9c9a56da1a9f980f","totalParamsB":7.298011136,"hiddenSize":4096,"numLayers":32,"numHeads":32,"numKVHeads":32,"headDim":128,"intermediateSize":11008,"vocabSize":100278,"attentionMechanism":"sliding_window","fullAttentionLayers":8,"slidingWindow":4096,"contextLength":65536},
+        {"hfId":"allenai/Olmo-3-1125-32B","revision":"c2b61dae89a1ad10e4ad5653d0e46b590902607b","totalParamsB":32.233522176,"hiddenSize":5120,"numLayers":64,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":27648,"vocabSize":100278,"attentionMechanism":"sliding_window","fullAttentionLayers":16,"slidingWindow":4096,"contextLength":65536},
+        {"hfId":"allenai/Olmo-3-32B-Think-DPO","revision":"97604023f2602a7dfe6d31b1fc229985e0002022","totalParamsB":32.233522176,"hiddenSize":5120,"numLayers":64,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":27648,"vocabSize":100278,"attentionMechanism":"sliding_window","fullAttentionLayers":16,"slidingWindow":4096,"contextLength":65536},
+        {"hfId":"allenai/Olmo-3-32B-Think-SFT","revision":"a6d7f3cf497c7049712c13a664c65c7992f2da0c","totalParamsB":32.233522176,"hiddenSize":5120,"numLayers":64,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":27648,"vocabSize":100278,"attentionMechanism":"sliding_window","fullAttentionLayers":16,"slidingWindow":4096,"contextLength":65536},
+        {"hfId":"allenai/Olmo-3-7B-Instruct-DPO","revision":"b33130b7de49f0c2553b5c2b3bc8409ff3e627d1","totalParamsB":7.298011136,"hiddenSize":4096,"numLayers":32,"numHeads":32,"numKVHeads":32,"headDim":128,"intermediateSize":11008,"vocabSize":100278,"attentionMechanism":"sliding_window","fullAttentionLayers":8,"slidingWindow":4096,"contextLength":65536},
+        {"hfId":"allenai/Olmo-3-7B-Instruct-SFT","revision":"e1452fc572d51966ff4aaeb25118b891eb93e549","totalParamsB":7.298011136,"hiddenSize":4096,"numLayers":32,"numHeads":32,"numKVHeads":32,"headDim":128,"intermediateSize":11008,"vocabSize":100278,"attentionMechanism":"sliding_window","fullAttentionLayers":8,"slidingWindow":4096,"contextLength":65536},
+        {"hfId":"allenai/Olmo-3-7B-Think-DPO","revision":"7b18bf927b430ff06376fdfa5610eb3b1b6a5c38","totalParamsB":7.298011136,"hiddenSize":4096,"numLayers":32,"numHeads":32,"numKVHeads":32,"headDim":128,"intermediateSize":11008,"vocabSize":100278,"attentionMechanism":"sliding_window","fullAttentionLayers":8,"slidingWindow":4096,"contextLength":65536},
+        {"hfId":"allenai/Olmo-3-7B-Think-SFT","revision":"6ff857587e040d6d523a3d5f3a56e918f5401d66","totalParamsB":7.298011136,"hiddenSize":4096,"numLayers":32,"numHeads":32,"numKVHeads":32,"headDim":128,"intermediateSize":11008,"vocabSize":100278,"attentionMechanism":"sliding_window","fullAttentionLayers":8,"slidingWindow":4096,"contextLength":65536},
+        {"hfId":"allenai/Olmo-3.1-32B-Instruct-DPO","revision":"fc84a4f699916fcf585aa54371f47897fa934d5c","totalParamsB":32.233522176,"hiddenSize":5120,"numLayers":64,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":27648,"vocabSize":100278,"attentionMechanism":"sliding_window","fullAttentionLayers":16,"slidingWindow":4096,"contextLength":65536},
+        {"hfId":"allenai/Olmo-3.1-32B-Instruct-SFT","revision":"152782ecc41a86c5cbe3fb6afa68bd90934de48a","totalParamsB":32.233522176,"hiddenSize":5120,"numLayers":64,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":27648,"vocabSize":100278,"attentionMechanism":"sliding_window","fullAttentionLayers":16,"slidingWindow":4096,"contextLength":65536},
+        {"hfId":"allenai/olmOCR-2-7B-1025","revision":"7c6fa1611328bd17dbf5f3a07509d2b6fa2eba4e","totalParamsB":8.292166656,"hiddenSize":3584,"numLayers":28,"numHeads":28,"numKVHeads":4,"headDim":128,"intermediateSize":18944,"vocabSize":152064,"attentionMechanism":"grouped_query","contextLength":128000,"hasVision":true},
+        {"hfId":"alpindale/Llama-3.2-3B-Instruct","revision":"7329e41abc8494570aead2c3d0ebb006f41c64bc","totalParamsB":3.212749824,"hiddenSize":3072,"numLayers":28,"numHeads":24,"numKVHeads":8,"headDim":128,"intermediateSize":8192,"vocabSize":128256,"attentionMechanism":"grouped_query","contextLength":131072},
+        {"hfId":"Apexintelligence-AI/Apex-35B-V1.0","revision":"5105f8f9ed8fd8212a72da546bcbb4f01d2cfd68","totalParamsB":35.951822704,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"arcee-ai/Trinity-Large-Base","revision":"b2a665b40e5d67b05fb164205cf63155f7958e2a","totalParamsB":398.635286016,"hiddenSize":3072,"numLayers":60,"numHeads":48,"numKVHeads":8,"headDim":128,"intermediateSize":12288,"vocabSize":200192,"attentionMechanism":"sliding_window","fullAttentionLayers":15,"slidingWindow":4096,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":4,"moeIntermediateSize":3072,"activeParamsB":13.3716864},
+        {"hfId":"arcee-ai/Trinity-Large-Thinking","revision":"6d0ca02131d134c9a94d8964ed57b6d088e9e655","totalParamsB":398.635286016,"hiddenSize":3072,"numLayers":60,"numHeads":48,"numKVHeads":8,"headDim":128,"intermediateSize":12288,"vocabSize":200192,"attentionMechanism":"sliding_window","fullAttentionLayers":15,"slidingWindow":4096,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":4,"moeIntermediateSize":3072,"activeParamsB":13.3716864},
+        {"hfId":"arcee-ai/Trinity-Large-TrueBase","revision":"4b1a9e677cea5c77e36acb45ec901b27b87b15c9","totalParamsB":398.635286016,"hiddenSize":3072,"numLayers":60,"numHeads":48,"numKVHeads":8,"headDim":128,"intermediateSize":12288,"vocabSize":200192,"attentionMechanism":"sliding_window","fullAttentionLayers":15,"slidingWindow":4096,"contextLength":8192,"isMoE":true,"numExperts":256,"activeExperts":4,"moeIntermediateSize":3072,"activeParamsB":13.3716864},
+        {"hfId":"arcee-ai/Trinity-Mini-Base","revision":"b08c4f6038f3a6a52bc9af36b027300d85a33ffc","totalParamsB":26.1239744,"hiddenSize":2048,"numLayers":32,"numHeads":32,"numKVHeads":4,"headDim":128,"intermediateSize":6144,"vocabSize":200192,"attentionMechanism":"sliding_window","fullAttentionLayers":8,"slidingWindow":2048,"contextLength":131072,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":1024,"activeParamsB":3.4747328},
+        {"hfId":"arcee-ai/Trinity-Nano-Base","revision":"923a95dbba013c78c4fd6dbc6bce31eea553da7c","totalParamsB":6.120003328,"hiddenSize":1024,"numLayers":56,"numHeads":8,"numKVHeads":2,"headDim":128,"intermediateSize":3072,"vocabSize":200192,"attentionMechanism":"sliding_window","fullAttentionLayers":14,"slidingWindow":2048,"contextLength":131072,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":256,"activeParamsB":1.023923968},
+        {"hfId":"arcee-ai/Trinity-Nano-Base-Pre-Anneal","revision":"ceaf339baae6f18e52197357a5d5926002b346ce","totalParamsB":6.120003328,"hiddenSize":1024,"numLayers":56,"numHeads":8,"numKVHeads":2,"headDim":128,"intermediateSize":3072,"vocabSize":200192,"attentionMechanism":"sliding_window","fullAttentionLayers":14,"slidingWindow":2048,"contextLength":4096,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":256,"activeParamsB":1.023923968},
+        {"hfId":"arcee-ai/Trinity-Nano-Preview","revision":"e2ef4a3bebfb265283736454a24c8fb07cd30e75","totalParamsB":6.120003328,"hiddenSize":1024,"numLayers":56,"numHeads":8,"numKVHeads":2,"headDim":128,"intermediateSize":3072,"vocabSize":200192,"attentionMechanism":"sliding_window","fullAttentionLayers":14,"slidingWindow":2048,"contextLength":131072,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":256,"activeParamsB":1.023923968},
+        {"hfId":"badtheorylabs/BTL-4","revision":"b46d88b3fc26062086e303e4f9d34f593c9470b4","totalParamsB":35.107181936,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true},
+        {"hfId":"Bahushruth/Qwen3.6-35B-A3B-abliterated-v4","revision":"1c28f5014d7e9c20170af40e5aa028679fb30bfb","totalParamsB":34.660610688,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"useMTP":true,"mtpModules":1},
+        {"hfId":"baichuan-inc/Baichuan-M3-235B","revision":"03a1fd5e4d5045b175cd850c576b1f92b335261e","totalParamsB":235.09363456,"hiddenSize":4096,"numLayers":94,"numHeads":64,"numKVHeads":4,"headDim":128,"intermediateSize":12288,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":40960,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":1536,"activeParamsB":22.19076352},
+        {"hfId":"Blackfrost-AI/Qwen3.8-27B-ABLITERATED-BF16","revision":"9d85770e5eb602322b4bceef55beda357e0bd0ca","totalParamsB":27.781427952,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"bottlecapai/ThinkingCap-gemma-4-26B-A4B-it","revision":"92b53c9b065d4710bbda9e5c84be751470386e7b","totalParamsB":25.805936206,"hiddenSize":2816,"numLayers":30,"numHeads":16,"numKVHeads":8,"headDim":256,"globalHeadDim":512,"globalNumKVHeads":2,"intermediateSize":2112,"vocabSize":262144,"attentionMechanism":"sliding_window","fullAttentionLayers":5,"slidingWindow":1024,"contextLength":262144,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":704,"activeParamsB":4.395325006,"hasVision":true},
+        {"hfId":"bottlecapai/ThinkingCap-NVIDIA-Nemotron-3.5-Lightning-30B-A3B","revision":"f5cc436e3205ec3c79362f1d525e93f2a6e7dd38","totalParamsB":31.577937344,"hiddenSize":2688,"numLayers":52,"numHeads":32,"numKVHeads":2,"headDim":128,"intermediateSize":1856,"vocabSize":131072,"attentionMechanism":"hybrid_ssm","fullAttentionLayers":6,"contextLength":262144,"isMoE":true,"numExperts":128,"activeExperts":6,"moeIntermediateSize":1856,"activeParamsB":3.580073408,"useMTP":true,"mtpModules":1,"architectureType":"hybrid_ssm_transformer"},
+        {"hfId":"ByteDance-Seed/Seed-OSS-36B-Instruct","revision":"497f1dca95ebdec98e41d517b9f060ee753c902f","totalParamsB":36.151104512,"hiddenSize":5120,"numLayers":64,"numHeads":80,"numKVHeads":8,"headDim":128,"intermediateSize":27648,"vocabSize":155136,"attentionMechanism":"grouped_query","contextLength":524288},
+        {"hfId":"darioooooo0o/Qwen3.6-35B-A3B-TinyKV","revision":"e8358b331cbc5c576d992f2c8bb928a9d0ed4577","totalParamsB":36.2281276,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"datalab-to/lift","revision":"35886a9336015e4323e3bd979c6bda8b34cdb965","totalParamsB":9.653104368,"hiddenSize":4096,"numLayers":32,"numHeads":16,"numKVHeads":4,"headDim":256,"intermediateSize":12288,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":8,"contextLength":262144,"activeParamsB":7.935623168,"prefillActiveParamsB":6.918504448,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"DavidAU/Qwen3.6-40B-Claude-4.6-Opus-Deckard-Heretic-Uncensored-Thinking","revision":"8529c2306460227f00896d698a57658ea70f4747","totalParamsB":39.533326832,"hiddenSize":5120,"numLayers":96,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":24,"contextLength":262144,"activeParamsB":37.79723264,"prefillActiveParamsB":36.52583424,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"DavidAU/Qwen3.8-27B-Cold-Fusion-GAIN-V1.1","revision":"787cfccf045de473dd25848d9ac65c44aa74adc6","totalParamsB":27.781427952,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"DavidAU/Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NM-DAU","revision":"079b2b268c637b77f2fb4ab6a5ca1edc47d462a5","totalParamsB":27.781427952,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"deepseek-ai/DeepSeek-R1-0528-Qwen3-8B","revision":"6e8885a6ff5c1dc5201574c8fd700323f23c25fa","totalParamsB":8.19073536,"hiddenSize":4096,"numLayers":36,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":12288,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":131072},
+        {"hfId":"empero-ai/Qwen3.8-2B-Distill","revision":"e37a2dc4acc68ad75a91e07e63168cb04cc06345","totalParamsB":2.274069824,"hiddenSize":2048,"numLayers":24,"numHeads":8,"numKVHeads":2,"headDim":256,"intermediateSize":6144,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":6,"contextLength":262144,"activeParamsB":1.881276416,"prefillActiveParamsB":1.372717056,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"empero-ai/Qwen3.8-35B-A3B-Distill","revision":"bcc2dbe2f21b213625df2dc1a5a690212373af07","totalParamsB":35.107181936,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"empero-ai/Qwen3.8-4B-Distill","revision":"c83cb7aa2999d2f35c43e9ae0634a30eb8985a1e","totalParamsB":4.659865088,"hiddenSize":2560,"numLayers":32,"numHeads":16,"numKVHeads":4,"headDim":256,"intermediateSize":9216,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":8,"contextLength":262144,"activeParamsB":4.20478976,"prefillActiveParamsB":3.56909056,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"empero-ai/Qwen3.8-9B-Distill","revision":"0934f3d2327ff2df2197495278c4c46ae5a56bd9","totalParamsB":9.653104368,"hiddenSize":4096,"numLayers":32,"numHeads":16,"numKVHeads":4,"headDim":256,"intermediateSize":12288,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":8,"contextLength":262144,"activeParamsB":7.935623168,"prefillActiveParamsB":6.918504448,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"empero-ai/Qwythos-9B-Claude-Mythos-5-1M","revision":"14a29bae5143091aeaf87ad37120de4cd57d592c","totalParamsB":9.409813744,"hiddenSize":4096,"numLayers":32,"numHeads":16,"numKVHeads":4,"headDim":256,"intermediateSize":12288,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":8,"contextLength":1048576,"activeParamsB":7.935623168,"prefillActiveParamsB":6.918504448,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"empero-ai/Qwythos-9B-v2","revision":"2178f73a9b5ea28ccd8f6096ef6bac5cd59c9d8b","totalParamsB":9.653104368,"hiddenSize":4096,"numLayers":32,"numHeads":16,"numKVHeads":4,"headDim":256,"intermediateSize":12288,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":8,"contextLength":1048576,"activeParamsB":7.935623168,"prefillActiveParamsB":6.918504448,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"FINAL-Bench/Darwin-36B-Opus","revision":"b1658ec656d937854b1c34b39e4aca26e3cc00c9","totalParamsB":34.660610688,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"useMTP":true,"mtpModules":1},
+        {"hfId":"GestaltLabs/Ornstein3.6-35B-A3B","revision":"1a11b1e7c9f793770308cc0851ec7674f826d3c7","totalParamsB":35.107181936,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"google/gemma-4-12B-it-qat-q4_0-unquantized","revision":"b6ed86275a6a5735884e208bfed95b445a684ca2","totalParamsB":11.959730224,"hiddenSize":3840,"numLayers":48,"numHeads":16,"numKVHeads":8,"headDim":256,"globalHeadDim":512,"globalNumKVHeads":1,"intermediateSize":15360,"vocabSize":262144,"attentionMechanism":"sliding_window","fullAttentionLayers":8,"slidingWindow":1024,"contextLength":262144,"hasVision":true},
+        {"hfId":"google/gemma-4-26B-A4B-it","revision":"4d7ae4984b7db7de8f8457170b3f1a419ee76d52","totalParamsB":25.805936206,"hiddenSize":2816,"numLayers":30,"numHeads":16,"numKVHeads":8,"headDim":256,"globalHeadDim":512,"globalNumKVHeads":2,"intermediateSize":2112,"vocabSize":262144,"attentionMechanism":"sliding_window","fullAttentionLayers":5,"slidingWindow":1024,"contextLength":262144,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":704,"activeParamsB":4.395325006,"hasVision":true},
+        {"hfId":"google/gemma-4-26B-A4B-it-qat-q4_0-unquantized","revision":"f1e06dc520982d9b9edd76859fdb7ab209449949","totalParamsB":25.805936206,"hiddenSize":2816,"numLayers":30,"numHeads":16,"numKVHeads":8,"headDim":256,"globalHeadDim":512,"globalNumKVHeads":2,"intermediateSize":2112,"vocabSize":262144,"attentionMechanism":"sliding_window","fullAttentionLayers":5,"slidingWindow":1024,"contextLength":262144,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":704,"activeParamsB":4.395325006,"hasVision":true},
+        {"hfId":"google/gemma-4-31B-it-qat-q4_0-unquantized","revision":"1e4d8beecacb8b7590c1d8bedd7335f687bf311f","totalParamsB":31.273088876,"hiddenSize":5376,"numLayers":60,"numHeads":32,"numKVHeads":16,"headDim":256,"globalHeadDim":512,"globalNumKVHeads":4,"intermediateSize":21504,"vocabSize":262144,"attentionMechanism":"sliding_window","fullAttentionLayers":10,"slidingWindow":1024,"contextLength":262144,"hasVision":true},
+        {"hfId":"GrootTeam/Groot-19B-A3B-261023","revision":"d089dadfe280289b2f3cd2ae9ef9796c2495529a","totalParamsB":19.432294256,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.93470208,"prefillActiveParamsB":2.42614272,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"h2oai/h2o-danube3-500m-chat","revision":"c202f976c26875541e738ea978c8158fa536da9a","totalParamsB":0.513590784,"hiddenSize":1536,"numLayers":16,"numHeads":16,"numKVHeads":8,"headDim":96,"intermediateSize":4096,"vocabSize":32000,"attentionMechanism":"grouped_query","contextLength":8192},
+        {"hfId":"hesamation/Qwen3.6-35B-A3B-Claude-4.6-Opus-Reasoning-Distilled","revision":"1b93f96111b5f32711f7d48de619e5c671331283","totalParamsB":35.951822704,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"heterodoxin/qwen-3.8-27b-abliterated","revision":"7adbeac6b5ade1c13fbed1198a6e95be0475508c","totalParamsB":27.782410992,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17409,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.6229376,"prefillActiveParamsB":24.3515392,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"HuggingFaceTB/SmolLM-135M","revision":"1d461723eec654e65efdc40cf49301c89c0c92f4","totalParamsB":0.134515008,"hiddenSize":576,"numLayers":30,"numHeads":9,"numKVHeads":3,"headDim":64,"intermediateSize":1536,"vocabSize":49152,"attentionMechanism":"grouped_query","contextLength":2048},
+        {"hfId":"HuggingFaceTB/SmolLM-135M-Instruct","revision":"b5f4b394abe60fe0e4d666139e57bfce520302a9","totalParamsB":0.134515008,"hiddenSize":576,"numLayers":30,"numHeads":9,"numKVHeads":3,"headDim":64,"intermediateSize":1536,"vocabSize":49152,"attentionMechanism":"grouped_query","contextLength":2048},
+        {"hfId":"HuggingFaceTB/SmolLM2-1.7B","revision":"effd688a12921b4cc83e3312b6feb579f70f9c71","totalParamsB":1.711376384,"hiddenSize":2048,"numLayers":24,"numHeads":32,"numKVHeads":32,"headDim":64,"intermediateSize":8192,"vocabSize":49152,"attentionMechanism":"standard","contextLength":8192},
+        {"hfId":"HuggingFaceTB/SmolLM2-1.7B-Instruct","revision":"31b70e2e869a7173562077fd711b654946d38674","totalParamsB":1.711376384,"hiddenSize":2048,"numLayers":24,"numHeads":32,"numKVHeads":32,"headDim":64,"intermediateSize":8192,"vocabSize":49152,"attentionMechanism":"standard","contextLength":8192},
+        {"hfId":"HuggingFaceTB/SmolLM2-135M","revision":"93efa2f097d58c2a74874c7e644dbc9b0cee75a2","totalParamsB":0.134515008,"hiddenSize":576,"numLayers":30,"numHeads":9,"numKVHeads":3,"headDim":64,"intermediateSize":1536,"vocabSize":49152,"attentionMechanism":"grouped_query","contextLength":8192},
+        {"hfId":"HuggingFaceTB/SmolLM2-135M-Instruct","revision":"12fd25f77366fa6b3b4b768ec3050bf629380bac","totalParamsB":0.134515008,"hiddenSize":576,"numLayers":30,"numHeads":9,"numKVHeads":3,"headDim":64,"intermediateSize":1536,"vocabSize":49152,"attentionMechanism":"grouped_query","contextLength":8192},
+        {"hfId":"HuggingFaceTB/SmolLM2-360M","revision":"f8027fd0eaeea54caa13c31d31b9fdc459c38b49","totalParamsB":0.36182112,"hiddenSize":960,"numLayers":32,"numHeads":15,"numKVHeads":5,"headDim":64,"intermediateSize":2560,"vocabSize":49152,"attentionMechanism":"grouped_query","contextLength":8192},
+        {"hfId":"HuggingFaceTB/SmolLM2-360M-Instruct","revision":"a10cc1512eabd3dde888204e902eca88bddb4951","totalParamsB":0.36182112,"hiddenSize":960,"numLayers":32,"numHeads":15,"numKVHeads":5,"headDim":64,"intermediateSize":2560,"vocabSize":49152,"attentionMechanism":"grouped_query","contextLength":8192},
+        {"hfId":"HuggingFaceTB/SmolVLM-256M-Instruct","revision":"d039ab0d4b9311b617e8ffec1d06c8464364aeb3","totalParamsB":0.256484928,"hiddenSize":576,"numLayers":30,"numHeads":9,"numKVHeads":3,"headDim":64,"intermediateSize":1536,"vocabSize":49280,"attentionMechanism":"grouped_query","contextLength":8192,"hasVision":true},
+        {"hfId":"HuggingFaceTB/SmolVLM-500M-Instruct","revision":"753c1752602b5e739af7a7fa6947a635051897a3","totalParamsB":0.507482304,"hiddenSize":960,"numLayers":32,"numHeads":15,"numKVHeads":5,"headDim":64,"intermediateSize":2560,"vocabSize":49280,"attentionMechanism":"grouped_query","contextLength":8192,"hasVision":true},
+        {"hfId":"HuggingFaceTB/SmolVLM-Instruct","revision":"bb436dc36521da6d8cf80a8fdeb12e6b2e323f81","totalParamsB":2.24627288,"hiddenSize":2048,"numLayers":24,"numHeads":32,"numKVHeads":32,"headDim":64,"intermediateSize":8192,"vocabSize":49155,"attentionMechanism":"standard","contextLength":16384,"hasVision":true},
+        {"hfId":"HuggingFaceTB/SmolVLM2-500M-Video-Instruct","revision":"4cde9d208e19519c36917aa170fffc7e381aa0ad","totalParamsB":0.507482304,"hiddenSize":960,"numLayers":32,"numHeads":15,"numKVHeads":5,"headDim":64,"intermediateSize":2560,"vocabSize":49280,"attentionMechanism":"grouped_query","contextLength":8192,"hasVision":true},
+        {"hfId":"huihui-ai/Huihui-Ornith-1.5-35B-A3B-abliterated","revision":"7269f0953054d68b3cacbd9ad729921258732007","totalParamsB":35.951822704,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"huihui-ai/Huihui-Qwen3.5-35B-A3B-Claude-4.6-Opus-abliterated","revision":"6a0b47873605dabedcf4613857b73ce14561598b","totalParamsB":35.951822704,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"huihui-ai/Huihui-Qwen3.6-27B-abliterated","revision":"27502c8717fd5a2f8c0c77188c10c243fd4f672e","totalParamsB":27.781427952,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"huihui-ai/Huihui-Qwen3.8-27B-abliterated","revision":"739e3c5b89849f6c238ce1e5b70008612ae42cdd","totalParamsB":27.781427952,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"huihui-ai/Huihui-Qwythos-9B-Claude-Mythos-5-1M-abliterated","revision":"efcc73cac15ff8fc5d46b8d41b53c22d571cf97d","totalParamsB":9.653104368,"hiddenSize":4096,"numLayers":32,"numHeads":16,"numKVHeads":4,"headDim":256,"intermediateSize":12288,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":8,"contextLength":1048576,"activeParamsB":7.935623168,"prefillActiveParamsB":6.918504448,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"ibm-granite/granite-4.0-1b-base","revision":"15148e99f8ca689325e2067ba282b23dec6670c7","totalParamsB":1.631750144,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":4,"headDim":128,"intermediateSize":4096,"vocabSize":100352,"attentionMechanism":"grouped_query","contextLength":131072},
+        {"hfId":"ibm-granite/granite-4.0-350m","revision":"bd8a1497065c0d6ba1ef19af6b0d2b14bacf71c2","totalParamsB":0.352379904,"hiddenSize":1024,"numLayers":28,"numHeads":16,"numKVHeads":4,"headDim":64,"intermediateSize":2048,"vocabSize":100352,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"ibm-granite/granite-4.0-350m-base","revision":"a50b46cef21c8a86b15f0496cb794487a78a910b","totalParamsB":0.352379904,"hiddenSize":1024,"numLayers":28,"numHeads":16,"numKVHeads":4,"headDim":64,"intermediateSize":2048,"vocabSize":100352,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"ibm-granite/granite-4.0-h-micro","revision":"d5f01a3ea75f088947be3aae039f4ad52837dfde","totalParamsB":3.191396096,"hiddenSize":2048,"numLayers":40,"numHeads":32,"numKVHeads":8,"headDim":64,"intermediateSize":8192,"vocabSize":100352,"attentionMechanism":"hybrid_ssm","fullAttentionLayers":4,"contextLength":131072,"architectureType":"hybrid_ssm_transformer"},
+        {"hfId":"ibm-granite/granite-4.1-30b","revision":"4fae6278f7132abf5e971f9de49ebbad09c54cce","totalParamsB":28.865728512,"hiddenSize":4096,"numLayers":64,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":32768,"vocabSize":100352,"attentionMechanism":"grouped_query","contextLength":131072},
+        {"hfId":"ibm-granite/granite-4.1-30b-base","revision":"9bb22a92d17f4a51788c4750d32764ed068d94f2","totalParamsB":28.865728512,"hiddenSize":4096,"numLayers":64,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":32768,"vocabSize":100352,"attentionMechanism":"grouped_query","contextLength":131072},
+        {"hfId":"ibm-granite/granite-4.1-3b-base","revision":"dacb9cb9157bec98e99b09f285c92a4d58405c96","totalParamsB":3.40283648,"hiddenSize":2560,"numLayers":40,"numHeads":40,"numKVHeads":8,"headDim":64,"intermediateSize":8192,"vocabSize":100352,"attentionMechanism":"grouped_query","contextLength":131072},
+        {"hfId":"ibm-granite/granite-4.2-30b","revision":"9e668ce1c538387ef24d3644e9b0606647762636","totalParamsB":29.276770304,"hiddenSize":4096,"numLayers":64,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":32768,"vocabSize":100352,"attentionMechanism":"grouped_query","contextLength":131072},
+        {"hfId":"ibm-granite/granite-4.2-3b","revision":"4e9c275e232f10211ec88644d106a1f6a1b60e06","totalParamsB":3.6597376,"hiddenSize":2560,"numLayers":40,"numHeads":40,"numKVHeads":8,"headDim":64,"intermediateSize":8192,"vocabSize":100352,"attentionMechanism":"grouped_query","contextLength":131072},
+        {"hfId":"ibm-granite/granite-4.2-8b","revision":"a7042144125ce5ae64f89610e8289647fc000b9a","totalParamsB":8.79159296,"hiddenSize":4096,"numLayers":40,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":12800,"vocabSize":100352,"attentionMechanism":"grouped_query","contextLength":131072},
+        {"hfId":"ibm-granite/granite-docling-258M","revision":"cfc93c2fafd4b19bc7ea2f4206d4579d0ab9de6a","totalParamsB":0.25751712,"hiddenSize":576,"numLayers":30,"numHeads":9,"numKVHeads":3,"headDim":64,"intermediateSize":1536,"vocabSize":100352,"attentionMechanism":"grouped_query","contextLength":8192,"hasVision":true},
+        {"hfId":"insraq/Qwen3.5-4B-EmperoAI-Qwen3.8-Distill-Heretic-Abliterated","revision":"a95367731f753ea4cb224b05ecac2678e5c6ba8c","totalParamsB":4.539265536,"hiddenSize":2560,"numLayers":32,"numHeads":16,"numKVHeads":4,"headDim":256,"intermediateSize":9216,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":8,"contextLength":262144,"activeParamsB":4.20478976,"prefillActiveParamsB":3.56909056,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"InternScience/Agents-A1","revision":"e4a30b76e439b5093ac4c14efa6017718781d48f","totalParamsB":35.107181936,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"InternScience/Agents-A1-4B","revision":"945c40a4aa6f534d434a353207b8d42ecf7a5293","totalParamsB":4.539265536,"hiddenSize":2560,"numLayers":32,"numHeads":16,"numKVHeads":4,"headDim":256,"intermediateSize":9216,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":8,"contextLength":262144,"activeParamsB":4.20478976,"prefillActiveParamsB":3.56909056,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"InternScience/Sage-A1.5","revision":"0e3205cf441cf01df0c0d238cc4738d0e43b4ca7","totalParamsB":35.951822704,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"iromu/Qwen3-0.6B-tools","revision":"10e61428cfbcc907c84d52a6b9d7505903aedd12","totalParamsB":0.59604992,"hiddenSize":1024,"numLayers":28,"numHeads":16,"numKVHeads":8,"headDim":128,"intermediateSize":3072,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":40960},
+        {"hfId":"Jackrong/Gemopus-4-26B-A4B-it","revision":"844a68b6cb54a4377b386bd09615a1dc6e3ce32c","totalParamsB":26.544131376,"hiddenSize":2816,"numLayers":30,"numHeads":16,"numKVHeads":8,"headDim":256,"globalHeadDim":512,"globalNumKVHeads":2,"intermediateSize":2112,"vocabSize":262144,"attentionMechanism":"sliding_window","fullAttentionLayers":5,"slidingWindow":1024,"contextLength":262144,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":704,"activeParamsB":5.133520176,"hasVision":true},
+        {"hfId":"Jackrong/Qwen3.5-35B-A3B-Claude-4.6-Opus-Reasoning-Distilled","revision":"71304be57c44b979d3cbfbfab0412b542407b4b9","totalParamsB":35.951822704,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"Jackrong/Qwopus3.5-9B-v3.5","revision":"dc2b00e1b1bc404133e3a3e15e7ddcdff814fd86","totalParamsB":9.653104368,"hiddenSize":4096,"numLayers":32,"numHeads":16,"numKVHeads":4,"headDim":256,"intermediateSize":12288,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":8,"contextLength":262144,"activeParamsB":7.935623168,"prefillActiveParamsB":6.918504448,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"Jackrong/Qwopus3.6-27B-v2","revision":"d0d82f4ccc9d41d4fe9595e96be4595327bb5de7","totalParamsB":27.781427952,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"Jackrong/Qwopus3.6-35B-A3B-v1","revision":"6950bd2020d3ce7fcb7927c58c1db56c07ac750e","totalParamsB":35.951822704,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"JetBrains/Mellum2-12B-A2.5B-Base","revision":"271755e48ab6b2ed0ef224eaaabe2d25275fb8ee","totalParamsB":12.149923072,"hiddenSize":2304,"numLayers":28,"numHeads":32,"numKVHeads":4,"headDim":128,"intermediateSize":7168,"vocabSize":98304,"attentionMechanism":"sliding_window","fullAttentionLayers":7,"slidingWindow":1024,"contextLength":131072,"isMoE":true,"numExperts":64,"activeExperts":8,"moeIntermediateSize":896,"activeParamsB":2.439060736},
+        {"hfId":"JetBrains/Mellum2-12B-A2.5B-Instruct","revision":"273d9c1c6882ac8e1562e5b7e043857d35a787b6","totalParamsB":12.149923072,"hiddenSize":2304,"numLayers":28,"numHeads":32,"numKVHeads":4,"headDim":128,"intermediateSize":7168,"vocabSize":98304,"attentionMechanism":"sliding_window","fullAttentionLayers":7,"slidingWindow":1024,"contextLength":131072,"isMoE":true,"numExperts":64,"activeExperts":8,"moeIntermediateSize":896,"activeParamsB":2.439060736},
+        {"hfId":"JetBrains/Mellum2-12B-A2.5B-Thinking","revision":"a7311550557e93cc706ab5dd3d879c1a11703ab4","totalParamsB":12.149923072,"hiddenSize":2304,"numLayers":28,"numHeads":32,"numKVHeads":4,"headDim":128,"intermediateSize":7168,"vocabSize":98304,"attentionMechanism":"sliding_window","fullAttentionLayers":7,"slidingWindow":1024,"contextLength":131072,"isMoE":true,"numExperts":64,"activeExperts":8,"moeIntermediateSize":896,"activeParamsB":2.439060736},
+        {"hfId":"JetBrains/Mellum2.1-12B-A2.5B-Thinking","revision":"92ddae9fc7665e9f801d141d2e5a6b2caf2460c4","totalParamsB":12.149923072,"hiddenSize":2304,"numLayers":28,"numHeads":32,"numKVHeads":4,"headDim":128,"intermediateSize":7168,"vocabSize":98304,"attentionMechanism":"sliding_window","fullAttentionLayers":7,"slidingWindow":1024,"contextLength":131072,"isMoE":true,"numExperts":64,"activeExperts":8,"moeIntermediateSize":896,"activeParamsB":2.439060736},
+        {"hfId":"kai-os/Carnice-27b","revision":"05340447be66231e1801c0426a56471c073bc12e","totalParamsB":26.895998464,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"useMTP":true,"mtpModules":1},
+        {"hfId":"kai-os/Carnice-9b","revision":"a7893bb508052cf58b51da6e67452eca84aade23","totalParamsB":8.953803264,"hiddenSize":4096,"numLayers":32,"numHeads":16,"numKVHeads":4,"headDim":256,"intermediateSize":12288,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":8,"contextLength":262144,"activeParamsB":7.935623168,"prefillActiveParamsB":6.918504448,"useMTP":true,"mtpModules":1},
+        {"hfId":"kai-os/Grug-12B","revision":"e7153994ab1524d2213560f06d4c1d202ab8e260","totalParamsB":11.959730176,"hiddenSize":3840,"numLayers":48,"numHeads":16,"numKVHeads":8,"headDim":256,"globalHeadDim":512,"globalNumKVHeads":1,"intermediateSize":15360,"vocabSize":262144,"attentionMechanism":"sliding_window","fullAttentionLayers":8,"slidingWindow":1024,"contextLength":262144,"hasVision":true},
+        {"hfId":"KBlueLeaf/TIPO-100M","revision":"371c6220bd5ee1c17f43f51c69cdcc96f43b3229","totalParamsB":0.10038208,"hiddenSize":640,"numLayers":10,"numHeads":10,"numKVHeads":10,"headDim":64,"intermediateSize":2240,"vocabSize":32013,"attentionMechanism":"standard","contextLength":8192},
+        {"hfId":"Kwaipilot/KAT-Coder-V2.5-Dev","revision":"7be56fe773e72b6f5ca93c1ae45d828ddb893922","totalParamsB":34.660610688,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true},
+        {"hfId":"LiquidAI/LFM2-24B-A2B","revision":"20052c41d2a7ccca3d5325331dd54de0c4d9021e","totalParamsB":23.84366144,"hiddenSize":2048,"numLayers":40,"numHeads":32,"numKVHeads":8,"headDim":64,"intermediateSize":11776,"vocabSize":65536,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":128000,"isMoE":true,"numExperts":64,"activeExperts":4,"moeIntermediateSize":1536,"activeParamsB":2.32688192},
+        {"hfId":"LiquidAI/LFM2-700M","revision":"86f49fc9a3800c3a325b7320bde179c318062583","totalParamsB":0.742489344,"hiddenSize":1536,"numLayers":16,"numHeads":24,"numKVHeads":8,"headDim":64,"intermediateSize":6144,"vocabSize":65536,"attentionMechanism":"hybrid_linear","fullAttentionLayers":6,"contextLength":128000},
+        {"hfId":"LiquidAI/LFM2.5-1.2B-Thinking","revision":"fa4681e33c27d2861d1eacc9d29ccb68840344a0","totalParamsB":1.170340608,"hiddenSize":2048,"numLayers":16,"numHeads":32,"numKVHeads":8,"headDim":64,"intermediateSize":12288,"vocabSize":65536,"attentionMechanism":"hybrid_linear","fullAttentionLayers":6,"contextLength":128000},
+        {"hfId":"LiquidAI/LFM3-VL-2B","revision":"2c4698d322e04fd09df81e41d9a21dbe88b438ea","totalParamsB":1.918181888,"hiddenSize":2048,"numLayers":24,"numHeads":16,"numKVHeads":4,"headDim":128,"intermediateSize":7680,"vocabSize":128000,"attentionMechanism":"hybrid_linear","fullAttentionLayers":6,"slidingWindow":256,"slidingAttentionLayers":5,"contextLength":128000,"hasVision":true},
+        {"hfId":"llmfan46/gemma-4-26B-A4B-it-ultra-uncensored-heretic","revision":"1285fe72bf45e309e60ce5613a6b6cf6de42d080","totalParamsB":25.805933872,"hiddenSize":2816,"numLayers":30,"numHeads":16,"numKVHeads":8,"headDim":256,"globalHeadDim":512,"globalNumKVHeads":2,"intermediateSize":2112,"vocabSize":262144,"attentionMechanism":"sliding_window","fullAttentionLayers":5,"slidingWindow":1024,"contextLength":262144,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":704,"activeParamsB":4.395322672,"hasVision":true},
+        {"hfId":"llmfan46/Qwen3.6-27B-uncensored-heretic-v2-Native-MTP-Preserved","revision":"8b0904b8d57023f6a7980c4018d0c8fa089bb599","totalParamsB":27.35672856,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved","revision":"ee29e647cf74bb9f5cdc7fa292f85f932f3c1e45","totalParamsB":35.107181936,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"LocalAI-io/LocalAI-functioncall-qwen2.5-7b-v0.5","revision":"2567fa1cf7a5aa2e92485c1178fe6a94fb89ad3d","totalParamsB":7.615616512,"hiddenSize":3584,"numLayers":28,"numHeads":28,"numKVHeads":4,"headDim":128,"intermediateSize":18944,"vocabSize":152064,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"Locutusque/TinyMistral-248M-v2","revision":"0f57b17cb317bb322c7c1466b669c681f80c058f","totalParamsB":0.248024064,"hiddenSize":1024,"numLayers":12,"numHeads":32,"numKVHeads":8,"headDim":32,"intermediateSize":4096,"vocabSize":32005,"attentionMechanism":"sliding_window","fullAttentionLayers":0,"slidingWindow":32,"contextLength":32768},
+        {"hfId":"Locutusque/TinyMistral-248M-v2-Instruct","revision":"e1d2b432bc5fa3d932ccb6d34f5ba685d5fa1e16","totalParamsB":0.248024064,"hiddenSize":1024,"numLayers":12,"numHeads":32,"numKVHeads":8,"headDim":32,"intermediateSize":4096,"vocabSize":32005,"attentionMechanism":"sliding_window","fullAttentionLayers":0,"slidingWindow":32,"contextLength":32768},
+        {"hfId":"Ma7ee7/Qwen3.8_4B_Distilled","revision":"f33da883e0dadd9a4026556274e87489cd544d77","totalParamsB":4.022468096,"hiddenSize":2560,"numLayers":36,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":9728,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":262144},
+        {"hfId":"microsoft/Fara1.5-27B","revision":"299c8406a6c6256d45ec200d1ac12b34c5599d9b","totalParamsB":27.35672856,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"microsoft/Fara1.5-4B","revision":"776a33ae5b2ad503796a97ae20fdc66f61d2feea","totalParamsB":4.539265536,"hiddenSize":2560,"numLayers":32,"numHeads":16,"numKVHeads":4,"headDim":256,"intermediateSize":9216,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":8,"contextLength":262144,"activeParamsB":4.20478976,"prefillActiveParamsB":3.56909056,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"microsoft/Phi-4-mini-instruct","revision":"cfbefacb99257ffa30c83adab238a50856ac3083","totalParamsB":3.83602176,"hiddenSize":3072,"numLayers":32,"numHeads":24,"numKVHeads":8,"headDim":128,"intermediateSize":8192,"vocabSize":200064,"attentionMechanism":"grouped_query","contextLength":131072},
+        {"hfId":"microsoft/Phi-4-reasoning-plus","revision":"69baf8528e1bcf05f475034d9e5dd32875ed125f","totalParamsB":14.6595072,"hiddenSize":5120,"numLayers":40,"numHeads":40,"numKVHeads":10,"headDim":128,"intermediateSize":17920,"vocabSize":100352,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"migtissera/Tess-4-27B","revision":"aef69336f3c1341dfe17b702fc5d3d2f40ffd219","totalParamsB":27.781427952,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"migtissera/Tess-4-35B-A3B","revision":"cae99edb934875a1977774502664dedf03c211db","totalParamsB":35.951822704,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"migtissera/Tess-4.5-27B","revision":"91b231133470bd147aac8036ed94d35e9bf1dc13","totalParamsB":27.781427952,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"mistralai/Ministral-3-14B-Base-2512","revision":"5b0ceedbb42dff466ae60b258ba296f32da51384","totalParamsB":13.94503168,"hiddenSize":5120,"numLayers":40,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":16384,"vocabSize":131072,"attentionMechanism":"grouped_query","contextLength":262144,"hasVision":true},
+        {"hfId":"mistralai/Ministral-3-14B-Reasoning-2512","revision":"5d85865c0abc856c74b7e34088d66660f3d6db40","totalParamsB":13.94503168,"hiddenSize":5120,"numLayers":40,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":16384,"vocabSize":131072,"attentionMechanism":"grouped_query","contextLength":262144,"hasVision":true},
+        {"hfId":"mistralai/Ministral-3-8B-Base-2512","revision":"d4883f9b36aa2e5d775730d3fdba3d30de51a8ef","totalParamsB":8.91802624,"hiddenSize":4096,"numLayers":34,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":14336,"vocabSize":131072,"attentionMechanism":"grouped_query","contextLength":262144,"hasVision":true},
+        {"hfId":"mistralai/Mistral-Nemo-Base-2407","revision":"a4477a2f977929a969745b69bbd62e03043551a5","totalParamsB":12.2477824,"hiddenSize":5120,"numLayers":40,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":14336,"vocabSize":131072,"attentionMechanism":"grouped_query","contextLength":131072},
+        {"hfId":"mistralai/Mistral-Nemo-Instruct-2407","revision":"04d8a90549d23fc6bd7f642064003592df51e9b3","totalParamsB":12.2477824,"hiddenSize":5120,"numLayers":40,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":14336,"vocabSize":131072,"attentionMechanism":"grouped_query","contextLength":131072},
+        {"hfId":"mistralai/Mistral-Small-24B-Base-2501","revision":"b0a2e4ed093c26997495ae625528f81ea04b749f","totalParamsB":23.5724032,"hiddenSize":5120,"numLayers":40,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":32768,"vocabSize":131072,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"mistralai/Mistral-Small-24B-Instruct-2501","revision":"8f4e4ef338fcc155464a42e15580e27a3bc91dd9","totalParamsB":23.5724032,"hiddenSize":5120,"numLayers":40,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":32768,"vocabSize":131072,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"mistralai/Mistral-Small-3.1-24B-Base-2503","revision":"ba6496e3dce1d0bdc93848804b1d4b9d5f3c57bc","totalParamsB":24.01136128,"hiddenSize":5120,"numLayers":40,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":32768,"vocabSize":131072,"attentionMechanism":"grouped_query","contextLength":131072,"hasVision":true},
+        {"hfId":"mistralai/Mistral-Small-3.1-24B-Instruct-2503","revision":"6422280d08bb8453a133c022ef110d6fdef41559","totalParamsB":24.01136128,"hiddenSize":5120,"numLayers":40,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":32768,"vocabSize":131072,"attentionMechanism":"grouped_query","contextLength":131072,"hasVision":true},
+        {"hfId":"mistralai/Mistral-Small-3.2-24B-Instruct-2506","revision":"95a6d26c4bfb886c58daf9d3f7332c857cb27b43","totalParamsB":24.01136128,"hiddenSize":5120,"numLayers":40,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":32768,"vocabSize":131072,"attentionMechanism":"grouped_query","contextLength":131072,"hasVision":true},
+        {"hfId":"Nanbeige/Nanbeige4.3-33B","revision":"df919e1e2cf077a22204c78b6c826bf3db18bc08","totalParamsB":33.118977024,"hiddenSize":7168,"numLayers":52,"numHeads":56,"numKVHeads":8,"headDim":128,"intermediateSize":22016,"vocabSize":166912,"attentionMechanism":"grouped_query","contextLength":524288},
+        {"hfId":"Nanbeige/Nanbeige4.3-33B-Base","revision":"e061adde974ffea8cd3586ae43d08ac640afe56e","totalParamsB":33.118977024,"hiddenSize":7168,"numLayers":52,"numHeads":56,"numKVHeads":8,"headDim":128,"intermediateSize":22016,"vocabSize":166912,"attentionMechanism":"grouped_query","contextLength":131072},
+        {"hfId":"nex-agi/Nex-N2-mini","revision":"ca218dcb1fbe05f84d1807d180cb5d9bcb1c5c93","totalParamsB":35.107181936,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"nex-agi/Nex-N2.5-mini","revision":"87420286149d9cce9bd46cd335ef9bda33c37c1b","totalParamsB":35.107181936,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"nicoboss/Qwen3-14B-Uncensored","revision":"fb33b26cfa11c039fc9a631f7b4a29d25a21baff","totalParamsB":14.7683072,"hiddenSize":5120,"numLayers":40,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":17408,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":40960},
+        {"hfId":"NousResearch/Arete-27B","revision":"108f0afbdcfaa1ceeda4a635004304dfff6d4da2","totalParamsB":27.35672856,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true},
+        {"hfId":"NousResearch/Hermes-4-70B","revision":"d5dec2bd6b3930a09ddefd0b7fc6523fe0720d09","totalParamsB":70.553706496,"hiddenSize":8192,"numLayers":80,"numHeads":64,"numKVHeads":8,"headDim":128,"intermediateSize":28672,"vocabSize":128256,"attentionMechanism":"grouped_query","contextLength":131072},
+        {"hfId":"nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16","revision":"e5e9932441de940c9a62185c870ea5bcd4cd24e2","totalParamsB":33.015632214,"hiddenSize":2688,"numLayers":52,"numHeads":32,"numKVHeads":2,"headDim":128,"intermediateSize":1856,"vocabSize":131072,"attentionMechanism":"hybrid_ssm","fullAttentionLayers":6,"contextLength":262144,"isMoE":true,"numExperts":128,"activeExperts":6,"moeIntermediateSize":1856,"activeParamsB":5.017768278,"hasVision":true,"architectureType":"hybrid_ssm_transformer"},
+        {"hfId":"nvidia/Nemotron-Cascade-14B-Thinking","revision":"8aa18a07ea16c52261675f766ed2ea3ec80ea841","totalParamsB":14.7683072,"hiddenSize":5120,"numLayers":40,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":17408,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"nvidia/Nemotron-Cascade-2-30B-A3B","revision":"6327cdbcf907e1c7cec9cb29fb6e6cebdf8feaf7","totalParamsB":31.577937344,"hiddenSize":2688,"numLayers":52,"numHeads":32,"numKVHeads":2,"headDim":128,"intermediateSize":1856,"vocabSize":131072,"attentionMechanism":"hybrid_ssm","fullAttentionLayers":6,"contextLength":262144,"isMoE":true,"numExperts":128,"activeExperts":6,"moeIntermediateSize":1856,"activeParamsB":3.580073408,"architectureType":"hybrid_ssm_transformer"},
+        {"hfId":"nvidia/Nemotron-Cascade-8B","revision":"276a779fe0c1fe2d63a68fd573fec7b4b0a1907e","totalParamsB":8.19073536,"hiddenSize":4096,"numLayers":36,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":12288,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"nvidia/OpenReasoning-Nemotron-32B","revision":"2e8aa1b19ac610df1f5aef508aad0ed5ca6c5a36","totalParamsB":32.763876352,"hiddenSize":5120,"numLayers":64,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":27648,"vocabSize":152064,"attentionMechanism":"grouped_query","contextLength":131072},
+        {"hfId":"nvidia/OpenReasoning-Nemotron-7B","revision":"3afbc681aa2679fa65304f7d498e7eb28163962b","totalParamsB":7.615616512,"hiddenSize":3584,"numLayers":28,"numHeads":28,"numKVHeads":4,"headDim":128,"intermediateSize":18944,"vocabSize":152064,"attentionMechanism":"grouped_query","contextLength":131072},
+        {"hfId":"OpenGVLab/InternVL3-14B-Instruct","revision":"6ffe6f06d88b6e7e3bd6eccdf73028fae7855d38","totalParamsB":15.117256704,"hiddenSize":5120,"numLayers":48,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":13824,"vocabSize":151674,"attentionMechanism":"grouped_query","contextLength":32768,"hasVision":true},
+        {"hfId":"OpenGVLab/InternVL3-14B-Pretrained","revision":"27ea60f36703a786213e2183eaaaa4512276aa2a","totalParamsB":15.117256704,"hiddenSize":5120,"numLayers":48,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":13824,"vocabSize":151674,"attentionMechanism":"grouped_query","contextLength":32768,"hasVision":true},
+        {"hfId":"OpenGVLab/InternVL3-38B","revision":"b99bcba4fe0c51d9e475af25ec000dbfea6284af","totalParamsB":38.388164992,"hiddenSize":5120,"numLayers":64,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":27648,"vocabSize":151674,"attentionMechanism":"grouped_query","contextLength":32768,"hasVision":true},
+        {"hfId":"OpenGVLab/InternVL3-38B-Instruct","revision":"150ad666e0c733b809742decded1f7484995b99c","totalParamsB":38.388164992,"hiddenSize":5120,"numLayers":64,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":27648,"vocabSize":151674,"attentionMechanism":"grouped_query","contextLength":32768,"hasVision":true},
+        {"hfId":"OpenGVLab/InternVL3-38B-Pretrained","revision":"7591657d936162f2833acd72199de0ecc578bfeb","totalParamsB":38.388164992,"hiddenSize":5120,"numLayers":64,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":27648,"vocabSize":151674,"attentionMechanism":"grouped_query","contextLength":32768,"hasVision":true},
+        {"hfId":"OpenGVLab/InternVL3-8B","revision":"853e3a797a661694b1b8ece0cb72dc2b23e3dac9","totalParamsB":7.94437376,"hiddenSize":3584,"numLayers":28,"numHeads":28,"numKVHeads":4,"headDim":128,"intermediateSize":18944,"vocabSize":151674,"attentionMechanism":"grouped_query","contextLength":32768,"hasVision":true},
+        {"hfId":"OpenGVLab/InternVL3-8B-Instruct","revision":"ddb3a169d5582e5c76e0809a128e55ab63686ada","totalParamsB":7.94437376,"hiddenSize":3584,"numLayers":28,"numHeads":28,"numKVHeads":4,"headDim":128,"intermediateSize":18944,"vocabSize":151674,"attentionMechanism":"grouped_query","contextLength":32768,"hasVision":true},
+        {"hfId":"OpenGVLab/InternVL3-8B-Pretrained","revision":"1774db636867e4a7321330f5c10192aa32033f40","totalParamsB":7.94437376,"hiddenSize":3584,"numLayers":28,"numHeads":28,"numKVHeads":4,"headDim":128,"intermediateSize":18944,"vocabSize":151674,"attentionMechanism":"grouped_query","contextLength":32768,"hasVision":true},
+        {"hfId":"ornith-ai/Ornith-1.0-397B","revision":"5e3e761811e804c295c1d3c0ce68b21da6154209","totalParamsB":396.802360816,"hiddenSize":4096,"numLayers":60,"numHeads":32,"numKVHeads":2,"headDim":256,"intermediateSize":16384,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":15,"contextLength":262144,"isMoE":true,"numExperts":512,"activeExperts":10,"moeIntermediateSize":1024,"activeParamsB":16.32894976,"prefillActiveParamsB":15.31183104,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"ornith-ai/Ornith-1.5-122B","revision":"7681ef608624e7532d8164128bcffdbdbaf1b1af","totalParamsB":125.086497008,"hiddenSize":3072,"numLayers":48,"numHeads":32,"numKVHeads":2,"headDim":256,"intermediateSize":12288,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":12,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":1024,"activeParamsB":9.006219264,"prefillActiveParamsB":8.243380224,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"osunlp/QUEST-30B-RL","revision":"5f3227358179aca75297009e6c4e00bf1c2775a3","totalParamsB":30.532122624,"hiddenSize":2048,"numLayers":48,"numHeads":32,"numKVHeads":4,"headDim":128,"intermediateSize":6144,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":262144,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":768,"activeParamsB":3.353032704},
+        {"hfId":"petruhonk/Qwen3.8-9B-Distill-uncensored-heretic","revision":"820ba8fe81aed20b34e973464ef7b651359b1670","totalParamsB":9.409813744,"hiddenSize":4096,"numLayers":32,"numHeads":16,"numKVHeads":4,"headDim":256,"intermediateSize":12288,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":8,"contextLength":262144,"activeParamsB":7.935623168,"prefillActiveParamsB":6.918504448,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"pnnbao-ump/VieNeu-TTS-0.3B","revision":"406edb9e4ef94fd4ef00709df354b8f3173f61e0","totalParamsB":0.244131584,"hiddenSize":768,"numLayers":28,"numHeads":12,"numKVHeads":4,"headDim":64,"intermediateSize":2304,"vocabSize":66938,"attentionMechanism":"grouped_query","contextLength":4096},
+        {"hfId":"pnnbao-ump/VieNeu-TTS-v2","revision":"9147908ab5781d24e2c8467602474864629e64dd","totalParamsB":0.293666816,"hiddenSize":768,"numLayers":22,"numHeads":12,"numKVHeads":4,"headDim":64,"intermediateSize":4096,"vocabSize":66938,"attentionMechanism":"grouped_query","contextLength":4096},
+        {"hfId":"PrimeIntellect/INTELLECT-2","revision":"93e0fc8da282b7273d8d432878b626843d97d667","totalParamsB":32.763876352,"hiddenSize":5120,"numLayers":64,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":27648,"vocabSize":152064,"attentionMechanism":"grouped_query","contextLength":40960},
+        {"hfId":"prism-ml/Bonsai-1.7B-unpacked","revision":"a7f720bd688d7563714f3118edd97b83d06f0615","totalParamsB":1.72002816,"hiddenSize":2048,"numLayers":28,"numHeads":16,"numKVHeads":8,"headDim":128,"intermediateSize":6144,"vocabSize":151669,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"prism-ml/Bonsai-27B-unpacked","revision":"d619b27283ac02b4199ced97a89419529dc0bfac","totalParamsB":27.35672856,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"prism-ml/Ternary-Bonsai-1.7B-unpacked","revision":"3aca840085293d026ce6f6b80fafdae937fd2eeb","totalParamsB":1.72002816,"hiddenSize":2048,"numLayers":28,"numHeads":16,"numKVHeads":8,"headDim":128,"intermediateSize":6144,"vocabSize":151669,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"prism-ml/Ternary-Bonsai-8B-unpacked","revision":"ac20f03fc62e872399218b659c8e949dfca05769","totalParamsB":8.188548096,"hiddenSize":4096,"numLayers":36,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":12288,"vocabSize":151669,"attentionMechanism":"grouped_query","contextLength":65536},
+        {"hfId":"Qwen/Qwen-AgentWorld-35B-A3B","revision":"60d2b0434a53d2e62a7c00a489586815d94ebffb","totalParamsB":34.660610688,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"Qwen/Qwen2-0.5B","revision":"91d2aff3f957f99e4c74c962f2f408dcc88a18d8","totalParamsB":0.494032768,"hiddenSize":896,"numLayers":24,"numHeads":14,"numKVHeads":2,"headDim":64,"intermediateSize":4864,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":131072},
+        {"hfId":"Qwen/Qwen2-0.5B-Instruct","revision":"c540970f9e29518b1d8f06ab8b24cba66ad77b6d","totalParamsB":0.494032768,"hiddenSize":896,"numLayers":24,"numHeads":14,"numKVHeads":2,"headDim":64,"intermediateSize":4864,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"Qwen/Qwen2.5-0.5B","revision":"060db6499f32faf8b98477b0a26969ef7d8b9987","totalParamsB":0.494032768,"hiddenSize":896,"numLayers":24,"numHeads":14,"numKVHeads":2,"headDim":64,"intermediateSize":4864,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"Qwen/Qwen2.5-0.5B-Instruct","revision":"7ae557604adf67be50417f59c2c2f167def9a775","totalParamsB":0.494032768,"hiddenSize":896,"numLayers":24,"numHeads":14,"numKVHeads":2,"headDim":64,"intermediateSize":4864,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"Qwen/Qwen2.5-1.5B","revision":"8faed761d45a263340a0528343f099c05c9a4323","totalParamsB":1.543714304,"hiddenSize":1536,"numLayers":28,"numHeads":12,"numKVHeads":2,"headDim":128,"intermediateSize":8960,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":131072},
+        {"hfId":"Qwen/Qwen2.5-1.5B-Instruct","revision":"989aa7980e4cf806f80c7fef2b1adb7bc71aa306","totalParamsB":1.543714304,"hiddenSize":1536,"numLayers":28,"numHeads":12,"numKVHeads":2,"headDim":128,"intermediateSize":8960,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"Qwen/Qwen2.5-14B-Instruct","revision":"cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8","totalParamsB":14.770033664,"hiddenSize":5120,"numLayers":48,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":13824,"vocabSize":152064,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"Qwen/Qwen2.5-32B-Instruct","revision":"5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd","totalParamsB":32.763876352,"hiddenSize":5120,"numLayers":64,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":27648,"vocabSize":152064,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"Qwen/Qwen2.5-72B-Instruct","revision":"495f39366efef23836d0cfae4fbe635880d2be31","totalParamsB":72.706203648,"hiddenSize":8192,"numLayers":80,"numHeads":64,"numKVHeads":8,"headDim":128,"intermediateSize":29568,"vocabSize":152064,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"Qwen/Qwen2.5-7B-Instruct","revision":"a09a35458c702b33eeacc393d103063234e8bc28","totalParamsB":7.615616512,"hiddenSize":3584,"numLayers":28,"numHeads":28,"numKVHeads":4,"headDim":128,"intermediateSize":18944,"vocabSize":152064,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"Qwen/Qwen2.5-Coder-0.5B","revision":"8123ea2e9354afb7ffcc6c8641d1b2f5ecf18301","totalParamsB":0.494032768,"hiddenSize":896,"numLayers":24,"numHeads":14,"numKVHeads":2,"headDim":64,"intermediateSize":4864,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"Qwen/Qwen2.5-Coder-0.5B-Instruct","revision":"ea3f2471cf1b1f0db85067f1ef93848e38e88c25","totalParamsB":0.494032768,"hiddenSize":896,"numLayers":24,"numHeads":14,"numKVHeads":2,"headDim":64,"intermediateSize":4864,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"Qwen/Qwen2.5-Coder-14B","revision":"f2ad5164aade432d6d56c24bb71589184d5d613d","totalParamsB":14.770033664,"hiddenSize":5120,"numLayers":48,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":13824,"vocabSize":152064,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"Qwen/Qwen2.5-Coder-32B","revision":"2e12b5f7bc878d424d222e224ed40aee564ec45f","totalParamsB":32.763876352,"hiddenSize":5120,"numLayers":64,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":27648,"vocabSize":152064,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"Qwen/Qwen2.5-Coder-32B-Instruct","revision":"381fc969f78efac66bc87ff7ddeadb7e73c218a7","totalParamsB":32.763876352,"hiddenSize":5120,"numLayers":64,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":27648,"vocabSize":152064,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"Qwen/Qwen2.5-Coder-3B","revision":"09d9bc5d376b0cfa0100a0694ea7de7232525803","totalParamsB":3.085938688,"hiddenSize":2048,"numLayers":36,"numHeads":16,"numKVHeads":2,"headDim":128,"intermediateSize":11008,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"Qwen/Qwen2.5-Coder-7B","revision":"0396a76181e127dfc13e5c5ec48a8cee09938b02","totalParamsB":7.615616512,"hiddenSize":3584,"numLayers":28,"numHeads":28,"numKVHeads":4,"headDim":128,"intermediateSize":18944,"vocabSize":152064,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"Qwen/Qwen2.5-Coder-7B-Instruct","revision":"c03e6d358207e414f1eca0bb1891e29f1db0e242","totalParamsB":7.615616512,"hiddenSize":3584,"numLayers":28,"numHeads":28,"numKVHeads":4,"headDim":128,"intermediateSize":18944,"vocabSize":152064,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"Qwen/Qwen3-14B","revision":"40c069824f4251a91eefaf281ebe4c544efd3e18","totalParamsB":14.7683072,"hiddenSize":5120,"numLayers":40,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":17408,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":40960},
+        {"hfId":"Qwen/Qwen3-14B-Base","revision":"0b0bd3732e2c374d483664439ea334928b65f304","totalParamsB":14.7683072,"hiddenSize":5120,"numLayers":40,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":17408,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"Qwen/Qwen3-235B-A22B","revision":"8efa61729e24bd65b1d152b5ab5409052aa80e65","totalParamsB":235.09363456,"hiddenSize":4096,"numLayers":94,"numHeads":64,"numKVHeads":4,"headDim":128,"intermediateSize":12288,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":40960,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":1536,"activeParamsB":22.19076352},
+        {"hfId":"Qwen/Qwen3-235B-A22B-Instruct-2507","revision":"ac9c66cc9b46af7306746a9250f23d47083d689e","totalParamsB":235.09363456,"hiddenSize":4096,"numLayers":94,"numHeads":64,"numKVHeads":4,"headDim":128,"intermediateSize":12288,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":262144,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":1536,"activeParamsB":22.19076352},
+        {"hfId":"Qwen/Qwen3-235B-A22B-Thinking-2507","revision":"6cbffae6d8e28b986a6b17bd36f42f9fa0f1f0a5","totalParamsB":235.09363456,"hiddenSize":4096,"numLayers":94,"numHeads":64,"numKVHeads":4,"headDim":128,"intermediateSize":12288,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":262144,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":1536,"activeParamsB":22.19076352},
+        {"hfId":"Qwen/Qwen3-30B-A3B","revision":"ad44e777bcd18fa416d9da3bd8f70d33ebb85d39","totalParamsB":30.532122624,"hiddenSize":2048,"numLayers":48,"numHeads":32,"numKVHeads":4,"headDim":128,"intermediateSize":6144,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":40960,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":768,"activeParamsB":3.353032704},
+        {"hfId":"Qwen/Qwen3-32B","revision":"9216db5781bf21249d130ec9da846c4624c16137","totalParamsB":32.762123264,"hiddenSize":5120,"numLayers":64,"numHeads":64,"numKVHeads":8,"headDim":128,"intermediateSize":25600,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":40960},
+        {"hfId":"Qwen/Qwen3-4B","revision":"1cfa9a7208912126459214e8b04321603b3df60c","totalParamsB":4.022468096,"hiddenSize":2560,"numLayers":36,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":9728,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":40960},
+        {"hfId":"Qwen/Qwen3-4B-Base","revision":"906bfd4b4dc7f14ee4320094d8b41684abff8539","totalParamsB":4.022468096,"hiddenSize":2560,"numLayers":36,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":9728,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"Qwen/Qwen3-4B-Instruct-2507","revision":"cdbee75f17c01a7cc42f958dc650907174af0554","totalParamsB":4.022468096,"hiddenSize":2560,"numLayers":36,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":9728,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":262144},
+        {"hfId":"Qwen/Qwen3-4B-Thinking-2507","revision":"768f209d9ea81521153ed38c47d515654e938aea","totalParamsB":4.022468096,"hiddenSize":2560,"numLayers":36,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":9728,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":262144},
+        {"hfId":"Qwen/Qwen3-VL-2B-Instruct","revision":"89644892e4d85e24eaac8bacfd4f463576704203","totalParamsB":2.127532032,"hiddenSize":2048,"numLayers":28,"numHeads":16,"numKVHeads":8,"headDim":128,"intermediateSize":6144,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":262144,"hasVision":true},
+        {"hfId":"Qwen/Qwen3-VL-8B-Instruct","revision":"0c351dd01ed87e9c1b53cbc748cba10e6187ff3b","totalParamsB":8.767123696,"hiddenSize":4096,"numLayers":36,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":12288,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":262144,"hasVision":true},
+        {"hfId":"Qwen/Qwen3.5-397B-A17B","revision":"8472618112abcbd45acbcdc58436aff4233c23f7","totalParamsB":403.397928944,"hiddenSize":4096,"numLayers":60,"numHeads":32,"numKVHeads":2,"headDim":256,"intermediateSize":16384,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":15,"contextLength":262144,"isMoE":true,"numExperts":512,"activeExperts":10,"moeIntermediateSize":1024,"activeParamsB":16.32894976,"prefillActiveParamsB":15.31183104,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"Qwen/Qwen3.5-9B","revision":"c202236235762e1c871ad0ccb60c8ee5ba337b9a","totalParamsB":9.653104368,"hiddenSize":4096,"numLayers":32,"numHeads":16,"numKVHeads":4,"headDim":256,"intermediateSize":12288,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":8,"contextLength":262144,"activeParamsB":7.935623168,"prefillActiveParamsB":6.918504448,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"Qwen/WebWorld-14B","revision":"0212f4ed8a4bcd3e299d902f0dbf48b2255611d4","totalParamsB":14.7683072,"hiddenSize":5120,"numLayers":40,"numHeads":40,"numKVHeads":8,"headDim":128,"intermediateSize":17408,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":40960},
+        {"hfId":"Qwen/WebWorld-8B","revision":"26c65891f0a59c9b1dcc435eaadcc08ce6102a94","totalParamsB":8.19073536,"hiddenSize":4096,"numLayers":36,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":12288,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":40960},
+        {"hfId":"RadixArk/DaisyRose-27B","revision":"64a4ec665091bb0c1931babce4e97e686eef3c5c","totalParamsB":27.781427952,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"RangerX/Qwen3.6-35B-REAP-Pruned-ratio-0.5","revision":"a903af9598870f88ec89b6203a6793d462d1bf7f","totalParamsB":18.990568816,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.93470208,"prefillActiveParamsB":2.42614272,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"redashes/Qwen3.8-27B-BF16-SSMFIX","revision":"18de5eb9b45fef973b8efd3d610afb0cc8d85f34","totalParamsB":27.781427952,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"RedHatAI/gemma-4-26B-A4B-it","revision":"34fc8922ace8cb18f43a9f06624b8c1fe14b0655","totalParamsB":25.805936206,"hiddenSize":2816,"numLayers":30,"numHeads":16,"numKVHeads":8,"headDim":256,"globalHeadDim":512,"globalNumKVHeads":2,"intermediateSize":2112,"vocabSize":262144,"attentionMechanism":"sliding_window","fullAttentionLayers":5,"slidingWindow":1024,"contextLength":262144,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":704,"activeParamsB":4.395325006,"hasVision":true},
+        {"hfId":"RedHatAI/Qwen3.6-35B-A3B","revision":"d8f17c0b7ced702c4d76d7dc2d8da8fe12e7400f","totalParamsB":35.951822704,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"RekaAI/reka-flash-3","revision":"8d251ecb02eca9f0f4aa052b29ef922628d2806f","totalParamsB":20.90548224,"hiddenSize":6144,"numLayers":44,"numHeads":64,"numKVHeads":8,"headDim":96,"intermediateSize":19648,"vocabSize":100352,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"Ruler97/Godoter-27B","revision":"d5b3e06c8efcfd1c168542dd345bd190fbf1f193","totalParamsB":27.781427952,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"SamsungSAILMontreal/Qwen3-235B-A22B-Instruct-2507-REAP","revision":"d38f36bd9c91796d594dad2b418dd07270a3e377","totalParamsB":178.307214848,"hiddenSize":4096,"numLayers":94,"numHeads":64,"numKVHeads":4,"headDim":128,"intermediateSize":12288,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":262144,"isMoE":true,"numExperts":96,"activeExperts":8,"moeIntermediateSize":1536,"activeParamsB":22.178442752},
+        {"hfId":"shisa-ai/Ornith-1.5-35B-A3B-MTP","revision":"779a91ed5b7597bc6db383d9fffb4343b67892ea","totalParamsB":35.951822704,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"stepfun-ai/Step3-VL-10B-Base","revision":"b84b55f58f5b65d108ef5993f4b71e11d421159c","totalParamsB":10.171750144,"hiddenSize":4096,"numLayers":36,"numHeads":32,"numKVHeads":8,"headDim":128,"intermediateSize":12288,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":40960,"hasVision":true},
+        {"hfId":"TeichAI/Qwen3.8-27B-Fable-Distill","revision":"ac2b133895580be05ee90a6a7cdcc23cdf998bd0","totalParamsB":27.781427952,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"thomsonreuters/Thomson-1.0-Small","revision":"6f58dd819061240192285228e8c0ffcffd0fc665","totalParamsB":35.107181936,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true},
+        {"hfId":"tiiuae/Falcon3-7B-Base","revision":"bf3d7ed586cb22a921520e2d681a9d3d7642cde8","totalParamsB":7.455550464,"hiddenSize":3072,"numLayers":28,"numHeads":12,"numKVHeads":4,"headDim":256,"intermediateSize":23040,"vocabSize":131072,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"TinyLlama/TinyLlama-1.1B-Chat-v0.3","revision":"1ea93498c83d6d5aece90cf3b160aadf9f8875f8","totalParamsB":1.100060672,"hiddenSize":2048,"numLayers":22,"numHeads":32,"numKVHeads":4,"headDim":64,"intermediateSize":5632,"vocabSize":32003,"attentionMechanism":"grouped_query","contextLength":2048},
+        {"hfId":"TinyLlama/TinyLlama-1.1B-Chat-v1.0","revision":"fe8a4ea1ffedaf415f4da2f062534de366a451e6","totalParamsB":1.100048384,"hiddenSize":2048,"numLayers":22,"numHeads":32,"numKVHeads":4,"headDim":64,"intermediateSize":5632,"vocabSize":32000,"attentionMechanism":"grouped_query","contextLength":2048},
+        {"hfId":"TokenRhythm/NeoHorse-1-9B","revision":"ba5b6e40d88a6ddf4591e176738254a3bc715765","totalParamsB":8.953803264,"hiddenSize":4096,"numLayers":32,"numHeads":16,"numKVHeads":4,"headDim":256,"intermediateSize":12288,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":8,"contextLength":262144,"activeParamsB":7.935623168,"prefillActiveParamsB":6.918504448,"useMTP":true,"mtpModules":1},
+        {"hfId":"TrevorJS/gemma-4-26B-A4B-it-uncensored","revision":"fc582b971b5b6f7738d311d7ea2b1b7b446ff0a1","totalParamsB":25.805933872,"hiddenSize":2816,"numLayers":30,"numHeads":16,"numKVHeads":8,"headDim":256,"globalHeadDim":512,"globalNumKVHeads":2,"intermediateSize":2112,"vocabSize":262144,"attentionMechanism":"sliding_window","fullAttentionLayers":5,"slidingWindow":1024,"contextLength":262144,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":704,"activeParamsB":4.395322672,"hasVision":true},
+        {"hfId":"tri-fair-lab/Snowdon1.1-Small","revision":"3e3936f24671a444516a41cb9dbb10cc71e09c9d","totalParamsB":35.951822704,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"trohrbaugh/Qwen3.5-9B-heretic-v2","revision":"81dda62421c43a5bd5722edbc6cd47714673dc7f","totalParamsB":9.409813744,"hiddenSize":4096,"numLayers":32,"numHeads":16,"numKVHeads":4,"headDim":256,"intermediateSize":12288,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":8,"contextLength":262144,"activeParamsB":7.935623168,"prefillActiveParamsB":6.918504448,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"tvall43/Qwen3.6-35B-A3B-heretic","revision":"9b10fb891b6dd485ead5a4da1c324e7527e4df69","totalParamsB":35.107181936,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"ukisai/Swift-1.5-Qwen3.8-27b","revision":"0c7d5ed449852ba62df1365e38513c9d18498b28","totalParamsB":27.781427952,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"ukisai/Swift-Qwen3.8-27b","revision":"6bc57e4eca31ee61d4e92a631978655a78bfa465","totalParamsB":27.781427952,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"unsloth/Qwen3-Coder-30B-A3B-Instruct","revision":"7c189c3665f64acc123cbdaab161354c2d15f8d3","totalParamsB":30.532122624,"hiddenSize":2048,"numLayers":48,"numHeads":32,"numKVHeads":4,"headDim":128,"intermediateSize":6144,"vocabSize":151936,"attentionMechanism":"grouped_query","contextLength":262144,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":768,"activeParamsB":3.353032704},
+        {"hfId":"unsloth/Qwen3.5-27B","revision":"68443620da0c3847c1ba5042b5dcf1e78c42bfba","totalParamsB":27.781427952,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"unsloth/Qwen3.5-9B","revision":"005429cee5cb648998cf2b70eebdd83175989c9a","totalParamsB":9.653104368,"hiddenSize":4096,"numLayers":32,"numHeads":16,"numKVHeads":4,"headDim":256,"intermediateSize":12288,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":8,"contextLength":262144,"activeParamsB":7.935623168,"prefillActiveParamsB":6.918504448,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"unsloth/Qwen3.6-27B","revision":"c7d3d676ae77b6ae969f875aec68ed2daad7118c","totalParamsB":27.781427952,"hiddenSize":5120,"numLayers":64,"numHeads":24,"numKVHeads":4,"headDim":256,"intermediateSize":17408,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":16,"contextLength":262144,"activeParamsB":25.62195456,"prefillActiveParamsB":24.35055616,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"unsloth/Qwen3.6-35B-A3B","revision":"2ab40a9acc6d567889ca4d4e59feb2da56121454","totalParamsB":35.951822704,"hiddenSize":2048,"numLayers":40,"numHeads":16,"numKVHeads":2,"headDim":256,"intermediateSize":8192,"vocabSize":248320,"attentionMechanism":"hybrid_linear","fullAttentionLayers":10,"contextLength":262144,"isMoE":true,"numExperts":256,"activeExperts":8,"moeIntermediateSize":512,"activeParamsB":2.94518784,"prefillActiveParamsB":2.43662848,"hasVision":true,"useMTP":true,"mtpModules":1},
+        {"hfId":"zai-org/GLM-4-32B-0414","revision":"077b5c2f5c43bd3239fd605a0600229e8facbd4a","totalParamsB":32.566081536,"hiddenSize":6144,"numLayers":61,"numHeads":48,"numKVHeads":2,"headDim":128,"intermediateSize":23040,"vocabSize":151552,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"zai-org/GLM-4-9B-0414","revision":"645b8482494e31b6b752272bf7f7f273ef0f3caf","totalParamsB":9.40027904,"hiddenSize":4096,"numLayers":40,"numHeads":32,"numKVHeads":2,"headDim":128,"intermediateSize":13696,"vocabSize":151552,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"zai-org/GLM-4.5-Air","revision":"a24ceef6ce4f3536971efe9b778bdaa1bab18daa","totalParamsB":110.468824832,"hiddenSize":4096,"numLayers":46,"numHeads":96,"numKVHeads":8,"headDim":128,"intermediateSize":10944,"vocabSize":151552,"attentionMechanism":"grouped_query","contextLength":131072,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":1408,"activeParamsB":17.040703232,"useMTP":true,"mtpModules":1},
+        {"hfId":"zai-org/GLM-4.5-Air-Base","revision":"888c873d4eca81f28d0ef420aa2d96457c28b959","totalParamsB":110.468824832,"hiddenSize":4096,"numLayers":46,"numHeads":96,"numKVHeads":8,"headDim":128,"intermediateSize":10944,"vocabSize":151552,"attentionMechanism":"grouped_query","contextLength":131072,"isMoE":true,"numExperts":128,"activeExperts":8,"moeIntermediateSize":1408,"activeParamsB":17.040703232,"useMTP":true,"mtpModules":1},
+        {"hfId":"zai-org/GLM-4.7","revision":"602d01efcdd332c5238ca4bcede555defbe83eb7","totalParamsB":358.337791296,"hiddenSize":5120,"numLayers":92,"numHeads":96,"numKVHeads":8,"headDim":128,"intermediateSize":12288,"vocabSize":151552,"attentionMechanism":"grouped_query","contextLength":202752,"isMoE":true,"numExperts":160,"activeExperts":8,"moeIntermediateSize":1536,"activeParamsB":39.172228416,"useMTP":true,"mtpModules":1},
+        {"hfId":"zai-org/GLM-Z1-32B-0414","revision":"8eb2858992c1f749e2a6d4075455decc2484722d","totalParamsB":32.566081536,"hiddenSize":6144,"numLayers":61,"numHeads":48,"numKVHeads":2,"headDim":128,"intermediateSize":23040,"vocabSize":151552,"attentionMechanism":"grouped_query","contextLength":32768},
+        {"hfId":"zai-org/GLM-Z1-Rumination-32B-0414","revision":"6ae9ac6152a7d85761409d6d6ef201d9e8e8aeb1","totalParamsB":33.14174976,"hiddenSize":6144,"numLayers":61,"numHeads":48,"numKVHeads":8,"headDim":128,"intermediateSize":23040,"vocabSize":151552,"attentionMechanism":"grouped_query","contextLength":131072}
+    ]);
+
     // ML Bottleneck SDK surface. Concatenated after engine.js by
     // scripts/build-sdk.mjs, so every engine function and catalog is in scope.
     // Plain classic-script JavaScript: no imports, no DOM.
@@ -8263,6 +9255,10 @@ function createEngine(options = {}) {
             keys.find(key => normalize(catalog[key]?.name || catalog[key]?.label || '') === wanted) ||
             keys.find(key => normalize(catalog[key]?.hfId || '') === wanted);
         if (exact) return exact;
+        if (catalog === MODEL_PRESETS && wanted) {
+            const byName = keys.filter(key => normalize(catalog[key].hfId?.split('/').pop() || '') === wanted);
+            if (byName.length === 1) return byName[0];
+        }
         // "H100 SXM 80GB" -> the one entry whose name contains it.
         const partial = keys.filter(key => normalize(catalog[key]?.name || catalog[key]?.label || '').includes(wanted) || normalize(key).includes(wanted));
         return partial.length === 1 ? partial[0] : null;
@@ -8280,6 +9276,12 @@ function createEngine(options = {}) {
         const merged = { ...base, ...overrides };
         for (const field of ['totalParamsB', 'hiddenSize', 'numLayers', 'numHeads']) {
             if (!Number.isFinite(Number(merged[field])) || !(Number(merged[field]) > 0)) throw sdkError(`Custom model needs a positive, finite "${field}".`);
+        }
+        if (merged.sparseAttention) {
+            for (const field of ['budget', 'groupSize', 'heads', 'headDim']) {
+                const value = merged.sparseAttention[field];
+                if (!Number.isSafeInteger(value) || value < 1) throw sdkError(`sparseAttention.${field} must be a positive integer.`);
+            }
         }
         return merged;
     }
@@ -8332,7 +9334,10 @@ function createEngine(options = {}) {
     function sdkResolveQuantization(quantization, model) {
         const raw = quantization == null ? (model.quantizationType || 'q4') : String(quantization);
         if (SDK_QUANT_FAMILIES.includes(raw)) return { quantizationType: raw, quantFormat: '' };
-        const format = getQuantFormat(raw);
+        const format = getQuantFormat(raw, model);
+        if (format && !isQuantSupportedForModel(format, model)) {
+            throw sdkError(format.label + ' is available only for Qwen checkpoints with a matching profile. Use listQuantFormats(model).');
+        }
         if (format) return { quantizationType: format.family, quantFormat: raw };
         const alias = { fp16: 'float16', bf16: 'bfloat16', fp32: 'float32', half: 'float16', '4bit': 'q4', '8bit': 'int8', int4: 'q4' }[raw.toLowerCase()];
         if (alias) return { quantizationType: alias, quantFormat: '' };
@@ -8343,7 +9348,6 @@ function createEngine(options = {}) {
         const model = sdkResolveModel(request.model);
         const quant = sdkResolveQuantization(request.quantization, model);
         if (request.lookupPlacement != null && !['device', 'ram'].includes(request.lookupPlacement)) throw sdkError('lookupPlacement must be device or ram.');
-        if (/GSQ[-_ ]RCO/i.test(quant.quantFormat) && !model.quantProfiles?.some(profile => profile.label === getQuantFormat(quant.quantFormat)?.label)) throw sdkError('This GSQ-RCO size profile is available only for Qwen 3.8 Flash Next.');
         const runtime = request.runtime || 'auto';
         if (!SDK_RUNTIMES.includes(runtime)) throw sdkError(`Unknown runtime "${runtime}". Options: ${SDK_RUNTIMES.join(', ')}.`);
         const strategy = request.strategy || 'auto';
@@ -8366,8 +9370,8 @@ function createEngine(options = {}) {
             optimizationMode,
             kvCacheCompression: request.kvCacheCompression || 'none',
             cpuMoeLayers: Number(request.cpuMoeLayers) > 0 ? Math.round(Number(request.cpuMoeLayers)) : null,
-            lookupPlacement: request.lookupPlacement === 'ram' ? 'ram' : 'device',
-            specMethod: speculation?.method || 'mtp',
+            lookupPlacement: request.lookupPlacement || model.lookupPlacement || 'device',
+            specMethod: normalizeSpecMethod(speculation?.method || 'mtp'),
             specTokens: Number.isFinite(speculation?.tokens) ? speculation.tokens : null,
             specAcceptance: Number.isFinite(speculation?.acceptance) ? speculation.acceptance : null,
             specDraftRatio: Number.isFinite(speculation?.draftRatio) ? speculation.draftRatio : null,
@@ -8426,6 +9430,9 @@ function createEngine(options = {}) {
         const primary = metrics[0];
         const warnings = [];
         const weightLayout = getModelWeightLayout(config, DTYPE_SIZES[config.quantizationType], devices);
+        if (/^XeBit/.test(weightLayout.profile || '')) {
+            warnings.push('XeBit requires a compatible Xe2 engine. The selected runtime models equivalent weight traffic. Arcane results are reported separately.');
+        }
         if (config.performanceNote) warnings.push(config.performanceNote);
         if (weightLayout.hostLookupGB > 0) warnings.push(`Reserve at least ${weightLayout.hostLookupGB.toFixed(1)} GB of host RAM for lookup tables, plus CPU experts and runtime headroom. Enable lookup offload in your runtime. Lookup transfer latency is not included in the speed estimate.`);
         if (config.lookupPlacement === 'ram' && weightLayout.sharedPool) warnings.push('Lookup tables share this device\'s unified/CPU memory pool; host placement does not reduce its memory requirement.');
@@ -8441,7 +9448,7 @@ function createEngine(options = {}) {
             warnings.push('This model ships no MTP head; modeled without speculation.');
         }
         const power = calculatePowerAndCost(devices, aggregateDecode, metrics, request.usage || {});
-        const speculationActive = Boolean(primary?.speculation && primary.speculationMultiplier > 1);
+        const plainRate = calibration?.withoutSpeculation?.genericTokS;
         const evidenceTarget = buildEvidenceTarget(config, devices, metrics);
         return {
             fits,
@@ -8450,8 +9457,8 @@ function createEngine(options = {}) {
                 tokensPerSecond: sdkRound(aggregateDecode, 2),
                 msPerToken: systemDecode > 0 ? sdkRound(1000 / systemDecode, 3) : null,
                 perUserTokensPerSecond: sdkRound(systemDecode, 2),
-                withoutSpeculation: speculationActive ? sdkRound(aggregateDecode / primary.speculationMultiplier, 2) : null,
-                speculationMultiplier: speculationActive ? sdkRound(primary.speculationMultiplier, 3) : null
+                withoutSpeculation: plainRate > 0 ? sdkRound(plainRate * batchSize, 2) : null,
+                speculationMultiplier: plainRate > 0 ? sdkRound(systemDecode / plainRate, 3) : null
             },
             prefill: {
                 tokensPerSecond: sdkRound(systemPrefill, 1),
@@ -8474,11 +9481,14 @@ function createEngine(options = {}) {
                 checkpointWeightsGB: sdkRound(weightLayout.totalGB, 2),
                 lookupTableGB: sdkRound(weightLayout.lookupGB, 2),
                 hostLookupGB: sdkRound(weightLayout.hostLookupGB, 2),
+                activeWeightGB: sdkRound(getDecodeWeightProfile(config, DTYPE_SIZES[config.quantizationType]).aggregateWeightBytes / 1e9, 4),
                 modelSizeGB: sdkRound(primary?.modelSizeGB, 2),
                 residentWeightsGB: sdkRound(metrics.reduce((sum, metric) => sum + (metric.residentWeightSizeGB || 0), 0), 2),
                 kvCacheGB: sdkRound(metrics.reduce((sum, metric) => sum + (metric.residentKvCacheGB || 0), 0), 2),
                 availableGB: sdkRound(devices.reduce((sum, device) => sum + (parseFloat(device.memoryGB) || 0), 0), 1)
             },
+            synthetic: scoreModelTraffic(config),
+            arcane: getArcaneComparison(evidenceTarget),
             measured: {
                 nearest: sdkSummarizeMeasuredRun(findNearestMeasuredRun(evidenceTarget)),
                 labTuned: sdkSummarizeMeasuredRun(findLabTunedRun(evidenceTarget))
@@ -8491,6 +9501,7 @@ function createEngine(options = {}) {
                 model: config.modelPreset || config.label || 'custom',
                 quantization: config.quantizationType,
                 quantFormat: config.quantFormat || null,
+                kvCacheCompression: config.kvCacheCompression,
                 lookupPlacement: weightLayout.placement,
                 runtime: getFrameworkProfile(config, devices).key,
                 batchSize: config.batchSize,
@@ -8508,9 +9519,42 @@ function createEngine(options = {}) {
         if (config.parallelismStrategy === 'auto') config = { ...config, parallelismStrategy: findOptimalStrategy(config, devices).strategy };
         const strategy = config.parallelismStrategy;
         return {
-            context: calculateContextSweep(config, devices, { strategy, maxContext: options.maxContext }),
-            concurrency: calculateConcurrencySweep(config, devices, { strategy, levels: options.levels })
+            context: calculateContextSweep(config, devices, { strategy, maxContext: options.maxContext, calibrate: true }),
+            concurrency: calculateConcurrencySweep(config, devices, { strategy, levels: options.levels, calibrate: true })
         };
+    }
+
+    function listQuantFormats(model) {
+        const preset = model ? sdkResolveModel(model) : {};
+        return getAvailableQuantFormats(preset).map(({ label, family, bitsPerWeight, coreGB, lookupGB, sourceUrl }) => ({
+            label, family, bitsPerWeight, coreGB: coreGB ?? null, lookupGB: lookupGB ?? null,
+            sourceUrl: sourceUrl || (coreGB ? preset.quantSourceUrl : null)
+        }));
+    }
+
+    function compareQuantizations(request = {}, labels = null) {
+        const config = sdkBuildConfig(request);
+        const devices = sdkResolveDevices(request.hardware);
+        if (labels && !Array.isArray(labels)) throw sdkError('Expected an array of quantization labels.');
+        try {
+            return calculateQuantizationSweep(config, devices, labels);
+        } catch (error) {
+            throw sdkError(error.message);
+        }
+    }
+
+    function measureModel(request = {}) {
+        const config = sdkBuildConfig(request);
+        const blueprint = measureModelBlueprint(config);
+        if (!request.hardware) return { blueprint, reference: null, selected: null };
+        const reference = predict({
+            model: { ...sdkResolveModel(request.model), nativeBytesPerParam: null, residentWeightsGB: null,
+                decodeBytesPerPassGB: null, decodeOverheadMs: null },
+            hardware: request.hardware, runtime: request.runtime, strategy: request.strategy,
+            quantization: 'bfloat16', optimization: 'none', lookupPlacement: config.lookupPlacement,
+            batchSize: 1, promptTokens: config.promptTokens, outputTokens: config.outputTokens
+        });
+        return { blueprint, reference, selected: predict(request) };
     }
 
     // A measured reference run (community gold row or neural.download lab row)
@@ -8519,6 +9563,9 @@ function createEngine(options = {}) {
         if (!row) return null;
         return {
             tokensPerSecond: sdkRound(row.observedTokS, 2),
+            prefillTokensPerSecond: sdkRound(row.prefillTokS, 2),
+            mode: row.mode || null,
+            version: row.engineVersion || null,
             origin: row.isLab ? 'lab' : 'community',
             stack: row.isLab ? row.stack : 'stock',
             model: row.model,
@@ -8526,6 +9573,10 @@ function createEngine(options = {}) {
             deviceCount: row.deviceCount || 1,
             runtime: row.runtimeKey,
             quantization: row.quantization || row.quantKey,
+            kvCacheDtype: row.kvCacheDtype || null,
+            qualityStatus: row.qualityStatus || 'unchecked',
+            qualityNote: row.qualityNote || null,
+            baselineTokensPerSecond: row.baselineTokS || null,
             depthTokens: Math.round(row.decodeContextTokens || row.contextLength || 0),
             concurrency: row.batchSize || 1,
             aggregateTokensPerSecond: sdkRound(row.aggregateTokS || row.observedTokS * (row.batchSize || 1), 2),
@@ -8541,6 +9592,8 @@ function createEngine(options = {}) {
             key,
             label: preset.label || key,
             hfId: preset.hfId || null,
+            specStatus: preset.specStatus || null,
+            specSourceUrl: preset.specSourceUrl || null,
             totalParamsB: preset.totalParamsB,
             activeParamsB: preset.activeParamsB || preset.totalParamsB,
             isMoE: Boolean(preset.isMoE),
@@ -8565,6 +9618,11 @@ function createEngine(options = {}) {
         return {
             predict,
             sweep,
+            scoreModel: (request = {}) => scoreModelTraffic(sdkBuildConfig(request)),
+            measureModel,
+            compareQuantizations,
+            blueprintFromConfig: (config, metadata = {}) => sdkClone(parseHuggingFaceModelMetadata(metadata, config)),
+            listQuantFormats,
             listModels,
             listHardware,
             setEvidence: setEngineEvidence,

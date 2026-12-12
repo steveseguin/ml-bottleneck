@@ -33,6 +33,10 @@ function sdkFindKey(catalog, query) {
         keys.find(key => normalize(catalog[key]?.name || catalog[key]?.label || '') === wanted) ||
         keys.find(key => normalize(catalog[key]?.hfId || '') === wanted);
     if (exact) return exact;
+    if (catalog === MODEL_PRESETS && wanted) {
+        const byName = keys.filter(key => normalize(catalog[key].hfId?.split('/').pop() || '') === wanted);
+        if (byName.length === 1) return byName[0];
+    }
     // "H100 SXM 80GB" -> the one entry whose name contains it.
     const partial = keys.filter(key => normalize(catalog[key]?.name || catalog[key]?.label || '').includes(wanted) || normalize(key).includes(wanted));
     return partial.length === 1 ? partial[0] : null;
@@ -50,6 +54,12 @@ function sdkResolveModel(model) {
     const merged = { ...base, ...overrides };
     for (const field of ['totalParamsB', 'hiddenSize', 'numLayers', 'numHeads']) {
         if (!Number.isFinite(Number(merged[field])) || !(Number(merged[field]) > 0)) throw sdkError(`Custom model needs a positive, finite "${field}".`);
+    }
+    if (merged.sparseAttention) {
+        for (const field of ['budget', 'groupSize', 'heads', 'headDim']) {
+            const value = merged.sparseAttention[field];
+            if (!Number.isSafeInteger(value) || value < 1) throw sdkError(`sparseAttention.${field} must be a positive integer.`);
+        }
     }
     return merged;
 }
@@ -102,7 +112,10 @@ function sdkResolveDevices(hardware) {
 function sdkResolveQuantization(quantization, model) {
     const raw = quantization == null ? (model.quantizationType || 'q4') : String(quantization);
     if (SDK_QUANT_FAMILIES.includes(raw)) return { quantizationType: raw, quantFormat: '' };
-    const format = getQuantFormat(raw);
+    const format = getQuantFormat(raw, model);
+    if (format && !isQuantSupportedForModel(format, model)) {
+        throw sdkError(format.label + ' is available only for Qwen checkpoints with a matching profile. Use listQuantFormats(model).');
+    }
     if (format) return { quantizationType: format.family, quantFormat: raw };
     const alias = { fp16: 'float16', bf16: 'bfloat16', fp32: 'float32', half: 'float16', '4bit': 'q4', '8bit': 'int8', int4: 'q4' }[raw.toLowerCase()];
     if (alias) return { quantizationType: alias, quantFormat: '' };
@@ -113,7 +126,6 @@ function sdkBuildConfig(request) {
     const model = sdkResolveModel(request.model);
     const quant = sdkResolveQuantization(request.quantization, model);
     if (request.lookupPlacement != null && !['device', 'ram'].includes(request.lookupPlacement)) throw sdkError('lookupPlacement must be device or ram.');
-    if (/GSQ[-_ ]RCO/i.test(quant.quantFormat) && !model.quantProfiles?.some(profile => profile.label === getQuantFormat(quant.quantFormat)?.label)) throw sdkError('This GSQ-RCO size profile is available only for Qwen 3.8 Flash Next.');
     const runtime = request.runtime || 'auto';
     if (!SDK_RUNTIMES.includes(runtime)) throw sdkError(`Unknown runtime "${runtime}". Options: ${SDK_RUNTIMES.join(', ')}.`);
     const strategy = request.strategy || 'auto';
@@ -136,8 +148,8 @@ function sdkBuildConfig(request) {
         optimizationMode,
         kvCacheCompression: request.kvCacheCompression || 'none',
         cpuMoeLayers: Number(request.cpuMoeLayers) > 0 ? Math.round(Number(request.cpuMoeLayers)) : null,
-        lookupPlacement: request.lookupPlacement === 'ram' ? 'ram' : 'device',
-        specMethod: speculation?.method || 'mtp',
+        lookupPlacement: request.lookupPlacement || model.lookupPlacement || 'device',
+        specMethod: normalizeSpecMethod(speculation?.method || 'mtp'),
         specTokens: Number.isFinite(speculation?.tokens) ? speculation.tokens : null,
         specAcceptance: Number.isFinite(speculation?.acceptance) ? speculation.acceptance : null,
         specDraftRatio: Number.isFinite(speculation?.draftRatio) ? speculation.draftRatio : null,
@@ -196,6 +208,9 @@ function predict(request = {}) {
     const primary = metrics[0];
     const warnings = [];
     const weightLayout = getModelWeightLayout(config, DTYPE_SIZES[config.quantizationType], devices);
+    if (/^XeBit/.test(weightLayout.profile || '')) {
+        warnings.push('XeBit requires a compatible Xe2 engine. The selected runtime models equivalent weight traffic. Arcane results are reported separately.');
+    }
     if (config.performanceNote) warnings.push(config.performanceNote);
     if (weightLayout.hostLookupGB > 0) warnings.push(`Reserve at least ${weightLayout.hostLookupGB.toFixed(1)} GB of host RAM for lookup tables, plus CPU experts and runtime headroom. Enable lookup offload in your runtime. Lookup transfer latency is not included in the speed estimate.`);
     if (config.lookupPlacement === 'ram' && weightLayout.sharedPool) warnings.push('Lookup tables share this device\'s unified/CPU memory pool; host placement does not reduce its memory requirement.');
@@ -211,7 +226,7 @@ function predict(request = {}) {
         warnings.push('This model ships no MTP head; modeled without speculation.');
     }
     const power = calculatePowerAndCost(devices, aggregateDecode, metrics, request.usage || {});
-    const speculationActive = Boolean(primary?.speculation && primary.speculationMultiplier > 1);
+    const plainRate = calibration?.withoutSpeculation?.genericTokS;
     const evidenceTarget = buildEvidenceTarget(config, devices, metrics);
     return {
         fits,
@@ -220,8 +235,8 @@ function predict(request = {}) {
             tokensPerSecond: sdkRound(aggregateDecode, 2),
             msPerToken: systemDecode > 0 ? sdkRound(1000 / systemDecode, 3) : null,
             perUserTokensPerSecond: sdkRound(systemDecode, 2),
-            withoutSpeculation: speculationActive ? sdkRound(aggregateDecode / primary.speculationMultiplier, 2) : null,
-            speculationMultiplier: speculationActive ? sdkRound(primary.speculationMultiplier, 3) : null
+            withoutSpeculation: plainRate > 0 ? sdkRound(plainRate * batchSize, 2) : null,
+            speculationMultiplier: plainRate > 0 ? sdkRound(systemDecode / plainRate, 3) : null
         },
         prefill: {
             tokensPerSecond: sdkRound(systemPrefill, 1),
@@ -244,11 +259,14 @@ function predict(request = {}) {
             checkpointWeightsGB: sdkRound(weightLayout.totalGB, 2),
             lookupTableGB: sdkRound(weightLayout.lookupGB, 2),
             hostLookupGB: sdkRound(weightLayout.hostLookupGB, 2),
+            activeWeightGB: sdkRound(getDecodeWeightProfile(config, DTYPE_SIZES[config.quantizationType]).aggregateWeightBytes / 1e9, 4),
             modelSizeGB: sdkRound(primary?.modelSizeGB, 2),
             residentWeightsGB: sdkRound(metrics.reduce((sum, metric) => sum + (metric.residentWeightSizeGB || 0), 0), 2),
             kvCacheGB: sdkRound(metrics.reduce((sum, metric) => sum + (metric.residentKvCacheGB || 0), 0), 2),
             availableGB: sdkRound(devices.reduce((sum, device) => sum + (parseFloat(device.memoryGB) || 0), 0), 1)
         },
+        synthetic: scoreModelTraffic(config),
+        arcane: getArcaneComparison(evidenceTarget),
         measured: {
             nearest: sdkSummarizeMeasuredRun(findNearestMeasuredRun(evidenceTarget)),
             labTuned: sdkSummarizeMeasuredRun(findLabTunedRun(evidenceTarget))
@@ -261,6 +279,7 @@ function predict(request = {}) {
             model: config.modelPreset || config.label || 'custom',
             quantization: config.quantizationType,
             quantFormat: config.quantFormat || null,
+            kvCacheCompression: config.kvCacheCompression,
             lookupPlacement: weightLayout.placement,
             runtime: getFrameworkProfile(config, devices).key,
             batchSize: config.batchSize,
@@ -278,9 +297,42 @@ function sweep(request = {}, options = {}) {
     if (config.parallelismStrategy === 'auto') config = { ...config, parallelismStrategy: findOptimalStrategy(config, devices).strategy };
     const strategy = config.parallelismStrategy;
     return {
-        context: calculateContextSweep(config, devices, { strategy, maxContext: options.maxContext }),
-        concurrency: calculateConcurrencySweep(config, devices, { strategy, levels: options.levels })
+        context: calculateContextSweep(config, devices, { strategy, maxContext: options.maxContext, calibrate: true }),
+        concurrency: calculateConcurrencySweep(config, devices, { strategy, levels: options.levels, calibrate: true })
     };
+}
+
+function listQuantFormats(model) {
+    const preset = model ? sdkResolveModel(model) : {};
+    return getAvailableQuantFormats(preset).map(({ label, family, bitsPerWeight, coreGB, lookupGB, sourceUrl }) => ({
+        label, family, bitsPerWeight, coreGB: coreGB ?? null, lookupGB: lookupGB ?? null,
+        sourceUrl: sourceUrl || (coreGB ? preset.quantSourceUrl : null)
+    }));
+}
+
+function compareQuantizations(request = {}, labels = null) {
+    const config = sdkBuildConfig(request);
+    const devices = sdkResolveDevices(request.hardware);
+    if (labels && !Array.isArray(labels)) throw sdkError('Expected an array of quantization labels.');
+    try {
+        return calculateQuantizationSweep(config, devices, labels);
+    } catch (error) {
+        throw sdkError(error.message);
+    }
+}
+
+function measureModel(request = {}) {
+    const config = sdkBuildConfig(request);
+    const blueprint = measureModelBlueprint(config);
+    if (!request.hardware) return { blueprint, reference: null, selected: null };
+    const reference = predict({
+        model: { ...sdkResolveModel(request.model), nativeBytesPerParam: null, residentWeightsGB: null,
+            decodeBytesPerPassGB: null, decodeOverheadMs: null },
+        hardware: request.hardware, runtime: request.runtime, strategy: request.strategy,
+        quantization: 'bfloat16', optimization: 'none', lookupPlacement: config.lookupPlacement,
+        batchSize: 1, promptTokens: config.promptTokens, outputTokens: config.outputTokens
+    });
+    return { blueprint, reference, selected: predict(request) };
 }
 
 // A measured reference run (community gold row or neural.download lab row)
@@ -289,6 +341,9 @@ function sdkSummarizeMeasuredRun(row) {
     if (!row) return null;
     return {
         tokensPerSecond: sdkRound(row.observedTokS, 2),
+        prefillTokensPerSecond: sdkRound(row.prefillTokS, 2),
+        mode: row.mode || null,
+        version: row.engineVersion || null,
         origin: row.isLab ? 'lab' : 'community',
         stack: row.isLab ? row.stack : 'stock',
         model: row.model,
@@ -296,6 +351,10 @@ function sdkSummarizeMeasuredRun(row) {
         deviceCount: row.deviceCount || 1,
         runtime: row.runtimeKey,
         quantization: row.quantization || row.quantKey,
+        kvCacheDtype: row.kvCacheDtype || null,
+        qualityStatus: row.qualityStatus || 'unchecked',
+        qualityNote: row.qualityNote || null,
+        baselineTokensPerSecond: row.baselineTokS || null,
         depthTokens: Math.round(row.decodeContextTokens || row.contextLength || 0),
         concurrency: row.batchSize || 1,
         aggregateTokensPerSecond: sdkRound(row.aggregateTokS || row.observedTokS * (row.batchSize || 1), 2),
@@ -311,6 +370,8 @@ function listModels() {
         key,
         label: preset.label || key,
         hfId: preset.hfId || null,
+        specStatus: preset.specStatus || null,
+        specSourceUrl: preset.specSourceUrl || null,
         totalParamsB: preset.totalParamsB,
         activeParamsB: preset.activeParamsB || preset.totalParamsB,
         isMoE: Boolean(preset.isMoE),
@@ -335,6 +396,11 @@ function createApi() {
     return {
         predict,
         sweep,
+        scoreModel: (request = {}) => scoreModelTraffic(sdkBuildConfig(request)),
+        measureModel,
+        compareQuantizations,
+        blueprintFromConfig: (config, metadata = {}) => sdkClone(parseHuggingFaceModelMetadata(metadata, config)),
+        listQuantFormats,
         listModels,
         listHardware,
         setEvidence: setEngineEvidence,

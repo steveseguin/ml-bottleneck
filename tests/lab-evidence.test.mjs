@@ -17,6 +17,40 @@ const evidence = JSON.parse(fs.readFileSync(path.join(repoRoot, 'data', 'lab-evi
 const app = loadApp({ snapshot: loadSnapshot() });
 const H = app.hooks;
 
+test('mixed caches retain both types, including a single explicit value-cache flag', () => {
+  for (const [input, dtype, bits] of [
+    [{ command: 'llama-server -ctk q8_0 -ctv q4_1', kvCacheDtype: 'q8_0' }, 'q8_0/q4_1', 6.75],
+    [{ command: 'llama-server --cache-type-v=q8_0' }, 'f16/q8_0', 12.25],
+    [{ command: 'llama-server -ctk q8_0', kvCacheDtype: 'q8_0/q4_1' }, 'q8_0/q4_1', 6.75],
+    [{ kvCacheDtype: 'K=f16 V=f16' }, 'f16', 16],
+    [{ command: 'vllm serve model --kv-cache-dtype fp8' }, 'fp8', 8]
+  ]) {
+    assert.equal(H.getEvidenceKVType(input), dtype);
+    const profile = H.getKVCacheCompressionProfile({ kvCacheCompression: H.evidenceKVMode(dtype) });
+    assert.equal(profile.kvByteMultiplier, bits / 16);
+  }
+  assert.equal(H.getEvidenceKVType({ kvCacheDtype: 'auto' }), null);
+  assert.equal(H.evidenceKVMode('q8_0/turbo3'), null);
+  for (const headDim of [64, 128]) {
+    const profile = H.getKVCacheCompressionProfile({ headDim, kvCacheCompression: H.evidenceKVMode('int4_per_token_head') });
+    assert.equal(profile.kvByteMultiplier, (headDim / 2 + 4) / (headDim * 2));
+  }
+});
+
+test('a faster run can raise a reference only at matching weight and cache precision', () => {
+  const target = { presetKey: 'llama3_8b', hardwareTemplate: 'RTX 4090', runtimeKey: 'llama_cpp',
+    quantKey: 'q4', quantization: 'Q4_K_M', kvCacheCompression: 'none' };
+  const row = { ...target, observedToGeneric: 1.3, observedToPhysical: 0.9, observedToLatencyBound: 0.96 };
+  assert.equal(H.getPeerCorrection(target, [row]).factor, 1.3);
+  for (const override of [{ quantKey: 'q2' }, { quantization: 'IQ4_XS' }, { kvCacheCompression: 'q8_kv' },
+    { kvCacheCompression: null }, { qualityStatus: 'unresolved' }, { speculation: { method: 'mtp', tokens: 2 } }]) {
+    const calibration = H.getPeerCorrection(target, [{ ...row, ...override }]);
+    assert.equal(calibration.factor, 1);
+    assert.equal(calibration.envelopePeers, 0);
+    assert.ok(calibration.optimizedEfficiency < 0.96);
+  }
+});
+
 function devicesFor(row) {
   const template = H.DEVICE_TEMPLATES[row.hardwareTemplate];
   assert.ok(template, `${row.id}: unknown template ${row.hardwareTemplate}`);
@@ -50,7 +84,7 @@ function configFor(row, overrides = {}) {
       specTokens: spec ? spec.tokens : null,
       specAcceptance: spec && Number.isFinite(spec.acceptance) ? spec.acceptance : null,
       specDraftRatio: spec && Number.isFinite(spec.draftRatio) ? spec.draftRatio : null,
-      kvCacheCompression: 'none',
+      kvCacheCompression: row.kvCacheDtype === 'fp8' ? 'fp8_kv' : (row.kvCacheDtype === 'bf16' ? 'bf16_kv' : 'none'),
       batchSize: 1,
       promptTokens,
       outputTokens,
@@ -79,7 +113,7 @@ test('stock and lab-baseline rows on Intel Arc land within 0.6-1.6x of the engin
 });
 
 test('tuned lab rows never exceed the optimized target the engine offers for that stack', () => {
-  const rows = evidence.rows.filter(row => row.stack === 'tuned' && Number.isFinite(row.observedTokS));
+  const rows = evidence.rows.filter(row => row.stack === 'tuned' && H.FRAMEWORK_PROFILES[row.runtimeKey] && Number.isFinite(row.observedTokS));
   assert.ok(rows.length >= 5);
   for (const row of rows) {
     const { decode, calibration } = predictRow(row);
@@ -180,9 +214,8 @@ test('the tuned rung follows the plan depth and the device count', () => {
   const qwen = H.normalizeModelConfig({ ...H.MODEL_PRESETS['qwen3.8_27b'], modelPreset: 'qwen3.8_27b', quantizationType: 'q4', quantFormat: 'Q4_K_M', runtimeFramework: 'llama_cpp', parallelismStrategy: 'pipeline', optimizationMode: 'none', kvCacheCompression: 'none', batchSize: 1, promptTokens: 1024, outputTokens: 256, seqLength: 1280 });
   assert.equal(H.findLabTunedRun(target(qwen, device(1))), null);
   const twoCard = H.findLabTunedRun(target({ ...qwen, runtimeFramework: 'vllm', parallelismStrategy: 'tensor' }, device(2)));
-  assert.equal(twoCard.observedTokS, 101.17);
-  assert.equal(twoCard.speculation.method, 'mtp');
-  assert.equal(twoCard.speculation.tokens, 5);
+  assert.equal(twoCard, null, 'the margin-free MTP5 arm still has unresolved output consistency');
+  assert.ok(H.getLabValidationRows().some(row => row.observedTokS === 101.17 && row.qualityStatus === 'unresolved'));
   // Tuned rows never become a stock reference.
   const nearest = H.findNearestMeasuredRun(target(base, device(1)));
   assert.notEqual(nearest.stack, 'tuned');
@@ -192,6 +225,11 @@ test('lab rows project through the engine for the evidence tab (stock near 1x, t
   const rows = H.getLabValidationRows();
   assert.ok(rows.length >= evidence.rows.length, 'sweep / ladder points should expand into rows');
   for (const row of rows) {
+    if (row.runtimeKey === 'inkling_xe2' || row.runtimeKey === 'arcane') {
+      assert.equal(row.expectedTokS, null, 'the custom Xe2 engine has no stock performance profile');
+      assert.equal(row.optimizedTokS, null);
+      continue;
+    }
     assert.ok(Number.isFinite(row.expectedTokS) && row.expectedTokS > 0, `${row.id}: no projection`);
     assert.ok(row.optimizedTokS >= row.expectedTokS * 0.99, `${row.id}: optimized below projected`);
     if (row.stack !== 'tuned' && !row.speculation) {
@@ -202,6 +240,26 @@ test('lab rows project through the engine for the evidence tab (stock near 1x, t
     }
   }
   app.hooks.renderEvidenceWorkspace?.();
+});
+
+test('Arcane separates quality, prompt mix, filled depth and custom runtime from stock evidence', () => {
+  const rows = H.getLabValidationRows().filter(row => row.runtimeKey === 'arcane');
+  assert.equal(rows.filter(row => row.samples).length, 33);
+  assert.equal(rows.filter(row => !row.samples).length, 52);
+  for (const row of rows) {
+    assert.equal(row.stack, 'tuned');
+    assert.equal(row.batchSize, 1);
+    assert.equal(row.kvCacheDtype, row.mode === 'lossless' || row.presetKey === 'inkling2_mini' ? 'f16' : 'q8_0');
+    assert.ok(row.observedTokS > 0 && row.prefillTokS > 0);
+    if (row.samples) {
+      assert.equal(row.samples.length, 3);
+      assert.ok(row.promptTokens < 100);
+      assert.equal(row.observedTokS, row.samples.reduce((sum, sample) => sum + sample.decodeTokS, 0) / 3);
+    } else {
+      assert.ok([8192, 32768, 65536, 128000].includes(row.promptTokens));
+      assert.equal(row.outputTokens, 192);
+    }
+  }
 });
 
 // ---- Concurrency (multi-user) evidence ------------------------------------

@@ -54,13 +54,16 @@ export function stampEngineTag({ check = false } = {}) {
   let indexSource = fs.readFileSync(indexPath, 'utf8');
   const engineTag = stampTag(indexSource, /<script src="engine\.js(?:\?v=[^"']*)?"><\/script>/, `<script src="engine.js?v=${hash}"></script>`);
   indexSource = engineTag.source;
+  const blueprintHash = contentHash(fs.readFileSync(path.join(repoRoot, 'data', 'model-blueprints.js'), 'utf8'));
+  const blueprintTag = stampTag(indexSource, /<script src="data\/model-blueprints\.js(?:\?v=[^"']*)?"><\/script>/, `<script src="data/model-blueprints.js?v=${blueprintHash}"></script>`);
+  indexSource = blueprintTag.source;
   const labTag = stampTag(indexSource, /<script src="data\/lab-evidence\.js(?:\?v=[^"']*)?"><\/script>/, `<script src="data/lab-evidence.js?v=${labHash}"></script>`);
   indexSource = labTag.source;
 
-  const upToDate = engineTag.upToDate && labTag.upToDate && labScriptUpToDate;
+  const upToDate = engineTag.upToDate && blueprintTag.upToDate && labTag.upToDate && labScriptUpToDate;
   if (check || upToDate) return { hash, labHash, upToDate };
   if (!labScriptUpToDate) fs.writeFileSync(labEvidenceScriptPath, labScript, 'utf8');
-  if (!engineTag.upToDate || !labTag.upToDate) fs.writeFileSync(indexPath, indexSource, 'utf8');
+  if (!engineTag.upToDate || !blueprintTag.upToDate || !labTag.upToDate) fs.writeFileSync(indexPath, indexSource, 'utf8');
   return { hash, labHash, upToDate: false };
 }
 

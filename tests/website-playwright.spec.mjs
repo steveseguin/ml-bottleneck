@@ -54,6 +54,20 @@ async function selectAndChange(page, selector, value) {
   }, value);
 }
 
+test('planner shows the recorded cache and output-matched speedup for a B70 reference', async ({ page }) => {
+  await loadApp(page);
+  await page.goto(`${appUrl}?model=lfm2.5_24b_a2b&hardware=Intel%20Arc%20Pro%20B70&format=Q8_0&runtime=llama_cpp&prompt=60&output=100&kv=none#plan`);
+  const rung = page.locator('#systemAnalysis [data-tier="is-tuned"]');
+  await expect(rung).toContainText('matching settings');
+  await expect(rung).toContainText('3.29× vs 42.0 tok/s plain');
+  await expect(rung).toContainText('12 prompts');
+  await selectAndChange(page, '#kvCacheCompression', 'fp8_kv');
+  await expect(rung).toContainText('related settings');
+  await expect(rung).toContainText('f16 KV');
+  const exported = await page.evaluate(() => window.__mlBottleneckTestHooks.buildPlanExport());
+  expect(exported.workload.kvCacheCompression).toBe('fp8_kv');
+});
+
 test('verified legacy architectures and Blackwell specs reach the live planner', async ({ page }) => {
   await loadApp(page);
   for (const [preset, heads, kvHeads, headDim] of [
@@ -179,7 +193,7 @@ test('new workspaces connect catalog, evidence, and result interpretation', asyn
   expect(organizedPresetGroups.MiniMax).toEqual(expect.arrayContaining(['minimax_m3', 'minimax_m2.7']));
   expect(organizedPresetGroups['NVIDIA Nemotron']).toEqual([
     'nemotron3.5_lightning_30b_a3b', 'nemotron3_ultra_550b_a55b', 'nemotron3_super_120b_a12b',
-    'nemotron3_nano_30b_a3b', 'nemotron3_nano_4b', 'nemotron_nano_9b_v2'
+    'nemotron3_nano_30b_a3b', 'nemotron3_nano_4b', 'nemotron_nano_12b_v2', 'nemotron_nano_9b_v2'
   ]);
 
   await page.getByRole('button', { name: 'Models', exact: true }).click();
@@ -563,10 +577,10 @@ test('execution map visualizes MiniMax across four Arc Pro B70 GPUs and compares
   await expect(page.locator('#executionMap')).toContainText('weight slices are not duplicates');
   await expect(page.locator('#executionMap')).toContainText('All-reduce / gather after each layer');
   await expect(page.locator('#executionMap')).toContainText('All 62 layers - tensor slice 1/4');
-  // Evidence now derives from the live snapshot: this exact 4x B70 MiniMax
-  // combo has measured community runs, so the map shows a matching run.
-  await expect(page.locator('#executionMap')).toContainText('Measured comparison available');
-  await expect(page.locator('#executionMap')).toContainText(/Matching run: .* on 4x/);
+  // The 4x B70 MiniMax runs omit KV precision.
+  await expect(page.locator('#executionMap')).toContainText('Related evidence');
+  await expect(page.locator('#executionMap')).not.toContainText('Measured comparison available');
+  await expect(page.locator('#executionMap')).toContainText(/Related evidence: .* on 4x/);
 
   const expertButton = page.locator('[data-execution-strategy="expert"]');
   await expect(expertButton).toHaveCount(1);
@@ -603,7 +617,7 @@ test('B70 prediction leads with peer-calibrated reality and exports honest assum
   await expect(page.locator('#systemAnalysis .rate-number')).toHaveText(/40\.5/);
   await expect(page.locator('#systemAnalysis')).toContainText('directional confidence');
   const optimizedRow = page.locator('#systemAnalysis .ladder-row').filter({ hasText: 'Optimized target' }).first();
-  await expect(optimizedRow).toContainText('117 tok/s');
+  await expect(optimizedRow).toContainText('125 tok/s');
   const physicalRow = page.locator('#systemAnalysis .ladder-row').filter({ hasText: 'Physical roofline' }).first();
   await expect(physicalRow).toContainText('390 tok/s');
   await expect(page.locator('#systemAnalysis .scaling-section')).toContainText('How it scales');
@@ -615,7 +629,7 @@ test('B70 prediction leads with peer-calibrated reality and exports honest assum
   await expect(page.locator('#planExportStatus')).toHaveText('AI handoff copied.');
   const copied = await page.evaluate(() => window.__copiedPlanText);
   expect(copied).toMatch(/40\.5\d+ tok\/s projected real/);
-  expect(copied).toMatch(/117\.\d+ tok\/s optimized/);
+  expect(copied).toMatch(/124\.7\d+ tok\/s optimized/);
   expect(copied).toContain('389.515 tok/s physical roofline');
   expect(copied).toContain('Profile provenance: planner-estimate');
 
@@ -631,8 +645,8 @@ test('B70 prediction leads with peer-calibrated reality and exports honest assum
   expect(payload.execution.profile.provenance).toBe('planner-estimate');
   expect(payload.prediction.primary.decodeTokensPerSecond).toBeGreaterThanOrEqual(40.3);
   expect(payload.prediction.primary.decodeTokensPerSecond).toBeLessThanOrEqual(40.7);
-  expect(payload.prediction.optimizedTarget.decodeTokensPerSecond).toBeGreaterThanOrEqual(117.0);
-  expect(payload.prediction.optimizedTarget.decodeTokensPerSecond).toBeLessThanOrEqual(117.5);
+  expect(payload.prediction.optimizedTarget.decodeTokensPerSecond).toBeGreaterThanOrEqual(124.5);
+  expect(payload.prediction.optimizedTarget.decodeTokensPerSecond).toBeLessThanOrEqual(124.9);
   expect(payload.prediction.physicalRoofline.decodeTokensPerSecond).toBeGreaterThanOrEqual(389.3);
   expect(payload.prediction.physicalRoofline.decodeTokensPerSecond).toBeLessThanOrEqual(389.7);
 });
@@ -805,7 +819,7 @@ test('mobile planner stays compact, readable, and within the viewport', async ({
   await expect(page.locator('.mobile-calibration-summary')).toHaveJSProperty('open', false);
   await expect(page.locator('#scalingDetails')).toHaveJSProperty('open', false);
   await expect(page.locator('#systemAnalysis .scaling-chart').first()).toBeHidden();
-  await expect(page.locator('.result-facts')).toContainText('Device memory');
+  await expect(page.locator('.result-facts:visible')).toContainText('Device memory');
   await page.locator('#scalingDetails > summary').click();
   await expect(page.locator('#systemAnalysis .scaling-chart').first()).toBeVisible();
   await setInputAndChange(page, '#outputTokens', 512);
@@ -911,6 +925,83 @@ test('browser fuzz smoke changes configs repeatedly without invalid output', asy
   }
 });
 
+
+test('an offline blueprint can compare a hypothetical quant without changing the plan', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('https://**/*', route => route.abort());
+  await page.goto(`${appUrl}?model=Qwen%2FQwen3-14B&hardware=RTX%204090&format=Q4_K_M&prompt=4096&output=192#plan`);
+  await expect(page.locator('#modelPreset')).toHaveValue('Qwen/Qwen3-14B');
+  await expect(page.locator('#modelBlueprint')).toContainText('tok/TB');
+  await page.locator('#quantComparison > summary').click();
+  await page.locator('#trialBpw').fill('3.75');
+  await expect(page.locator('.quant-trial output')).toContainText('ms of extra work');
+  await expect(page.locator('#quantFormat')).toHaveValue('Q4_K_M');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.locator('.trial-result button').click();
+  await expect(page.locator('#quantFormat')).toHaveValue('3.75 bpw');
+  const plan = await page.evaluate(() => window.__mlBottleneckTestHooks.buildPlanExport());
+  expect(plan.synthetic.tokensPerTB).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Models', exact: true }).click();
+  await page.locator('#catalogSort').selectOption('traffic');
+  await expect(page.locator('#catalogSummary')).toContainText('3.75 bpw');
+  await expect(page.locator('#modelCatalog .catalog-row').first()).toContainText('tok/TB');
+  await page.locator('#catalogSearch').fill('Qwen3-14B');
+  const item = page.locator('.catalog-row').filter({ has: page.locator('[data-preset-key="Qwen/Qwen3-14B"]') });
+  await expect(item).toContainText('6.92 GB');
+  await expect(item.locator('.catalog-cell').last()).toBeVisible();
+  await expect(item.locator('.catalog-cell').nth(1)).toBeVisible();
+  await expect(item).toContainText('Derived');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test('Qwen4 links preserve the checkpoint and show separate B70 measurements on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('**/chart.min.js', route => route.abort());
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(`${appUrl}?model=Qwen4-35B-A3B&hardware=Intel%20Arc%20Pro%20B70&format=XeBit4&prompt=16384&output=192&spec=DFlash-2:7&batch=1#plan`);
+  await expect(page.locator('#checkpointQuant')).toHaveValue('XeBit4');
+  await expect(page.locator('.utilization-card')).toBeHidden();
+  await expect(page.locator('#lookupPlacement')).toHaveValue('ram');
+  await expect(page.locator('#specMethod')).toHaveValue('dflash');
+  const comparison = page.locator('#arcaneResults');
+  await expect(comparison).toBeVisible();
+  for (const value of ['Interpolated', '1,003.9', '306.1', '333.2', '387.1', 'Lossy']) await expect(comparison).toContainText(value);
+  await comparison.locator('summary').click();
+  await expect(comparison).toContainText('202.7');
+  expect(await comparison.locator('.table-scroll').evaluateAll(tables =>
+    tables.length === 3 && tables.every(table => table.scrollWidth <= table.clientWidth))).toBe(true);
+  await expect(page.locator('.result-reason')).toContainText('Drafting takes about');
+  await expect(page.locator('.result-reason')).not.toContainText('about 0%');
+  await page.locator('#modelBlueprint > summary').click();
+  await expect(page.locator('#modelBlueprint')).toContainText('10 sparse');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  const plan = await page.evaluate(() => window.__mlBottleneckTestHooks.buildPlanExport());
+  expect(plan.blueprint.sparseBudget).toBe(2048);
+  expect(plan.arcane.modes[0].short.decodeTokS).toBeCloseTo(306.10333);
+  await page.locator('#quantComparison > summary').click();
+  const formats = page.locator('#quantComparison');
+  await expect(formats).toContainText('21.56');
+  await expect(formats).toContainText('40.96');
+  for (const rate of ['306.1', '252.8', '197.9']) await expect(formats).toContainText(rate);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await selectAndChange(page, '#specTokens', '3');
+  await expect(comparison).toHaveCount(0);
+  await formats.getByRole('button', { name: 'UD-Q4_K_XL', exact: true }).click();
+  await expect(page.locator('#quantFormat')).toHaveValue('UD-Q4_K_XL');
+  await expect(comparison).toHaveCount(0);
+  await formats.getByRole('button', { name: 'XeBit4', exact: true }).click();
+  await expect(page.locator('#quantFormat')).toHaveValue('XeBit4');
+  await selectAndChange(page, '#modelPreset', 'llama3_8b');
+  await expect(page.locator('#quantFormat')).toHaveValue('');
+  await selectAndChange(page, '#scenarioPreset', 'b70_qwen4_xebit4');
+  await expect(page.locator('#promptTokens')).toHaveValue('32768');
+  await expect(comparison).toBeVisible();
+  await expect(comparison).toContainText('Measured');
+  await expect(comparison).not.toContainText('Interpolated');
+  await expect(page.locator('#specTokens')).toHaveValue('7');
+  expect(errors).toEqual([]);
+});
 
 test('Flash Next checkpoint, lookup placement and exact quant survive plan export and reload', async ({ page }) => {
   await loadApp(page);

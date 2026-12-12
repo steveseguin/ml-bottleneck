@@ -28,7 +28,9 @@ A powerful web-based tool for analyzing hardware bottlenecks in machine learning
 2. Or clone the repo and serve it with any static server (`index.html` loads `engine.js` and the benchmark snapshot from `data/` beside it)
 3. Configure your model parameters
 4. Add devices to analyze
-5. Get instant insights! 
+5. Open **Compare weight formats on this hardware** and enter a trial width in **Try bits per weight** to see whether a new quant could fit or save time.
+
+In **Models**, sort by **Synthetic score** to compare models at your selected precision and context. Higher tok/TB means fewer bytes read per generated token.
 
 ## 📦 Use the engine in your own site or script
 
@@ -49,7 +51,8 @@ Or install it: `npm install @mlbottleneck/engine` ([npm](https://www.npmjs.com/p
 
 ### 📐 Model Parameters
 - Model Presets (architecture verified against the official config.json where marked):
-  - Qwen 3.8 Flash Next (with separate lookup-table placement), Qwen 3.8 27B and Qwen 3.8 Max 2.4T-A95B, Qwen 3.6 / 3.5 / 3 families
+  - Inkling 2 Mini (looped MoE), LFM2.5 24B A2B, LFM3 1.7B and Nemotron Nano 12B v2
+  - Qwen4-35B-A3B (XeBit, GSQ-RCO and Unsloth formats), Qwen 3.8 Flash Next, Qwen 3.8 27B and Qwen 3.8 Max 2.4T-A95B, Qwen 3.6 / 3.5 / 3 families
   - Meta Muse Glimmer 30B (+ its 2.6B draft assistant), Llama 3.x / 4
   - DeepSeek V4.1 Flash, V4 Pro / Flash, V3.2, R1 and distills
   - Gemma 4 (31B, 26B-A4B, 12B, E4B, E2B), Gemma 3

@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
 const engineSource = fs.readFileSync(path.join(repoRoot, 'engine.js'), 'utf8');
+const blueprints = fs.readFileSync(path.join(repoRoot, 'data', 'model-blueprints.js'), 'utf8');
 const apiSource = fs.readFileSync(path.join(repoRoot, 'sdk', 'api.js'), 'utf8');
 const typesSource = fs.readFileSync(path.join(repoRoot, 'sdk', 'types.d.ts'), 'utf8');
 const snapshotSource = fs.readFileSync(path.join(repoRoot, 'data', 'localmaxxing-snapshot.js'), 'utf8');
@@ -42,6 +43,7 @@ const indent = source => source.split('\n').map(line => (line ? `    ${line}` : 
 const factoryBody = `
 function createEngine(options = {}) {
 ${indent(engineSource)}
+${indent(blueprints)}
 ${indent(apiSource)}
     if (options.snapshot) setEngineEvidence(options.snapshot);
     const api = createApi();

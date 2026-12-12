@@ -2,6 +2,36 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadApp } from './load-index-app.mjs';
 
+test('text decode uses active weights and the executed attention layers of new presets', () => {
+  const H = loadApp().hooks;
+  // Publisher configs and weight indexes. Inkling executes its middle twelve layers three times.
+  for (const [key, layers, active, full, sliding, window, kvHeads, dim] of [
+    ['inkling2_mini', 48, 5.4, 8, 40, 1024, 8, 128],
+    ['lfm3_1.7b', 24, 1.728801536, 6, 5, 256, 4, 128],
+    ['lfm2.5_24b_a2b', 40, 2.45, 10, 0, 0, 8, 64],
+    ['lfm2.5_8b_a1b', 24, 1.5, 6, 0, 0, 8, 64],
+    ['nemotron_nano_12b_v2', 62, 12.310001152, 6, 0, 0, 8, 128],
+    ['nemotron3_nano_4b', 42, 4, 4, 0, 0, 8, 128],
+    ['nemotron3_nano_30b_a3b', 52, 3.5, 6, 0, 0, 2, 128],
+    ['nemotron3.5_lightning_30b_a3b', 52, 3, 6, 0, 0, 2, 128],
+    ['nemotron3_super_120b_a12b', 88, 12, 8, 0, 0, 2, 128],
+    ['nemotron3_ultra_550b_a55b', 108, 55, 12, 0, 0, 2, 128],
+    ['qwen3.5_0.8b', 24, 0.752393024, 6, 0, 0, 2, 256],
+    ['qwen3.5_2b', 24, 1.881825088, 6, 0, 0, 2, 256],
+    ['qwen3.5_4b', 32, 4.205751296, 8, 0, 0, 4, 256]
+  ]) {
+    const c = H.normalizeModelConfig({ ...H.MODEL_PRESETS[key], batchSize: 1 });
+    assert.equal(c.numLayers, layers, key);
+    assert.equal(c.activeParamsB, active, key);
+    for (const depth of [128, 32768]) {
+      const fp16Bytes = 4 * kvHeads * dim * (full * depth + sliding * Math.min(depth, window));
+      assert.equal(H.calculateKVCacheBytes(c, 1, depth), fp16Bytes, key);
+      assert.equal(H.calculateKVCacheBytes({ ...c, kvCacheCompression: 'q8_kv' }, 1, depth), fp16Bytes * 8.5 / 16, key);
+      assert.equal(H.calculateKVCacheBytes({ ...c, kvCacheCompression: 'fp8_kv' }, 1, depth), fp16Bytes / 2, key);
+    }
+  }
+});
+
 // Primary sources verified 2026-09-05; keep these independent of the presets.
 // microsoft/Phi-3-{mini,medium}-4k-instruct and Phi-3-mini-128k-instruct/config.json.
 // Google: github.com/google/gemma_pytorch/blob/main/gemma/config.py.
