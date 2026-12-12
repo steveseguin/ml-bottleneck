@@ -63,10 +63,13 @@ export function stampEngineTag({ check = false } = {}) {
   const runsHash = contentHash(fs.readFileSync(path.join(repoRoot, 'sdk', 'benchmarks.js'), 'utf8'));
   const runsTag = stampTag(indexSource, /<script src="sdk\/benchmarks\.js(?:\?v=[^"']*)?"><\/script>/, `<script src="sdk/benchmarks.js?v=${runsHash}"></script>`);
   indexSource = runsTag.source;
-  const upToDate = runsTag.upToDate && engineTag.upToDate && blueprintTag.upToDate && labTag.upToDate && labScriptUpToDate;
+  const toolsHash = contentHash(fs.readFileSync(path.join(repoRoot, 'webmcp.js'), 'utf8'));
+  const toolsTag = stampTag(indexSource, /<script src="webmcp\.js(?:\?v=[^"']*)?"><\/script>/, `<script src="webmcp.js?v=${toolsHash}"></script>`);
+  indexSource = toolsTag.source;
+  const upToDate = toolsTag.upToDate && runsTag.upToDate && engineTag.upToDate && blueprintTag.upToDate && labTag.upToDate && labScriptUpToDate;
   if (check || upToDate) return { hash, labHash, upToDate };
   if (!labScriptUpToDate) fs.writeFileSync(labEvidenceScriptPath, labScript, 'utf8');
-  if (!runsTag.upToDate || !engineTag.upToDate || !blueprintTag.upToDate || !labTag.upToDate) fs.writeFileSync(indexPath, indexSource, 'utf8');
+  if (!toolsTag.upToDate || !runsTag.upToDate || !engineTag.upToDate || !blueprintTag.upToDate || !labTag.upToDate) fs.writeFileSync(indexPath, indexSource, 'utf8');
   return { hash, labHash, upToDate: false };
 }
 

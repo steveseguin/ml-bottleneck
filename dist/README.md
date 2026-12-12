@@ -264,6 +264,10 @@ Personal speed uses the median of the last nine eligible exact matches, starting
 
 ### Import benchmark output
 
+For AI-assisted entry, open [Explain](https://mlbottleneck.com/#explain) and select **Copy AI prompt**. Paste it into your assistant with one benchmark log. Review the prepared run or paste the returned JSON block into Benchmark output. **Save run** keeps it in your browser. See the [WebMCP tools and measurement format](https://mlbottleneck.com/llms.txt).
+
+The SDK also accepts a single JSON code block in Markdown. For `mlbottleneck.measurement.v1` pass the matching setup as the second argument to `importBenchmark`. The browser checks the optional plan ID. The SDK uses the setup you supply.
+
 ```js
 const parsed = engine.parseBenchmark(output); // JSON, JSON lines or llama.cpp timings
 const result = engine.importBenchmark(output, request); // Supply any missing plan fields.
