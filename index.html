@@ -4229,9 +4229,9 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
 .run-overview h2 > span { color:var(--text-secondary); font-weight:400; }
 .reference-model { margin:1.25rem 0 .25rem; font-size:1.04rem; letter-spacing:-.02em; }
 .reference-row { border-bottom:1px solid var(--border); overflow-wrap:anywhere; font-size:.9rem; }
-.reference-header { display:grid; grid-template-columns:minmax(0,29%) minmax(0,1fr) 19rem; align-items:center; gap:.8rem; }
+.reference-header { display:grid; grid-template-columns:minmax(0,26%) minmax(0,21%) minmax(0,1fr); align-items:center; gap:.8rem; }
 .reference-header .run-filter-link { justify-self:start; min-height:2.8rem; font-weight:500; }
-.reference-toggle,.reference-measure > summary { display:grid; grid-template-columns:1fr 6rem; align-items:center; gap:.9rem; width:100%; min-height:2.8rem; padding:.55rem 0; font:inherit; font-variant-numeric:tabular-nums; background:none; color:inherit; border:none; cursor:pointer; text-align:left; }
+.reference-toggle,.reference-measure > summary { display:grid; grid-template-columns:minmax(0,1fr) 10.5rem 5rem; align-items:center; gap:.9rem; width:100%; min-height:2.8rem; padding:.55rem 0; font:inherit; font-variant-numeric:tabular-nums; background:none; color:inherit; border:none; cursor:pointer; text-align:left; }
 .reference-header small { color:var(--text-secondary); font-size:.82rem; }
 .reference-toggle b,.reference-measure b { text-align:right; font-weight:610; }
 .reference-toggle span { justify-self:end; color:var(--primary); font-size:.84rem; }
@@ -4245,13 +4245,26 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
 .reference-measure > summary { grid-template-columns:auto minmax(0,1fr) 8rem 11rem; list-style:none; font-size:.84rem; }
 .reference-measure > summary::-webkit-details-marker { display:none; }
 .reference-measure > summary::before { margin:0 .15rem; }
-.reference-prompt > summary { grid-template-columns:auto minmax(0,1fr) 12rem 6rem; }
+.reference-prompt > summary { grid-template-columns:auto minmax(0,1fr) 26% 11rem 5rem; }
 .reference-prompt > summary > span:last-child { text-align:right; color:var(--primary); }
 .reference-prompt[open] > summary { background:var(--tint); font-weight:560; }
 .reference-prompt > div { padding-left:1.25rem; }
-.reference-efficiency { display:grid; grid-template-columns:minmax(0,1fr) 6.7rem; align-items:center; gap:.6rem; text-align:right; }
-.reference-efficiency .ideal-track { margin:0; }
-.reference-efficiency .ideal-track i { height:.38rem; }
+.reference-efficiency { display:flex; align-items:center; justify-content:end; gap:.35rem; color:var(--pace); font-weight:550; }
+.reference-efficiency i { width:3rem; background:var(--border); margin-right:auto; }
+.reference-efficiency i::before { content:""; display:block; height:.35rem; width:var(--efficiency); background:var(--pace); }
+#referenceCount { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.4rem; }
+.speed-key { display:flex; align-items:center; flex-wrap:wrap; font-size:.8rem; gap:.2rem .85rem; }
+.speed-key [data-pace] { display:inline-flex; align-items:center; color:var(--pace); gap:.23rem; font-weight:550; }
+.speed-range { position:relative; height:.35rem; margin-inline:.3rem; background:var(--border); }
+.speed-range > i:first-child { position:absolute; inset-block:0; background:color-mix(in srgb,var(--text-secondary) 35%,var(--border)); }
+.speed-dot { position:absolute; width:.5rem; height:.5rem; border-radius:50%; background:var(--pace); top:50%; margin-top:var(--offset,0); transform:translate(-50%,-50%); box-shadow:0 0 0 3px color-mix(in srgb,var(--pace) 14%,transparent); }
+.speed-range.dense .speed-dot { width:.16rem; height:.92rem; border-radius:0; opacity:.7; box-shadow:none; }
+.speed-dot[data-pace=check] { border-radius:0; transform:translate(-50%,-50%) rotate(45deg); }
+.speed-dot:hover { z-index:1; outline:2px solid var(--pace); }
+.run-filter-link .ui-icon,.run-meta .ui-icon,.run-score > span .ui-icon,.run-test > span .ui-icon { vertical-align:-.19em; margin-right:.38em; }
+.run-filter-link .ui-icon,.run-score > span .ui-icon { color:var(--primary); }
+.run-filter-link[data-community-hardware] .ui-icon { color:var(--text-secondary); width:1.28em; height:1.28em; vertical-align:-.26em; }
+.run-test > span .ui-icon { color:var(--target); }
 .run-more summary { cursor:pointer; width:fit-content; color:var(--primary); font-size:.85rem; padding:.3rem 0; }
 .more-runs { margin-block:1rem; }
 button.run-filter-link { background:none; border:0; border-radius:0; color:inherit; font:inherit; font-weight:630; padding:0; cursor:pointer; text-align:left; letter-spacing:inherit; line-height:inherit; overflow-wrap:anywhere; }
@@ -4261,17 +4274,33 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
 .run-by,.run-meta,.run-diagnostic small { font-size:.82rem; color:var(--text-secondary); }
 .run-by { font-size:.78rem; margin-bottom:.35rem; }
 .run-by button.link-button { font-weight:620; font-size:.9rem; padding:0; }
-.run-meta { margin-top:.3rem; }
+.run-meta { display:flex; flex-wrap:wrap; gap:.2rem .85rem; margin-top:.42rem; }
+.run-overview h2 { display:flex; flex-wrap:wrap; align-items:center; gap:.24rem .5rem; }
+.run-overview h2 .run-filter-link { min-width:0; }
+.run-overview h2 > span { font-size:.83em; }
 .run-score,.run-diagnostic,.time-row { font-variant-numeric:tabular-nums; }
 .run-score { align-self:center; }
 .run-score > span,.run-test > span { font-size:.88rem; font-weight:600; }
-.run-score strong { display:block; font-size:clamp(2.25rem,4vw,3rem); letter-spacing:-.055em; line-height:1.2; color:var(--primary); }
+[data-pace] { --pace:var(--primary); }
+[data-pace=unknown] { --pace:var(--text-secondary); }
+[data-pace=above] { --pace:#08745e; }
+[data-pace=below] { --pace:#a34709; }
+[data-pace=check] { --pace:var(--destructive); }
+@media(prefers-color-scheme:dark) {
+    [data-pace=above] { --pace:#56ddba; }
+    [data-pace=below] { --pace:#ffb15e; }
+}
+.run-verdict { display:flex; align-items:center; flex-wrap:wrap; gap:0 .9rem; color:var(--pace); margin:.1rem 0 .6rem; }
+.run-verdict > span { display:inline-flex; align-items:center; gap:.35rem; font-weight:580; font-size:.83rem; }
+.run-score strong { display:block; font-size:clamp(2.25rem,4vw,3rem); letter-spacing:-.055em; line-height:1.2; color:var(--pace); }
 .run-score strong small { font-weight:500; letter-spacing:0; font-size:.9rem; color:var(--text-secondary); }
-.ideal-track { background:color-mix(in srgb,var(--primary) 15%,var(--card)); margin:.65rem 0 .45rem; }
-.ideal-track i { display:block; height:.7rem; background:var(--primary); }
-.rate-pair { display:flex; justify-content:space-between; gap:.45rem; color:var(--text-secondary); font-size:.82rem; }
-.rate-pair div:last-child { text-align:right; }
-.rate-pair b { display:block; color:var(--text); font-size:clamp(.94rem,1.6vw,1.12rem); font-weight:620; letter-spacing:-.02em; }
+.score-bars { display:grid; grid-template-columns:auto minmax(1rem,1fr) auto; align-items:center; gap:.32rem .65rem; font-size:.83rem; color:var(--text-secondary); }
+.score-bars b { text-align:right; color:var(--text); font-weight:550; }
+.score-bars :is(:first-child,:nth-child(3)) { color:var(--pace); font-weight:650; }
+.score-track { display:block; background:var(--surface-muted); }
+.score-track i { display:block; height:.5rem; background:var(--control); min-width:1px; }
+.score-track .score-measured { background:var(--pace); height:.68rem; }
+.score-track .score-estimate { background:var(--text-secondary); }
 .run-diagnostic,.run-detail-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:2rem; margin:1rem 0 .6rem; }
 .run-diagnostic { grid-template-columns:minmax(0,4fr) minmax(0,5fr); border-block:1px solid var(--border); padding:1rem 0; font-size:.86rem; }
 .run-diagnostic .budget-track { height:.48rem; margin:.25rem 0; gap:1px; background:none; }
@@ -4332,6 +4361,9 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
     .run-diagnostic,.run-detail-grid { grid-template-columns:minmax(0,1fr); gap:.8rem; }
     .run-test { border-left:0; padding-left:0; border-top:1px solid var(--border); padding-top:.75rem; }
     .run-overview h2 { font-size:1.06rem; }
+    .run-overview h2 > span { display:none; }
+    .run-overview h2 .run-filter-link[data-community-model] { flex-basis:100%; }
+    .score-bars { gap:.3rem .42rem; font-size:.79rem; }
     #channelForm { display:grid; grid-template-columns:minmax(0,1fr) auto; width:100%; }
     #channelForm #channelName { width:100%; }
     #channelOrder { grid-column:1/-1; }
@@ -4343,18 +4375,27 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
     #runFilters { gap:.5rem; }
     #runFilters .input { padding-inline:.45rem; margin-top:.2rem; }
     .reference-model { font-size:.98rem; }
-    .reference-header { grid-template-columns:minmax(0,1fr) fit-content(52%); gap:.1rem .5rem; padding:.5rem 0; }
+    .reference-header { grid-template-columns:minmax(0,1fr) min(45%,12rem); gap:.1rem .5rem; padding:.5rem 0; }
     .reference-header .run-filter-link { min-height:1.5rem; }
     .reference-header small { grid-column:1; font-size:.78rem; }
-    .reference-toggle { grid-column:2; grid-row:1/3; grid-template-columns:1fr; padding:0; gap:.1rem; font-size:.84rem; }
+    .reference-toggle { grid-column:2; grid-row:1/3; grid-template-columns:1fr; padding:0; gap:.35rem; font-size:.82rem; }
+    .reference-toggle b { grid-row:1; }
+    .speed-range { height:.25rem; }
+    .speed-dot { width:.4rem; height:.4rem; }
+    .speed-key { gap:.25rem .58rem; font-size:.76rem; }
+    .speed-key > span:first-child { flex-basis:100%; }
+    #referenceCount { font-size:.83rem; }
     .reference-toggle span { font-size:.8rem; }
     .reference-panel { padding:.25rem .7rem; }
     .reference-measure > summary { grid-template-columns:auto minmax(0,1fr) auto; gap:.1rem .55rem; font-size:.8rem; }
     .reference-measure > summary::before,.reference-measure > summary > span:first-child { grid-row:span 2; }
     .reference-measure > summary b,.reference-efficiency { grid-column:3; }
     .reference-prompt > div { padding-left:.4rem; }
-    .reference-efficiency { font-size:.77rem; text-align:right; display:block; color:var(--text-secondary); }
-    .reference-efficiency .ideal-track { display:none; }
+    .reference-efficiency { font-size:.76rem; gap:.2rem; }
+    .reference-efficiency i { display:none; }
+    .reference-prompt > summary { grid-template-columns:auto minmax(0,1fr) 47%; row-gap:.35rem; }
+    .reference-prompt > summary::before,.reference-prompt > summary > span:first-child { grid-row:span 3; }
+    .reference-prompt .speed-range { grid-column:3; grid-row:2; }
     .run-card .run-actions button { font-size:.8rem; padding-inline:.6rem; }
     .run-by { gap:.5rem; }
     .run-overview { gap:.5rem; }
@@ -4369,6 +4410,14 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         <path id="icon-evidence" d="M3 3v18h18M8 15v-4m5 4V5m5 10V8"/>
         <path id="icon-explain" d="M19 10.5a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM17 16l5 5M7 11h2l2-4 2 7 1-3h1"/>
         <path id="icon-value" d="M4 5h16a1 1 0 0 1 1 1v11H3V6a1 1 0 0 1 1-1Zm12 6a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM6 20h9M1 4v15"/>
+        <path id="icon-gpu" d="M1 4h2v16M3 6h18a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H3M6 20h7m3 0h2M11 11.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Zm8 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z"/>
+        <path id="icon-chip" d="M5 5h14v14H5zM9 9h6v6H9zM8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3M19 8h3m-3 4h3m-3 4h3"/>
+        <path id="icon-gauge" d="M4 19a10 10 0 1 1 16 0H4ZM5 13h1m1-5 1 1m4-4v2m6 6h1m-7 2 5-6M13 15a1 1 0 1 1-2 0 1 1 0 1 1 2 0Z"/>
+        <path id="icon-hourglass" d="M5 3h14M5 21h14M7 3v4c0 3 10 7 10 10v4m0-18v4c0 3-10 7-10 10v4M8 7h8m-8 11h8"/>
+        <path id="icon-io" d="M3 7h17l-4-4m4 4-4 4m5 6H4l4-4m-4 4 4 4"/>
+        <path id="icon-rise" d="m2 17 7-7 4 4 9-9m-7 0h7v7"/>
+        <path id="icon-fall" d="m2 7 7 7 4-4 9 9m-7 0h7v-7"/>
+        <path id="icon-caution" d="M12 3 1.5 21h21L12 3Zm0 6v5m0 3v.5"/>
         <path id="icon-community" d="M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM3 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2M18 4a4 4 0 0 1 0 7m1 3c2 .8 3 2.5 3 5v2"/>
         <path id="icon-runs" d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/>
         <path id="icon-search" d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5"/>
@@ -9007,28 +9056,51 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             } catch { return null; }
         }
 
-        function runScore(measured,ideal,users,saved=false) {
+        function runIcon(name) {
+            return `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-${name}"/></svg>`;
+        }
+        function hardwareIcon(device,type) {
+            return (type || DEVICE_TEMPLATES[device]?.type)==='GPU'?'gpu':'chip';
+        }
+
+        // Keep the score tied to peak hardware. Only the color compares with the runtime forecast.
+        function speedComparison(measured,ideal,expected,quality) {
+            if (quality==='unresolved') return {tone:'check',icon:'caution',label:'Check output quality'};
+            if (measured>ideal) return {tone:'check',icon:'caution',label:'Check measurement'};
+            if (!(expected>0 && Number.isFinite(expected))) return null;
+            const difference=100*(measured/expected-1);
+            if (measured>=expected*.95 && measured<=expected*1.05) return {tone:'near',icon:'next',label:'Within 5% of estimate'};
+            const faster=difference>0;
+            return {tone:faster?'above':'below',icon:faster?'rise':'fall',
+                label:Math.abs(difference).toFixed(1)+'% '+(faster?'faster':'slower')+' than estimated'};
+        }
+
+        function runScore(measured,ideal,users,saved=false,expected,quality) {
             const pct=100*measured/ideal;
-            const unit=users>1?' tok/s per user':' tok/s';
-            return `<div class="run-score">
-                <span>Efficiency</span><strong>${pct.toFixed(1)}% <small>of ideal</small></strong>
-                <div class="ideal-track" aria-hidden="true"><i style="width:${Math.min(100,pct)}%"></i></div>
-                <div class="rate-pair"><div>Measured<b>${runRate(measured)}${unit}</b></div>
-                    <div>${saved?'Saved ideal':'Hardware ideal'}<b>${runRate(ideal)}${unit}</b></div></div>
+            const comparison=speedComparison(measured,ideal,expected,quality);
+            const top=Math.max(measured,ideal,expected||0);
+            const bars=[['Measured',measured,'measured'],['SDK estimate',expected,'estimate'],[saved?'Saved ideal':'Hardware ideal',ideal,'ideal']];
+            return `<div class="run-score" data-pace="${comparison?.tone||''}">
+                <span>${runIcon('gauge')}Efficiency${users>1?' per user':''}</span>
+                <div class="run-verdict"><strong>${pct.toFixed(1)}% <small>of ideal</small></strong>
+                    ${comparison?`<span>${runIcon(comparison.icon)}${comparison.label}</span>`:''}</div>
+                <div class="score-bars">${bars.filter(([,rate])=>rate>0).map(([label,rate,key])=>`
+                    <span>${label}</span><i class="score-track" aria-hidden="true"><i class="score-${key}" style="width:${rate/top*100}%"></i></i>
+                    <b>${runRate(rate)} tok/s</b>`).join('')}</div>
             </div>`;
         }
 
         function runDiagnostic(trial,run) {
             const {forecast,metrics,devices:hw}=trial || {};
             const ideal=forecast?.physicalTokS ?? run.physicalTokS;
-            const score=runScore(run.decodeTokS,ideal,run.setup?.users ?? trial?.config.batchSize,!trial);
+            const score=runScore(run.decodeTokS,ideal,run.setup?.users ?? trial?.config.batchSize,!trial,forecast?.expectedTokS,trial?.qualityStatus);
             const msPerToken=rate=>1000/rate<.01?'&lt;0.01':(1000/rate).toFixed(2);
             const explanation=`<p>Efficiency is measured speed divided by the hardware ideal. The ideal assumes peak bandwidth and compute with no runtime or communication delays.</p>
                 <div class="time-row"><span>Measured per token</span><b>${msPerToken(run.decodeTokS)} ms</b></div>
                 <div class="time-row"><span>Ideal per token</span><b>${msPerToken(ideal)} ms</b></div>`;
             const panel=content=>`<div class="run-diagnostic">${score}<div class="run-test">${content}</div></div>`;
             if (!trial) return {
-                summary:panel(`<span>Likely bottleneck</span><h3>Unknown</h3><p>The SDK can't reconstruct this setup. Efficiency uses the original hardware ideal. Profile a decode step to find the slowest operation.</p>`),
+                summary:panel(`<span>${runIcon('hourglass')}Likely bottleneck</span><h3>Unknown</h3><p>The SDK can't reconstruct this setup. Efficiency uses the original hardware ideal. Profile a decode step to find the slowest operation.</p>`),
                 details:explanation
             };
             const slow=metrics.reduce((a,b)=>b.decodeTimeBreakdown.totalMs>a.decodeTimeBreakdown.totalMs?b:a);
@@ -9070,9 +9142,10 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 <p>${top.action}</p><p><b>${runRate(top.baselineTokS)} &#8594; ${runRate(top.estimatedTokS)} tok/s (+${top.gainPercent.toFixed(1)}%)</b></p>
                 <p>The SDK applies the simulated gain to measured speed, up to the tuning target.</p>`:'';
             return {
-                summary:panel(`<span>${label}</span><h3>${limit}</h3><p>${action}</p>${breakdown}`),
+                summary:panel(`<span>${runIcon(label==='Likely bottleneck'?'hourglass':'caution')}${label}</span><h3>${limit}</h3><p>${action}</p>${breakdown}`),
                 details:`<h3>Current forecast${Object.hasOwn(XE_PROFILES,trial.config.runtimeFramework)?' · Xe2 preview':''}</h3>
-                    ${explanation}<p>Expected speed <b>${runRate(forecast.expectedTokS)} tok/s</b><br>
+                    ${explanation}<p>Speed within 5% of the SDK estimate counts as close. ${forecast.confidence==='uncalibrated'?'The estimate uses the model and hardware specifications without benchmark calibration.':''}</p>
+                    <p>Expected speed <b>${runRate(forecast.expectedTokS)} tok/s</b><br>
                     Tuning target <b>${runRate(target)} tok/s</b> (${(100*run.decodeTokS/target).toFixed(1)}% reached)</p>
                     <p>The target allows for dispatch and transfer time. The SDK estimates stage times from the setup. A profiler can confirm them.</p>
                     ${total>0?`<div class="time-title"><b>Estimated per token</b><span>${total.toFixed(2)} ms</span></div>
@@ -9081,18 +9154,18 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             };
         }
 
-        function filterButton(type,key,label) {
-            return `<button type="button" class="run-filter-link" data-community-${type}="${escapeHtml(key)}" title="Browse community runs for ${escapeHtml(label)}">${escapeHtml(label)}</button>`;
+        function filterButton(type,key,label,icon) {
+            return `<button type="button" class="run-filter-link" data-community-${type}="${escapeHtml(key)}" title="Browse community runs for ${escapeHtml(label)}">${icon?runIcon(icon):''}${escapeHtml(label)}</button>`;
         }
         function runCard(run, owner='', likes=0, liked=false, trial=savedRunTrial(run)) {
             const {setup:s,id}=run, model=runModelKey(s.model);
             const hardware=s.hardware.map(d=>d[0]);
             const names=[...new Set(hardware)].map(name=>{
                 const count=hardware.filter(k=>k===name).length;
-                return filterButton('hardware',name,(count>1?count+'× ':'')+name);
+                return filterButton('hardware',name,(count>1?count+'× ':'')+name,hardwareIcon(name,s.hardware.find(d=>d[0]===name)?.[12]));
             });
-            const info=[s.quantization,FRAMEWORK_PROFILES[s.runtime]?.label||s.runtime,s.task==='General'?'':s.task,
-                s.prompt+' in / '+s.output+' out',s.users>1?s.users+' users':''].filter(Boolean).join(' · ');
+            const info=[s.quantization,FRAMEWORK_PROFILES[s.runtime]?.label||s.runtime,s.task==='General'?'':s.task].filter(Boolean).join(' · ');
+            const tokens=s.prompt+' in / '+s.output+' out'+(s.users>1?' · '+s.users+' users':'');
             const specs=[...new Set(s.hardware.filter(d=>Number.isFinite(d[1]) && Number.isFinite(d[2]))
                 .map(d=>d[0]+' · '+runRate(d[1])+' GB · '+runRate(d[2])+' GB/s'))];
             const details=[['Setup',setupTitle(s)],['Per device',specs.join('\n')],['Build',run.build],['Technique',run.technique],['Source',run.source],
@@ -9102,8 +9175,8 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const by=owner?`<button type="button" class="link-button" data-owner="${escapeHtml(owner)}">@${escapeHtml(owner)}</button>`:'';
             return `<article class="run-card" data-id="${id}">
                 <div class="run-overview"><div><div class="run-by">${by}<time datetime="${escapeHtml(run.time)}">${escapeHtml(new Date(run.time).toLocaleString())}</time></div>
-                <h2>${filterButton('model',model,runModelLabel(model))} <span>on</span> ${names.join(' + ')}</h2>
-                <div class="run-meta">${escapeHtml(info)}</div></div></div>
+                <h2>${filterButton('model',model,runModelLabel(model),'models')} <span>on</span> ${names.join(' + ')}</h2>
+                <div class="run-meta"><span>${escapeHtml(info)}</span><span>${runIcon('io')}${escapeHtml(tokens)}</span></div></div></div>
                 ${analysis.summary}
                 <details class="run-more"><summary>Run details</summary>
                     <div class="run-detail-grid"><div>${analysis.details}
@@ -9455,15 +9528,13 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 row.cpuMoeLayers!=null?row.cpuMoeLayers+' CPU layers':'',row.strategy,
                 draft && draft.method+' K'+draft.tokens,row.mode,row.stack,row.version || row.engineVersion];
         }
-        function referenceAnalysis(item,trial) {
+        function referenceAnalysis(item) {
             const {source,url,rate,row}=item;
             const context=[...referenceFields(item),row.qualityStatus,row.hfId,row.createdAt?.slice(0,10)].filter(Boolean);
             const link=`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${source} &#8599;</a>`;
             let html='';
             try {
-                if (trial===undefined) trial=referenceTrial(item);
-                if (!trial) throw Error('Missing setup');
-                const analysis=runDiagnostic(trial,{decodeTokS:rate});
+                const analysis=runDiagnostic(referenceTrial(item),{decodeTokS:rate});
                 html=analysis.summary+'<details class="run-more"><summary>Forecast details</summary>'+analysis.details+'</details>';
             } catch { html='<p>Stage estimates unavailable for this configuration.</p>'; }
             return html+`<p class="bench-caption">${escapeHtml(context.join(' · '))} · ${link}</p>`;
@@ -9482,10 +9553,39 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const rates=items.map(r=>r.rate), min=runRate(Math.min(...rates)), max=runRate(Math.max(...rates));
             return min+(min===max?'':'&ndash;'+max)+' tok/s';
         }
-        function referenceDisclosure(panel,label,speed,info,show,isPrompt=false) {
+        // Cache only the display values on the archive wrapper, not full SDK trials or the source rows.
+        function referenceComparison(item) {
+            if (!item.comparison) {
+                try {
+                    const {forecast,qualityStatus}=referenceTrial(item);
+                    const pace=speedComparison(item.rate,forecast.physicalTokS,forecast.expectedTokS,qualityStatus);
+                    item.comparison={...pace,percent:100*item.rate/forecast.physicalTokS};
+                } catch {
+                    item.comparison={tone:'unknown',label:'Estimate unavailable'};
+                }
+            }
+            return item.comparison;
+        }
+        // Keep the same zero and upper bound across card counts and prompt groups for a model.
+        function speedRange(items,peak) {
+            const sorted=items.slice().sort((a,b)=>a.rate-b.rate);
+            const points=sorted.map(item=>100*item.rate/peak);
+            const lo=points[0], hi=points.at(-1), dense=items.length>12;
+            return `<i class="speed-range${dense?' dense':''}" aria-hidden="true" title="Decode per user, 0 to ${runRate(peak)} tok/s">
+                <i style="left:${lo}%;right:${100-hi}%"></i>
+                ${sorted.map((item,i)=>{
+                    const {tone,label}=referenceComparison(item);
+                    // Separate nearby runs vertically without moving their speed along the scale.
+                    const close=points[i]-points[i-1]<4 || points[i+1]-points[i]<4;
+                    const offset=!dense && close ? (i%2 ? .28 : -.28) : 0;
+                    return `<i class="speed-dot" data-pace="${tone}" style="left:${points[i]}%;--offset:${offset}rem" title="${runRate(item.rate)} tok/s · ${label} · ${escapeHtml(item.row.quantization)} · ${runRate(item.row.promptTokens)} in"></i>`;
+                }).join('')}
+            </i>`;
+        }
+        function referenceDisclosure(panel,label,speed,info,show,range='') {
             const details=document.createElement('details');
-            details.className=isPrompt?'reference-measure reference-prompt':'reference-measure';
-            details.innerHTML=`<summary><span>${escapeHtml(label)}</span><b>${speed}</b>${info}</summary><div></div>`;
+            details.className=range?'reference-measure reference-prompt':'reference-measure';
+            details.innerHTML=`<summary><span>${escapeHtml(label)}</span>${range}<b>${speed}</b>${info}</summary><div></div>`;
             details.ontoggle=()=>{
                 if (!details.open) return;
                 details.ontoggle=null;
@@ -9493,7 +9593,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             };
             panel.append(details);
         }
-        function showReferenceRuns(panel,items) {
+        function showReferenceRuns(panel,items,peak) {
             if (items.length>12) {
                 const prompts=groupMeasurements(items,({row})=>[row.workload || row.suite,row.promptTokens]);
                 if (prompts.length>1) {
@@ -9503,7 +9603,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                         const label=[row.workload || row.suite,runRate(row.promptTokens)+' in',
                             group.every(r=>r.row.quantization===row.quantization)?row.quantization:''].filter(Boolean).join(' · ');
                         referenceDisclosure(panel,label,referenceSpeed(group),'<span>'+group.length+' run'+(group.length===1?'':'s')+'</span>',
-                            child=>showReferenceRuns(child,group),true);
+                            child=>showReferenceRuns(child,group,peak),speedRange(group,peak));
                     }
                     return;
                 }
@@ -9517,18 +9617,16 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const varies=fields[0].map((value,i)=>fields.some(f=>f[i]!==value));
             const labels=fields.map(f=>f.filter((value,i)=>value && varies[i]).join(' · '));
             items.forEach((item,i)=>{
-                let trial;
-                try { trial=referenceTrial(item); } catch { trial=null; }
-                const pct=100*item.rate/trial?.forecast?.physicalTokS;
-                const efficiency=Number.isFinite(pct)?`<span class="ideal-track" aria-hidden="true"><i style="width:${Math.min(100,pct)}%"></i></span>${pct.toFixed(1)}% of ideal`:'';
+                const comparison=referenceComparison(item);
+                const efficiency=Number.isFinite(comparison.percent)?`<i aria-hidden="true" style="--efficiency:${Math.min(100,comparison.percent)}%"></i>${runIcon(comparison.icon)}${comparison.percent.toFixed(1)}% of ideal`:'';
                 const repeat=!labels[i] || labels.indexOf(labels[i])!==labels.lastIndexOf(labels[i]);
                 const label=[repeat?'Run '+(i+1):'',labels[i],item.row.qualityStatus==='unresolved'?'Quality unresolved':''].filter(Boolean).join(' · ');
-                referenceDisclosure(panel,label,runRate(item.rate)+' tok/s',`<span class="reference-efficiency">${efficiency}</span>`,
-                    child=>{child.innerHTML=referenceAnalysis(item,trial);});
+                referenceDisclosure(panel,label,runRate(item.rate)+' tok/s',`<span class="reference-efficiency" data-pace="${comparison.tone}" title="${comparison.label}">${efficiency}</span>`,
+                    child=>{child.innerHTML=referenceAnalysis(item);});
             });
         }
 
-        function referenceGroup(items,index) {
+        function referenceGroup(items,index,peak) {
             const {model,device,count}=items[0];
             const hardware=(count>1?count+'× ':'')+device;
             const speed=referenceSpeed(items);
@@ -9540,15 +9638,15 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const entry=document.createElement('article');
             entry.className='reference-row';
             entry.innerHTML=`<div class="reference-header">
-                ${filterButton('hardware',device,hardware)}
+                ${filterButton('hardware',device,hardware,hardwareIcon(device))}
                 <small>${escapeHtml(meta.join(' · '))}</small>
                 <button type="button" class="reference-toggle" aria-expanded="false" aria-controls="measurements-${index}"
                     aria-label="${label} for ${escapeHtml(runModelLabel(model)+' on '+hardware)}, ${speed}. Efficiency and bottlenecks">
-                    <b>${speed}</b><span>${label}</span></button></div>
+                    ${speedRange(items,peak)}<b>${speed}</b><span>${label}</span></button></div>
                 <div id="measurements-${index}" class="reference-panel" hidden></div>`;
             const toggle=entry.querySelector('.reference-toggle'), panel=entry.querySelector('.reference-panel');
             toggle.onclick=()=>{
-                if (!panel.childElementCount) showReferenceRuns(panel,items);
+                if (!panel.childElementCount) showReferenceRuns(panel,items,peak);
                 panel.hidden=!panel.hidden;
                 toggle.setAttribute('aria-expanded',String(!panel.hidden));
             };
@@ -9558,8 +9656,19 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const box=document.getElementById('referenceRows'), source=fieldValue('referenceSource');
             const rows=referenceBenchmarks().filter(r=>(!source || r.source===source) && matchesFilters(r.model,[r.device],r.count));
             const groups=groupMeasurements(rows,r=>[r.model,r.device,r.count]);
-            document.getElementById('referenceCount').textContent=rows.length ?
+            const peaks=new Map();
+            for (const r of rows) peaks.set(r.model,Math.max(peaks.get(r.model)||0,r.rate));
+            const count=document.getElementById('referenceCount');
+            count.textContent=rows.length ?
                 rows.length+' measurement'+(rows.length===1?'':'s')+' · '+groups.length+' setup'+(groups.length===1?'':'s')+' · Decode per user' : 'No published benchmarks match these filters.';
+            if (rows.length) count.insertAdjacentHTML('beforeend',`
+                <span class="speed-key" title="Each dot is one run. Speeds share a scale within each model.">
+                    <span>Speed vs SDK estimate</span>
+                    <span data-pace="above">${runIcon('rise')}Faster</span>
+                    <span data-pace="near">${runIcon('next')}Within 5%</span>
+                    <span data-pace="below">${runIcon('fall')}Slower</span>
+                    <span data-pace="check" title="Above the hardware ideal or output quality unresolved">${runIcon('caution')}Check</span>
+                </span>`);
             box.replaceChildren();
             if (!rows.length) {
                 const {cmModel,cmHardware,cmCount}=community;
@@ -9594,12 +9703,12 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                     if (!start || groups[start-1][0].model!==model) {
                         const heading=document.createElement('h3');
                         heading.className='reference-model';
-                        heading.innerHTML=filterButton('model',model,runModelLabel(model));
+                        heading.innerHTML=filterButton('model',model,runModelLabel(model),'models');
                         box.append(heading);
                     }
                     items.sort((a,b)=>a.row.quantization.localeCompare(b.row.quantization) ||
                         a.row.promptTokens-b.row.promptTokens || a.row.batchSize-b.row.batchSize);
-                    box.append(referenceGroup(items,start++));
+                    box.append(referenceGroup(items,start++,peaks.get(model)));
                 }
                 if (start<groups.length) {
                     const button=document.createElement('button');
@@ -11542,7 +11651,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const hardwareLabel = sameHardware && planDevices.length > 1 ? `${planDevices.length}x ${planDevices[0].name.replace(/ #\d+$/, '')}` : planDevices.map(device => device.name).join(' + ');
             const diagnostic = supportsDecodeTrial(plan.modelConfig) && plan.metrics.length && plan.metrics.every(m=>m.decodeTimeBreakdown)
                 ? runDiagnostic({config:plan.modelConfig,metrics:plan.metrics,devices:planDevices,forecast:calibration},{decodeTokS:measuredTokS}).summary
-                : runScore(measuredTokS,calibration.physicalTokS,plan.modelConfig.batchSize);
+                : runScore(measuredTokS,calibration.physicalTokS,plan.modelConfig.batchSize,false,calibration.expectedTokS);
             const peerSentence = calibration.hasExplicitExecutionProfile
                 ? 'The projected result uses user-supplied bytes/pass, sustained bandwidth, and non-memory time. Those values are assumptions, not independent validation.'
                 : calibration.peers > 0
