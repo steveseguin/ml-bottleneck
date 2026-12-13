@@ -187,7 +187,11 @@ test('GPU value links start a fresh standard plan with the chosen workload and c
       {template:'RTX 5090',currency:'USD',memoryGB:32,offers},
       {template:'RTX 4090',currency:'USD',memoryGB:24,offers:offers.slice(0,3)},
       {template:'RTX 5070',currency:'USD',memoryGB:16,offers},
-      {template:'RTX 5080',currency:'CAD',memoryGB:16,offers:[{store:'CDW',amount:3000,title:'RTX 5080',url:'https://www.cdw.ca/product/rtx-5080/123'}]},
+      {template:'RTX 5080',currency:'CAD',memoryGB:16,offers:[
+        {store:'CDW',amount:3000,title:'RTX 5080',url:'https://www.cdw.ca/product/rtx-5080/123'},
+        {store:'Memory Express',amount:2800,title:'RTX 5080',url:'https://www.memoryexpress.com/Products/MX00132482',stock:'1'},
+        {store:'shopRBC',amount:1500,title:'RTX 5080',url:'https://www.shoprbc.com/ca/shop/product_details.php?pid=60196077',stock:'0'}
+      ]},
       {template:'Intel Arc Pro B60',currency:'CAD',memoryGB:24,offers:[
         {store:'Newegg',amount:1500,title:'Arc Pro B60 24GB',url:'https://www.newegg.ca/arc-pro-b60/p/N82E16814930148',limit:1},
         {store:'MemoryC',amount:1700,title:'Arc Pro B60 24GB',url:'https://www.memoryc.com/123-b60.html',checkedAt:new Date(Date.now()-3600000).toISOString()},
@@ -214,10 +218,15 @@ test('GPU value links start a fresh standard plan with the chosen workload and c
   await expect(page.locator('#valueRanking')).toContainText('RTX 5080');
   const arc=page.locator('.price-row').filter({hasText:'Intel Arc Pro B60'});
   await page.selectOption('#valueCurrency','CAD');
+  const rtx=page.locator('.price-row').filter({hasText:'RTX 5080'});
+  await expect(rtx).toContainText('Buy at Memory Express');
+  await expect(rtx).not.toContainText('shopRBC');
   await expect(arc).toContainText('Buy at Newegg');
   await expect(arc).toContainText('2 stores');
   await expect(arc.locator('.card-total')).toContainText('1,500');
   await page.selectOption('#valueCards','2');
+  await expect(rtx).toContainText('Buy at CDW');
+  await expect(rtx.locator('.card-total')).toContainText('6,000');
   await expect(arc).toContainText('Buy at MemoryC');
   await expect(arc.locator('.card-total')).toContainText('3,400');
   await page.selectOption('#valueCards','auto');

@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - .github/workflows/refresh-prices.yml
+      - scripts/canadian-prices.mjs
       - scripts/refresh-prices.mjs
 
 permissions:
@@ -26,6 +27,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install Playwright for Canadian stores with live inventory
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Refresh US and Canadian prices and currency rates
         env:
           GH_TOKEN: ${{ github.token }}

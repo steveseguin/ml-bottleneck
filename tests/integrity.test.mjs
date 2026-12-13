@@ -5,6 +5,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { loadApp, loadSnapshot } from './load-index-app.mjs';
+import { canadianOffer } from '../scripts/canadian-prices.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
@@ -12,6 +13,23 @@ const engineSource = fs.readFileSync(path.join(repoRoot, 'engine.js'), 'utf8');
 // The page script and the engine share one global scope, so duplicate
 // declarations are checked across both files.
 const combinedSource = `${engineSource}\n${html}`;
+
+test('Canadian GPU prices require online stock for the exact item', () => {
+  const mx=text=>canadianOffer('Memory Express','https://www.memoryexpress.com/Products/MX00133159',text);
+  const item='SKU MX00133159 Only$1,309.99 Qty: Add To Cart Availability: Calgary: 7 Online Store: ';
+  for (const stock of ['Out of Stock','0','Backorder','Call for Availability','']) assert.equal(mx(item+stock),undefined);
+  assert.deepEqual(mx(item+'6 (Store Info)'),{amount:1309.99,stock:'6',limit:undefined});
+  assert.equal(mx(item+'10+ (Store Info)').stock,'10+');
+  assert.equal(mx(item+'10+ (Store Info) Limit 1 per customer').limit,1);
+  assert.equal(mx(item.replace('MX00133159','MX00133160')+'10+'),undefined);
+  assert.equal(mx(item.replace('Add To Cart','Notify Me')+'4'),undefined);
+  const bb=text=>canadianOffer('Best Buy','https://www.bestbuy.ca/en-ca/product/video-card/19190987',text);
+  const listing='Web Code: 19190987 Sold and shipped by Best Buy $1,199.99 Available to ship Add to Cart';
+  assert.equal(bb(listing).amount,1199.99);
+  assert.equal(bb(listing.replace('Best Buy','Other seller')),undefined);
+  assert.equal(bb(listing.replace('Available to ship','Sold out online')),undefined);
+  assert.equal(bb(listing.replace('$1,199.99','$19.99/month')),undefined);
+});
 
 test('benchmark snapshot URL is cache-keyed to its generated timestamp', () => {
   // This checks files deployed together, even when corpus tests use a candidate.

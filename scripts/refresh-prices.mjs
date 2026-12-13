@@ -2,6 +2,7 @@
 // only identify candidates. A quote must pass both stock and purchase checks.
 import fs from 'node:fs/promises';
 import { createEngine } from '../dist/mlbottleneck-engine.mjs';
+import { sampleCanadianStores } from './canadian-prices.mjs';
 
 const hardware=new Map(createEngine().listHardware().map(d=>[d.key,d.memoryGB]));
 const cent='https://www.centralcomputer.com/all-products/hardware/video-cards.html';
@@ -56,15 +57,20 @@ async function readPage(url,headers) {
   } catch (error) { console.warn(host,error.message); }
 }
 
-function add(store,currency,url,title,amount,template=identify(title),validUntil,limit) {
+function availableCards(offer) {
+  return Math.min(offer.limit??Infinity, offer.stock ? parseInt(offer.stock,10) : Infinity);
+}
+
+function add(store,currency,url,title,amount,template=identify(title),validUntil,limit,stock) {
   if (!template || !Number.isFinite(amount) || amount<1 || amount>100000) return;
   const id=currency+':'+template;
   if (!rowsByGPU.has(id)) rowsByGPU.set(id,{template,currency,memoryGB:hardware.get(template),offers:[]});
   const {offers}=rowsByGPU.get(id);
-  const offer={store,url,title:title.trim().replace(/\s+/g,' '),amount,validUntil,limit};
+  const offer={store,url,title:title.trim().replace(/\s+/g,' '),amount,validUntil,limit,stock};
   const index=offers.findIndex(o=>o.store===store);
   if (index<0) offers.push(offer);
-  else if (offers[index].amount>amount) offers[index]=offer;
+  else if (offers[index].amount>amount ||
+      (offers[index].amount===amount && availableCards(offers[index])<availableCards(offer))) offers[index]=offer;
 }
 
 // Match the product title and capacity, including suffixes which change the chip.
@@ -291,6 +297,12 @@ async function sampleBH() {
 
 // First-party Canadian listings. Marketplace sellers and unconfirmed stock are excluded.
 const neweggCanada=[
+  'msi-rtx-5090-32g-ventus-3x-oc-geforce-rtx-5090-32gb-graphics-card/p/N82E16814137920',
+  'asus-tuf-gaming-tuf-rtx5090-o32g-gaming-geforce-rtx-5090-32gb-graphics-card-triple-fans/p/N82E16814126753',
+  'asrock-challenger-b580-cl-12go-arc-b580-12gb-graphics-card-double-fans/p/N82E16814930131',
+  'yeston-rx9060xt-radeon-rx-9060-xt-16gb-graphics-card-triple-fans/p/N82E16814980004',
+  'gigabyte-gv-r9070gaming-oc-16gd-radeon-rx-9070-16gb-graphics-card-triple-fans/p/N82E16814932752',
+  'gigabyte-gv-n506tgaming-oc-8gd-geforce-rtx-5060-ti-8gb-graphics-card-triple-fans/p/N82E16814932793',
   'asrock-b70-ct-intel-arc-pro-b70-32gb-graphics-card/p/N82E16814930149',
   'asrock-intel-arc-pro-b60-24gb-graphics/p/N82E16814930148',
   'intel-arc-pro-b50-16gb-workstation-sff-graphics-card/p/N82E16814883007',
@@ -317,7 +329,7 @@ async function sampleNeweggCanada() {
         !/\/NewCondition$/.test(offer.itemCondition) || !identify(product.name)) continue;
     const text=html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' ')
       .replace(/<[^>]*>|&nbsp;/g,' ').replace(/\s+/g,' ');
-    const panel=text.match(/\$([\d,]+)\s*\.\s*(\d\d)[^$]{0,350}?Limit (\d+) per customer.{0,90}?Add to cart\s+Sold by Newegg\s+Shipped by Newegg/i);
+    const panel=text.match(/\$([\d,]+)\s*\.\s*(\d\d)[^$]{0,350}?Limit (\d+) per customer.{0,90}?Add to cart\s+(?:Add to PC build list\s+)?(?:Ships from United States\.\s+)?Sold by Newegg\s+Shipped by Newegg\b/i);
     if (!panel || !/<button\b(?![^>]*(?:disabled|hidden))[^>]*>\s*Add to cart/i.test(html)) continue;
     const amount=Number(panel[1].replaceAll(',','')+'.'+panel[2]);
     const limit=Number(panel[3]);
@@ -332,10 +344,11 @@ async function sample(...sources) {
   }
 }
 
-// Two independent retailers at a time. Each retailer is sampled sequentially.
+// Each retailer is sampled sequentially. Only one browser tab at a time.
 await Promise.all([
   sample(()=>sampleCatalog(cent,centralRows,3,'US'),sampleBH,()=>sampleCDW('com','USD'),()=>sampleCDW('ca','CAD')),
-  sample(()=>sampleMemory('US'),()=>sampleMemory('CA'),sampleNeweggCanada)
+  sample(()=>sampleMemory('US'),()=>sampleMemory('CA'),sampleNeweggCanada),
+  sample(()=>sampleCanadianStores({add,identify,readPage,unavailableStore,deadline}))
 ]);
 if (!rowsByGPU.size || Date.now()>=deadline) throw Error('No complete retail sample. Previous prices will expire.');
 keepUnexpired();

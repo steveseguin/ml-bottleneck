@@ -3864,7 +3864,7 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 #workspace-value .store-prices summary { color:var(--primary); font-weight:500; cursor:pointer; padding:.2rem 0; }
 #workspace-value .store-prices[open] { flex-basis:100%; }
 #workspace-value .store-prices[open] > div { background:var(--tint); padding:.3rem .6rem; font-variant-numeric:tabular-nums; }
-#workspace-value .store-prices[open] > div > div { display:flex; align-items:baseline; justify-content:space-between; gap:.4rem; flex-wrap:wrap; }
+#workspace-value .store-prices[open] > div > div { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:.4rem; }
 @media(min-width:861px) { #workspace-value .price-row { grid-template-columns:minmax(0,19rem) 1fr minmax(0,16rem); } }
 @media(max-width:640px) {
     #workspace-value .workspace-heading { margin-bottom:.6rem; }
@@ -10374,8 +10374,14 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             'Central Computers': /^https:\/\/www\.centralcomputer\.com\/[a-z0-9-]+\.html$/,
             'B&H': /^https:\/\/www\.bhphotovideo\.com\/c\/product\/[\w.-]+\/[\w.-]+\.html$/,
             'Newegg': /^https:\/\/www\.newegg\.ca\/[a-z0-9-]+\/p\/N82E\d+$/,
+            'Memory Express': /^https:\/\/www\.memoryexpress\.com\/Products\/MX\d{8}$/,
+            'Canada Computers': /^https:\/\/www\.canadacomputers\.com\/en\/powered-by-(?:nvidia|amd|intel)\/\d+\/[a-z0-9-]+\.html$/,
+            'Best Buy': /^https:\/\/www\.bestbuy\.ca\/en-ca\/product\/[a-z0-9-]+\/\d{8}$/,
+            'Vuugo': /^https:\/\/www\.vuugo\.com\/product\/[a-z0-9-]+\/$/,
+            'shopRBC': /^https:\/\/www\.shoprbc\.com\/ca\/shop\/product_details\.php\?pid=\d+$/,
             'CDW': /^https:\/\/www\.cdw\.(com|ca)\/product\/[a-z0-9-]+\/\d+$/
         };
+        const canadaStores=new Set(['Newegg','Memory Express','Canada Computers','Best Buy','Vuugo','shopRBC']);
         const maxMarketAge=36*3600000;
         async function fetchMarketPrices() {
             const marketUrl=location.protocol==='file:'?'https://mlbottleneck.com/data/gpu-prices.json':'data/gpu-prices.json';
@@ -10396,8 +10402,9 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                     if (!offer || typeof offer.store!=='string' || !Object.hasOwn(storePages,offer.store) || typeof offer.title!=='string' || !offer.title.trim() ||
                         typeof offer.url!=='string' || !storePages[offer.store].test(offer.url) ||
                         !Number.isFinite(offer.amount) || offer.amount<1 || offer.amount>100000) continue;
-                    if (offer.store!=='MemoryC' && canada!==(offer.store==='Newegg' || offer.url.startsWith('https://www.cdw.ca/'))) continue;
+                    if (offer.store!=='MemoryC' && canada!==(canadaStores.has(offer.store) || offer.url.startsWith('https://www.cdw.ca/'))) continue;
                     if (offer.limit!=null && !(Number.isSafeInteger(offer.limit) && offer.limit>0)) continue;
+                    if (offer.stock!=null && !/^[1-9]\d{0,6}\+?$/.test(offer.stock)) continue;
                     const sampled=offer.checkedAt==null ? checked : Date.parse(offer.checkedAt);
                     if (!(sampled<=checked && sampled+maxMarketAge>Date.now())) continue;
                     result.expires=Math.min(result.expires,sampled+maxMarketAge);
@@ -10438,11 +10445,13 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const link=(offer,label)=>'<a href="'+escapeHtml(offer.url)+'" target="_blank" rel="noopener" title="'+
                 escapeHtml(offer.title+' · '+formatPriceDate(offer.sampled))+'">'+escapeHtml(label)+' &#8599;</a>';
             const store=link(quote,'Buy at '+quote.store);
-            if (quote.offers.length===1 && valueCurrency===currency && !quote.limit) return store+'<span>1 store</span>';
+            if (quote.offers.length===1 && valueCurrency===currency && !quote.limit && !quote.stock) return store+'<span>1 store</span>';
             const rows=quote.offers.map(offer=>{
                 const amount=offer.amount.toLocaleString('en-US',{style:'currency',currency});
-                const limit=offer.limit?' (max '+offer.limit+')':'';
-                return '<div>'+link(offer,offer.store+limit)+'<span>'+amount+'</span></div>';
+                const limit=offer.limit && (!offer.stock || offer.limit<parseInt(offer.stock,10))
+                    ? 'max '+offer.limit : offer.stock?offer.stock+' online':'';
+                return '<div><span>'+link(offer,offer.store)+(limit?' <span style="display:inline-block">'+escapeHtml(limit)+'</span>':'')+
+                    '</span><span>'+amount+'</span></div>';
             }).join('');
             return store+'<details class="store-prices"><summary>'+quote.offers.length+' store'+(quote.offers.length===1?'':'s')+
                 '</summary><div><strong>'+currency+' per card</strong>'+rows+'</div></details>';
@@ -10631,12 +10640,11 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const options={workload,promptTokens,quantization,kvCacheCompression,prices};
             // The SDK rounds USD totals to cents. Keep boundary candidates and check
             // affordability against the same local total the shopper sees.
-            // A Canadian store low may have a per-customer limit. Use the
-            // cheapest offer that can supply this card count for the entire order.
+            // Check the whole order against both online stock and purchase limits.
             function quoteFor(r) {
                 const quote=market && marketRows.get(r.template);
-                if (!canadian || !quote.limit || quote.limit>=r.cards) return quote;
-                const eligible=quote.offers.find(o=>!o.limit || o.limit>=r.cards);
+                if (!canadian || (!quote.limit && !quote.stock)) return quote;
+                const eligible=quote.offers.find(o=>(!o.limit || o.limit>=r.cards) && (!o.stock || parseInt(o.stock,10)>=r.cards));
                 return eligible && {...eligible,offers:quote.offers};
             }
             const cost=r=>roundPrice((canadian?quoteFor(r)?.usd:prices[r.template])*r.cards*fx);
