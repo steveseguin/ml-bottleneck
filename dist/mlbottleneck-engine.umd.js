@@ -10127,35 +10127,39 @@
             large: { label: 'Large dense', model: 'llama3.3_70b', contextLength: 131072 }
         };
         const VALUE_CARD_COUNTS = [1, 2, 4, 6, 8];
+        const VALUE_OUTPUT_TOKENS = 128;
 
         function resolveValueWorkload(key) {
             if (typeof key !== 'string') return null;
-            if (Object.hasOwn(VALUE_WORKLOADS, key)) return VALUE_WORKLOADS[key];
-            if (!Object.hasOwn(MODEL_PRESETS, key)) return null;
-            const preset = MODEL_PRESETS[key];
+            const example = Object.hasOwn(VALUE_WORKLOADS, key) ? VALUE_WORKLOADS[key] : null;
+            const model = example?.model || key;
+            if (!Object.hasOwn(MODEL_PRESETS, model)) return null;
+            const preset = MODEL_PRESETS[model];
             if (preset.isImageGen || preset.isVideoGen || preset.isAudioModel ||
-                key === 'large_model_400b' || key === 'very_large_model_1kb') return null;
-            return { model: key };
+                model === 'large_model_400b' || model === 'very_large_model_1kb') return null;
+            const limit = preset.contextLength || preset.maxPositionEmbeddings ||
+                (model === VALUE_WORKLOADS.large.model && VALUE_WORKLOADS.large.contextLength);
+            const vision = example?.image && analyzeVision({ ...preset, modelPreset: model, seqLength: 0 }, example.image);
+            const visualTokens = vision?.estimate?.tokensPerImage || 0;
+            const maxPromptTokens = limit ? limit - VALUE_OUTPUT_TOKENS - visualTokens : null;
+            return { model, visualTokens, projectorGB: vision?.projectorGB || 0, maxPromptTokens };
         }
 
-        function rankHardwareValue({ workload = 'dense', prices, cards = 1, promptTokens = 4096, quantization = 'q4' } = {}) {
+        function rankHardwareValue({ workload = 'dense', prices, cards = 1, promptTokens = 4096, quantization = 'q4', kvCacheCompression = 'none' } = {}) {
             const task = resolveValueWorkload(workload);
             if (!task || (cards !== 'auto' && !VALUE_CARD_COUNTS.includes(cards)) ||
                 !Number.isSafeInteger(promptTokens) || promptTokens < 1 || !['q4','int8','bfloat16'].includes(quantization) ||
                 !prices || typeof prices !== 'object') throw Error('Check workload, price map, cards and prompt length.');
-            const { model, image } = task;
+            if (!['none','q8_kv','q4_kv'].includes(kvCacheCompression)) throw Error('Check the KV cache format.');
+            const { model, visualTokens, projectorGB, maxPromptTokens } = task;
+            if (maxPromptTokens !== null && promptTokens > maxPromptTokens) throw Error('This prompt and reply exceed the model context limit.');
             const preset = MODEL_PRESETS[model];
+            promptTokens += visualTokens;
             const base = normalizeModelConfig({ ...preset, modelPreset: model, runtimeFramework: 'llama_cpp',
-                promptTokens, outputTokens: 128, seqLength: promptTokens + 128, batchSize: 1,
-                quantizationType: quantization, dtype: quantization, quantFormat: '', kvCacheCompression: 'none',
+                promptTokens, outputTokens: VALUE_OUTPUT_TOKENS, seqLength: promptTokens + VALUE_OUTPUT_TOKENS, batchSize: 1,
+                quantizationType: quantization, dtype: quantization, quantFormat: '', kvCacheCompression,
                 optimizationMode: 'none' });
-            const vision = image && analyzeVision(base, image);
-            const visualTokens = vision?.estimate?.tokensPerImage || 0;
-            base.promptTokens += visualTokens;
-            base.seqLength += visualTokens;
-            if (base.seqLength > (preset.contextLength || task.contextLength)) throw Error('This prompt and reply exceed the model context limit.');
             const counts = cards === 'auto' ? VALUE_CARD_COUNTS : [cards];
-            const projectorGB = vision?.projectorGB || 0;
             return Object.entries(prices).map(([template, usd]) => {
                 if (!Object.hasOwn(DEVICE_TEMPLATES, template) || !Number.isFinite(usd) || usd < 0.01 || usd > 1e8)
                     throw Error('Use catalog hardware keys and positive USD prices per card.');

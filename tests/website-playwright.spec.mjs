@@ -123,24 +123,47 @@ test('dated US prices and budget ranking preserve affordable card counts on mobi
   await page.click('#extraNav summary');
   await page.click('#extraNav [data-workspace-link="value"]');
   await page.selectOption('#priceSource','market');
+  const first=page.locator('#valueRanking .price-row').first();
+  const metric=page.locator('.value-legend span').first();
+  await expect(page.locator('#valueSort')).toHaveValue('value');
+  await expect(first).toContainText('Intel Arc B580');
+  await page.selectOption('#valueSort','speed');
+  await expect(metric).toHaveText('Theoretical tok/s');
+  await expect(first).toContainText('RX 7900 XT');
+  await page.selectOption('#valueSort','value');
   await page.selectOption('#valueCards','4');
   await page.fill('#gpuBudget','650');
   await page.click('#budgetForm [type=submit]');
   await expect(page.locator('.price-row')).toHaveCount(2);
   await expect(page.locator('#valueRanking')).not.toContainText('RX 7900');
   await expect(page.locator('#valueRanking')).toContainText('2 cards / $600');
+  await expect(metric).toHaveText('Theoretical tok/s per $1,000');
   await page.selectOption('#budgetSpeed','expected');
+  await expect(metric).toHaveText('Expected tok/s per $1,000');
+  await expect(first.locator('.card-total')).toHaveText('$300');
+  await page.selectOption('#valueSort','speed');
+  await expect(metric).toHaveText('Expected tok/s');
+  await expect(first.locator('.card-total')).toHaveText('2 cards / $600 total');
   await expect(page.locator('#valueStatus')).toContainText('expected speed');
   const shared=page.url();
   expect(new URL(shared).searchParams.get('budget')).toBe('650');
+  expect(new URL(shared).searchParams.get('sort')).toBe('speed');
   await page.goto(appUrl+'?model=qwen3_8b&source=market&cards=auto#value');
   await expect(page.locator('#workspace-value')).toBeVisible();
   await expect(page.locator('#valueTask')).toHaveValue('qwen3_8b');
+  await expect(page.locator('#valueSort')).toHaveValue('value');
   await expect(page.locator('#gpuBudget')).toHaveValue('');
   await page.goto(appUrl+'#value');
   await expect(page).toHaveURL(shared);
-  await expect(page.locator('#valueRanking')).toContainText('2 cards / $600');
+  await expect(metric).toHaveText('Expected tok/s');
+  await expect(first.locator('.card-total')).toHaveText('2 cards / $600 total');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.click('#clearBudget');
+  await expect(metric).toHaveText('Expected tok/s');
+  await expect(first).toContainText('RX 7900 XT');
+  await page.goto(shared.replace('&sort=speed','').replace('&kv=none',''));
+  await expect(page.locator('#valueSort')).toHaveValue('speed');
+  await expect(first.locator('.card-total')).toHaveText('2 cards / $600 total');
 });
 
 test('GPU value links start a fresh standard plan with the chosen workload and card count', async ({page}) => {
@@ -165,6 +188,11 @@ test('GPU value links start a fresh standard plan with the chosen workload and c
       {template:'RTX 4090',currency:'USD',memoryGB:24,offers:offers.slice(0,3)},
       {template:'RTX 5070',currency:'USD',memoryGB:16,offers},
       {template:'RTX 5080',currency:'CAD',memoryGB:16,offers:[{store:'CDW',amount:3000,title:'RTX 5080',url:'https://www.cdw.ca/product/rtx-5080/123'}]},
+      {template:'Intel Arc Pro B60',currency:'CAD',memoryGB:24,offers:[
+        {store:'Newegg',amount:1500,title:'Arc Pro B60 24GB',url:'https://www.newegg.ca/arc-pro-b60/p/N82E16814930148',limit:1},
+        {store:'MemoryC',amount:1700,title:'Arc Pro B60 24GB',url:'https://www.memoryc.com/123-b60.html',checkedAt:new Date(Date.now()-3600000).toISOString()},
+        {store:'CDW',amount:500,title:'Arc Pro B60 24GB',url:'https://www.cdw.ca/product/b60/456',checkedAt:new Date(Date.now()-37*3600000).toISOString()}
+      ]},
       {template:'RTX 4080',currency:'USD',memoryGB:16,offers:offers.map(o=>({...o,validUntil:'2020-01-01'}))}
     ]}});
   });
@@ -182,8 +210,27 @@ test('GPU value links start a fresh standard plan with the chosen workload and c
     if (!i) await page.reload();
   }
   await page.selectOption('#priceSource','canada');
-  await expect(page.locator('.price-row')).toHaveCount(1);
+  await expect(page.locator('.price-row')).toHaveCount(2);
   await expect(page.locator('#valueRanking')).toContainText('RTX 5080');
+  const arc=page.locator('.price-row').filter({hasText:'Intel Arc Pro B60'});
+  await page.selectOption('#valueCurrency','CAD');
+  await expect(arc).toContainText('Buy at Newegg');
+  await expect(arc).toContainText('2 stores');
+  await expect(arc.locator('.card-total')).toContainText('1,500');
+  await page.selectOption('#valueCards','2');
+  await expect(arc).toContainText('Buy at MemoryC');
+  await expect(arc.locator('.card-total')).toContainText('3,400');
+  await page.selectOption('#valueCards','auto');
+  await page.selectOption('#valuePrompt','1000000');
+  await expect(page.locator('#valueRanking .price-row')).toHaveCount(0);
+  await page.getByRole('button',{name:'Use 128K'}).click();
+  await expect(page.locator('#valuePrompt')).toHaveValue('128000');
+  await expect(arc.locator('.card-total')).toContainText('3,400');
+  await page.selectOption('#valueKV','q8_kv');
+  await expect(arc.locator('.card-total')).toContainText('1,500');
+  await page.selectOption('#valuePrompt','4096');
+  await page.selectOption('#valueKV','none');
+  await page.selectOption('#valueCurrency','USD');
   await page.selectOption('#priceSource','retail');
   await expect(page.locator('#valueRanking')).toContainText('RTX 5090');
   expect(reads).toEqual(2);
@@ -201,12 +248,30 @@ test('GPU value links start a fresh standard plan with the chosen workload and c
   await expect(page.locator('#valueRanking')).toContainText('Does not fit');
   await page.selectOption('#valueCards','2');
   await expect(page.locator('#valueRanking')).toContainText('$1,798');
+  const largeLink=page.url();
+  await page.selectOption('#valuePrompt','1000000');
+  await expect(page.locator('#valueRanking .price-row')).toHaveCount(0);
+  await page.selectOption('#valueTask','qwen4_35b_a3b');
+  await page.selectOption('#valueKV','q8_kv');
+  await expect(page.locator('#valueRanking')).toContainText('$1,798');
+  expect(new URL(page.url()).searchParams.get('kv')).toBe('q8_kv');
+  await page.reload();
+  await expect(page.locator('#valuePrompt')).toHaveValue('1000000');
+  await expect(page.locator('#valueKV')).toHaveValue('q8_kv');
   await page.click('#valueRanking a');
-  await expect(page.locator('#modelPreset')).toHaveValue('llama3.3_70b');
+  await expect(page.locator('#modelPreset')).toHaveValue('qwen4_35b_a3b');
+  await expect(page.locator('#promptTokens')).toHaveValue('1000000');
+  await expect(page.locator('#kvCacheCompression')).toHaveValue('q8_kv');
   await expect(page.locator('#parallelismStrategy')).toHaveValue('tensor');
   await expect(page.locator('#optimizationMode')).toHaveValue('none');
   await expect(page.locator('#outputTokens')).toHaveValue('128');
   expect(await page.evaluate(()=>window.__mlBottleneckTestHooks.getDevices().length)).toBe(2);
+  await page.goto(largeLink);
+  await page.click('#valueRanking a');
+  await expect(page.locator('#modelPreset')).toHaveValue('llama3.3_70b');
+  await expect(page.locator('#kvCacheCompression')).toHaveValue('none');
+  await expect(page.locator('#promptTokens')).toHaveValue('4096');
+  await expect(page.locator('#parallelismStrategy')).toHaveValue('tensor');
 });
 
 test('valid saved devices survive invalid library entries and remain selectable', async ({ page }) => {

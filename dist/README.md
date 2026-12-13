@@ -384,10 +384,12 @@ Pass current USD prices per card, keyed by `listHardware()` template. Set `workl
 ```js
 const offers = engine.rankHardwareValue({
   prices: { 'Intel Arc Pro B70': 949, 'RTX 5090': 1999 },
-  workload: 'large', cards: 2, quantization: 'q4', promptTokens: 4096
+  workload: 'large', cards: 2, quantization: 'q4', promptTokens: 4096, kvCacheCompression: 'q8_kv'
 });
 console.table(offers.filter(row => row.fits));
 ```
+
+Both shopping methods reserve 128 tokens for the reply. Set `kvCacheCompression` to `none` (FP16, default), `q8_kv` or `q4_kv` independently of weight precision.
 
 Use `engine.shopHardware({ prices, workload: 'large', budgetUSD: 2500, maxCards: 4, rankBy: 'expected' })` to rank affordable setups. The default ranking is `ideal`. The search compares 1, 2, 4, 6 and 8 identical GPUs up to the card limit. Set `cards: 'auto'` in `rankHardwareValue` or `maxCards: 'auto'` in `shopHardware` to compare the smallest of those setups that fits each GPU model. Include room for the host and power supply when setting the GPU budget.
 

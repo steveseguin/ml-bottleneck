@@ -30,7 +30,9 @@ A powerful web-based tool for analyzing hardware bottlenecks in machine learning
 4. In **Hardware**, add your devices or import a public Hugging Face hardware list.
 5. In the estimate, open **Find hardware for a speed target** to compare layouts. **Simulate faster kernels and drafting** shows which changes could save the most time.
 
-Set a budget in [GPU value](https://mlbottleneck.com/#value) to find the fastest setup by theoretical or expected speed. In [Explain](https://mlbottleneck.com/#explain), paste llama.cpp, Ollama or vLLM output and choose **Save run**. After three matching runs, Plan shows a personalized estimate.
+[GPU value](https://mlbottleneck.com/#value) ranks setups by tokens per second per dollar. Choose **Speed** to see the fastest first. Both rankings support a budget and theoretical or expected speeds.
+
+In [Explain](https://mlbottleneck.com/#explain), paste llama.cpp, Ollama or vLLM output and choose **Save run**. After three matching runs, Plan shows a personalized estimate.
 
 [My runs](https://mlbottleneck.com/#runs) keeps your journal in this browser. Choose **Back up journal** before moving devices. Sign in with Hugging Face to share a selected result publicly.
 

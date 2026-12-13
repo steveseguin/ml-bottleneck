@@ -57,7 +57,7 @@
 	<script src="data/lab-evidence.js?v=fa5bb4de7d6a"></script>
 	<script src="engine.js?v=abf413696479"></script>
     <script src="data/exchange-rates.js"></script>
-    <script src="sdk/benchmarks.js?v=a66bdf31a3af"></script>
+    <script src="sdk/benchmarks.js?v=d6a9eb5da272"></script>
 	<script src="data/model-blueprints.js?v=f556fa44959c"></script>
     <script src="sdk/experiments.js?v=011f7d5a9814"></script>
     <script src="sdk/explore.js?v=83050829eeb8"></script>
@@ -3838,14 +3838,15 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 .run-summary .comparison-row { font-size:.84rem; }
 #extraNav summary:after { content:none; }
 #valueStatus { font-size:.95rem; }
-#priceOptions { display:grid; grid-template-columns:2.3fr 1.45fr .9fr .8fr .95fr .95fr; }
+#priceOptions { display:grid; grid-template-columns:minmax(0,2.4fr) 1.45fr repeat(5,minmax(0,1fr)); }
 #priceOptions .journal-field { min-width:0; }
-#priceOptions .model-label { display:flex; gap:.7rem; justify-content:space-between; }
-#toggleValueSearch { flex:none; white-space:nowrap; }
+#workspace-value .field-label { display:flex; gap:.5rem; justify-content:space-between; }
+#toggleValueSearch,#clearBudget { flex:none; white-space:nowrap; }
 #valueCopyStatus { font-size:.84rem; }
-@media(max-width:980px) {
-    #priceOptions { grid-template-columns:repeat(4,minmax(0,1fr)); }
-    #priceOptions .journal-field, #priceOptions label:has(#priceSource) { grid-column:span 2; }
+@media(max-width:1080px) {
+    #priceOptions { grid-template-columns:repeat(5,minmax(0,1fr)); }
+    #priceOptions .journal-field { grid-column:span 3; }
+    #priceOptions label:has(#priceSource) { grid-column:span 2; }
 }
 #workspace-value #valueStatus { margin:1rem 0 .3rem; font-weight:560; }
 #valueCredit { display:flex; flex-wrap:wrap; gap:.32rem 1.2rem; font-size:.84rem; margin:0 0 1rem; }
@@ -3871,7 +3872,6 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
     #workspace-value .journal-controls .input { margin-top:.25rem; min-height:2.55rem; }
     #workspace-value .price-row { padding:.85rem; }
     #workspace-value .price-row .price-links { gap:.1rem .7rem; }
-    #budgetForm:has(#clearBudget:not([hidden])) button { grid-column:auto; }
 }
 .run-bar { padding:.25rem 0 .75rem; border-bottom:1px solid var(--border); margin:1rem 0; }
 #hubAccount { margin-left:auto; }
@@ -3929,9 +3929,8 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 #trustCount { display:block; margin:.1rem 0 1rem; }
 #shareDialog pre { font-size:.8rem; border-radius:var(--radius); line-height:1.55; }
 #budgetForm { margin:0 0 .8rem; padding:.45rem 0; }
-#budgetForm > label { flex:1; }
-#budgetForm button { min-height:2.75rem; }
-@media(max-width:640px) { #budgetForm > label { flex:1 1 44%; } }
+#budgetForm > label,#budgetForm .journal-field { flex:1; min-width:0; }
+#budgetForm .button { min-height:2.75rem; }
 #runHistory footer button { font-size:.9rem; min-height:2.7rem; }
 .run-actions { margin-top:.6rem; gap:.5rem .75rem; }
 .run-card details > summary { cursor:pointer; padding-block:.4rem; font-size:.86rem; font-weight:540; }
@@ -4064,11 +4063,11 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
     .app-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; }
     #workspace-plan > .app-header { margin-bottom:.3rem; }
     .journal-controls label { flex:1 1 40%; }
-    #priceOptions { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    #priceOptions { grid-template-columns:minmax(0,1.55fr) repeat(2,minmax(0,1fr)); }
     #priceOptions .journal-field { grid-column:1/-1; }
+    #priceOptions label:has(#priceSource) { grid-column:auto; }
     #budgetForm { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); }
-    #budgetForm button { grid-column:1/-1; }
-    #budgetForm button { width:100%; margin:0; }
+    #budgetForm .button { width:100%; margin:0; }
     .workspace-heading { margin-bottom:1.3rem; }
     .workspace-heading p { font-size:.89rem; }
     .journal-controls .input { font-size:1rem; }
@@ -5487,7 +5486,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         </header>
         <div class="journal-controls" id="priceOptions">
             <div class="journal-field">
-                <div class="model-label"><label for="valueTask" id="valueModelLabel">Model</label><button type="button" class="link-button" id="toggleValueSearch">Search</button></div>
+                <div class="field-label"><label for="valueTask" id="valueModelLabel">Model</label><button type="button" class="link-button" id="toggleValueSearch">Search</button></div>
                 <select class="input" id="valueTask" data-tip="Choose an example or a specific model. Models are sorted by size within each architecture.">
                     <optgroup label="Examples">
                         <option value="dense">Typical dense · 8B</option>
@@ -5503,13 +5502,20 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             <label>Currency<select class="input" id="valueCurrency" data-tip="Convert prices and the budget for display. Choose the shopping market under Price source."><option value="USD">USD</option></select></label>
             <label><span id="valueCardLabel">Cards</span><select class="input" id="valueCards" data-tip="Auto tries 1, 2, 4, 6 or 8 cards per GPU type and stops when the model fits. A number sets the card count, or the maximum with a budget."><option value="auto">Auto</option><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
             <label>Weights<select class="input" id="valueQuant" data-tip="Set the weight precision for every GPU. Smaller weights can make a model fit on fewer cards."><option value="q4">4-bit</option><option value="int8">INT8</option><option value="bfloat16">BF16</option></select></label>
-            <label>Prompt<select class="input" id="valuePrompt" data-tip="How many input tokens each GPU processes before generating the reply."><option>512</option><option selected>4096</option><option>8192</option><option>32768</option></select></label>
+            <label>KV cache<select class="input" id="valueKV" data-tip="FP16 is the llama.cpp default. Q8_0 uses about half the cache memory. Q4_0 saves more but can reduce quality on long prompts."><option value="none">FP16</option><option value="q8_kv">Q8_0</option><option value="q4_kv">Q4_0</option></select></label>
+            <label>Prompt<select class="input" id="valuePrompt" data-tip="Input tokens before the 128-token reply. The model's context window must fit both.">
+                <option>512</option><option value="4096" selected>4K</option><option value="8192">8K</option><option value="16384">16K</option><option value="32768">32K</option>
+                <option value="64000">64K</option><option value="128000">128K</option><option value="256000">256K</option><option value="512000">512K</option><option value="1000000">1M</option>
+            </select></label>
         </div>
         <form class="journal-controls" id="budgetForm">
-            <label>GPU budget (<span id="budgetCurrency">USD</span>)<input id="gpuBudget" data-tip="Set the total budget for all cards. Leave blank to compare speed per unit of cost." class="input" type="number" min="1" max="100000000" step="any" placeholder="No limit"></label>
-            <label>Rank by<select id="budgetSpeed" data-tip="Theoretical uses peak hardware limits. Expected uses predicted llama.cpp performance." class="input"><option value="ideal">Theoretical</option><option value="expected">Expected</option></select></label>
+            <label>Rank by<select id="valueSort" class="input" data-tip="Value divides tokens per second by the total price of all cards. Speed compares tokens per second directly."><option value="value">Value</option><option value="speed">Speed (tok/s)</option></select></label>
+            <label>Estimate<select id="budgetSpeed" data-tip="Theoretical uses peak hardware limits. Expected uses predicted llama.cpp performance." class="input"><option value="ideal">Theoretical</option><option value="expected">Expected</option></select></label>
+            <div class="journal-field">
+                <div class="field-label"><label for="gpuBudget">Budget (<span id="budgetCurrency">USD</span>)</label><button type="button" class="link-button" id="clearBudget" aria-label="Clear budget" hidden>Clear</button></div>
+                <input id="gpuBudget" data-tip="Limit the total price of all cards. Leave blank for no limit." class="input" type="number" min="1" max="100000000" step="any" placeholder="No limit">
+            </div>
             <button type="submit" class="button">Find setups</button>
-            <button type="button" class="link-button" id="clearBudget" hidden>Clear budget</button>
         </form>
         <form class="journal-controls" id="quoteForm" hidden>
             <label>Hardware<select class="input" id="quoteDevice"></select></label>
@@ -10367,6 +10373,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             'MemoryC': /^https:\/\/www\.memoryc\.com\/\d+-[a-z0-9-]+\.html$/,
             'Central Computers': /^https:\/\/www\.centralcomputer\.com\/[a-z0-9-]+\.html$/,
             'B&H': /^https:\/\/www\.bhphotovideo\.com\/c\/product\/[\w.-]+\/[\w.-]+\.html$/,
+            'Newegg': /^https:\/\/www\.newegg\.ca\/[a-z0-9-]+\/p\/N82E\d+$/,
             'CDW': /^https:\/\/www\.cdw\.(com|ca)\/product\/[a-z0-9-]+\/\d+$/
         };
         const maxMarketAge=36*3600000;
@@ -10389,7 +10396,11 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                     if (!offer || typeof offer.store!=='string' || !Object.hasOwn(storePages,offer.store) || typeof offer.title!=='string' || !offer.title.trim() ||
                         typeof offer.url!=='string' || !storePages[offer.store].test(offer.url) ||
                         !Number.isFinite(offer.amount) || offer.amount<1 || offer.amount>100000) continue;
-                    if (offer.store!=='MemoryC' && canada!==offer.url.startsWith('https://www.cdw.ca/')) continue;
+                    if (offer.store!=='MemoryC' && canada!==(offer.store==='Newegg' || offer.url.startsWith('https://www.cdw.ca/'))) continue;
+                    if (offer.limit!=null && !(Number.isSafeInteger(offer.limit) && offer.limit>0)) continue;
+                    const sampled=offer.checkedAt==null ? checked : Date.parse(offer.checkedAt);
+                    if (!(sampled<=checked && sampled+maxMarketAge>Date.now())) continue;
+                    result.expires=Math.min(result.expires,sampled+maxMarketAge);
                     if (offer.validUntil!=null) {
                         const expires=Date.parse(offer.validUntil+'T23:59:59.999Z');
                         if (!(expires>Date.now())) continue;
@@ -10397,7 +10408,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                     }
                     const key=offer.store;
                     if (!stores.has(key) || offer.amount<stores.get(key).amount)
-                        stores.set(key,{...offer,usd:offer.amount/unitsPerUSD(row.currency)});
+                        stores.set(key,{...offer,sampled,usd:offer.amount/unitsPerUSD(row.currency)});
                 }
                 const offers=[...stores.values()].sort((a,b)=>a.amount-b.amount);
                 if (!offers.length) continue;
@@ -10420,14 +10431,18 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             return Object.fromEntries([...rows].map(([key,r])=>[key,r.usd]));
         }
 
+        function formatPriceDate(time) {
+            return new Date(time).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+        }
         function storeLinks(quote,currency) {
             const link=(offer,label)=>'<a href="'+escapeHtml(offer.url)+'" target="_blank" rel="noopener" title="'+
-                escapeHtml(offer.title)+'">'+escapeHtml(label)+' &#8599;</a>';
+                escapeHtml(offer.title+' · '+formatPriceDate(offer.sampled))+'">'+escapeHtml(label)+' &#8599;</a>';
             const store=link(quote,'Buy at '+quote.store);
-            if (quote.offers.length===1 && valueCurrency===currency) return store+'<span>1 store</span>';
+            if (quote.offers.length===1 && valueCurrency===currency && !quote.limit) return store+'<span>1 store</span>';
             const rows=quote.offers.map(offer=>{
                 const amount=offer.amount.toLocaleString('en-US',{style:'currency',currency});
-                return '<div>'+link(offer,offer.store)+'<span>'+amount+'</span></div>';
+                const limit=offer.limit?' (max '+offer.limit+')':'';
+                return '<div>'+link(offer,offer.store+limit)+'<span>'+amount+'</span></div>';
             }).join('');
             return store+'<details class="store-prices"><summary>'+quote.offers.length+' store'+(quote.offers.length===1?'':'s')+
                 '</summary><div><strong>'+currency+' per card</strong>'+rows+'</div></details>';
@@ -10491,12 +10506,16 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 (!markets || Date.now()-markets.fetched>=900000)) renderHardwareValue();
         });
         const valueKey='mlBottleneck:value:1';
-        const valueFields={source:'priceSource',currency:'valueCurrency',cards:'valueCards',quant:'valueQuant',prompt:'valuePrompt',rank:'budgetSpeed'};
+        const valueFields={source:'priceSource',currency:'valueCurrency',cards:'valueCards',quant:'valueQuant',kv:'valueKV',prompt:'valuePrompt',rank:'budgetSpeed',sort:'valueSort'};
         const budgetInput=document.getElementById('gpuBudget');
         function restoreValueOptions(params) {
             if (!['model','workload','budget',...Object.keys(valueFields)].some(key=>params.has(key))) {
                 const saved=readSaved(valueKey,'');
                 if (typeof saved==='string') params=new URLSearchParams(saved);
+            } else if (!params.has('sort') && !params.has('kv') && params.has('budget') &&
+                ['source','currency','cards','quant','prompt','rank'].every(key=>params.has(key))) {
+                // Budget links shared before the ranking picker always showed fastest first.
+                params.set('sort','speed');
             }
             setStoredControlValue('valueTask',params.get('model') || params.get('workload'));
             for (const [key,id] of Object.entries(valueFields)) setStoredControlValue(id,params.get(key));
@@ -10532,7 +10551,6 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         budgetInput.addEventListener('input',()=>{
             if (budgetInput.validity.valid) applyValueOptions();
         });
-        document.getElementById('budgetSpeed')?.addEventListener('change',()=>applyValueOptions());
         document.getElementById('clearBudget')?.addEventListener('click',()=>{
             budgetInput.value='';
             delete budgetInput.dataset.usd;
@@ -10557,6 +10575,23 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const device = document.getElementById('quoteDevice');
             if (!device.options.length) device.innerHTML = Object.keys(DEVICE_TEMPLATES).filter(k=>!DEVICE_TEMPLATES[k].hidden &&
                 DEVICE_TEMPLATES[k].type==='GPU').sort().map(k=>'<option>'+escapeHtml(k)+'</option>').join('');
+            const workload = fieldValue('valueTask');
+            const {model, maxPromptTokens, visualTokens:visual} = resolveValueWorkload(workload);
+            const prompt = document.getElementById('valuePrompt');
+            const promptTokens = Number(prompt.value);
+            if (maxPromptTokens !== null && promptTokens>maxPromptTokens) {
+                credit.textContent=list.textContent='';
+                status.textContent=getModelPresetLabel(model)+' fits up to '+maxPromptTokens.toLocaleString()+' input tokens with room for the reply. ';
+                const shorter=Array.from(prompt.options).filter(o=>Number(o.value)<=maxPromptTokens).at(-1);
+                if (shorter) {
+                    const use=document.createElement('button');
+                    use.className='link-button';
+                    use.textContent='Use '+shorter.text;
+                    use.onclick=()=>{ prompt.value=shorter.value; applyValueOptions(); };
+                    status.append(use);
+                }
+                return;
+            }
             const canadian=source==='canada';
             const retail=source==='retail';
             const market=retail || source==='market' || canadian;
@@ -10586,78 +10621,85 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 }
             }
             const rankBy=fieldValue('budgetSpeed');
+            const byValue=fieldValue('valueSort')==='value';
             const quotes=readSaved(priceKey,{});
             const prices=custom ? savedGpuPrices(quotes) : market ? pricesInUSD(marketRows) : launchPrices;
-            const workload = fieldValue('valueTask');
             const cards = auto?'auto':Number(fieldValue('valueCards'));
-            const promptTokens = Number(fieldValue('valuePrompt'));
             const quantization = fieldValue('valueQuant');
-            const {model} = resolveValueWorkload(workload);
+            const kvCacheCompression = fieldValue('valueKV');
             const preset = MODEL_PRESETS[model];
-            if (preset.contextLength && promptTokens+128>preset.contextLength) {
-                status.textContent=getModelPresetLabel(model)+' supports '+preset.contextLength.toLocaleString()+' tokens including the 128-token reply. Choose a shorter prompt.';
-                credit.textContent=list.textContent='';
-                return;
-            }
-            const options={workload,promptTokens,quantization,prices};
+            const options={workload,promptTokens,quantization,kvCacheCompression,prices};
             // The SDK rounds USD totals to cents. Keep boundary candidates and check
             // affordability against the same local total the shopper sees.
-            const cost=r=>roundPrice(prices[r.template]*r.cards*fx);
+            // A Canadian store low may have a per-customer limit. Use the
+            // cheapest offer that can supply this card count for the entire order.
+            function quoteFor(r) {
+                const quote=market && marketRows.get(r.template);
+                if (!canadian || !quote.limit || quote.limit>=r.cards) return quote;
+                const eligible=quote.offers.find(o=>!o.limit || o.limit>=r.cards);
+                return eligible && {...eligible,offers:quote.offers};
+            }
+            const cost=r=>roundPrice((canadian?quoteFor(r)?.usd:prices[r.template])*r.cards*fx);
             const budget=roundPrice(budgetUSD*fx);
-            const result=budgetUSD ? shopHardware({...options,maxCards:cards,rankBy,
+            const setups=budgetUSD ? shopHardware({...options,maxCards:cards,rankBy,
                 budgetUSD:valueCurrency==='USD'?budgetUSD:(budget+.5/units)/fx+.005})
                 .filter(r=>valueCurrency==='USD'||cost(r)<=budget) : rankHardwareValue({...options,cards});
-            const rate=(row,basis=rankBy)=>!row?.fits ? 0 : row[basis+'TokS']*(budgetUSD?1:1000/cost(row));
-            if (!budgetUSD) result.sort((a,b)=>rate(b)-rate(a) || a.costUSD-b.costUSD);
-            const perThousand='per '+money(1000);
-            const perThousandShort='per '+money(1)+'k';
+            const result=canadian ? setups.filter(r=>quoteFor(r) && (!budgetUSD || cost(r)<=budget)) : setups;
+            const rate=(row,basis=rankBy)=>!row?.fits ? 0 : row[basis+'TokS']*(byValue?1000/cost(row):1);
+            result.sort((a,b)=>rate(b)-rate(a) || cost(a)-cost(b));
+            const rateUnit=byValue?'tok/s per '+money(1000):'tok/s';
+            const basis=key=>key==='ideal'?'theoretical':'expected';
+            const scoreUnit=byValue?'tok/s per '+money(1)+'k':'tok/s '+basis(rankBy);
             const score=n=>n>0 && n<.1?n.toPrecision(2):formatCompactRate(n);
             const best=Math.max(0,...result.flatMap(row=>[rate(row,'ideal'),rate(row,'expected')]));
-            const visual = result[0]?.visualTokens;
             const example=Object.hasOwn(VALUE_WORKLOADS,workload);
             const size=example ? '' : ' / '+Number(preset.totalParamsB.toFixed(2))+'B total';
             const active=preset.isMoE && preset.activeParamsB ? ' / '+Number(preset.activeParamsB.toFixed(2))+'B active' : '';
-            status.textContent = (example?'Based on ':'')+getModelPresetLabel(model) + size + active + ' / 128 out / FP16 KV' +
+            status.textContent = (example?'Based on ':'')+getModelPresetLabel(model) + size + active +
+                ' / '+promptTokens.toLocaleString()+' in / '+VALUE_OUTPUT_TOKENS+' out / '+document.getElementById('valueKV').selectedOptions[0].text+' KV' +
+                (maxPromptTokens===null && promptTokens>32768?' / Context limit unknown. Check the model before buying.':'') +
                 (visual ? ' / 1024 x 1024 image, '+visual+' visual tokens. Includes projector storage. Excludes image encoding.' : '') +
-                (preset.lookupPlacement==='ram'?' Lookup table in host RAM.':'') +
+                (preset.lookupPlacement==='ram'?' / Lookup table in host RAM':'') +
                 (!Object.keys(prices).length ? ' / Add your first price above.' :
                     budgetUSD ? (!result.length ? ' / No setup fits this budget and memory requirement.' :
-                        ' / Fastest within '+money(budget)+' by '+(rankBy==='ideal'?'theoretical':'expected')+' speed') :
+                        ' / '+(byValue?'Best value':'Highest '+basis(rankBy)+' speed')+' within '+money(budget)) :
                     !best ? (auto?' / No fit with up to 8 cards. Try smaller weights.':' / No fits. Try more cards or lower precision.') : '');
-            const checked=market && new Date(markets.checked).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+            const times=market && [...marketRows.values()].flatMap(q=>q.offers.map(o=>o.sampled));
+            const checked=market && (Math.min(...times)===Math.max(...times) ? formatPriceDate(times[0]) :
+                formatPriceDate(Math.min(...times))+' to '+formatPriceDate(Math.max(...times)));
             const sourceNote=market ? (retail
                 ? '<span title="One low per store. With an even count we use the lower middle offer.">Median of 3+ US store lows</span>'
                 : (canadian?'Canadian':'US')+' store lows')+
                 ' · Sampled '+escapeHtml(checked)
                 : custom ? 'Saved in this browser only. Links exclude your prices.' : 'US launch prices · Manufacturer announcement dates';
             const showRate=custom ? Object.keys(prices).some(k=>(quotes[k]?.currency||'USD')!==valueCurrency) : valueCurrency!==baseCurrency;
-            credit.innerHTML=`<span>${Object.keys(prices).length} GPUs · ${sourceNote}</span>`;
+            const count=canadian ? new Set(result.map(r=>r.template)).size : Object.keys(prices).length;
+            credit.innerHTML=`<span>${count} GPUs · ${sourceNote}</span>`;
             if (retail) credit.innerHTML+=moreMarkets;
             if (showRate && exchange) {
                 const pair=custom && valueCurrency==='USD'?'':`1 ${baseCurrency} = ${Number((fx/unitsPerUSD(baseCurrency)).toPrecision(6))} ${valueCurrency} · `;
                 credit.innerHTML+=`<span>${pair}<a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener">ECB rates</a> · ${escapeHtml(exchange.date)}</span>`;
             }
-            const legend=best>0 ? '<div class="value-legend"><span>'+ (rankBy==='ideal'?'Theoretical':'Expected')+' tok/s'+(budgetUSD?'':' '+perThousand)+'</span>'+
+            const legend=best>0 ? '<div class="value-legend"><span>'+ (rankBy==='ideal'?'Theoretical':'Expected')+' '+rateUnit+'</span>'+
                 '<span class="ideal" data-tip="Peak hardware speed with no runtime or link overhead.">Theoretical</span>'+
                 '<span class="expected" data-tip="Predicted llama.cpp speed for this workload.">Expected</span></div>' : '';
             list.innerHTML = legend + result.map(r=>{
                 const cards=r.cards;
-                const href='?'+new URLSearchParams({from:'value',model,hardware:r.template,count:cards,quant:quantization,prompt:promptTokens+(visual||0),
-                    output:128,batch:1,kv:'none',strategy:cards>1?'tensor':'pipeline',runtime:'llama_cpp',lookup:preset.lookupPlacement||'device'})+'#plan';
-                const quote=market && marketRows.get(r.template);
+                const href='?'+new URLSearchParams({from:'value',model,hardware:r.template,count:cards,quant:quantization,prompt:promptTokens+visual,
+                    output:VALUE_OUTPUT_TOKENS,batch:1,kv:kvCacheCompression,strategy:cards>1?'tensor':'pipeline',runtime:'llama_cpp',lookup:preset.lookupPlacement||'device'})+'#plan';
+                const quote=quoteFor(r);
                 const launch=source==='launch' && launchSources[launchOffers[r.template][1]];
                 const saved=custom && quotes[r.template];
                 const sourceLink=quote ? storeLinks(quote,baseCurrency)
                     : launch ? `<a href="${launch[2]}" target="_blank" rel="noopener">${launch[0]} · <time>${launch[1]}</time></a>`
                     : saved?.date ? 'Saved '+escapeHtml(saved.date)+' · '+escapeHtml(saved.currency) : 'Undated USD quote';
                 const ideal=rate(r,'ideal'), expected=rate(r,'expected');
-                const basis=key=>key==='ideal'?'theoretical':'expected';
                 const valueTip=!r.fits?(auto?'This model exceeds memory even with 8 cards. Try smaller weights.':'This workload exceeds available memory. Try more cards or smaller weights.')
-                    :score(ideal)+' theoretical and '+score(expected)+' expected tok/s'+(budgetUSD?'':' '+perThousand)+'. Sorted by '+basis(rankBy)+' speed'+(budgetUSD?'':' per unit of cost')+'.';
+                    :score(ideal)+' theoretical and '+score(expected)+' expected '+rateUnit+'. Sorted by '+basis(rankBy)+' '+rateUnit+'.';
                 const bars=r.fits && best>0 ? '<i class="ideal" style="width:'+100*ideal/best+'%"></i><i class="expected" style="width:'+100*expected/best+'%"></i>' : '';
                 const other=rankBy==='ideal'?'expected':'ideal';
-                const speeds=budgetUSD ? score(rate(r,other))+' tok/s '+basis(other)
-                    : '<span>'+formatCompactRate(r.idealTokS)+' theoretical</span> <span>'+formatCompactRate(r.expectedTokS)+' expected</span> tok/s';
+                const speeds=byValue ? '<span>'+formatCompactRate(r.idealTokS)+' theoretical</span> <span>'+formatCompactRate(r.expectedTokS)+' expected</span> tok/s'
+                    : score(rate(r,other))+' tok/s '+basis(other);
                 const gpu=DEVICE_TEMPLATES[r.template];
                 const specs=(cards>1?cards+' × ':'')+gpu.memoryGB+' GB · '+gpu.localBandwidthGBps+' GB/s'+(cards>1?' each':'');
                 const total=cards>1 ? cards+' cards / '+money(cost(r))+' total' : money(cost(r));
@@ -10665,12 +10707,12 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                     '<small class="gpu-specs">'+specs+'</small><div class="card-total">'+total+'</div>'+
                     '<small class="price-links">'+sourceLink+filterButton('hardware',r.template,'Community runs')+'</small></div>'+
                     '<div class="price-bar" data-tip="'+escapeHtml(valueTip)+'">'+bars+'</div><div class="price-score" data-tip="'+escapeHtml(valueTip)+'">'+
-                    (r.fits ? '<strong>'+score(rate(r))+'</strong> tok/s '+(budgetUSD?basis(rankBy):perThousandShort)+
-                        '<small data-tip="Output speed in tokens per second, before dividing by price.">'+speeds+'</small>' : 'Does not fit')+
+                    (r.fits ? '<strong>'+score(rate(r))+'</strong> '+scoreUnit+
+                        '<small data-tip="Output speed in tokens per second.">'+speeds+'</small>' : 'Does not fit')+
                     (custom?'<button class="link-button" data-tip="Remove this saved quote from your browser." data-remove-price="'+escapeHtml(r.template)+'">Remove</button>':'')+'</div></div>';
             }).join('');
         }
-        document.getElementById('priceOptions')?.addEventListener('change',event=>{
+        for (const id of ['priceOptions','budgetForm']) document.getElementById(id)?.addEventListener('change',event=>{
             if (event.target.tagName==='SELECT') applyValueOptions();
         });
         document.getElementById('valueCredit')?.addEventListener('click',event=>{

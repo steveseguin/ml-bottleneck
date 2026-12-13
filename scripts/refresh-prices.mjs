@@ -9,7 +9,35 @@ const mem='https://www.memoryc.com/computer-components/gpu-graphics-cards/c-158'
 const checkedAt=new Date().toISOString();
 const deadline=Date.now()+360000;
 const blocked=new Set();
+const unavailable=new Set();
 const rowsByGPU=new Map();
+const file=new URL('../data/gpu-prices.json',import.meta.url);
+const previous=await fs.readFile(file,'utf8').then(JSON.parse).catch(()=>null);
+
+// A store outage is different from a product being removed or sold out.
+// Keep only previously checked quotes, with their original expiry.
+function unavailableStore(store,currency) {
+  unavailable.add(store+':'+currency);
+  console.warn(store,currency,'unavailable. No quotes from this store were renewed.');
+}
+
+function keepUnexpired() {
+  if (previous?.source!=='retailer-pages' || !Array.isArray(previous.rows)) return;
+  for (const row of previous.rows) {
+    if (hardware.get(row.template)!==row.memoryGB) continue;
+    for (const offer of row.offers) {
+      if (!unavailable.has(offer.store+':'+row.currency)) continue;
+      const sampled=offer.checkedAt ?? previous.checkedAt;
+      const age=Date.now()-Date.parse(sampled);
+      if (!(age>=0 && age<36*3600000)) continue;
+      if (offer.validUntil && !(Date.parse(offer.validUntil+'T23:59:59.999Z')>Date.now())) continue;
+      const id=row.currency+':'+row.template;
+      if (!rowsByGPU.has(id)) rowsByGPU.set(id,{...row,offers:[]});
+      const offers=rowsByGPU.get(id).offers;
+      if (!offers.some(o=>o.store===offer.store)) offers.push({...offer,checkedAt:sampled});
+    }
+  }
+}
 
 async function readPage(url,headers) {
   const host=new URL(url).hostname;
@@ -28,12 +56,12 @@ async function readPage(url,headers) {
   } catch (error) { console.warn(host,error.message); }
 }
 
-function add(store,currency,url,title,amount,template=identify(title),validUntil) {
+function add(store,currency,url,title,amount,template=identify(title),validUntil,limit) {
   if (!template || !Number.isFinite(amount) || amount<1 || amount>100000) return;
   const id=currency+':'+template;
   if (!rowsByGPU.has(id)) rowsByGPU.set(id,{template,currency,memoryGB:hardware.get(template),offers:[]});
   const {offers}=rowsByGPU.get(id);
-  const offer={store,url,title:title.trim().replace(/\s+/g,' '),amount,validUntil};
+  const offer={store,url,title:title.trim().replace(/\s+/g,' '),amount,validUntil,limit};
   const index=offers.findIndex(o=>o.store===store);
   if (index<0) offers.push(offer);
   else if (offers[index].amount>amount) offers[index]=offer;
@@ -50,7 +78,7 @@ function identify(title) {
   const pro=name.match(/RTXPRO(4000|4500|5000|6000)/);
   const rtx=name.match(/RTX(\d{4})(TI)?(SUPER)?/);
   const rx=name.match(/RX(\d{4})(XTX|XT|GRE)?/);
-  const arc=name.match(/ARC(PRO)?([AB]\d{2,3})/);
+  const arc=title.toUpperCase().match(/ARC[\s-]*(PRO)?[\s-]*([AB]\d{2,3})\b/);
   if (pro && name.includes('BLACKWELL') && !name.includes('SFF')) {
     key='RTX PRO '+pro[1]+' Blackwell'+(name.includes('MAXQ')?' Max-Q':gb===72?' 72GB':'');
   } else if (rtx) {
@@ -123,10 +151,7 @@ function checkProduct(html,card,country) {
 
 // Follow the storefront's country selector in an isolated, anonymous visit.
 // Check currency and shipping destination again on each individual listing.
-async function selectCountry(country) {
-  const form=new URLSearchParams({form_action:'https://www.memoryc.com/currency.php',country_currency:country,currency_redirect:mem});
-  const post=await fetch('https://www.memoryc.com/f_post.php',{method:'POST',body:form,redirect:'manual',signal:AbortSignal.timeout(7500)});
-  if (post.status!==302 || post.headers.get('location')!=='https://www.memoryc.com/currency.php') throw Error('Country unavailable');
+async function selectCountry(country,first) {
   const jar=new Map();
   function update(response) {
     for (const header of response.headers.getSetCookie()) {
@@ -135,18 +160,41 @@ async function selectCountry(country) {
     }
   }
   const headers=()=>({cookie:[...jar.values()].join('; ')});
+  update(first);
+  const form=new URLSearchParams({form_action:'https://www.memoryc.com/currency.php',country_currency:country,currency_redirect:mem});
+  const post=await fetch('https://www.memoryc.com/f_post.php',{headers:headers(),method:'POST',body:form,redirect:'manual',signal:AbortSignal.timeout(7500)});
+  const target=new URL(post.headers.get('location')||'',mem);
+  if (![302,303].includes(post.status) || target.href!=='https://www.memoryc.com/currency.php')
+    throw Error('MemoryC '+country+' selection failed (HTTP '+post.status+')');
   update(post);
   const change=await fetch('https://www.memoryc.com/currency.php',{headers:headers(),redirect:'manual',signal:AbortSignal.timeout(7500)});
   update(change);
   return headers();
 }
 
-async function sampleCatalog(base,parse,pages,country) {
-  const headers=base===mem?await selectCountry(country):undefined;
+async function sampleMemory(country) {
+  const currency=country==='CA'?'CAD':'USD';
+  try {
+    const first=await fetch(mem,{redirect:'manual',signal:AbortSignal.timeout(8000)});
+    if (!first.ok) throw Error('MemoryC catalog HTTP '+first.status);
+    const home=await first.text();
+    const flag='<span class="flag '+country.toLowerCase()+'">';
+    const headers=home.includes(flag)?undefined:await selectCountry(country,first);
+    const start=headers?await readPage(mem,headers):home;
+    if (!start?.includes(flag)) throw Error('MemoryC did not return the '+country+' storefront');
+    await sampleCatalog(mem,memoryRows,17,country,headers,start);
+  } catch (error) {
+    console.warn(error.message);
+    unavailableStore('MemoryC',currency);
+  }
+}
+
+async function sampleCatalog(base,parse,pages,country,headers,start) {
   const cards=new Map();
   for (let i=1;i<=pages;i++) {
     const url=base+(i===1?'':base===cent?'?p='+i:'/p-'+i);
-    const html=await readPage(url,headers);
+    const html=i===1 && start?start:await readPage(url,headers);
+    if (!html && i===1) return unavailableStore('Central Computers','USD');
     if (!html) break;
     for(const card of parse(html)) {
       if (identify(card.title) && card.amount>0) cards.set(card.url,card);
@@ -169,6 +217,7 @@ async function sampleCDW(domain,currency) {
   const seen=new Set();
   for (let page=1;page<=3;page++) {
     const html=await readPage(catalog+(page>1?'&pcurrent='+page:''));
+    if (!html && page===1) return unavailableStore('CDW',currency);
     if (!html) break;
     const paths=[...html.matchAll(/href="(\/product\/[a-z0-9-]+\/\d+)"/gi)].map(m=>m[1]);
     for (const path of new Set(paths)) {
@@ -228,6 +277,7 @@ async function sampleBH() {
   for (const path of bhProducts) {
     const url='https://www.bhphotovideo.com/c/product/'+path;
     const html=await readPage(url);
+    if (!html && path===bhProducts[0] && blocked.has('www.bhphotovideo.com')) return unavailableStore('B&H','USD');
     if (!html) continue;
     const title=html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]*>/g,'').trim();
     if (!title) continue;
@@ -236,6 +286,43 @@ async function sampleBH() {
     const details=text.slice(text.indexOf(title),text.indexOf(title)+3200);
     if (/<button\b(?![^>]*(?:disabled|hidden))[^>]*>(?:(?!<\/button>)[\s\S]){0,500}?Add to Cart/i.test(html))
       checkBH(url,title,details);
+  }
+}
+
+// First-party Canadian listings. Marketplace sellers and unconfirmed stock are excluded.
+const neweggCanada=[
+  'asrock-b70-ct-intel-arc-pro-b70-32gb-graphics-card/p/N82E16814930149',
+  'asrock-intel-arc-pro-b60-24gb-graphics/p/N82E16814930148',
+  'intel-arc-pro-b50-16gb-workstation-sff-graphics-card/p/N82E16814883007',
+  'asrock-creator-r9700-ct-radeon-ai-pro-r9700-32gb-graphics-card/p/N82E16814930143',
+  'asrock-challenger-rx9070xt-cl-16g-radeon-rx-9070-xt-16gb-graphics-card-triple-fans/p/N82E16814930145',
+  'asrock-challenger-rx9060xt-cl-16go-radeon-rx-9060-xt-16gb-graphics-card-double-fans/p/N82E16814930140',
+  'asrock-challenger-rx7600-cl-8go-radeon-rx-7600-8gb-graphics-card-double-fans/p/N82E16814930093',
+  'msi-rtx-5080-16g-ventus-3x-oc-geforce-rtx-5080-16gb-graphics-card/p/N82E16814137930',
+  'gigabyte-windforce-gv-n507twf3oc-16gd-geforce-rtx-5070-ti-16gb-graphics-card-triple-fans/p/N82E16814932771',
+  'asus-geforce-rtx-5070-graphics-card/p/N82E16814126825',
+  'gigabyte-windforce-gv-n506twf2oc-16gd-geforce-rtx-5060-ti-16gb-graphics-card-double-fans/p/N82E16814932790',
+  'msi-rtx-3060-ventus-2x-12g-oc-geforce-rtx-3060-12gb-graphics-card-double-fans/p/N82E16814982013',
+  'msi-rtx-3050-ventus-2x-xs-8g-oc-geforce-rtx-3050-8gb-graphics-card-double-fans/p/N82E16814137810'
+];
+async function sampleNeweggCanada() {
+  for (const path of neweggCanada) {
+    const url='https://www.newegg.ca/'+path;
+    const html=await readPage(url);
+    if (!html && path===neweggCanada[0] && blocked.has('www.newegg.ca')) return unavailableStore('Newegg','CAD');
+    if (!html) continue;
+    const product=productData(html);
+    const offer=product?.offers;
+    if (offer?.priceCurrency!=='CAD' || !/\/InStock$/.test(offer.availability) ||
+        !/\/NewCondition$/.test(offer.itemCondition) || !identify(product.name)) continue;
+    const text=html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' ')
+      .replace(/<[^>]*>|&nbsp;/g,' ').replace(/\s+/g,' ');
+    const panel=text.match(/\$([\d,]+)\s*\.\s*(\d\d)[^$]{0,350}?Limit (\d+) per customer.{0,90}?Add to cart\s+Sold by Newegg\s+Shipped by Newegg/i);
+    if (!panel || !/<button\b(?![^>]*(?:disabled|hidden))[^>]*>\s*Add to cart/i.test(html)) continue;
+    const amount=Number(panel[1].replaceAll(',','')+'.'+panel[2]);
+    const limit=Number(panel[3]);
+    if (amount===Number(offer.price) && limit>0)
+      add('Newegg','CAD',url,product.name,amount,identify(product.name),offer.priceValidUntil,limit);
   }
 }
 
@@ -248,12 +335,12 @@ async function sample(...sources) {
 // Two independent retailers at a time. Each retailer is sampled sequentially.
 await Promise.all([
   sample(()=>sampleCatalog(cent,centralRows,3,'US'),sampleBH,()=>sampleCDW('com','USD'),()=>sampleCDW('ca','CAD')),
-  sample(()=>sampleCatalog(mem,memoryRows,17,'US'),()=>sampleCatalog(mem,memoryRows,17,'CA'))
+  sample(()=>sampleMemory('US'),()=>sampleMemory('CA'),sampleNeweggCanada)
 ]);
+if (!rowsByGPU.size || Date.now()>=deadline) throw Error('No complete retail sample. Previous prices will expire.');
+keepUnexpired();
 const rows=[...rowsByGPU.values()].sort((a,b)=>a.currency.localeCompare(b.currency) || a.template.localeCompare(b.template));
 for (const row of rows) row.offers.sort((a,b)=>a.amount-b.amount || a.store.localeCompare(b.store));
-if (!rows.length || Date.now()>=deadline) throw Error('No complete retail sample. Previous prices will expire.');
-const file=new URL('../data/gpu-prices.json',import.meta.url);
 await fs.writeFile(file,JSON.stringify({source:'retailer-pages',checkedAt,rows},null,2)+'\n');
 console.log(rows.length+' regional GPU prices, '+rows.reduce((n,r)=>n+r.offers.length,0)+' store offers');
 

@@ -337,6 +337,17 @@ test('GPU value uses the physical ceiling, total price and resident memory for e
   const [vision] = engine.rankHardwareValue({prices, workload:'vision'});
   assert.equal(vision.visualTokens,1024);
   assert.ok(vision.projectorGB>0);
+  const long = {workload:'qwen4_35b_a3b',prices:{'RTX 5090':1999},promptTokens:1000000};
+  assert.equal(engine.rankHardwareValue({...long,cards:'auto'})[0].cards,2);
+  const [q4] = engine.shopHardware({...long,kvCacheCompression:'q4_kv',maxCards:'auto',budgetUSD:1999});
+  assert.equal(q4.cards,1);
+  const plan = engine.predict({model:long.workload,hardware:q4.template,quantization:'q4',runtime:'llama_cpp',
+    strategy:'pipeline',promptTokens:long.promptTokens,outputTokens:128,kvCacheCompression:'q4_kv'});
+  assert.equal(+q4.idealTokS.toFixed(2),plan.ceiling.physicalTokensPerSecond);
+  assert.throws(()=>engine.rankHardwareValue({...long,kvCacheCompression:'invalid'}),/KV cache/);
+  assert.throws(()=>engine.rankHardwareValue({...long,workload:'large'}),/context/);
+  assert.throws(()=>engine.rankHardwareValue({...long,workload:'vision',promptTokens:1048576-1024-127}),/context/);
+  assert.doesNotThrow(()=>engine.rankHardwareValue({...long,workload:'vision',promptTokens:1048576-1024-128}));
   assert.throws(()=>engine.rankHardwareValue({prices:{'RTX 4090':0}}), /positive/);
   assert.throws(()=>engine.rankHardwareValue({prices,promptTokens:99999999}), /context/);
 });

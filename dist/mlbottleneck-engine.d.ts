@@ -360,6 +360,7 @@ export interface ValueOptions {
   workload?: string;
   prices: Record<string,number>;
   promptTokens?: number; quantization?: 'q4' | 'int8' | 'bfloat16';
+  kvCacheCompression?: 'none' | 'q8_kv' | 'q4_kv';
 }
 export interface ValueOffer {
   template: string; cards: number; costUSD: number; model: string; fits: boolean;
