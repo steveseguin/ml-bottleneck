@@ -6,29 +6,57 @@
 <title>Hardware profiler | ML Bottleneck</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJNTCBCb3R0bGVuZWNrIj4KICA8cmVjdCB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHJ4PSIxIiBmaWxsPSIjMzE1ZWYyIi8+CiAgPHBhdGggZD0iTTYgOGg1bDUgOC01IDhINm0yMC0xNmgtNWwtNSA4IDUgOGg1IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTYgMTJoMi44bDIuNSA0LTIuNSA0SDZtMjAtOGgtMi44bC0yLjUgNCAyLjUgNEgyNiIgc3Ryb2tlPSIjYTlkZGZmIiBzdHJva2Utd2lkdGg9IjEuNyIgZmlsbD0ibm9uZSIvPgo8L3N2Zz4K">
 <style>
-*{box-sizing:border-box} body{font:16px/1.5 system-ui,sans-serif;color:#e5edff;background:#0a142b;margin:0 auto;padding:clamp(1rem,6vw,5rem) 1.25rem;max-width:46rem}
-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid #344463;padding-bottom:1.2rem;font-weight:600}
-a{color:#91c4ff} h1{font-size:clamp(2rem,6vw,3rem);letter-spacing:-.045em;line-height:1.1;margin-bottom:1rem}
-p,small{color:#bdcbe5}label{display:block;font-weight:600}input{display:block;border:1px solid #435476;width:100%;background:#122143;padding:.85rem;margin:.5rem 0 1rem;color:inherit}
-form{display:flex;flex-wrap:wrap;gap:.6rem}form label{min-width:0;width:100%}
-button,input::file-selector-button{border:0;border-radius:3px;font:inherit;font-weight:600;padding:.75rem 1rem;background:#3860ed;color:white;cursor:pointer}
-input::file-selector-button{background:#2a3e66;padding:.4rem .8rem}button:disabled{opacity:.6;cursor:default}
-button:focus-visible,a:focus-visible{outline:2px solid #94d4ff;outline-offset:4px}#save{background:#d6e5ff;color:#0a142b}
-dl{margin:1rem 0}dl div{display:flex;justify-content:space-between;border-top:1px solid #32466a;padding:.85rem 0;gap:.4rem}
-dd{text-align:right;font-variant-numeric:tabular-nums;font-weight:650;margin:0}#status{color:#91c4ff}small{display:block;line-height:1.6}footer{margin-top:2rem}form{margin-top:2rem}
+:root{color-scheme:light;--page:#f4f6fb;--card:#fff;--ink:#0b1832;--muted:#465878;--line:#d9e0ee;--link:#2049dd}
+@media(prefers-color-scheme:dark){
+    :root{color-scheme:dark;--page:#081125;--card:#111d35;--ink:#f2f6ff;--muted:#c0cfea;--line:#30415d;--link:#95bdff}
+}
+*{box-sizing:border-box}
+body{font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--page);margin:0}
+header{background:#09142d;color:white}
+header div,main{max-width:48rem;margin:auto;padding-inline:clamp(1rem,4vw,2rem)}
+header div,header a,form{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+header div{min-height:4.25rem;justify-content:space-between;padding-block:.5rem}
+header a{font-weight:650;letter-spacing:-.025em;color:white;text-decoration:none}
+header a:last-child{color:#cfe0ff;font-size:.89rem;letter-spacing:0;font-weight:500}
+a{color:var(--link);text-underline-offset:.2rem}a:hover{text-decoration:underline}
+main{padding-block:clamp(1.5rem,4vw,3rem)}
+h1{font-size:clamp(1.8rem,5vw,2.35rem);letter-spacing:-.045em;line-height:1.15;margin:0}
+p,details,footer{color:var(--muted)}p{margin:.75rem 0 1.4rem}
+form{background:var(--card);border:1px solid var(--line);padding:clamp(1rem,4vw,1.5rem)}
+label{font-weight:600;width:100%;min-width:0;font-size:.9rem}
+label span{display:block;color:var(--muted);font-weight:400;font-size:.85rem}
+input{display:block;border:1px solid var(--line);width:100%;background:var(--page);padding:.45rem;margin:.5rem 0 .35rem;color:var(--muted);font:inherit;font-weight:400}
+button,input::file-selector-button{font:inherit;font-size:.9rem;border:1px solid transparent;border-radius:3px;font-weight:600;padding:.7rem 1rem;background:#264ce0;color:white;cursor:pointer}
+input::file-selector-button,#save{background:var(--card);border-color:var(--line);color:var(--link)}
+input::file-selector-button{padding:.5rem .75rem;margin-right:.7rem}
+button:hover{background:#173dc6}#save:hover,input::file-selector-button:hover{border-color:var(--link)}
+button:disabled{opacity:.65;cursor:default}:focus-visible{outline:2px solid var(--link);outline-offset:3px}header :focus-visible{outline-color:#94d4ff}
+dl{margin:0 0 1.2rem}dl div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.4rem 1rem;border-bottom:1px solid var(--line);padding:.9rem 0;font-size:.93rem}
+dd{font-variant-numeric:tabular-nums;font-weight:650;margin:0}
+meter{grid-column:1/-1;width:100%;height:6px;border:0;appearance:none;background:var(--line)}
+meter::-webkit-meter-bar{height:6px;background:var(--line);border:0;border-radius:0}
+meter::-webkit-meter-optimum-value{background:var(--link)}
+meter::-moz-meter-bar{background:var(--link)}
+#status{color:var(--link);font-size:.9rem;overflow-wrap:anywhere}
+details,footer{font-size:.9rem;margin-top:1.2rem}
+summary{cursor:pointer;color:var(--link);font-weight:550;padding:.4rem 0}
+footer{border-top:1px solid var(--line);padding-top:1rem}
+@media(max-width:420px){form button{flex:1 0 100%}header div{min-height:3.75rem}}
 </style>
 </head>
 <body>
-<header>ML Bottleneck <a href="https://mlbottleneck.com/#plan">Open planner</a></header>
+<header><div><a href="./"><img src="icon.svg" width="30" height="30" alt="">ML Bottleneck</a><a href="https://mlbottleneck.com/#plan">Open planner &#8594;</a></div></header>
 <main>
 <h1>Hardware profiler</h1>
-<p>Measure local memory, GPU copies and transfers. Choose a file of at least 64 MiB to include a sequential read. Everything stays on this device.</p>
-<form><label>Optional storage sample<input type="file" id="file"></label>
-<button id="start">Run measurements</button> <button hidden id="save" type="button">Save profile</button></form>
+<p>Measure RAM speed, GPU copies and transfers on this device. Close busy apps first. Files and results stay local.</p>
+<form><label>Storage sample <span>Optional. Choose a file of 64 MiB or more.</span><input type="file" id="file" title="Include a sequential read of up to 256 MiB. The file stays on this device."></label>
+<button id="start">Run measurements</button> <button hidden id="save" type="button" title="Download your measured hardware profile as JSON.">Save profile</button></form>
 <p id="status" role="status"></p>
 <dl id="results"></dl>
-<small>Close busy apps first. WebGPU uses the browser's preferred high-performance adapter. RAM copies use one browser thread. Disk results include OS caching. Transfers include browser staging. A microbenchmark can differ from an inference kernel.</small>
-<footer>In <a href="https://mlbottleneck.com/#plan">Plan</a>, open Hardware, then Measure this computer and import your saved JSON.</footer>
+<details><summary>How to read the results</summary>
+<p>Bars compare bandwidth in GB/s. RAM copies use one browser thread. WebGPU requests a high-performance adapter. Transfers include browser staging, and file reads can include cached data.</p>
+<p>FP32 measures vector math in TFLOP/s. Inference speed also depends on the model and runtime.</p></details>
+<footer>To use these results, save the profile and open <a href="https://mlbottleneck.com/#plan">Plan</a>. Under <strong>Hardware</strong>, choose <strong>Measure this computer</strong> and import the JSON file.</footer>
 </main>
 <script>
 const el=id=>document.getElementById(id);
@@ -37,8 +65,19 @@ function record(key,label,value,unit='GB/s'){
     if(!Number.isFinite(value)||value<=0)return;
     profile[key]=Number(value.toPrecision(5));
     const row=document.createElement('div');
-    for(const [tag,text] of [['dt',label],['dd',profile[key]+' '+unit]]){
+    for(const [tag,text] of [['dt',label],['dd',profile[key].toLocaleString(undefined,{maximumSignificantDigits:5})+' '+unit]]){
         const field=document.createElement(tag);field.textContent=text;row.append(field);
+    }
+    if(unit==='GB/s'){
+        const meter=document.createElement('meter');
+        meter.setAttribute('aria-hidden','true');
+        meter.title=label+' compared with the fastest bandwidth measured in this run.';
+        meter.max=profile[key];
+        meter.value=profile[key];
+        row.append(meter);
+        const bars=[meter,...el('results').querySelectorAll('meter')];
+        const max=Math.max(...bars.map(bar=>bar.value));
+        for(const bar of bars)bar.max=max;
     }
     el('results').append(row);
 }

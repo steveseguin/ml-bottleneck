@@ -11,18 +11,29 @@ h1{font-size:clamp(2rem,4vw,3.55rem);letter-spacing:-.045em;line-height:1.06;mar
 nav{display:flex;border-bottom:1px solid var(--line);overflow:auto;margin:1rem 0}
 button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:0;background:var(--paper);padding:.52rem .75rem;min-height:40px}
 button,select{cursor:pointer}button:hover{background:var(--wash);color:var(--teal)}nav button{border:0;border-bottom:3px solid transparent;white-space:nowrap;font-size:.93rem;font-weight:600;padding:.7rem .95rem;color:var(--muted)}
-nav button[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+nav button[aria-pressed=true]{border-color:var(--teal);color:var(--teal);background:var(--wash)}
+@media screen and (prefers-color-scheme:dark){
+    :root{color-scheme:dark;--paper:#081125;--ink:#f2f6ff;--muted:#becce4;--line:#30415d;--teal:#56debf;--blue:#91b9ff;--wash:#14233d;--accent:#ffbb79}
+}
+header a:first-child{display:inline-flex;align-items:center;gap:.45rem;text-decoration:none;letter-spacing:-.02em;font-weight:700;color:var(--ink);font-size:.99rem}
+header a:first-child:hover{text-decoration:underline}
+header img{width:1.45rem;height:1.45rem}
+header time{color:var(--muted)}
+.controls > * { min-width:0 }
+th[title],td[title]:not(:first-child){cursor:help}
+tbody tr:focus-within{background:var(--wash)}
+@media(max-width:430px){header time{order:1;flex-basis:100%}}
 :focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 .controls{display:flex;align-items:end;gap:.8rem;flex-wrap:wrap;margin:1.1rem 0 .7rem}.controls label{display:grid;gap:.28rem;color:var(--muted);font-size:.8rem;font-weight:600;min-width:0}.controls input,.controls select{color:var(--ink);font-size:.9rem;font-weight:400;width:100%;min-width:0;max-width:100%}
 .controls button,#count{font-size:.85rem}#count{color:var(--muted);margin-left:auto;align-self:center}
 table{border-collapse:collapse;width:100%;font-size:.87rem;font-variant-numeric:tabular-nums;line-height:1.38}tr{border-bottom:1px solid var(--line)}tbody tr:hover{background:var(--wash)}td,th{padding:.64rem .49rem;text-align:right;vertical-align:middle;white-space:nowrap}td:first-child,th:first-child{text-align:left;white-space:normal}th{font-weight:600;font-size:.79rem;color:var(--muted);background:var(--wash)}td:first-child strong{display:block;font-size:.93rem}small{display:block;font-size:.78rem;color:var(--muted);line-height:1.44}td:nth-child(3){font-weight:650}.pct{display:flex;gap:.6rem;align-items:center;justify-content:end}.pct b{width:3.5rem;text-align:right;color:var(--teal)}.meter{height:9px;flex:1;background:var(--line);display:block;min-width:56px}.meter i{display:block;background:var(--teal);height:100%}.notearea{max-width:52ch;white-space:normal;overflow-wrap:anywhere}.why{color:var(--accent)}.break{margin-top:.38rem}details{font-size:.84rem;margin-top:.35rem;color:var(--muted);max-width:54ch}summary{cursor:pointer;color:var(--blue);width:fit-content}summary:hover{text-decoration:underline}details p{margin:.3rem 0;overflow-wrap:anywhere}
 #out{overflow:auto;margin:1rem 0 1.8rem}#out .warning{font-size:.85rem;color:var(--accent)}.foot{border-top:2px solid var(--ink);padding-top:.8rem;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;font-size:.91rem}ul{padding-left:1.15rem;line-height:1.55;color:var(--muted);margin:.25rem 0 .6rem}li{margin-bottom:.55rem}.meta{border-top:1px solid var(--line);padding:.75rem 0;margin-top:1.2rem;font-size:.8rem}.panel{display:flex;flex-direction:column}
 [hidden]{display:none!important}
-@media(max-width:940px){.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#count{margin:0}.facts{gap:.9rem}nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button:last-child{grid-column:1/-1}nav button{padding:.68rem .1rem;font-size:.86rem}table,tbody,tr{display:block}thead{display:none}tr{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;padding:.85rem 0;border-top:1px solid var(--line);border-bottom:0}td{display:block;text-align:left;padding:0;white-space:normal;min-width:0}td:first-child,td.barcell{grid-column:1/-1}td:not(:first-child)::before{content:attr(data-name);display:block;color:var(--muted);font-size:.72rem;font-weight:400;margin-bottom:.1rem}.notearea{max-width:none}.pct{justify-content:start}details{max-width:none}.foot{grid-template-columns:1fr;gap:0}#out{overflow:visible}#count{white-space:normal}}
+@media(max-width:940px){.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#count{margin:0}.facts{gap:.9rem}nav{flex-wrap:wrap}nav button{flex:1 0 24%;padding:.68rem .15rem;font-size:.86rem;white-space:normal;overflow-wrap:anywhere}table,tbody,tr{display:block}thead{display:none}tr{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;padding:.85rem 0;border-top:1px solid var(--line);border-bottom:0}td{display:block;text-align:left;padding:0;white-space:normal;min-width:0}td:first-child,td.barcell{grid-column:1/-1}td:not(:first-child)::before{content:attr(data-name);display:block;color:var(--muted);font-size:.72rem;font-weight:400;margin-bottom:.1rem}.notearea{max-width:none}.pct{justify-content:start}details{max-width:none}.foot{grid-template-columns:1fr;gap:0}#out{overflow:visible}#count{white-space:normal}}
 @media(max-width:620px){.facts{grid-template-columns:1fr;margin:1rem 0}.facts div{display:flex;align-items:center;gap:.6rem;font-size:.84rem}.facts b{font-size:1.38rem;min-width:5rem}header{font-size:.69rem}nav button{font-size:.81rem}p{font-size:.91rem}.controls{gap:.65rem}.controls input,.controls select{font-size:16px;padding:.4rem}.controls label:first-child{grid-column:1/-1}body{padding-bottom:1rem}}
 @media print{body{padding:0}.controls,nav,summary{display:none}tr{break-inside:avoid}*{print-color-adjust:exact}}
 </style>
-<header><a href="../../index.html#evidence">ML Bottleneck</a><time datetime="2026-12-12">12 DEC 2026</time><a download href="B70-efficiency.csv" title="Decode measurements, modeled limits and source links">Download CSV</a></header>
+<header><a href="../../index.html#evidence" title="Return to prediction accuracy and benchmark evidence"><img src="../../icon.svg" alt="">ML Bottleneck</a><time datetime="2026-12-12">12 DEC 2026</time><a download href="B70-efficiency.csv" title="Decode measurements, modeled limits and source links">Download CSV</a></header>
 <main><h1>How close is the B70 lab to ideal?</h1>
 <p>Single-user decode on Intel Arc Pro B70 cards, measured in tokens per second. The <strong>tuning target</strong> includes execution costs. The <strong>physical peak</strong> assumes perfect hardware use and perfect overlap of draft work. Both assume every proposed token is accepted.</p>
 <section class="facts">
@@ -374,7 +385,22 @@ function render(){
  const k=$('order').value;if(k&&!media)rows.sort((a,b)=>(b[k]??-1)-(a[k]??-1));
  $('count').textContent=rows.length+' of '+all.length+' rows';
  const titles=steps?['Model / setup','B70s','Decode tok/s','Tokens / step','Yield','Budget ms','Actual ms','Actual / budget']:media?['Model','Test','Encode ms','First token ms','Decode tok/s','Output check']:['Model / setup','B70s','Decode tok/s','Target','% of target','Peak','% of peak','Prefill tok/s'];
- let output='<table><thead><tr>'+titles.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>';
+ const hints={
+  'Decode tok/s':'Output tokens generated per second for one user.',
+  'Prefill tok/s':'Input tokens processed per second before generation.',
+  Target:'Tuning target including modeled execution overhead.',
+  '% of target':'Measured decode speed divided by the tuning target.',
+  Peak:'Theoretical peak with perfect hardware use and draft overlap.',
+  '% of peak':'Measured decode speed divided by the theoretical peak.',
+  'Tokens / step':'Average output per verification step and the maximum if every proposal is accepted.',
+  Yield:'Share of possible tokens emitted per verification step.',
+  'Budget ms':'Modeled time for a full verification step.',
+  'Actual / budget':'Measured step time divided by its budget. Smaller values mean faster steps.',
+  'Encode ms':'Time to encode the input image or video from a cold start.',
+  'First token ms':'Delay until the first output token.'
+ };
+ const hint=i=>hints[titles[i]]?' title="'+hints[titles[i]]+'"':'';
+ let output='<table><thead><tr>'+titles.map((h,i)=>'<th scope="col"'+hint(i)+'>'+h+'</th>').join('')+'</tr></thead><tbody>';
  for(const r of rows){
   const link='<a target="_blank" rel="noreferrer" href="'+esc(r.url)+'">Source</a>';
   let cells=[];
@@ -393,7 +419,7 @@ function render(){
    const yieldPct=100*r.step/(1+r.k),meter='<div class="pct"><span class="meter"><i style="width:'+Math.min(100,yieldPct)+'%"></i></span><b>'+percent(yieldPct)+'</b></div>';
    cells=[cells[0],cells[1],cells[2],fmt(r.step,2)+' / '+(r.k+1),meter,fmt(r.cost,2),fmt(r.ms,2),fmt(r.ms/r.cost,2)+'x'];
   }
-  output+='<tr>'+cells.map((v,i)=>'<td class="'+(!i?'notearea':i===4&&!media?'barcell':'')+'" data-name="'+titles[i]+'">'+v+'</td>').join('')+'</tr>';
+  output+='<tr>'+cells.map((v,i)=>'<td class="'+(!i?'notearea':i===4&&!media?'barcell':'')+'" data-name="'+titles[i]+'"'+hint(i)+'>'+v+'</td>').join('')+'</tr>';
  }
  $('out').innerHTML=rows.length?output+'</tbody></table>':'<p>No matching rows. Try resetting the filters.</p>';
 }

@@ -3160,6 +3160,8 @@ details[open] > .mobile-execution-summary .planner-input-summary-action::after {
 .scaling-chart .series.is-peruser { stroke: #f59e0b; }
 .scaling-chart .series.is-prefill { stroke: var(--primary); }
 .scaling-chart .series.is-ttft { stroke: #f59e0b; stroke-dasharray: 4 4; stroke-width: 1.5; }
+.scaling-chart .chart-slice { fill:transparent; cursor:help; }
+@media(hover:hover) { .scaling-chart .chart-slice:hover { fill:var(--primary); fill-opacity:.09; } }
 .scaling-chart .point { stroke: var(--background); stroke-width: 1.5; }
 .scaling-chart .point.is-expected, .scaling-chart .point.is-aggregate, .scaling-chart .point.is-prefill { fill: var(--primary); }
 .scaling-chart .point.is-peruser, .scaling-chart .point.is-ttft { fill: #f59e0b; }
@@ -3514,6 +3516,26 @@ button:not(:disabled):active { opacity:.8; }
 .interpreter-plan > span, .interpreter-plan p { color: var(--text-secondary); }
 .interpreter-plan p { margin: 0 0 0.6rem; }
 .interpreter-output > .empty-kicker { color: var(--primary); }
+#interpreterOutput { scroll-margin-top:5.5rem; }
+#workspace-explain:has(#resultImportOption:not([hidden]) input:checked) #planBaseline,
+#workspace-explain:not(:has(#resultImportOption:not([hidden]) input:checked)) #planBaseline:not([hidden]) + .empty-result { display:none; }
+#planBaseline { min-width:0; }
+#planBaseline .preview-head { display:flex; flex-wrap:wrap; gap:.5rem; }
+#planBaseline h2 { display:flex; align-items:center; gap:.45rem; font-size:1.12rem; margin:1.2rem 0; }
+#planBaseline .ui-icon { color:var(--primary); }
+#planBaseline .comparison-row { grid-template-columns:minmax(0,8rem) minmax(0,1fr) auto; font-size:.9rem; gap:1rem; overflow-wrap:anywhere; }
+#planBaseline .comparison-row strong { min-width:5rem; }
+#planBaseline .comparison-track .is-projected { background:var(--primary); }
+#planBaseline .comparison-track .is-target { background:var(--text-secondary); }
+#planBaseline .comparison-track .is-ideal { background:var(--control); }
+.baseline-timing { border-top:1px solid var(--border); margin-top:1.65rem; }
+.baseline-timing .budget-track { height:.9rem; margin:.6rem 0; }
+.baseline-timing .stage-key { gap:.4rem 1rem; font-size:.85rem; }
+#planBaseline p { color:var(--text-secondary); font-size:.9rem; margin:1.5rem 0 0; }
+@media(max-width:620px) {
+    #planBaseline .comparison-row { grid-template-columns:minmax(0,6.7rem) minmax(0,1fr) auto; font-size:.78rem; gap:.45rem; }
+    #planBaseline .comparison-row strong { min-width:3.6rem; }
+}
 .interpreter-output > h2 { font-size: 1.5rem; line-height: 1.3; }
 .list-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0.8rem 0 1.5rem; font-size: 0.78rem; color: var(--text-secondary); }
 
@@ -3851,8 +3873,28 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 .price-score strong { font-size:1.2rem; }
 .price-score button { margin-left:.6rem; }
 .price-row small { display:block; margin-top:.18rem; color:var(--text-secondary); font-size:.8rem; }
-.price-bar { background:var(--surface-muted); border-radius:var(--radius); }
-.price-bar i { display:block; height:.62rem; background:var(--accent); border-radius:inherit; }
+.price-row a.value-gpu { display:inline-flex; gap:.45rem; align-items:center; overflow-wrap:anywhere; }
+.value-gpu .ui-icon { width:1.2rem; height:1.2rem; color:var(--text-secondary); }
+.value-legend { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem 1rem; padding:.75rem 1.25rem; color:var(--text-secondary); font-size:.81rem; border-bottom:1px solid var(--border); }
+.value-legend span:first-child { margin-right:auto; font-weight:600; }
+.value-legend :is(.ideal,.expected)::before { content:""; display:inline-block; width:1rem; height:.44rem; margin-right:.35rem; }
+.price-bar { display:grid; gap:.26rem; cursor:help; }
+.price-bar i { height:.48rem; }
+.price-bar .ideal,.value-legend .ideal::before { background:var(--primary); }
+.price-bar .expected,.value-legend .expected::before { background:var(--success-text,#087960); }
+@media (prefers-color-scheme:dark) { .price-bar .expected,.value-legend .expected::before { background:#51d7b6; } }
+@media(max-width:640px) {
+    .value-legend { padding:.7rem .85rem; }
+    .value-legend span:first-child { display:none; }
+    .price-row > div { min-width:0; }
+    .price-row .value-gpu { font-size:.92rem; }
+    .price-row .price-score { font-size:.8rem; }
+}
+@media(max-width:370px) {
+    #workspace-value .price-row { grid-template-columns:minmax(0,1fr); gap:.6rem; }
+    #workspace-value .price-score { max-width:none; text-align:left; }
+    #workspace-value .price-row .price-links { gap:.15rem .7rem; }
+}
 .bench-caption,.run-card p,.run-summary p,.journal-empty p { font-size:.92rem; color:var(--text-secondary); margin:.6rem 0; }
 .run-card strong { font-size:1.05rem; }
 .run-summary { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:2rem; align-items:center; margin:1rem 0; }
@@ -3914,6 +3956,14 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
 .inline-tools .link-button[hidden],.run-actions button[hidden],.jump-links button[hidden] { display:none; }
 .jump-links { display:flex; gap:.5rem 1.2rem; flex-wrap:wrap; margin:-.5rem 0 1rem; }
 .jump-links .link-button, .result-label button { text-decoration:none; }
+.jump-links a { display:inline-flex; align-items:center; font-size:.82rem; font-weight:530; text-decoration:none; }
+.jump-links a:hover { text-decoration:underline; }
+#evidenceStats span { line-height:1.4; }
+@media(max-width:620px) {
+    #workspace-evidence .jump-links { gap:0 1rem; }
+    #workspace-evidence .jump-links :is(button,a) { min-height:2.4rem; font-size:.81rem; }
+    #workspace-evidence .data-freshness { display:block; text-align:left; font-size:.74rem; line-height:1.5; }
+}
 .jump-links .link-button:hover,.result-label button:hover { text-decoration:underline; }
 .jump-links button::after { content:"↓"; margin-left:.3rem; }
 #goldSection, #labEvidenceSection, #referenceSection { scroll-margin-top:5rem; }
@@ -3960,7 +4010,7 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
     .recent-models button { padding-inline:.3rem; }
     .compact-options-content { padding-inline:.2rem; }
     #extraNav { display:grid; align-items:center; }
-    #extraNav summary { border-radius:var(--radius); display:grid; place-items:center; width:2.3rem; min-height:2.5rem; cursor:pointer; list-style:none; }
+    #extraNav summary { display:grid; place-items:center; width:2.3rem; min-height:2.5rem; cursor:pointer; list-style:none; }
     #extraNav summary::-webkit-details-marker { display:none; }
     #extraNav > div { position:absolute; top:100%; right:0; z-index:5; width:min(14rem,82vw); background:var(--card); border:1px solid var(--border); box-shadow:0 .75rem 2rem #1023371a; padding:.4rem; border-radius:var(--radius); }
     #extraNav a { width:100%; padding:.8rem; color:var(--text); font-weight:550; border-radius:var(--radius); }
@@ -3978,7 +4028,7 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
     .preview-numbers strong { font-size:2.1rem; }
     .preview-foot { font-size:.73rem; gap:.55rem; }
     .preview-head button { min-height:2.55rem; margin-block:-.6rem; }
-    #homePreview .scaling-chart text { font-size:14px; }
+    #homePreview .scaling-chart text,.run-summary .scaling-chart text { font-size:14px; }
     .home-links a { gap:.3rem; min-height:2.6rem; }
     .qs-legend { gap:.55rem; margin-top:0; }
     .qs-legend .map-legend-item { font-size:.7rem; }
@@ -4136,7 +4186,25 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
 .plan-progress .plan-step-number { width:1.55rem; height:1.55rem; border-radius:3px; }
 .plan-progress .plan-step-copy small { display:block; font-size:.75rem; margin-top:.18rem; color:var(--text-secondary); }
 .workspace-heading h1,#workspace-plan .app-header h1,:is(#workspace-runs,#workspace-community) .bench-head h1 { font-size:clamp(1.75rem,3vw,2.35rem); line-height:1.12; letter-spacing:-.045em; }
-.catalog-row,.price-row { padding:1.15rem 1.25rem; }
+.catalog-row,.price-row { padding:1rem 1.25rem; }
+.catalog-row .catalog-identity strong { white-space:normal; overflow-wrap:anywhere; }
+.catalog-row .catalog-source { color:var(--text-secondary); text-decoration:none; }
+.catalog-row .catalog-source:hover,.catalog-row .catalog-source:focus-visible { text-decoration:underline; color:var(--primary); }
+.catalog-row .catalog-tags { align-items:center; gap:.2rem .55rem; }
+.catalog-row .catalog-tags .catalog-tag { margin:0; font-size:.76rem; border-radius:0; }
+.catalog-row .catalog-tags .run-filter-link { font-size:.79rem; margin:0; }
+.param-share { display:block; height:6px; background:var(--control); margin:.38rem 0; max-width:9rem; cursor:help; }
+.param-share i { display:block; height:100%; min-width:1px; background:var(--primary); }
+@media(max-width:700px) {
+    .catalog-row .catalog-cell:nth-of-type(2) { display:flex; flex-wrap:wrap; gap:.15rem .4rem; align-items:baseline; }
+    .catalog-row .catalog-cell:nth-of-type(2) span::before { content:none; }
+    .param-share { flex:1 0 100%; max-width:none; margin:.25rem 0 0; order:1; }
+    .catalog-row .catalog-tags .run-filter-link { min-height:1.85rem; }
+}
+@media(max-width:370px) {
+    .catalog-row .catalog-identity { grid-column:1/-1; }
+    .catalog-row .catalog-use { grid-column:1/-1; grid-row:4; }
+}
 .catalog-row .catalog-name,.price-row a { text-decoration:none; }
 .catalog-row .catalog-name:hover,.price-row a:hover { text-decoration:underline; }
 .catalog-controls,.value-controls { background:var(--card); padding:1.1rem; border:1px solid var(--border); }
@@ -4172,7 +4240,7 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
     #workspace-home .home-hero h1 { max-width:15ch; font-size:clamp(2rem,5.7vw,3rem); }
     #workspace-home h1 span { white-space:normal; }
     #workspace-home .home-hero p { max-width:60%; }
-    .processor { width:55%; right:-6%; height:76%; top:-9%; }
+    .processor { width:51%; right:-6%; height:76%; top:-9%; }
     .home-data { display:flex; flex-direction:column; padding-top:1.5rem; }
     .home-data > * { width:100%; }
     #homePreview { display:grid; grid-template-columns:1fr 1fr; column-gap:1.25rem; align-items:center; }
@@ -4210,7 +4278,10 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
 
 /* Benchmark browser and saved runs */
 .result-step-footer { flex-wrap:wrap; }
-.product-nav #extraNav > summary { background:transparent; }
+.product-nav #extraNav:has([aria-current="page"]) { align-self:stretch; }
+.product-nav #extraNav:has([aria-current="page"]) > summary { height:100%; color:#fff; border-radius:0; box-shadow:inset 0 -3px #79c8ff; }
+.product-nav #extraNav:has([aria-current="page"]):not([open]) > summary { background:transparent; }
+#extraNav a[aria-current="page"] { box-shadow:inset 3px 0 var(--primary); }
 #runFilters { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 8rem auto auto; padding:1rem 0 1.4rem; border-bottom:1px solid var(--border); scroll-margin-top:5rem; }
 #runFilters label { font-size:.84rem; }
 #runFilters button { min-height:2.8rem; }
@@ -4223,7 +4294,15 @@ body:has(#workspace-home:not([hidden])) .product-nav { margin-bottom:0; }
 #communityNotice:empty { display:none; }
 .community-share { text-align:right; font-size:.86rem; margin:.7rem 0 1.2rem; }
 .community-share a,#runHistory footer a,.reference-row a,.run-actions a { color:var(--primary); text-underline-offset:.21em; }
-#referenceRuns { border-top:1px solid var(--border); }
+#referenceRuns { border-top:1px solid var(--border); scroll-margin-top:5rem; }
+#workspace-community .bench-head { flex-wrap:wrap; gap:.5rem 1.25rem; }
+#jumpPublished { margin-right:auto; font-size:.86rem; text-decoration:none; }
+#jumpPublished:hover { text-decoration:underline; }
+@media(max-width:760px) {
+    #workspace-community .bench-head h1 { width:100%; font-size:1.65rem; }
+    #workspace-community .bench-head { gap:.1rem .75rem; }
+    #jumpPublished,#communityAccount { font-size:.79rem; min-height:2.5rem; }
+}
 #referenceRows > .link-button { display:block; margin:.5rem 0; max-width:100%; overflow-wrap:anywhere; }
 #runCommunity { scroll-margin-top:5rem; }
 .run-overview h2 > span { color:var(--text-secondary); font-weight:400; }
@@ -4303,13 +4382,13 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
 .score-track .score-estimate { background:var(--text-secondary); }
 .run-diagnostic,.run-detail-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:2rem; margin:1rem 0 .6rem; }
 .run-diagnostic { grid-template-columns:minmax(0,4fr) minmax(0,5fr); border-block:1px solid var(--border); padding:1rem 0; font-size:.86rem; }
-.run-diagnostic .budget-track { height:.48rem; margin:.25rem 0; gap:1px; background:none; }
-.run-diagnostic .is-workspace { background:#168078; }
-.run-diagnostic .is-weights { background:var(--primary); }
-.run-diagnostic .is-kv { background:#d68719; }
-.run-diagnostic .is-coordination { background:#b74b58; }
-.run-diagnostic .is-draft { background:#6992b2; }
-.run-diagnostic .is-compute { background:#8b62be; }
+:is(.run-diagnostic,.baseline-timing) .budget-track { height:.48rem; margin:.25rem 0; gap:1px; background:none; }
+:is(.run-diagnostic,.baseline-timing) .is-workspace { background:#168078; }
+:is(.run-diagnostic,.baseline-timing) .is-weights { background:var(--primary); }
+:is(.run-diagnostic,.baseline-timing) .is-kv { background:#d68719; }
+:is(.run-diagnostic,.baseline-timing) .is-coordination { background:#b74b58; }
+:is(.run-diagnostic,.baseline-timing) .is-draft { background:#6992b2; }
+:is(.run-diagnostic,.baseline-timing) .is-compute { background:#8b62be; }
 .stage-key { display:flex; flex-wrap:wrap; align-items:center; gap:.1rem .8rem; font-size:.77rem; }
 .stage-key i { display:inline-block; margin-right:.3rem; width:.54rem; height:.54rem; }
 .time-row,.time-title { display:flex; justify-content:space-between; gap:.6rem; font-size:.85rem; padding:.18rem 0; }
@@ -4971,7 +5050,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 </select>
             </div>
             <div class="plan-step-actions">
-                <span class="plan-step-actions-copy">Adjust context and users alongside your estimate.</span>
+                <span class="plan-step-actions-copy">Set prompt length and users in Prediction.</span>
                 <button class="button" type="button" data-plan-next="2">Choose hardware</button>
             </div>
             </div>
@@ -5038,7 +5117,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                     <span class="plan-card-icon" aria-hidden="true">
                         <svg viewBox="0 0 32 32" fill="none" stroke-width="1.7"><path d="M5 10h14M5 16h22M13 22h14"/><circle cx="23" cy="10" r="3" fill="var(--card)"/><circle cx="9" cy="22" r="3" fill="var(--card)"/><circle cx="12" cy="16" r="3" fill="var(--card)"/></svg>
                     </span>
-                    <div><h2 id="modeInputTitle">Choose how it runs</h2><p>Keep Automatic unless you have a runtime in mind.</p></div>
+                    <div><h2 id="modeInputTitle">Choose how it runs</h2><p>Auto selects a runtime for your hardware.</p></div>
                 </div>
                 <div class="mode-choice-grid" id="modePrimaryControls"></div>
                 <details class="compact-options" id="distributionOptions">
@@ -5204,7 +5283,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         <header class="workspace-heading evidence-heading">
             <div>
                 <h1>Prediction accuracy</h1>
-                <p>Compare predictions with measured runs matched by model, hardware, quantization, runtime and command.</p>
+                <p>Compare forecasts with measurements for the same model, hardware and settings.</p>
             </div>
         </header>
         <nav class="jump-links" aria-label="Evidence sections">
@@ -5309,6 +5388,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
     <section id="workspace-community" class="workspace-view" data-workspace-view="community" hidden>
         <header class="workspace-heading bench-head">
             <h1>Community runs</h1>
+            <button class="link-button" type="button" id="jumpPublished" data-jump="referenceRuns" data-tip="Jump to the community archive and B70 lab measurements for these filters.">Published benchmarks ↓</button>
             <button class="link-button" type="button" id="communityAccount" data-tip="Sign in to like a run or publish a benchmark. Browsing is public.">Sign in with Hugging Face</button>
         </header>
         <div class="journal-controls" id="runFilters">
@@ -5321,7 +5401,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         <section id="runCommunity" aria-labelledby="sharedHeading">
             <div class="inline-tools community-head">
                 <h2 id="sharedHeading">Contributor runs</h2>
-                <button class="link-button" type="button" id="showContributor" aria-controls="channelForm" aria-expanded="false">Find or sort</button>
+                <button class="link-button" type="button" id="showContributor" data-tip="Search by Hugging Face username or sort public runs." data-tip-open="Hide contributor search and sorting." aria-controls="channelForm" aria-expanded="false">Find or sort</button>
                 <form id="channelForm">
                     <label class="visually-hidden" for="channelName">Hugging Face username</label>
                     <input class="input" id="channelName" data-tip="Enter a Hugging Face username to see that contributor&apos;s public runs." placeholder="Hugging Face username" maxlength="96" autocapitalize="off" spellcheck="false">
@@ -5348,10 +5428,10 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
     <section id="workspace-runs" class="workspace-view" data-workspace-view="runs" hidden>
         <header class="workspace-heading bench-head">
             <h1>My runs</h1>
-            <button type="button" class="button" data-workspace-link="explain">+ Add a run</button>
+            <button type="button" class="button" data-workspace-link="explain" data-tip="Enter a speed or import a benchmark in Explain, then save it here.">+ Add a run</button>
         </header>
         <div class="run-bar">
-            <span>Private to this browser until you share a run.</span>
+            <span>Runs stay in this browser until you share them.</span>
             <button class="link-button" type="button" id="hubAccount" data-tip="Sign in to share selected runs. Your other measurements stay in this browser.">Sign in with Hugging Face</button>
         </div>
         <p id="runNotice" role="status"></p>
@@ -5453,7 +5533,8 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 <div id="runSaveStatus" role="status"></div>
                 <div class="bench-caption ai-guide"><a href="llms.txt" target="_blank" rel="noopener">AI guide</a><span id="toolStatus"></span></div>
             </form>
-            <section class="interpreter-output" id="interpreterOutput" aria-live="polite">
+            <section class="interpreter-output" id="interpreterOutput" aria-live="polite" tabindex="-1">
+                <div id="planBaseline" hidden></div>
                 <div class="empty-result">
                     <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-explain"/></svg>
                     <h2>Compare your speed</h2>
@@ -7712,7 +7793,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         // Compact log-x line chart used by the scaling section. All values
         // are pre-computed; the SVG carries titles per point and the caller
         // renders a table alternative for assistive technology.
-        function buildScalingChartSvg({ xValues, series, xFormat = formatTokensAxis, yFormat = formatCompactRate, yLabel = '', marker = null, unfitFrom = null, logY = false, ariaLabel = '', compact = false, linearX = false }) {
+        function buildScalingChartSvg({ xValues, series, xFormat = formatTokensAxis, yFormat = formatCompactRate, yLabel = '', marker = null, unfitFrom = null, logY = false, ariaLabel = '', compact = false, linearX = false, columnHint = null, currentX = null }) {
             const width = 420;
             const height = compact ? 138 : 230;
             const margin = { left: compact ? 36 : 46, right: linearX ? 30 : compact ? 22 : 12, top: 14, bottom: compact ? 24 : 34 };
@@ -7759,17 +7840,25 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 const d = pts.map(([vx, vy], index) => `${index ? 'L' : 'M'}${x(vx).toFixed(1)} ${y(vy).toFixed(1)}`).join(' ');
                 const dots = pts.map(([vx, vy], index) => {
                     const unfitPoint = item.fits && item.fits[xValues.indexOf(vx)] === false;
-                    return `<circle class="point ${unfitPoint ? 'is-unfit' : item.className}" cx="${x(vx).toFixed(1)}" cy="${y(vy).toFixed(1)}" r="3.2"><title>${escapeHtml(`${item.label}: ${yFormat(vy)} at ${xFormat(vx)}${unfitPoint ? ' (exceeds memory)' : ''}`)}</title></circle>`;
+                    return `<circle class="point ${unfitPoint ? 'is-unfit' : item.className}" cx="${x(vx).toFixed(1)}" cy="${y(vy).toFixed(1)}" r="${vx===currentX && item.className==='is-expected' ? 6 : 3.2}"><title>${escapeHtml(`${item.label}: ${yFormat(vy)} at ${xFormat(vx)}${unfitPoint ? ' (exceeds memory)' : ''}`)}</title></circle>`;
                 }).join('');
                 const area = compact && item.className==='is-expected' ?
                     `<defs><linearGradient id="areaTint" x2="0%" y2="100%"><stop stop-color="var(--accent)" stop-opacity=".35"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".03"/></linearGradient></defs><path d="${d} L${x(pts.at(-1)[0])} ${y(0)} L${x(pts[0][0])} ${y(0)} Z" fill="url(#areaTint)"/>` : '';
                 return `${area}<path class="series ${item.className}" d="${d}"/>${dots}`;
             }).join('');
+            // Show the whole comparison without needing to hit an individual dot.
+            const columns = columnHint ? xValues.map((value,i)=>{
+                const center=x(value);
+                const left=i ? (x(xValues[i-1])+center)/2 : margin.left-6;
+                const right=i+1<xValues.length ? (x(xValues[i+1])+center)/2 : width-margin.right+6;
+                if (right<=left || xValues[i-1]===value || xValues[i+1]===value) return '';
+                return `<rect class="chart-slice" x="${left}" y="${margin.top}" width="${right-left}" height="${plotH}" data-tip="${escapeHtml(columnHint(i))}"/>`;
+            }).join('') : '';
             const markerHtml = marker && marker.x >= xs[0] && marker.x <= xs[xs.length - 1]
                 ? `<line class="marker" x1="${x(marker.x).toFixed(1)}" y1="${margin.top}" x2="${x(marker.x).toFixed(1)}" y2="${margin.top + plotH}"/><text class="marker-label" x="${(x(marker.x) + (x(marker.x) > width * 0.6 ? -4 : 4)).toFixed(1)}" y="${margin.top + 10}" text-anchor="${x(marker.x) > width * 0.6 ? 'end' : 'start'}">${escapeHtml(marker.label)}</text>`
                 : '';
             return `<svg class="scaling-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(ariaLabel)}">
-                ${grid}${unfit}${paths}${markerHtml}${xTicks}
+                ${grid}${unfit}${paths}${markerHtml}${xTicks}${columns}
                 <text class="axis-label" transform="translate(11 ${(margin.top + plotH / 2).toFixed(1)}) rotate(-90)" text-anchor="middle">${escapeHtml(yLabel)}</text>
             </svg>`;
         }
@@ -8735,6 +8824,8 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const extras = document.getElementById('extraNav');
             if (extras) {
                 extras.open = false;
+                const current=extras.querySelector('[data-workspace-link="'+next+'"]');
+                extras.querySelector('summary')?.setAttribute('aria-label',current ? 'More pages, current page '+current.textContent : 'More pages');
                 extras.querySelectorAll('a').forEach(link => {
                     link.setAttribute('aria-current', link.dataset.workspaceLink === next ? 'page' : 'false');
                 });
@@ -8748,6 +8839,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             if (next === 'evidence') renderEvidenceWorkspace();
             if (next === 'models') renderModelCatalog();
             if (next === 'explain') {
+                renderPlanBaseline();
                 const config = buildEffectiveModelConfig();
                 const summary = document.getElementById('interpreterPlanSummary');
                 if (summary) summary.innerHTML = `<span>Active plan</span><strong>${escapeHtml(config.label || getModelPresetLabel(config.modelPreset) || config.hfId || 'Custom model')}</strong><p>${escapeHtml(devices.map(device => device.name).join(' + '))} &middot; ${escapeHtml(config.quantFormat || config.quantizationType.toUpperCase())} &middot; ${escapeHtml(getFrameworkProfile(config,devices).label)}</p><p>${config.promptTokens.toLocaleString()} in / ${config.outputTokens.toLocaleString()} out &middot; ${config.batchSize} user${config.batchSize===1?'':'s'}</p><button type="button" class="link-button" onclick="switchWorkspace('plan'); showPlanStep(4, { unlock: true });">Review this plan</button>`;
@@ -8918,6 +9010,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                     (item.evidenceDate?' / evidence '+item.evidenceDate.slice(0,10):'');
                 const chart=points.length>1 ? buildScalingChartSvg({
                     xValues:points.map((r,i)=>i+1),linearX:true,xFormat:n=>'#'+n,
+                    columnHint:i=>'Run '+(i+1)+' · '+runRate(points[i].decodeTokS)+' measured / '+runRate(item.expectedTokS)+' expected / '+runRate(item.targetTokS)+' target tok/s',
                     yLabel:'tok/s per user',ariaLabel:'Measurements in time order against the saved expected speed and target',
                     series:[{label:'Target',className:'is-ttft',values:points.map(()=>item.targetTokS)},
                         {label:'Forecast',className:'is-engine',values:points.map(()=>item.expectedTokS)},
@@ -9094,6 +9187,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const chart = buildScalingChartSvg({
                 xValues: dates ? times : sorted.map((r,i)=>i+1), linearX:true,
                 xFormat: dates ? n=>new Date(n).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : n=>'#'+n,
+                columnHint:i=>'Run '+(i+1)+' · '+new Date(sorted[i].time).toLocaleString()+' · '+runRate(sorted[i].decodeTokS)+' measured / '+runRate(sorted[i].targetTokS)+' target tok/s',
                 yLabel:'tok/s per user',ariaLabel:'Measured speed and saved tuning target by run, oldest first',
                 series:[
                     {label:'Saved target',className:'is-ttft',values:sorted.map(r=>r.targetTokS)},
@@ -9200,6 +9294,27 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             </div>`;
         }
 
+        function slowestDecodeDevice(metrics) {
+            return metrics.reduce((a,b)=>b.decodeTimeBreakdown.totalMs>a.decodeTimeBreakdown.totalMs?b:a);
+        }
+
+        function stageShare(bands,deviceName) {
+            const total=bands.reduce((sum,[,ms])=>sum+ms,0);
+            const percent=ms=>100*ms/total;
+            const stageHelp={
+                'is-workspace':'Scheduling and launching operations',
+                'is-weights':'Reading model weights from memory',
+                'is-kv':'Reading the saved attention data for earlier tokens',
+                'is-coordination':'Moving data and synchronizing work between devices',
+                'is-compute':'Time spent on model calculations',
+                'is-draft':'Generating candidate tokens for the main model to verify'
+            };
+            const stageTip=(kind,ms)=>`${stageHelp[kind]} · ${ms<.01?'&lt;0.01':ms.toFixed(2)} ms per token in the SDK model.`;
+            return total>0?`<div class="stage-share"><small data-tip="How the SDK expects time to be divided when generating one token. A profiler can confirm the actual split.">Estimated decode time${deviceName?' · '+escapeHtml(deviceName):''}</small>
+                <div class="budget-track" aria-hidden="true">${bands.map(([,ms,kind])=>`<i class="${kind}" data-tip="${stageTip(kind,ms)}" style="width:${percent(ms)}%"></i>`).join('')}</div>
+                <div class="stage-key">${bands.map(([name,ms,kind])=>`<span data-tip="${stageTip(kind,ms)}"><i class="${kind}"></i>${name} <b>${percent(ms)<1?'&lt;1':Math.round(percent(ms))}%</b></span>`).join('')}</div></div>`:'';
+        }
+
         function runDiagnostic(trial,run) {
             const {forecast,metrics,devices:hw}=trial || {};
             const ideal=forecast?.physicalTokS ?? run.physicalTokS;
@@ -9213,7 +9328,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 summary:panel(`<span>${runIcon('hourglass')}Likely bottleneck</span><h3>Unknown</h3><p>The SDK can't reconstruct this setup. Efficiency uses the original hardware ideal. Profile a decode step to find the slowest operation.</p>`),
                 details:explanation
             };
-            const slow=metrics.reduce((a,b)=>b.decodeTimeBreakdown.totalMs>a.decodeTimeBreakdown.totalMs?b:a);
+            const slow=slowestDecodeDevice(metrics);
             const bands=decodeBands(slow.decodeTimeBreakdown).sort((a,b)=>b[1]-a[1]);
             const total=bands.reduce((sum,[,ms])=>sum+ms,0);
             const limits={
@@ -9240,19 +9355,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 limit='Verify the tokens first';
                 action='Compare generated tokens with a reference run before tuning speed.';
             }
-            const percent=ms=>100*ms/total;
-            const stageHelp={
-                'is-workspace':'Scheduling and launching operations',
-                'is-weights':'Reading model weights from memory',
-                'is-kv':'Reading the saved attention data for earlier tokens',
-                'is-coordination':'Moving data and synchronizing work between devices',
-                'is-compute':'Time spent on model calculations',
-                'is-draft':'Generating candidate tokens for the main model to verify'
-            };
-            const stageTip=(kind,ms)=>`${stageHelp[kind]} · ${ms<.01?'&lt;0.01':ms.toFixed(2)} ms per token in the SDK model.`;
-            const breakdown=total>0?`<div class="stage-share"><small data-tip="How the SDK expects time to be divided when generating one token. A profiler can confirm the actual split.">Estimated decode time${hw.length>1?' · '+escapeHtml(slow.name):''}</small>
-                <div class="budget-track" aria-hidden="true">${bands.map(([,ms,kind])=>`<i class="${kind}" data-tip="${stageTip(kind,ms)}" style="width:${percent(ms)}%"></i>`).join('')}</div>
-                <div class="stage-key">${bands.map(([name,ms,kind])=>`<span data-tip="${stageTip(kind,ms)}"><i class="${kind}"></i>${name} <b>${percent(ms)<1?'&lt;1':Math.round(percent(ms))}%</b></span>`).join('')}</div></div>`:'';
+            const breakdown=stageShare(bands,hw.length>1 ? slow.name : '');
             const stages={runtime:'runtime overhead',weights:'weight reads',kv:'KV cache reads',coordination:'device transfers',
                 gemm:'matrix math',attention:'attention',draft:'drafting'};
             const target=forecast.optimizedTokS;
@@ -10063,14 +10166,19 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const points = calculateContextSweep(config, devices, { strategy, calibrate:true }).points.filter(p=>!p.exceedsModelLimit);
             const current = points.find(p=>p.isCurrent);
             const chart = buildScalingChartSvg({
-                xValues: points.map(p=>p.promptTokens), compact:true,
+                xValues: points.map(p=>p.promptTokens), compact:true, currentX:current?.promptTokens,
+                columnHint:i=>{
+                    const point=points[i];
+                    const target=Number.isFinite(point.optimizedDecodeTokS) ? ' / '+runRate(point.optimizedDecodeTokS)+' target' : '';
+                    return runRate(point.promptTokens)+' input tokens'+(point.isCurrent?' (current)':'')+' · '+runRate(point.expectedDecodeTokS)+' expected'+target+' tok/s per user'+(point.fits?'':' · Memory spill');
+                },
                 series: [
                     { label:'Target', className:'is-engine', values:points.map(p=>p.optimizedDecodeTokS) },
                     { label:'Expected', className:'is-expected', values:points.map(p=>p.expectedDecodeTokS) }
                 ], ariaLabel:'Expected and optimized decode tokens per second by prompt length'
             });
             const hardware = [...new Set(devices.map(d=>d.template || d.name))].join(' + ');
-            box.innerHTML = '<div class="preview-head"><span>Current plan</span>'+(sidebar?'':'<button class="link-button" type="button" id="previewOpen">Open prediction &#8599;</button>')+'</div>' +
+            box.innerHTML = '<div class="preview-head"><span>Current plan</span>'+(sidebar?'':'<button class="link-button" type="button" id="previewOpen">Open prediction &#8594;</button>')+'</div>' +
                 '<h2>'+escapeHtml(getSelectedModelLabel(config))+'</h2><div class="preview-hardware">'+escapeHtml(
                     (devices.length>1 ? devices.length+' devices / ' : '') + hardware+' / '+(config.quantFormat || config.quantizationType.toUpperCase())+' / '+runRate(config.promptTokens)+' input tokens') +'</div>'+
                 '<div class="preview-numbers" data-tip="Estimated output speed for each user on your current plan."><strong>'+formatCompactRate(calibration.expectedTokS)+'</strong> tok/s per user <span class="'+(current?.fits ? 'fit' : 'limit')+'">'+
@@ -10342,12 +10450,12 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const result=budgetUSD ? shopHardware({...options,maxCards:cards,rankBy,
                 budgetUSD:valueCurrency==='USD'?budgetUSD:(budget+.5/units)/fx+.005})
                 .filter(r=>valueCurrency==='USD'||cost(r)<=budget) : rankHardwareValue({...options,cards});
-            const rate=row=>!row?.fits ? 0 : row[rankBy+'TokS']*(budgetUSD?1:1000/cost(row));
+            const rate=(row,basis=rankBy)=>!row?.fits ? 0 : row[basis+'TokS']*(budgetUSD?1:1000/cost(row));
             if (!budgetUSD) result.sort((a,b)=>rate(b)-rate(a) || a.costUSD-b.costUSD);
             const perThousand='per '+money(1000);
             const perThousandShort='per '+money(1)+'k';
             const score=n=>n>0 && n<.1?n.toPrecision(2):formatCompactRate(n);
-            const best=rate(result[0]);
+            const best=Math.max(0,...result.flatMap(row=>[rate(row,'ideal'),rate(row,'expected')]));
             const visual = result[0]?.visualTokens;
             const dates=market ? [...new Set([...marketRows.values()].map(r=>r.date))].sort() : [];
             status.textContent = getModelPresetLabel(model) + ' / 128 out / FP16 KV' +
@@ -10373,7 +10481,10 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 const pair=custom && valueCurrency==='USD'?'':`1 ${baseCurrency} = ${Number((fx/unitsPerUSD(baseCurrency)).toPrecision(6))} ${valueCurrency} · `;
                 credit.innerHTML+=`<span>${pair}<a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener">ECB rates</a> · ${escapeHtml(exchange.date)}</span>`;
             }
-            list.innerHTML = result.map(r=>{
+            const legend=best>0 ? '<div class="value-legend"><span>'+ (budgetUSD?'Output tok/s':'Tok/s '+perThousand)+'</span>'+
+                '<span class="ideal" data-tip="Peak hardware speed with no runtime or link overhead.">Hardware ideal</span>'+
+                '<span class="expected" data-tip="Predicted llama.cpp speed for this workload.">Expected</span></div>' : '';
+            list.innerHTML = legend + result.map(r=>{
                 const cards=r.cards;
                 const href='?'+new URLSearchParams({from:'value',model,hardware:r.template,count:cards,quant:quantization,prompt:promptTokens+(visual||0),
                     output:128,batch:1,kv:'none',strategy:cards>1?'tensor':'pipeline',runtime:'llama_cpp',lookup:preset.lookupPlacement||'device'})+'#plan';
@@ -10385,15 +10496,19 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                     : priceId ? '<a href="https://gpueconomy.com/gpu/'+priceId+'" target="_blank" rel="noopener">Source</a>'
                     : launch ? `<a href="${launch[2]}" target="_blank" rel="noopener">${launch[0]} · <time>${launch[1]}</time></a>`
                     : saved?.date ? 'Saved '+escapeHtml(saved.date)+' · '+escapeHtml(saved.currency) : 'Undated USD quote';
+                const ideal=rate(r,'ideal'), expected=rate(r,'expected');
                 const valueTip=!r.fits?'This workload exceeds available memory. Try more cards or smaller weights.'
-                    : budgetUSD?'Bar length compares speed with the fastest setup within your budget.'
-                    :'Bar length compares tokens per second per '+money(1000)+' with the best value shown.';
-                return '<div class="price-row"><div><a data-tip="Load this hardware and workload in Plan." href="'+escapeHtml(href)+'">'+escapeHtml(r.template)+'</a><small>'+
+                    :'Bar length shows '+score(ideal)+' ideal and '+score(expected)+' expected tok/s'+(budgetUSD?'':' '+perThousand)+'. Sorted by '+rankBy+' speed'+(budgetUSD?'':' per unit of cost')+'.';
+                const bars=r.fits && best>0 ? '<i class="ideal" style="width:'+100*ideal/best+'%"></i><i class="expected" style="width:'+100*expected/best+'%"></i>' : '';
+                const other=rankBy==='ideal'?'expected':'ideal';
+                const speeds=budgetUSD ? score(rate(r,other))+' tok/s '+other
+                    : formatCompactRate(r.idealTokS)+' ideal / '+formatCompactRate(r.expectedTokS)+' expected';
+                return '<div class="price-row"><div><a class="value-gpu" data-tip="Load this hardware and workload in Plan." href="'+escapeHtml(href)+'">'+runIcon('gpu')+escapeHtml(r.template)+'</a><small>'+
                     cards+' card'+(cards>1?'s':'')+' / '+money(cost(r))+' total</small><small class="price-links">'+sourceLink+
                     filterButton('hardware',r.template,'Community runs')+'</small></div>'+
-                    '<div class="price-bar" data-tip="'+escapeHtml(valueTip)+'"><i style="width:'+(r.fits?100*rate(r)/best:0)+'%"></i></div><div class="price-score" data-tip="'+escapeHtml(valueTip)+'">'+
+                    '<div class="price-bar" data-tip="'+escapeHtml(valueTip)+'">'+bars+'</div><div class="price-score" data-tip="'+escapeHtml(valueTip)+'">'+
                     (r.fits ? '<strong>'+score(rate(r))+'</strong> tok/s '+(budgetUSD?rankBy:perThousandShort)+
-                        '<small>'+formatCompactRate(r.idealTokS)+' ideal / '+formatCompactRate(r.expectedTokS)+' expected</small>' : 'Does not fit')+
+                        '<small data-tip="Output speed in tokens per second, before dividing by price.">'+speeds+'</small>' : 'Does not fit')+
                     (custom?'<button class="link-button" data-tip="Remove this saved quote from your browser." data-remove-price="'+escapeHtml(r.template)+'">Remove</button>':'')+'</div></div>';
             }).join('');
         }
@@ -10658,23 +10773,30 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 const catalogIsMoE = Boolean(preset.isMoE ?? model.isMoE);
                 const params = model.paramsB ? `${Number(Number(model.paramsB).toFixed(3))}B total` : 'Size unknown';
                 const activeParams = preset.activeParamsB || model.activeParamsB;
-                const active = activeParams ? `${Number(Number(activeParams).toFixed(3))}B active` : (catalogIsMoE ? (preset.specStatus === 'preview' ? 'Active size undisclosed' : 'Active size unknown') : 'Dense');
+                const active = activeParams ? `${Number(Number(activeParams).toFixed(3))}B active` : (catalogIsMoE ? (preset.specStatus === 'preview' ? 'Active size undisclosed' : 'Active size unknown') : 'All active');
+                const activeB = activeParams || (!catalogIsMoE ? model.paramsB : null);
+                const fraction = activeB > 0 && activeB <= model.paramsB ? activeB / model.paramsB : null;
+                const activity = fraction ? `<i class="param-share" aria-hidden="true"><i style="width:${fraction*100}%"></i></i>` : '';
+                const hfPage = /^[\w-][\w.-]*\/[\w-][\w.-]*$/.test(model.hfId);
+                const owner = model.hfId.split('/')[0];
+                const source = hfPage ? `<a class="catalog-source" href="https://huggingface.co/${escapeHtml(model.hfId)}" target="_blank" rel="noopener noreferrer" data-tip="Open ${escapeHtml(model.hfId)} on Hugging Face in a new tab.">${escapeHtml(model.hfId)} &#8599;</a>` : escapeHtml(model.hfId);
+                const publisher = model.organization && owner.toLowerCase()!==model.organization.toLowerCase() ? escapeHtml(model.organization)+' · ' : '';
                 const specTag = preset.revision ? '<span class="catalog-tag">Derived</span>' : preset.specStatus === 'preview' ? '<span class="catalog-tag">Preview spec</span>' : '';
                 return `
                     <article class="catalog-row${synthetic ? ' catalog-scored' : ''}">
                         <div class="catalog-identity">
                             <strong translate="no" dir="auto">${escapeHtml(model.name)}</strong>
-                            <span translate="no" dir="auto">${escapeHtml(model.organization)} · ${escapeHtml(model.hfId)}</span>
-                            <div class="catalog-tags"><span class="catalog-tag">${catalogIsMoE ? 'MoE' : 'Dense'}</span><span class="catalog-tag">${escapeHtml(preset.hasVision ? 'Image + text' : model.modality || 'text')}</span>${model.baseHfId ? '<span class="catalog-tag">Variant</span>' : '<span class="catalog-tag">Base</span>'}${specTag}</div>
-                            ${filterButton('model',model.presetKey||model.hfId,'Community runs')}
+                            <span translate="no" dir="auto">${publisher}${source}</span>
+                            <div class="catalog-tags"><span class="catalog-tag">${catalogIsMoE ? 'MoE' : 'Dense'}</span><span class="catalog-tag">${escapeHtml(preset.hasVision || model.modality==='image-text-to-text' ? 'Image + text' : !model.modality || model.modality==='text-generation' ? 'Text' : model.modality)}</span>${model.baseHfId ? '<span class="catalog-tag">Variant</span>' : '<span class="catalog-tag">Base</span>'}${specTag}
+                                ${filterButton('model',model.presetKey||model.hfId,'Community runs')}</div>
                         </div>
-                        <div class="catalog-cell" data-tip="Total parameters describe the full model. Active parameters are used to generate each token."><strong>${params}</strong><span>${active}${preset.contextLength ? ' · ' + formatTokenCount(preset.contextLength) + ' context' : ''}</span></div>
+                        <div class="catalog-cell" data-tip="${fraction?'The bar shows the share active per token ('+Number((fraction*100).toPrecision(3))+'%). ':''}Total parameters include all experts, even those idle for this token."><strong>${params}</strong>${activity}<span>${active}${preset.contextLength ? ' · ' + formatTokenCount(preset.contextLength) + ' context' : ''}</span></div>
                         ${synthetic ? `
                         <div class="catalog-cell" data-tip="Estimated weight storage plus the attention cache for this workload. Allow extra space for temporary buffers."><strong>${model.traffic.checkpointGB.toFixed(2)} GB</strong><span>+ ${model.traffic.residentKvGB.toFixed(2)} GB KV</span></div>
                         <div class="catalog-cell" data-tip="Tokens generated per terabyte read. Higher scores mean less memory traffic per token."><strong>${formatCompactRate(model.traffic.tokensPerTB)} tok/TB</strong><span>${model.traffic.decodeGFlops.toFixed(1)} GFLOP/token</span></div>
                         ` : `
-                        <div class="catalog-cell"><strong>${model.benchmarkCount.toLocaleString()} runs</strong><span>catalog results</span></div>
-                        <div class="catalog-cell" title="Community rates span hardware, batch sizes, cache types and speculation settings."><strong>${model.bestTokS ? `${formatCompactRate(model.bestTokS)} tok/s peak` : 'No speed yet'}</strong><span>${model.medianTokS ? `${formatCompactRate(model.medianTokS)} median` : model.format || '—'}</span></div>
+                        <div class="catalog-cell" data-tip="Measurements in the model catalog across all hardware and runtimes."><strong>${model.benchmarkCount.toLocaleString()} ${model.benchmarkCount===1?'run':'runs'}</strong></div>
+                        <div class="catalog-cell" data-tip="Peak and median across different hardware, batch sizes, cache formats and drafting settings. Use Plan to estimate your own speed."><strong>${model.bestTokS ? `${formatCompactRate(model.bestTokS)} tok/s peak` : 'No speed yet'}</strong><span>${model.medianTokS ? `${formatCompactRate(model.medianTokS)} median` : model.format || '—'}</span></div>
                         `}
                         <button class="catalog-use" type="button" data-tip="Open Plan with this model selected." data-use-model="${escapeHtml(model.hfId)}" data-preset-key="${escapeHtml(model.presetKey || '')}">Use in plan</button>
                     </article>`;
@@ -10737,8 +10859,8 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const optimizedCoverage = rows.length ? rows.filter(row => row.optimizedTokS >= row.observedTokS).length / rows.length * 100 : 0;
             document.getElementById('evidenceStats').innerHTML = `
                 <div class="evidence-stat" data-tip="Benchmark runs with enough setup information to reconstruct the test."><strong>${rows.length}</strong><span>reproducible community gold runs</span></div>
-                <div class="evidence-stat" data-tip="Each prediction excludes the run it is tested against. Lower errors mean closer predictions."><strong>${medianError.toFixed(1)}%</strong><span>median leave-one-out prediction error</span></div>
-                <div class="evidence-stat" data-tip="Share of measurements at or below their tuning target. A run can beat the target and still be below the hardware ideal."><strong>${optimizedCoverage.toFixed(0)}%</strong><span>of held-out runs at or below optimized target</span></div>`;
+                <div class="evidence-stat" data-tip="Each prediction excludes the run it is tested against. Lower errors mean closer predictions."><strong>${medianError.toFixed(1)}%</strong><span>median prediction error</span></div>
+                <div class="evidence-stat" data-tip="Share of measurements at or below their tuning target. A run can beat the target and still be below the hardware ideal."><strong>${optimizedCoverage.toFixed(0)}%</strong><span>at or below the tuning target</span></div>`;
             plot.innerHTML = buildCalibrationPlot(rows);
             document.getElementById('calibrationMethodStats').innerHTML = `
                 <div><dt>Below physical roofline</dt><dd>${physicalAbove.toFixed(0)}%</dd></div>
@@ -11718,6 +11840,34 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 sourceResultId: parsed?.id || null,
                 recommendations
             }, null, 2))}</code>`;
+        }
+
+        function renderPlanBaseline() {
+            const box=document.getElementById('planBaseline');
+            if (!box) return;
+            box.hidden=true;
+            if (!devices.length) return;
+            const {modelConfig,metrics,calibration}=getActivePlanOutcome();
+            if (!calibration || !supportsDecodeTrial(modelConfig) || xeRuntimeIssue(modelConfig,devices) ||
+                !metrics.length || !metrics.every(m=>m.decodeTimeBreakdown) ||
+                ![calibration.expectedTokS,calibration.optimizedTokS,calibration.physicalTokS].every(rate=>Number.isFinite(rate) && rate>0)) return;
+            const rows=[
+                ['SDK estimate',calibration.expectedTokS,'is-projected','Predicted output speed with this hardware and runtime.'],
+                ['Tuning target',calibration.optimizedTokS,'is-target','Estimated speed after reducing runtime overhead.'],
+                ['Hardware ideal',calibration.physicalTokS,'is-ideal','Peak compute and bandwidth with no runtime or transfer delays. Efficiency compares your measurement with this speed.']
+            ];
+            const peak=Math.max(...rows.map(row=>row[1]));
+            const slow=slowestDecodeDevice(metrics);
+            const bands=decodeBands(slow.decodeTimeBreakdown).sort((a,b)=>b[1]-a[1]);
+            box.innerHTML=`<div class="preview-head"><span>Active plan forecast</span><span>tok/s per user</span></div>
+                <h2>${runIcon('gauge')}Output speed</h2>
+                ${rows.map(([label,rate,kind,hint])=>`<div class="comparison-row" data-tip="${hint}"><span>${label}</span>
+                    <span class="comparison-track" aria-hidden="true"><i class="${kind}" style="width:${100*rate/peak}%"></i></span>
+                    <strong>${runRate(rate)}</strong></div>`).join('')}
+                ${bands.length ? `<div class="baseline-timing"><h2>${runIcon('hourglass')}Where time goes</h2>
+                    ${stageShare(bands,devices.length>1 ? slow.name : '')}</div>` : ''}
+                <p>Enter your measured speed to see efficiency and what to test first.</p>`;
+            box.hidden=false;
         }
 
         function buildMeasuredComparison(measured, calibration) {
@@ -13778,6 +13928,7 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
             document.getElementById('resultImportOption').hidden=true;
             document.getElementById('clearRun').hidden=true;
             document.getElementById('interpreterOutput').innerHTML=initialOutput;
+            renderPlanBaseline();
             document.getElementById('apiContractPreview').innerHTML=initialContract;
             for (const id of ['runSaveStatus','resultImportStatus','promptStatus'])
                 document.getElementById(id).textContent='';
@@ -13808,6 +13959,12 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
                 return;
             }
             renderResultInterpretation(measured, parsed, event.submitter?.id === 'recordRun');
+            const output=document.getElementById('interpreterOutput');
+            if (event.submitter?.id !== 'recordRun' && output.querySelector('.run-score') &&
+                output.getBoundingClientRect().top > innerHeight / 2) {
+                output.focus({preventScroll:true});
+                output.scrollIntoView({block:'start'});
+            }
         });
 
 	    renderModelCatalog();
