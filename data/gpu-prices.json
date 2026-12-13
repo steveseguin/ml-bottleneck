@@ -1,6 +1,6 @@
 {
   "source": "retailer-pages",
-  "checkedAt": "2026-12-13T05:09:29.653Z",
+  "checkedAt": "2026-12-13T05:19:39.236Z",
   "rows": [
     {
       "template": "AMD Radeon AI PRO R9700",
@@ -26,8 +26,7 @@
           "store": "CDW",
           "url": "https://www.cdw.ca/product/asus-turbo-graphics-card-radeon-ai-pro-r9700-32-gb/9014272",
           "title": "ASUS Turbo - graphics card - Radeon AI PRO R9700 - 32 GB",
-          "amount": 3655.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 3655.99
         },
         {
           "store": "Vuugo",
@@ -225,8 +224,7 @@
           "url": "https://www.memoryexpress.com/Products/MX00135876",
           "title": "GeForce RTX 5060 Ti DUAL OC 16GB PCI-E w/ HDMI, Triple DP",
           "amount": 1229.99,
-          "stock": "1",
-          "checkedAt": "2026-12-13T04:58:43.607Z"
+          "stock": "1"
         },
         {
           "store": "MemoryC",
@@ -261,8 +259,7 @@
           "store": "CDW",
           "url": "https://www.cdw.ca/product/asus-dual-geforce-rtx-5060-ti-8gb-oc-edition-graphics-card-geforce-rt/8471669",
           "title": "ASUS Dual GeForce RTX 5060 Ti 8GB - OC Edition - graphics card - GeForce RTX 5060 Ti - 8 GB",
-          "amount": 885.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 885.99
         },
         {
           "store": "MemoryC",
@@ -293,8 +290,7 @@
           "title": "GeForce RTX 5070 SHADOW 2X OC 12GB PCI-E w/ HDMI, Triple DP",
           "amount": 1289.99,
           "limit": 1,
-          "stock": "1",
-          "checkedAt": "2026-12-13T04:57:46.602Z"
+          "stock": "1"
         },
         {
           "store": "Vuugo",
@@ -306,8 +302,7 @@
           "store": "CDW",
           "url": "https://www.cdw.ca/product/asus-prime-geforce-rtx-5070-12gb-oc-edition-graphics-card-geforce-rtx/8368833",
           "title": "ASUS PRIME GeForce RTX 5070 12GB - OC Edition - graphics card - GeForce RTX 5070 - 12 GB",
-          "amount": 1438.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 1438.99
         },
         {
           "store": "MemoryC",
@@ -342,8 +337,7 @@
           "store": "CDW",
           "url": "https://www.cdw.ca/product/asus-prime-geforce-rtx-5070-ti-16gb-oc-edition-graphics-card-geforce/8432474",
           "title": "ASUS PRIME GeForce RTX 5070 Ti 16GB - OC Edition - graphics card - GeForce RTX 5070 Ti - 16 GB",
-          "amount": 2159.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 2159.99
         },
         {
           "store": "MemoryC",
@@ -395,8 +389,7 @@
           "title": "GeForce RTX 5090 GAMING OC 32GB PCI-E w/ HDMI, Triple DP",
           "amount": 10099.99,
           "limit": 1,
-          "stock": "10+",
-          "checkedAt": "2026-12-13T04:57:42.907Z"
+          "stock": "10+"
         },
         {
           "store": "MemoryC",
@@ -542,15 +535,13 @@
           "url": "https://www.memoryexpress.com/Products/MX00135012",
           "title": "Radeon RX 9060 XT DUAL 16GB PCI-E w/ HDMI, Dual DP",
           "amount": 1129.99,
-          "stock": "10+",
-          "checkedAt": "2026-12-13T04:58:41.201Z"
+          "stock": "10+"
         },
         {
           "store": "CDW",
           "url": "https://www.cdw.ca/product/sapphire-pulse-radeon-rx-9060-xt-16gb-graphics-card-radeon-rx-9060-xt/9073420",
           "title": "Sapphire Pulse Radeon RX 9060 XT 16GB - graphics card - Radeon RX 9060 XT - 16 GB",
-          "amount": 1238.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 1238.99
         },
         {
           "store": "MemoryC",
@@ -587,15 +578,13 @@
           "title": "Radeon RX 9070 XT GAMING OC 16GB PCI-E w/ Dual HDMI, Dual DP",
           "amount": 1489.99,
           "limit": 1,
-          "stock": "10+",
-          "checkedAt": "2026-12-13T04:58:40.292Z"
+          "stock": "10+"
         },
         {
           "store": "CDW",
           "url": "https://www.cdw.ca/product/asus-prime-radeon-rx-9070-xt-16gb-oc-edition-graphics-card-radeon-rx/8489644",
           "title": "ASUS Prime Radeon RX 9070 XT 16GB - OC Edition - graphics card - Radeon RX 9070 XT - 16 GB",
-          "amount": 1651.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 1651.99
         },
         {
           "store": "MemoryC",
@@ -623,8 +612,7 @@
           "store": "Central Computers",
           "url": "https://www.centralcomputer.com/asrock-r9700-ct-32g-amd-radeon-ai-pro-r9700-creator-32gb-gddr6-on-256-bit-memory-bus-graphics-card-pcie-5-0-4-x-displayport-2-1a.html",
           "title": "ASRock R9700 CT 32G AMD Radeon AI PRO R9700 Creator 32GB GDDR6 on 256-Bit Memory Bus Graphics Card PCIe 5.0 4 x DisplayPort 2.1a",
-          "amount": 1799.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 1799.99
         },
         {
           "store": "MemoryC",
@@ -704,8 +692,7 @@
           "store": "Central Computers",
           "url": "https://www.centralcomputer.com/asrock-intel-arc-pro-b70-ct-creator-32gb-graphics.html",
           "title": "Asrock Intel Arc Pro B70 Creator 32GB Graphics Card B70 CT 32G",
-          "amount": 1799.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 1799.99
         },
         {
           "store": "B&H",
@@ -733,8 +720,7 @@
           "store": "Central Computers",
           "url": "https://www.centralcomputer.com/asus-dual-rtx2060-o6g-evo-dual-rtx-2060-oc-edition-evo-6gb-gddr6-1x-dvi-d-2x-hdmi-2-0b-1x-displayport-1-4-4-maximum-displays.html",
           "title": "ASUS DUAL-RTX2060-O6G-EVO Dual RTX 2060 OC Edition EVO 6GB GDDR6 1x DVI-D 2x HDMI 2.0b 1x DisplayPort 1.4 4 Maximum Displays 1x 8-pin Power Dual Fans",
-          "amount": 279.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 279.99
         }
       ]
     },
@@ -791,15 +777,13 @@
           "store": "Central Computers",
           "url": "https://www.centralcomputer.com/asus-dual-rtx5060ti-o16g-white-dual-geforce-rtx-5060-ti-white-oc-edition-graphics-card-16gb-gddr7-pci-express-5-0.html",
           "title": "ASUS DUAL-RTX5060TI-O16G-WHITE Dual GeForce RTX 5060 Ti White OC Edition Graphics Card 16GB GDDR7 PCI Express 5.0 2x HDMI 2.1a 3x DisplayPort 2.1a 1x 16-pin Power Connector",
-          "amount": 849.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 849.99
         },
         {
           "store": "CDW",
           "url": "https://www.cdw.com/product/msi-nvidia-geforce-rtx-5060-ti-graphic-card-16-gb-gddr7-black/9218171",
           "title": "MSI NVIDIA GeForce RTX 5060 Ti Graphic Card - 16 GB GDDR7 - Black",
-          "amount": 989.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 989.99
         },
         {
           "store": "MemoryC",
@@ -820,8 +804,7 @@
           "store": "Central Computers",
           "url": "https://www.centralcomputer.com/msi-g506t-8s2cp-nvidia-geforce-rtx-5060-ti-graphics-card-8gb-gddr7-pci-express-5-0.html",
           "title": "MSI G506T-8S2CP NVIDIA GeForce RTX 5060 Ti Graphics Card 8GB GDDR7 PCI Express 5.01x HDMI 2.1a 3x DisplayPort 2.1a 1x 16-pin Power Connector",
-          "amount": 519.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 519.99
         },
         {
           "store": "MemoryC",
@@ -842,8 +825,7 @@
           "store": "Central Computers",
           "url": "https://www.centralcomputer.com/msi-g5070-12v2cw-nvidia-geforce-rtx-5070-ventus-2x-oc-white-graphics-card-12gb-gddr7-pci-express-5-0.html",
           "title": "MSI G5070-12V2CW NVIDIA GeForce RTX 5070 VENTUS 2X OC WHITE Graphics Card 12GB GDDR7 PCI Express 5.01x HDMI 2.1a 3x DisplayPort 2.1a 1x 16-pin Power Connector",
-          "amount": 899.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 899.99
         },
         {
           "store": "MemoryC",
@@ -864,8 +846,7 @@
           "store": "Central Computers",
           "url": "https://www.centralcomputer.com/msi-g507t-16v3zcb-nvidia-geforce-rtx-5070-ti-ventus-3x-pz-oc-black-graphics-card-16gb-gddr7-pci-express-5-0.html",
           "title": "MSI G507T-16V3ZCB NVIDIA GeForce RTX 5070 Ti VENTUS 3X PZ OC BLACK Graphics Card 16GB GDDR7 PCI Express 5.0",
-          "amount": 1369.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 1369.99
         },
         {
           "store": "B&H",
@@ -893,8 +874,7 @@
           "store": "Central Computers",
           "url": "https://www.centralcomputer.com/asus-tuf-rtx5080-o16g-gaming-tuf-gaming-geforce-rtx-5080-oc-edition-graphics-card-16gb-gddr7-pci-express-5-0-2x-hdmi-2-1a.html",
           "title": "ASUS TUF-RTX5080-O16G-GAMING TUF Gaming GeForce RTX 5080 OC Edition Graphics Card 16GB GDDR7 PCI Express 5.0 2x HDMI 2.1a3x DisplayPort 2.1a 1x 16-pin Power Connector ARGB",
-          "amount": 2199.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 2199.99
         },
         {
           "store": "B&H",
@@ -944,8 +924,7 @@
           "store": "Central Computers",
           "url": "https://www.centralcomputer.com/nvidia-rtx-pro-4000-blackwell-workstation-24gb-oem-gddr7-8-960-cuda-cores-pci-express-5-0-x16-140w-900-5g147-2270-000-01.html",
           "title": "NVIDIA RTX Pro 4000 Blackwell Workstation 24GB OEM GDDR7 8960 CUDA Cores PCI Express 5.0 x16 140W - 900-5G147-2270-000-01Graphics Card Non-Retail",
-          "amount": 2799.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 2799.99
         },
         {
           "store": "B&H",
@@ -973,8 +952,7 @@
           "store": "Central Computers",
           "url": "https://www.centralcomputer.com/nvidia-rtx-pro-4500-blackwell-workstation-32gb-oem-gddr7-10496-cuda-cores-pci-express-5-0-x16-200w-900-5g147-2250-000-01.html",
           "title": "NVIDIA RTX Pro 4500 Blackwell Workstation 32GB OEM GDDR7 10496 CUDA Cores PCI Express 5.0 x16 200W - 900-5G147-2250-000-01Graphics Card - OEM",
-          "amount": 3899.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 3899.99
         },
         {
           "store": "B&H",
@@ -1002,8 +980,7 @@
           "store": "Central Computers",
           "url": "https://www.centralcomputer.com/nvidia-900-5g153-2550-000-rtx-pro-5000-48gb-gddr7-14080-cuda-cores-pci-express-5-0-x16-300w-blackwell-workstation.html",
           "title": "NVIDIA RTX Pro 5000 Blackwell Workstation 48GB GDDR7 14080 CUDA Cores PCI Express 5.0 x16 300W - 900-5G153-2550-000Graphics Card",
-          "amount": 7999.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 7999.99
         },
         {
           "store": "B&H",
@@ -1023,8 +1000,7 @@
           "store": "Central Computers",
           "url": "https://www.centralcomputer.com/pny-nvidia-rtx-pro-5000-blackwell-workstation-72gb-gddr7-14-080-cuda-cores-pci-express-5-0-x16-300w-vcnrtxpro5000b72-pb.html",
           "title": "PNY NVIDIA RTX Pro 5000 Blackwell Workstation 72GB GDDR7 14080 CUDA Cores PCI Express 5.0 x16 300W - VCNRTXPRO5000B72-PBGraphics Card",
-          "amount": 8999.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 8999.99
         },
         {
           "store": "B&H",
@@ -1110,8 +1086,7 @@
           "store": "Central Computers",
           "url": "https://www.centralcomputer.com/asus-prime-rx9060xt-o16g-amd-radeon-rx-9060-xt-prime-oc-16gb-graphics-card-pcie-5-0-3x-displayport-2-1-1x-hdmi-2-1-8-pin-power-connectors.html",
           "title": "ASUS PRIME-RX9060XT-O16G AMD Radeon RX 9060 XT Prime OC 16GB Graphics Card PCIe 5.0 3x DisplayPort 2.1 1x HDMI 2.1 8-pin Power Connectors",
-          "amount": 819.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 819.99
         },
         {
           "store": "MemoryC",
@@ -1132,8 +1107,7 @@
           "store": "Central Computers",
           "url": "https://www.centralcomputer.com/asrock-rx9070xt-sl-16g-amd-radeon-rx-9070-xt-steel-legend-16gb-graphics-card-pcie-5-0-3x-displayport-2-1-1x-hdmi-2-1.html",
           "title": "ASRock RX9070XT SL 16G AMD Radeon RX 9070 XT Steel Legend 16GB Graphics Card PCIe 5.0 3x DisplayPort 2.1 1x HDMI 2.1 16-pin Power Connectors",
-          "amount": 1049.99,
-          "checkedAt": "2026-12-13T04:38:31.152Z"
+          "amount": 1049.99
         },
         {
           "store": "B&H",
