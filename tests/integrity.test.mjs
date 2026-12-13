@@ -137,10 +137,21 @@ test('deduped catalog entries keep the physically correct specs', () => {
     assert.equal(templates[key].computeTFlops.q4, templates[key].computeTFlops.float16, `${key} q4 must equal float16`);
   }
 
-  // Arc Pro float16 is the XMX *matrix* rate, not the Xe *vector* rate. Intel
+  for (const [gpu,gb,bw,fp32,fp16,watts] of [
+    ['A100',80,1935,19.5,312,300], ['RTX 4090',24,1008,82.6,165.2,450],
+    ['RTX 5070',12,672,30.9,61.7,250], ['Intel Arc Pro B60',24,456,12.28,98.3,200],
+    ['RX 9070 XT',16,640,48.7,195,304], ['RX 9060 XT',16,320,25.6,103,160],
+    ['Intel Arc B580',12,456,13.67,116.5,190]
+  ]) {
+    const card=templates[gpu];
+    assert.deepEqual([card.memoryGB,card.localBandwidthGBps,card.computeTFlops.float32,
+      card.computeTFlops.float16,card.powerWatts],[gb,bw,fp32,fp16,watts],gpu);
+  }
+
+  // Arc float16 is the XMX *matrix* rate, not the Xe *vector* rate. Intel
   // publishes no FP16 figure, but Xe2 XMX runs INT8 at exactly 2x FP16, so the
   // official ARK INT8 TOPS pins it: B70 367 -> 183.5, B50 170 -> 85.2.
-  for (const [key, fp16] of [['Intel Arc Pro B70', 183.5], ['Intel Arc Pro B65', 98.3], ['Intel Arc Pro B60', 98.3], ['Intel Arc Pro B50', 85.2]]) {
+  for (const [key, fp16] of [['Intel Arc Pro B70', 183.5], ['Intel Arc Pro B65', 98.3], ['Intel Arc Pro B60', 98.3], ['Intel Arc Pro B50', 85.2], ['Intel Arc B580', 116.5]]) {
     assert.equal(templates[key].computeTFlops.float16, fp16, `${key} float16`);
     assert.equal(templates[key].computeTFlops.bfloat16, fp16, `${key} bfloat16`);
     // Intel rounds the published TOPS (B65 197 vs 2 x 98.3 = 196.6), so allow 1%.

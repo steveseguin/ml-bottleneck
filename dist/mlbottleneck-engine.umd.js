@@ -3307,12 +3307,16 @@
             localBandwidthGBps: 1935,
             networkBandwidthGBps: 300,
             computeTFlops: {
-              'float32': 156,
+              'float32': 19.5,
               'float16': 312,
               'bfloat16': 312,
               'int8': 624,
-              'q4': 1000
+              'q4': 312
             },
+            powerWatts: 300,
+            sourceUrl: 'https://www.nvidia.com/en-us/data-center/a100/',
+            specStatus: 'verified',
+            specNote: 'Checked 2026-12-12. 80 GB PCIe card with NVLink bridge. NVIDIA specifies 19.5 FP32 TFLOPS and 156 TF32 TFLOPS. Tensor rates exclude sparsity. Q4 uses FP16 compute.',
             type: 'GPU'
           },
           'RTX 6000': {
@@ -3624,12 +3628,17 @@
             pcieGeneration: 4,
             pcieLanes: 16,
             computeTFlops: {
-              'float32': 83,
-              'float16': 166,
-              'bfloat16': 166,
-              'int8': 332,
-              'q4': 500
+              'float32': 82.6,
+              'float16': 165.2,
+              'bfloat16': 165.2,
+              'fp8': 330.3,
+              'int8': 660.6,
+              'q4': 165.2
             },
+            powerWatts: 450,
+            sourceUrl: 'https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf',
+            specStatus: 'verified',
+            specNote: 'Checked 2026-12-12. NVIDIA reference design. FP16, BF16 and FP8 use dense tensor rates with FP32 accumulation. Q4 uses FP16 compute.',
             type: 'GPU'
           },
           'RTX 4080 Super': {
@@ -3704,11 +3713,17 @@
             localBandwidthGBps: 504,
             networkBandwidthGBps: 32,
             computeTFlops: {
-              'float32': 29,
-              'float16': 58,
-              'int8': 116,
-              'q4': 175
+              'float32': 29.1,
+              'float16': 58.3,
+              'bfloat16': 58.3,
+              'fp8': 116.6,
+              'int8': 233.2,
+              'q4': 58.3
             },
+            powerWatts: 200,
+            sourceUrl: 'https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf',
+            specStatus: 'verified',
+            specNote: 'Checked 2026-12-12. NVIDIA reference design. FP16, BF16 and FP8 use dense tensor rates with FP32 accumulation. Q4 uses FP16 compute.',
             type: 'GPU'
           },
           'RTX 4060': {
@@ -3944,23 +3959,24 @@
           'RX 9060 XT': {
             name: 'AMD RX 9060 XT 16GB',
             memoryGB: 16,
-            localBandwidthGBps: 322,
-            networkBandwidthGBps: 32,
+            localBandwidthGBps: 320,
+            networkBandwidthGBps: 64,
             pcieGeneration: 5,
             pcieLanes: 16,
             kernelOverheadScale: 1.5,   // ROCm/Vulkan dispatch overhead relative to CUDA (fit on R9700 runs)
             prefillEfficiencyScale: 0.45,   // RDNA4: same prefill maturity as the R9700
             computeTFlops: {
               'float32': 25.6,
-              'float16': 51,
-              'bfloat16': 51,
-              'int8': 102,
-              'q4': 204
+              'float16': 103,
+              'bfloat16': 103,
+              'fp8': 205,
+              'int8': 205,
+              'q4': 410
             },
             powerWatts: 160,
             sourceUrl: 'https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9060xt.html',
             specStatus: 'verified',
-            specNote: 'RDNA 4: 16 GB GDDR6 at 322 GB/s, 25.6 FP32 TFLOPS; FP16/INT8/FP4 via WMMA.',
+            specNote: 'Checked 2026-12-12. AMD dense matrix peaks without sparsity. BF16 uses the FP16 matrix rate. Q4 lists the INT4 peak.',
             type: 'GPU'
           },
           'AMD Radeon 780M (Ryzen 7840HS / 8745H)': {
@@ -4197,12 +4213,16 @@
             pcieGeneration: 4,
             pcieLanes: 16,
             computeTFlops: {
-              'float32': 61,
-              'float16': 122,
-              'bfloat16': 61,
-              'int8': 244,
-              'q4': 366
+              'float32': 61.4,
+              'float16': 123,
+              'bfloat16': 123,
+              'int8': 123,
+              'q4': 246
             },
+            powerWatts: 355,
+            sourceUrl: 'https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html',
+            specStatus: 'verified',
+            specNote: 'Checked 2026-12-12. AMD dense matrix peaks without sparsity. BF16 uses the FP16 matrix rate. Q4 lists the INT4 peak.',
             type: 'GPU'
           },
           'RX 7900 XT': {
@@ -4214,30 +4234,39 @@
             pcieGeneration: 4,
             pcieLanes: 16,
             computeTFlops: {
-              'float32': 52,
-              'float16': 104,
-              'bfloat16': 52,
-              'int8': 208,
-              'q4': 312
+              'float32': 51.6,
+              'float16': 103,
+              'bfloat16': 103,
+              'int8': 103,
+              'q4': 206
             },
+            powerWatts: 315,
+            sourceUrl: 'https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xt.html',
+            specStatus: 'verified',
+            specNote: 'Checked 2026-12-12. AMD dense matrix peaks without sparsity. BF16 uses the FP16 matrix rate. Q4 lists the INT4 peak.',
             type: 'GPU'
           },
           'RX 9070 XT': {
             name: 'AMD RX 9070 XT',
             memoryGB: 16,
-            localBandwidthGBps: 650,     // Estimated GDDR6
+            localBandwidthGBps: 640,
             kernelOverheadScale: 1.5,   // ROCm/Vulkan dispatch overhead relative to CUDA (fit on R9700 runs)
             networkBandwidthGBps: 64,
             pcieGeneration: 5,
             pcieLanes: 16,
             prefillEfficiencyScale: 0.45,   // RDNA4: same prefill maturity as the R9700
             computeTFlops: {
-              'float32': 32,
-              'float16': 64,
-              'bfloat16': 32,
-              'int8': 128,
-              'q4': 192
+              'float32': 48.7,
+              'float16': 195,
+              'bfloat16': 195,
+              'fp8': 389,
+              'int8': 389,
+              'q4': 779
             },
+            powerWatts: 304,
+            sourceUrl: 'https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html',
+            specStatus: 'verified',
+            specNote: 'Checked 2026-12-12. AMD dense matrix peaks without sparsity. BF16 uses the FP16 matrix rate. Q4 lists the INT4 peak.',
             type: 'GPU'
           },
           'Threadripper Pro 7995WX': {
@@ -4275,12 +4304,16 @@
             kernelOverheadScale: 1.5,   // ROCm/Vulkan dispatch overhead relative to CUDA (fit on R9700 runs)
             networkBandwidthGBps: 16,
             computeTFlops: {
-              'float32': 11,
-              'float16': 22,
-              'bfloat16': 11,
-              'int8': 44,
-              'q4': 66
+              'float32': 21.7,
+              'float16': 43.5,
+              'bfloat16': 43.5,
+              'int8': 43.5,
+              'q4': 87
             },
+            powerWatts: 165,
+            sourceUrl: 'https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7600.html',
+            specStatus: 'verified',
+            specNote: 'Checked 2026-12-12. AMD dense matrix peaks without sparsity. BF16 uses the FP16 matrix rate. Q4 lists the INT4 peak.',
             type: 'GPU'
           },
           'RX 6600': {
@@ -4290,12 +4323,16 @@
             kernelOverheadScale: 1.5,   // ROCm/Vulkan dispatch overhead relative to CUDA (fit on R9700 runs)
             networkBandwidthGBps: 16,
             computeTFlops: {
-              'float32': 9.8,
-              'float16': 19.6,
-              'bfloat16': 9.8,
-              'int8': 39.2,
-              'q4': 59
+              'float32': 8.93,
+              'float16': 17.86,
+              'bfloat16': 17.86,
+              'int8': 35.72,
+              'q4': 35.72
             },
+            powerWatts: 132,
+            sourceUrl: 'https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6600.html',
+            specStatus: 'verified',
+            specNote: 'Checked 2026-12-12. RDNA 2 uses packed FP16. BF16 falls back to FP16, and the low-bit planning rate assumes packed INT8 at twice FP16.',
             type: 'GPU'
           },
           'RX 580': {
@@ -4510,16 +4547,21 @@
             memoryGB: 12,
             localBandwidthGBps: 456,            // GDDR6 19 Gbps x 192-bit
             kernelOverheadScale: 2,   // SYCL/XPU dispatch overhead relative to CUDA (fit on Arc Pro B70 runs)
-            networkBandwidthGBps: 32,
+            networkBandwidthGBps: 16,
             pcieGeneration: 4,
             pcieLanes: 8,
             computeTFlops: {
-              'float32': 11,
-              'float16': 22,
-              'bfloat16': 22,
-              'int8': 44,
-              'q4': 66
+              'float32': 13.67,
+              'float16': 116.5,
+              'bfloat16': 116.5,
+              'fp8': 116.5,
+              'int8': 233,
+              'q4': 466
             },
+            powerWatts: 190,
+            sourceUrl: 'https://www.intel.com/content/www/us/en/products/sku/241598/intel-arc-b580-graphics/specifications.html',
+            specStatus: 'verified',
+            specNote: 'Checked 2026-12-12. Intel lists 233 INT8 TOPS and PCIe 4.0 x8. XMX FP16 and BF16 are estimated at half INT8, INT4 at twice INT8. FP8 uses FP16. FP32 uses 20 Xe cores at the 2.67 GHz graphics clock.',
             type: 'GPU'
           },
           'Intel Arc A770': {

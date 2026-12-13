@@ -1,118 +1,261 @@
-// GPU Trend exposes daily US lows for new cards. Keep those observations
-// separate from launch prices, multi-seller medians and user quotes.
+// Prices come exclusively from each store's own product page. Category pages
+// only identify candidates. A quote must pass both stock and purchase checks.
 import fs from 'node:fs/promises';
 import { createEngine } from '../dist/mlbottleneck-engine.mjs';
 
-const hardware = new Map(createEngine().listHardware().map(d=>[d.key,d.memoryGB]));
-const cards = {
-  'Intel Arc B580':'arc-b580', 'Intel Arc A770':'arc-a770-16gb', 'Intel Arc A750':'arc-a750', 'Arc A380':'arc-a380',
-  'RX 9070 XT':'rx-9070-xt', 'RX 9060 XT':'rx-9060-xt-16gb', 'RX 7900 XTX':'rx-7900-xtx',
-  'RX 7900 XT':'rx-7900-xt', 'RX 7600':'rx-7600', 'RX 6700 XT':'rx-6700-xt', 'RX 6600':'rx-6600',
-  'RTX 5090':'rtx-5090', 'RTX 5080':'rtx-5080', 'RTX 5070 Ti':'rtx-5070-ti', 'RTX 5070':'rtx-5070',
-  'RTX 5060 Ti 16GB':'rtx-5060-ti-16gb', 'RTX 5060 Ti 8GB':'rtx-5060-ti-8gb', 'RTX 4090':'rtx-4090',
-  'RTX 4080 Super':'rtx-4080-super', 'RTX 4070':'rtx-4070', 'RTX 4060':'rtx-4060', 'RTX 3090':'rtx-3090',
-  'RTX 4080':'rtx-4080', 'RTX 4070 Ti Super':'rtx-4070-ti-super', 'RTX 3090 Ti':'rtx-3090-ti',
-  'RTX 3080 Ti':'rtx-3080-ti', 'RTX 3080':'rtx-3080-10gb', 'RTX 3070':'rtx-3070',
-  'RTX 3060 Ti':'rtx-3060-ti', 'RTX 3060':'rtx-3060-12gb', 'RTX 3050':'rtx-3050-8gb', 'RTX 2060':'rtx-2060-6gb'
-};
-const file=new URL('../data/gpu-prices.json',import.meta.url);
-const snapshot=JSON.parse(await fs.readFile(file,'utf8'));
-const previous=snapshot.rows;
-const rows = [];
-let limited=false;
-for (const [template,slug] of Object.entries(cards)) {
-  if (!hardware.has(template)) throw Error('Missing GPU template '+template);
-  const capacity = slug.match(/-(\d+)gb$/);
-  if (capacity && +capacity[1]!==hardware.get(template)) throw Error('Memory mismatch for '+template);
+const hardware=new Map(createEngine().listHardware().map(d=>[d.key,d.memoryGB]));
+const cent='https://www.centralcomputer.com/all-products/hardware/video-cards.html';
+const mem='https://www.memoryc.com/computer-components/gpu-graphics-cards/c-158';
+const checkedAt=new Date().toISOString();
+const deadline=Date.now()+360000;
+const blocked=new Set();
+const rowsByGPU=new Map();
+
+async function readPage(url,headers) {
+  const host=new URL(url).hostname;
+  if (blocked.has(host) || Date.now()>=deadline) return;
+  await new Promise(resolve=>setTimeout(resolve,700));
   try {
-    const response = await fetch('https://gputrend.com/api/history/'+slug+'?market=us&range=30',
-      {signal:AbortSignal.timeout(10000)});
-    if (response.status===429) { limited=true; break; }
-    if (!response.ok) throw Error('HTTP '+response.status);
-    const data=await response.json();
-    if (data.currency!=='USD' || data.market!=='us' || data.slug!==slug) throw Error('Unexpected market or card');
-    const last=data.points.at(-1);
-    const age=Date.now()-Date.parse(last?.d);
-    if (!(age>=-86400000 && age<7*86400000 && /^\d{4}-\d{2}-\d{2}$/.test(last.d) &&
-          Number.isFinite(last.p) && last.p>0 && last.p<100000)) throw Error('Missing or stale quote');
-    rows.push({template,slug,date:last.d,usd:last.p});
-  } catch (error) { console.warn(template,error.message); }
-}
-if (limited || rows.length<10 || !['Intel','RX','RTX'].every(prefix=>rows.some(r=>r.template.startsWith(prefix)))) {
-  console.warn('Incomplete GPU Trend response. Keeping previous GPU Trend prices.');
-} else {
-  // A missing or lagging card should not displace a more recent observation.
-  for (const old of previous) {
-    if (cards[old.template]!==old.slug || Date.now()-Date.parse(old.date)>=7*86400000) continue;
-    const i=rows.findIndex(row=>row.template===old.template);
-    if (i<0) rows.push(old);
-    else if (old.date>rows[i].date) rows[i]=old;
-  }
-  const order=Object.keys(cards);
-  rows.sort((a,b)=>order.indexOf(a.template)-order.indexOf(b.template));
-  snapshot.rows=rows;
-  console.log(rows.length+' daily low prices from GPU Trend');
+    const response=await fetch(url,{headers,redirect:'manual',signal:AbortSignal.timeout(8000)});
+    if (response.status===429 || response.status===403) {
+      blocked.add(host);
+      console.warn(host,'unavailable. Skipping its remaining offers.');
+    }
+    const date=Date.parse(response.headers.get('date'));
+    if (!response.ok || response.url!==url || !(Math.abs(Date.now()-date)<86400000) ||
+        Number(response.headers.get('age'))>=86400) return;
+    return (await response.text()).replace(/<!--[\s\S]*?-->/g,'');
+  } catch (error) { console.warn(host,error.message); }
 }
 
-// Read public Product offers once per day. Use exact product IDs, including VRAM and power variants.
-const products={
-  'Intel Arc Pro B70':'intel-arc-pro-b70', 'Intel Arc Pro B60':'intel-arc-pro-b60',
-  'Intel Arc Pro B50':'intel-arc-pro-b50', 'Intel Arc Pro B65':'intel-arc-pro-b65',
-  'AMD Radeon AI PRO R9700':'radeon-ai-pro-r9700',
-  'RTX PRO 4000 Blackwell':'rtx-pro-4000-blackwell', 'RTX PRO 4500 Blackwell':'rtx-pro-4500-blackwell',
-  'RTX PRO 5000 Blackwell':'rtx-pro-5000-blackwell-48gb', 'RTX PRO 5000 Blackwell 72GB':'rtx-pro-5000-blackwell-72gb',
-  'RTX PRO 6000 Blackwell':'rtx-pro-6000-blackwell', 'RTX PRO 6000 Blackwell Max-Q':'rtx-pro-6000-blackwell-max-q',
-  'Intel Arc B580':'intel-arc-b580', 'Intel Arc A770':'intel-arc-a770-16gb', 'Intel Arc A750':'intel-arc-a750',
-  'Arc A380':'intel-arc-a380', 'RX 9070 XT':'radeon-rx-9070-xt', 'RX 9060 XT':'radeon-rx-9060-xt-16-gb',
-  'RX 7900 XTX':'radeon-rx-7900-xtx', 'RX 7600':'radeon-rx-7600',
-  'RTX 5090':'geforce-rtx-5090', 'RTX 5080':'geforce-rtx-5080', 'RTX 5070 Ti':'geforce-rtx-5070-ti',
-  'RTX 5070':'geforce-rtx-5070', 'RTX 5060 Ti 16GB':'geforce-rtx-5060-ti-16gb',
-  'RTX 5060 Ti 8GB':'geforce-rtx-5060-ti-8-gb', 'RTX 3060':'geforce-rtx-3060-12-gb', 'RTX 3050':'geforce-rtx-3050-8gb'
-};
-function productPrice(html,url,currency,template) {
-  // MaxMyBuild omits Product markup entirely when the region has no stock.
-  if (/>Currently out of stock<\/p>/i.test(html)) return null;
-  const product=[...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)]
-    .flatMap(m=>JSON.parse(m[1])).find(item=>item?.['@type']==='Product' && item.mainEntityOfPage?.['@id']===url);
-  const memory=Number(product?.description?.match(/\b(\d+)\s*GB VRAM/i)?.[1]);
-  if (product?.category!=='Graphics Card' || memory!==hardware.get(template)) throw Error('Product or memory mismatch');
-  const offer=product.offers;
-  if (!offer || offer.availability==='https://schema.org/OutOfStock') return null;
-  if (offer['@type']!=='AggregateOffer' || offer.priceCurrency!==currency ||
-      offer.availability!=='https://schema.org/InStock' || !(offer.offerCount>=1) ||
-      !Number.isFinite(offer.lowPrice) || offer.lowPrice<1 || offer.lowPrice>100000)
-    throw Error('Unexpected offer');
-  return offer.lowPrice;
+function add(store,currency,url,title,amount,template=identify(title),validUntil) {
+  if (!template || !Number.isFinite(amount) || amount<1 || amount>100000) return;
+  const id=currency+':'+template;
+  if (!rowsByGPU.has(id)) rowsByGPU.set(id,{template,currency,memoryGB:hardware.get(template),offers:[]});
+  const {offers}=rowsByGPU.get(id);
+  const offer={store,url,title:title.trim().replace(/\s+/g,' '),amount,validUntil};
+  const index=offers.findIndex(o=>o.store===store);
+  if (index<0) offers.push(offer);
+  else if (offers[index].amount>amount) offers[index]=offer;
 }
 
-const regions={USD:'',CAD:'/ca'};
-const checked=new Date().toISOString().slice(0,10);
-const regional=(snapshot.maxMyBuild || []).filter(r=>products[r.template]===r.slug &&
-  Object.hasOwn(regions,r.currency) && Date.now()-Date.parse(r.date)<7*86400000);
-const deadline=Date.now()+150000;
-readOffers: for (const [template,slug] of Object.entries(products)) {
-  if (!hardware.has(template)) throw Error('Missing GPU template '+template);
-  for (const [currency,path] of Object.entries(regions)) {
-    if (Date.now()>=deadline) break readOffers;
-    const url='https://www.maxmybuild.com'+path+'/graphics-cards/'+slug;
-    await new Promise(resolve=>setTimeout(resolve,700));
-    try {
-      const response=await fetch(url,{signal:AbortSignal.timeout(9000)});
-      if (response.status===429 || response.status===403) {
-        console.warn('Stopped MaxMyBuild refresh: HTTP '+response.status);
-        break readOffers;
-      }
-      if (!response.ok || response.url!==url) throw Error('HTTP '+response.status+' or unexpected redirect');
-      const amount=productPrice(await response.text(),url,currency,template);
-      const i=regional.findIndex(r=>r.template===template && r.currency===currency);
-      if (i>=0) regional.splice(i,1);
-      if (amount) regional.push({template,slug,date:checked,currency,amount});
-    } catch (error) { console.warn(template,currency,error.message); }
+// Match the product title and capacity, including suffixes which change the chip.
+function identify(title) {
+  if (!title || /notebook|laptop|water block|waterblock|external gpu|bundle|renewed|open.box|refurb|pre.?owned|\bused\b|backplate only|server edition|RTX PRO \d+ SFF/i.test(title)) return;
+  const name=title.toUpperCase().replace(/[™®]/g,'').replace(/[\s-]/g,'');
+  const sizes=[...new Set([...title.matchAll(/\b(\d{1,2})\s*GB\b/gi)].map(m=>Number(m[1])))];
+  if (sizes.length!==1) return;
+  const gb=sizes[0];
+  let key;
+  const pro=name.match(/RTXPRO(4000|4500|5000|6000)/);
+  const rtx=name.match(/RTX(\d{4})(TI)?(SUPER)?/);
+  const rx=name.match(/RX(\d{4})(XTX|XT|GRE)?/);
+  const arc=name.match(/ARC(PRO)?([AB]\d{2,3})/);
+  if (pro && name.includes('BLACKWELL') && !name.includes('SFF')) {
+    key='RTX PRO '+pro[1]+' Blackwell'+(name.includes('MAXQ')?' Max-Q':gb===72?' 72GB':'');
+  } else if (rtx) {
+    key='RTX '+rtx[1]+(rtx[2]?' Ti':'')+(rtx[3]?' Super':'');
+    if (key==='RTX 5060 Ti') key+=' '+gb+'GB';
+  } else if (rx) key='RX '+rx[1]+(rx[2]?' '+rx[2]:'');
+  else if (arc) key=(arc[2]==='A380'?'':'Intel ')+'Arc '+(arc[1]?'Pro ':'')+arc[2];
+  else if (name.includes('R9700')) key='AMD Radeon AI PRO R9700';
+  if (key && hardware.get(key)===gb) return key;
+}
+
+function centralRows(html) {
+  const cards=[];
+  for(const item of html.split('<li class="item product product-item">').slice(1)){
+    if (!item.includes('title="Add to Cart"') || /Compliance Approval Required|Unavailable Online|<label>Special Order|Out of Stock/i.test(item)) continue;
+    const url=item.match(/href="(https:\/\/www\.centralcomputer\.com\/[a-z0-9-]+\.html)"/)?.[1];
+    const title=item.match(/class="product-item-link"[^>]*>([\s\S]*?)<\/a>/)?.[1].trim();
+    const amount=Number(item.match(/id="product-price-\d+"\s+data-price-amount="([0-9.]+)"/)?.[1]);
+    if (url && amount && title) cards.push({url,title,amount});
+  }
+  return cards;
+}
+function memoryRows(html) {
+  const data=html.split('"productList":')[1]?.split(',"categoryName":')[0];
+  return (data?JSON.parse(data):[]).filter(r=>r.sellable && !r.buyButtonDisabled && r.stock?.available && r.stock.stockMessage==='IN STOCK' &&
+     /^https:\/\/www\.memoryc\.com\/\d+-[a-z0-9-]+\.html$/.test(r.href))
+    .map(r=>({url:r.href,title:r.title,amount:Number(r.sellingPriceBig+'.'+r.sellingPriceSmall)}));
+}
+
+function productData(html) {
+  for (const [,json] of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
+    let data;
+    try { data=JSON.parse(json); } catch { continue; }
+    if (data?.['@type']==='Product') return data;
   }
 }
-snapshot.maxMyBuild=regional.sort((a,b)=>a.currency.localeCompare(b.currency)||a.template.localeCompare(b.template));
-console.log(regional.length+' regional prices from MaxMyBuild');
-await fs.writeFile(file,JSON.stringify(snapshot,null,2)+'\n');
+
+function checkProduct(html,card,country) {
+  const product=productData(html);
+  const offer=product?.offers;
+  const currency=country==='CA'?'CAD':'USD';
+  const template=identify(product?.name);
+  if (!template || template!==identify(card.title) || !/\/InStock$/.test(offer?.availability) ||
+      offer.priceCurrency!==currency || (offer.priceValidUntil && offer.priceValidUntil<checkedAt.slice(0,10))) return;
+  const amount=Math.round(Number(offer.price)*100)/100;
+  if (card.url.startsWith('https://www.centralcomputer.com/')) {
+    const button=html.match(/<button\b[^>]*id="product-addtocart-button"[^>]*>/i)?.[0];
+    const price=html.match(/id="product-price-\d+"\s+data-price-amount="([\d.]+)"\s+data-price-type="finalPrice"/)?.[1];
+    if (!button || !button.includes('title="Add to Cart"') || /disabled|hidden/i.test(button) ||
+        !html.includes('property="product:availability" content="in stock"') || offer.url!==card.url ||
+        /Unavailable Online|In.Store Only|In.Store Pickup Only|Compliance Approval Required/i.test(html) ||
+        Number(price)!==amount || card.amount!==amount) return;
+    add('Central Computers',currency,card.url,product.name,amount);
+  } else {
+    const destination=offer.shippingDetails?.shippingDestination?.addressCountry;
+    if (!html.includes('rel="canonical" href="'+card.url+'"') || !/\/NewCondition$/.test(offer.itemCondition) ||
+        !html.includes('<span class="flag '+country.toLowerCase()+'">') || (destination && destination!==country)) return;
+    const panel=html.match(/id="stockContainer"[\s\S]{1,2500}?<\/form>/)?.[0];
+    if (!panel || !/id="stockText">\s*[1-9]\d* IN STOCK\s*</.test(panel) ||
+        !panel.includes('id="productBuyButton"') || !/<input [^>]*type="submit"[^>]*value="Add to cart"/i.test(panel) ||
+        /disabled|display:\s*none|back.?order|pre.?order/i.test(panel)) return;
+    const price=panel.match(/id="productPrice">\s*(CA)?\$([\d,]+\.\d{2})\s*</);
+    if (!price || (price[1]?'CA':'US')!==country) return;
+    // Some regional prices round up a cent in JSON-LD. Use the visible price by the Buy button.
+    const displayed=Number(price[2].replaceAll(',',''));
+    if (Math.abs(Math.round(displayed*100)-Math.round(amount*100))>1) return;
+    add('MemoryC',currency,card.url,product.name,displayed,template,offer.priceValidUntil);
+  }
+}
+
+// Follow the storefront's country selector in an isolated, anonymous visit.
+// Check currency and shipping destination again on each individual listing.
+async function selectCountry(country) {
+  const form=new URLSearchParams({form_action:'https://www.memoryc.com/currency.php',country_currency:country,currency_redirect:mem});
+  const post=await fetch('https://www.memoryc.com/f_post.php',{method:'POST',body:form,redirect:'manual',signal:AbortSignal.timeout(7500)});
+  if (post.status!==302 || post.headers.get('location')!=='https://www.memoryc.com/currency.php') throw Error('Country unavailable');
+  const jar=new Map();
+  function update(response) {
+    for (const header of response.headers.getSetCookie()) {
+      const pair=header.split(';')[0];
+      jar.set(pair.split('=')[0],pair);
+    }
+  }
+  const headers=()=>({cookie:[...jar.values()].join('; ')});
+  update(post);
+  const change=await fetch('https://www.memoryc.com/currency.php',{headers:headers(),redirect:'manual',signal:AbortSignal.timeout(7500)});
+  update(change);
+  return headers();
+}
+
+async function sampleCatalog(base,parse,pages,country) {
+  const headers=base===mem?await selectCountry(country):undefined;
+  const cards=new Map();
+  for (let i=1;i<=pages;i++) {
+    const url=base+(i===1?'':base===cent?'?p='+i:'/p-'+i);
+    const html=await readPage(url,headers);
+    if (!html) break;
+    for(const card of parse(html)) {
+      if (identify(card.title) && card.amount>0) cards.set(card.url,card);
+    }
+  }
+  const counts=new Map();
+  for (const card of [...cards.values()].sort((a,b)=>a.amount-b.amount)) {
+    const key=identify(card.title);
+    const count=counts.get(key)||0;
+    if (count>=2) continue;
+    counts.set(key,count+1);
+    const html=await readPage(card.url,headers);
+    if (html) checkProduct(html,card,country);
+  }
+}
+
+async function sampleCDW(domain,currency) {
+  const base='https://www.cdw.'+domain;
+  const catalog=base+'/category/computer-accessories/computer-components/graphic-cards/?akr=0&w=AA4&SortBy=BestMatch&ln=0';
+  const seen=new Set();
+  for (let page=1;page<=3;page++) {
+    const html=await readPage(catalog+(page>1?'&pcurrent='+page:''));
+    if (!html) break;
+    const paths=[...html.matchAll(/href="(\/product\/[a-z0-9-]+\/\d+)"/gi)].map(m=>m[1]);
+    for (const path of new Set(paths)) {
+      if (seen.has(path) || !/rtx-?(?:50|30)|arc-pro|rtx-pro|rx-?90|b60|b70|r9700/.test(path)) continue;
+      seen.add(path);
+      const url=base+path;
+      const item=await readPage(url);
+      if (!item || !item.includes('data-stockstatus="In Stock"') ||
+          !/ProductInventory\.InventoryAvailability" type="hidden" value="In Stock"/.test(item)) continue;
+      const buy=item.match(/<input [^>]*value="Add to Cart"[^>]*id="add-to-cart-new"[^>]*>/i)?.[0];
+      if (!buy || /disabled|hidden/.test(buy) || !buy.includes('data-edc="'+path.split('/').pop()+'"')) continue;
+      const title=item.match(/<h1[^>]*>([^<]+)<\/h1>/i)?.[1];
+      const price=item.match(/content="([\d.]+)" data-priceValue="\1">\$([\d,]+\.\d\d)</);
+      if (!price || Number(price[1])!==Number(price[2].replaceAll(',',''))) continue;
+      add('CDW',currency,url,title,Number(price[1]));
+    }
+  }
+}
+
+// Reference board pages. Prices, model, memory and stock are read at refresh.
+const bhProducts=[
+  '1771674-REG/msi_g3050v2xxs8c_rtx_3050_ventus_2x.html',
+  '1952297-REG/asus_dual_rtx5060ti_o16g_dual_geforce_rtx_5060.html',
+  '1896299-REG/pny_vcg5060t16tfxxpb1_o_geforce_rtx_5060_ti.html',
+  '1875968-REG/asus_prime_rtx5070ti_o16ging_geforce_rtx_5070_ti.html',
+  '1906260-REG/asus_tuf_rtx5070ti_o16g_white_gaming_tuf_gaming_geforce_rtx.html',
+  '1874643-REG/pny_vcg5070t16tfxpb1_o_geforce_rtx_5070_ti.html',
+  '1875458-REG/msi_g5080_16gtcw_geforce_rtx_5080_gaming.html',
+  '1875465-REG/msi_g5090_32gtc_geforce_rtx_5090_gaming.html',
+  '1915620-REG/intel_33p6peb0bb_arc_pro_b50_graphics.html',
+  '1959142-REG/intel_33p01ib0bb_arc_pro_b70_32gb.html',
+  '1900328-REG/asus_prime_rx9060xt_o16g_radeon_rx_9060_xt.html',
+  '1872844-REG/asus_prime_rx9070xt_o16g_radeon_rx_9070_xt.html',
+  '1938761-REG/nvidia_900_5g147_2270_000_01_rtx_pro_4000_blackwell.html',
+  '1898511-REG/pny_vcnrtxpro4000b_pb_nvidia_rtx_pro_4000.html',
+  '1898512-REG/pny_vcnrtxpro4500b_pb_nvidia_rtx_pro_4500.html',
+  '1943539-REG/nvidia_900_5g153_2250_000_01_rtx_pro_5000_blackwell.html',
+  '1898513-REG/pny_vcnrtxpro5000b_pb_nvidia_rtx_pro_5000.html',
+  '1980031-REG/pny_vcnrtxpro5000b72_pb_nvidia_rtx_pro_5000.html',
+  '1895189-REG/nvidia_900_5g153_2200_000_rtx_pro_6000_blackwell.html',
+  '1898469-REG/pny_vcnrtxpro6000bq_pb_nvidia_rtx_pro_6000.html',
+  '1895402-REG/nvidia_900_5g144_2200_000_rtx_pro_6000_blackwell.html',
+  '1872330-REG/asus_tuf_rtx5080_o16g_gaming_geforce_rtx_5080_tuf.html',
+  '1874646-REG/pny_vcg508016tfxxpb1_o_nvidia_geforce_rtx_5080.html'
+];
+// Accept a current price only from the main purchase panel for this GPU.
+function checkBH(url,title,details) {
+  const capacity=details.match(/(\d+)\s*GB of (?:ECC )?GDDR\d/i)?.[1];
+  const panel=details.match(/\b(In Stock|Out of Stock|Back-Ordered|Preorder|Discontinued)\b.{0,600}/i)?.[0];
+  if (!capacity || !panel || !/^In Stock\b/i.test(panel) || !/\bAdd to Cart\b/i.test(panel) ||
+      /store.only|pickup.only|unavailable|back.?order|pre.?order/i.test(panel)) return;
+  const price=panel.match(/\$\s*([\d,]+\.\d\d)\b/);
+  if (price) add('B&H','USD',url,title,Number(price[1].replaceAll(',','')),identify(title+' '+capacity+'GB'));
+}
+
+async function sampleBH() {
+  for (const path of bhProducts) {
+    const url='https://www.bhphotovideo.com/c/product/'+path;
+    const html=await readPage(url);
+    if (!html) continue;
+    const title=html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]*>/g,'').trim();
+    if (!title) continue;
+    const text=html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' ')
+      .replace(/<[^>]*>|&nbsp;/g,' ').replace(/\s+/g,' ');
+    const details=text.slice(text.indexOf(title),text.indexOf(title)+3200);
+    if (/<button\b(?![^>]*(?:disabled|hidden))[^>]*>(?:(?!<\/button>)[\s\S]){0,500}?Add to Cart/i.test(html))
+      checkBH(url,title,details);
+  }
+}
+
+async function sample(...sources) {
+  for (const source of sources) {
+    try { await source(); } catch (error) { console.warn(error.message); }
+  }
+}
+
+// Two independent retailers at a time. Each retailer is sampled sequentially.
+await Promise.all([
+  sample(()=>sampleCatalog(cent,centralRows,3,'US'),sampleBH,()=>sampleCDW('com','USD'),()=>sampleCDW('ca','CAD')),
+  sample(()=>sampleCatalog(mem,memoryRows,17,'US'),()=>sampleCatalog(mem,memoryRows,17,'CA'))
+]);
+const rows=[...rowsByGPU.values()].sort((a,b)=>a.currency.localeCompare(b.currency) || a.template.localeCompare(b.template));
+for (const row of rows) row.offers.sort((a,b)=>a.amount-b.amount || a.store.localeCompare(b.store));
+if (!rows.length || Date.now()>=deadline) throw Error('No complete retail sample. Previous prices will expire.');
+const file=new URL('../data/gpu-prices.json',import.meta.url);
+await fs.writeFile(file,JSON.stringify({source:'retailer-pages',checkedAt,rows},null,2)+'\n');
+console.log(rows.length+' regional GPU prices, '+rows.reduce((n,r)=>n+r.offers.length,0)+' store offers');
 
 // Keep the ECB's EUR base so conversions in either direction use the published precision.
 try {

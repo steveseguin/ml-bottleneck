@@ -1,480 +1,810 @@
 {
-  "source": "https://gputrend.com/",
-  "currency": "USD",
+  "source": "retailer-pages",
+  "checkedAt": "2026-12-13T04:03:02.608Z",
   "rows": [
     {
-      "template": "Intel Arc B580",
-      "slug": "arc-b580",
-      "date": "2026-12-12",
-      "usd": 599.99
+      "template": "AMD Radeon AI PRO R9700",
+      "currency": "CAD",
+      "memoryGB": 32,
+      "offers": [
+        {
+          "store": "CDW",
+          "url": "https://www.cdw.ca/product/asus-turbo-graphics-card-radeon-ai-pro-r9700-32-gb/9014272",
+          "title": "ASUS Turbo - graphics card - Radeon AI PRO R9700 - 32 GB",
+          "amount": 3655.99
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/79840-powercolor-radeon-ai-pro-r9700-amd-32-gb-gddr6.html",
+          "title": "PowerColor Radeon AI PRO R9700 AMD 32 GB GDDR6",
+          "amount": 3824.78,
+          "validUntil": "2026-12-13"
+        }
+      ]
     },
     {
       "template": "Intel Arc A770",
-      "slug": "arc-a770-16gb",
-      "date": "2026-12-12",
-      "usd": 772.95
-    },
-    {
-      "template": "Intel Arc A750",
-      "slug": "arc-a750",
-      "date": "2026-12-12",
-      "usd": 338.99
-    },
-    {
-      "template": "Arc A380",
-      "slug": "arc-a380",
-      "date": "2026-12-12",
-      "usd": 182
-    },
-    {
-      "template": "RX 9070 XT",
-      "slug": "rx-9070-xt",
-      "date": "2026-12-12",
-      "usd": 982.99
-    },
-    {
-      "template": "RX 9060 XT",
-      "slug": "rx-9060-xt-16gb",
-      "date": "2026-12-12",
-      "usd": 689.95
-    },
-    {
-      "template": "RX 7900 XTX",
-      "slug": "rx-7900-xtx",
-      "date": "2026-12-12",
-      "usd": 1899
-    },
-    {
-      "template": "RX 7900 XT",
-      "slug": "rx-7900-xt",
-      "date": "2026-12-12",
-      "usd": 1580.51
-    },
-    {
-      "template": "RX 7600",
-      "slug": "rx-7600",
-      "date": "2026-12-12",
-      "usd": 399.97
-    },
-    {
-      "template": "RX 6700 XT",
-      "slug": "rx-6700-xt",
-      "date": "2026-12-12",
-      "usd": 449.99
-    },
-    {
-      "template": "RX 6600",
-      "slug": "rx-6600",
-      "date": "2026-12-12",
-      "usd": 325
-    },
-    {
-      "template": "RTX 5090",
-      "slug": "rtx-5090",
-      "date": "2026-12-12",
-      "usd": 7179.99
-    },
-    {
-      "template": "RTX 5080",
-      "slug": "rtx-5080",
-      "date": "2026-12-12",
-      "usd": 1675
-    },
-    {
-      "template": "RTX 5070 Ti",
-      "slug": "rtx-5070-ti",
-      "date": "2026-12-12",
-      "usd": 1007.98
-    },
-    {
-      "template": "RTX 5070",
-      "slug": "rtx-5070",
-      "date": "2026-12-12",
-      "usd": 899
-    },
-    {
-      "template": "RTX 5060 Ti 16GB",
-      "slug": "rtx-5060-ti-16gb",
-      "date": "2026-12-12",
-      "usd": 617.99
-    },
-    {
-      "template": "RTX 5060 Ti 8GB",
-      "slug": "rtx-5060-ti-8gb",
-      "date": "2026-12-12",
-      "usd": 480
-    },
-    {
-      "template": "RTX 4090",
-      "slug": "rtx-4090",
-      "date": "2026-12-12",
-      "usd": 4017.46
-    },
-    {
-      "template": "RTX 4080 Super",
-      "slug": "rtx-4080-super",
-      "date": "2026-12-12",
-      "usd": 2668.79
-    },
-    {
-      "template": "RTX 4070",
-      "slug": "rtx-4070",
-      "date": "2026-12-12",
-      "usd": 569.99
-    },
-    {
-      "template": "RTX 4060",
-      "slug": "rtx-4060",
-      "date": "2026-12-12",
-      "usd": 319.99
-    },
-    {
-      "template": "RTX 3090",
-      "slug": "rtx-3090",
-      "date": "2026-12-12",
-      "usd": 2050
-    },
-    {
-      "template": "RTX 4080",
-      "slug": "rtx-4080",
-      "date": "2026-12-12",
-      "usd": 1400
-    },
-    {
-      "template": "RTX 4070 Ti Super",
-      "slug": "rtx-4070-ti-super",
-      "date": "2026-12-12",
-      "usd": 1595.68
-    },
-    {
-      "template": "RTX 3090 Ti",
-      "slug": "rtx-3090-ti",
-      "date": "2026-12-12",
-      "usd": 2524.47
-    },
-    {
-      "template": "RTX 3080 Ti",
-      "slug": "rtx-3080-ti",
-      "date": "2026-12-12",
-      "usd": 750
-    },
-    {
-      "template": "RTX 3080",
-      "slug": "rtx-3080-10gb",
-      "date": "2026-12-12",
-      "usd": 549
-    },
-    {
-      "template": "RTX 3070",
-      "slug": "rtx-3070",
-      "date": "2026-12-12",
-      "usd": 380
-    },
-    {
-      "template": "RTX 3060 Ti",
-      "slug": "rtx-3060-ti",
-      "date": "2026-12-12",
-      "usd": 349.99
-    },
-    {
-      "template": "RTX 3060",
-      "slug": "rtx-3060-12gb",
-      "date": "2026-12-12",
-      "usd": 418.99
-    },
-    {
-      "template": "RTX 3050",
-      "slug": "rtx-3050-8gb",
-      "date": "2026-12-12",
-      "usd": 300
-    },
-    {
-      "template": "RTX 2060",
-      "slug": "rtx-2060-6gb",
-      "date": "2026-12-12",
-      "usd": 249.99
-    }
-  ],
-  "maxMyBuild": [
-    {
-      "template": "AMD Radeon AI PRO R9700",
-      "slug": "radeon-ai-pro-r9700",
-      "date": "2026-12-12",
       "currency": "CAD",
-      "amount": 2899.99
-    },
-    {
-      "template": "Intel Arc Pro B50",
-      "slug": "intel-arc-pro-b50",
-      "date": "2026-12-12",
-      "currency": "CAD",
-      "amount": 899.99
-    },
-    {
-      "template": "Intel Arc Pro B60",
-      "slug": "intel-arc-pro-b60",
-      "date": "2026-12-12",
-      "currency": "CAD",
-      "amount": 1499.99
-    },
-    {
-      "template": "Intel Arc Pro B70",
-      "slug": "intel-arc-pro-b70",
-      "date": "2026-12-12",
-      "currency": "CAD",
-      "amount": 2699.99
-    },
-    {
-      "template": "RTX 3050",
-      "slug": "geforce-rtx-3050-8gb",
-      "date": "2026-12-12",
-      "currency": "CAD",
-      "amount": 524.99
-    },
-    {
-      "template": "RTX 3060",
-      "slug": "geforce-rtx-3060-12-gb",
-      "date": "2026-12-12",
-      "currency": "CAD",
-      "amount": 684.99
-    },
-    {
-      "template": "RTX 5060 Ti 16GB",
-      "slug": "geforce-rtx-5060-ti-16gb",
-      "date": "2026-12-12",
-      "currency": "CAD",
-      "amount": 1179.99
-    },
-    {
-      "template": "RTX 5060 Ti 8GB",
-      "slug": "geforce-rtx-5060-ti-8-gb",
-      "date": "2026-12-12",
-      "currency": "CAD",
-      "amount": 789.99
-    },
-    {
-      "template": "RTX 5070",
-      "slug": "geforce-rtx-5070",
-      "date": "2026-12-12",
-      "currency": "CAD",
-      "amount": 1229.99
-    },
-    {
-      "template": "RTX 5070 Ti",
-      "slug": "geforce-rtx-5070-ti",
-      "date": "2026-12-12",
-      "currency": "CAD",
-      "amount": 1949.99
-    },
-    {
-      "template": "RTX 5080",
-      "slug": "geforce-rtx-5080",
-      "date": "2026-12-12",
-      "currency": "CAD",
-      "amount": 2899.99
-    },
-    {
-      "template": "RTX PRO 4500 Blackwell",
-      "slug": "rtx-pro-4500-blackwell",
-      "date": "2026-12-12",
-      "currency": "CAD",
-      "amount": 6629.99
-    },
-    {
-      "template": "RX 7600",
-      "slug": "radeon-rx-7600",
-      "date": "2026-12-12",
-      "currency": "CAD",
-      "amount": 599.99
-    },
-    {
-      "template": "RX 9060 XT",
-      "slug": "radeon-rx-9060-xt-16-gb",
-      "date": "2026-12-12",
-      "currency": "CAD",
-      "amount": 1049.99
-    },
-    {
-      "template": "RX 9070 XT",
-      "slug": "radeon-rx-9070-xt",
-      "date": "2026-12-12",
-      "currency": "CAD",
-      "amount": 1429.99
-    },
-    {
-      "template": "AMD Radeon AI PRO R9700",
-      "slug": "radeon-ai-pro-r9700",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 1943.99
-    },
-    {
-      "template": "Arc A380",
-      "slug": "intel-arc-a380",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 189.99
-    },
-    {
-      "template": "Intel Arc A770",
-      "slug": "intel-arc-a770-16gb",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 823.55
+      "memoryGB": 16,
+      "offers": [
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/71096-sparkle-technology-sa770r-16goc-intel-arc-a770-16-gb-gddr6.html",
+          "title": "Sparkle Technology SA770R-16GOC Intel Arc A770 16 GB GDDR6",
+          "amount": 1147.98,
+          "validUntil": "2026-12-13"
+        }
+      ]
     },
     {
       "template": "Intel Arc B580",
-      "slug": "intel-arc-b580",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 748.82
-    },
-    {
-      "template": "Intel Arc Pro B50",
-      "slug": "intel-arc-pro-b50",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 599.99
+      "currency": "CAD",
+      "memoryGB": 12,
+      "offers": [
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/81215-sparkle-technology-intel-arc-b580-12-gb-gddr6.html",
+          "title": "Sparkle Technology Intel ARC B580 12 GB GDDR6",
+          "amount": 1041.77,
+          "validUntil": "2026-12-13"
+        }
+      ]
     },
     {
       "template": "Intel Arc Pro B60",
-      "slug": "intel-arc-pro-b60",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 999.99
+      "currency": "CAD",
+      "memoryGB": 24,
+      "offers": [
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/80196-sparkle-technology-arc-pro-b60-blower-intel-24-gb-gddr6.html",
+          "title": "Sparkle Technology Arc Pro B60 Blower Intel 24 GB GDDR6",
+          "amount": 1727.17,
+          "validUntil": "2026-12-13"
+        }
+      ]
     },
     {
       "template": "Intel Arc Pro B70",
-      "slug": "intel-arc-pro-b70",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 1799.95
+      "currency": "CAD",
+      "memoryGB": 32,
+      "offers": [
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/80197-sparkle-technology-arc-pro-b70-blower-intel-32-gb-gddr6.html",
+          "title": "Sparkle Technology Arc Pro B70 Blower Intel 32 GB GDDR6",
+          "amount": 3218.84,
+          "validUntil": "2026-12-13"
+        }
+      ]
     },
     {
       "template": "RTX 3050",
-      "slug": "geforce-rtx-3050-8gb",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 349.99
+      "currency": "CAD",
+      "memoryGB": 8,
+      "offers": [
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/56293-gigabyte-geforce-rtx-3050-windforce-oc-v2-8g-nvidia-8-gb-gddr6.html",
+          "title": "Gigabyte GeForce RTX 3050 WINDFORCE OC V2 8G NVIDIA 8 GB GDDR6",
+          "amount": 660.25,
+          "validUntil": "2026-12-13"
+        }
+      ]
     },
     {
       "template": "RTX 3060",
-      "slug": "geforce-rtx-3060-12-gb",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 399.99
+      "currency": "CAD",
+      "memoryGB": 12,
+      "offers": [
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/57661-manli-n63030600m25210-graphics-card-nvidia-geforce-rtx-3060-12-gb-gddr6.html",
+          "title": "Manli N63030600M25210 graphics card NVIDIA GeForce RTX 3060 12 GB GDDR6",
+          "amount": 802.5,
+          "validUntil": "2026-12-13"
+        }
+      ]
     },
     {
       "template": "RTX 5060 Ti 16GB",
-      "slug": "geforce-rtx-5060-ti-16gb",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 799.99
+      "currency": "CAD",
+      "memoryGB": 16,
+      "offers": [
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/75252-inno3d-geforce-rtx-5060-ti-twin-x2-nvidia-16-gb-gddr7.html",
+          "title": "INNO3D GeForce RTX 5060 Ti TWIN X2 NVIDIA 16 GB GDDR7",
+          "amount": 1495.66,
+          "validUntil": "2026-12-13"
+        }
+      ]
     },
     {
       "template": "RTX 5060 Ti 8GB",
-      "slug": "geforce-rtx-5060-ti-8-gb",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 499.99
+      "currency": "CAD",
+      "memoryGB": 8,
+      "offers": [
+        {
+          "store": "CDW",
+          "url": "https://www.cdw.ca/product/asus-dual-geforce-rtx-5060-ti-8gb-oc-edition-graphics-card-geforce-rt/8471669",
+          "title": "ASUS Dual GeForce RTX 5060 Ti 8GB - OC Edition - graphics card - GeForce RTX 5060 Ti - 8 GB",
+          "amount": 885.99
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/76095-inno3d-geforce-rtx-5060-ti-twin-x2-oc-nvidia-8-gb-gddr7.html",
+          "title": "INNO3D GeForce RTX 5060 Ti TWIN X2 OC NVIDIA 8 GB GDDR7",
+          "amount": 1044.3,
+          "validUntil": "2026-12-13"
+        }
+      ]
     },
     {
       "template": "RTX 5070",
-      "slug": "geforce-rtx-5070",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 916.87
+      "currency": "CAD",
+      "memoryGB": 12,
+      "offers": [
+        {
+          "store": "CDW",
+          "url": "https://www.cdw.ca/product/asus-prime-geforce-rtx-5070-12gb-oc-edition-graphics-card-geforce-rtx/8368833",
+          "title": "ASUS PRIME GeForce RTX 5070 12GB - OC Edition - graphics card - GeForce RTX 5070 - 12 GB",
+          "amount": 1438.99
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/73569-inno3d-geforce-rtx-5070-twin-x2-oc-nvidia-12-gb-gddr7.html",
+          "title": "Inno3D GeForce RTX 5070 TWIN X2 OC NVIDIA 12 GB GDDR7",
+          "amount": 1703.79,
+          "validUntil": "2026-12-13"
+        }
+      ]
     },
     {
       "template": "RTX 5070 Ti",
-      "slug": "geforce-rtx-5070-ti",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 1399.99
+      "currency": "CAD",
+      "memoryGB": 16,
+      "offers": [
+        {
+          "store": "CDW",
+          "url": "https://www.cdw.ca/product/asus-prime-geforce-rtx-5070-ti-16gb-oc-edition-graphics-card-geforce/8432474",
+          "title": "ASUS PRIME GeForce RTX 5070 Ti 16GB - OC Edition - graphics card - GeForce RTX 5070 Ti - 16 GB",
+          "amount": 2159.99
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/80866-pny-geforce-rtx-5070-ti-argb-epic-x-rgb-nvidia-16-gb-gddr7.html",
+          "title": "PNY GeForce RTX 5070 Ti ARGB EPIC-X RGB NVIDIA 16 GB GDDR7",
+          "amount": 2652.31,
+          "validUntil": "2026-12-13"
+        }
+      ]
     },
     {
       "template": "RTX 5080",
-      "slug": "geforce-rtx-5080",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 1999.99
+      "currency": "CAD",
+      "memoryGB": 16,
+      "offers": [
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/75600-pny-geforce-rtx-5080-triple-fan-nvidia-16-gb-gddr7.html",
+          "title": "PNY GeForce RTX 5080 Triple Fan NVIDIA 16 GB GDDR7",
+          "amount": 3560.44,
+          "validUntil": "2026-12-13"
+        }
+      ]
     },
     {
       "template": "RTX 5090",
-      "slug": "geforce-rtx-5090",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 7099.99
+      "currency": "CAD",
+      "memoryGB": 32,
+      "offers": [
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/74363-inno3d-geforce-rtx-5090-x3-nvidia-32-gb-gddr7.html",
+          "title": "INNO3D GeForce RTX 5090 X3 NVIDIA 32 GB GDDR7",
+          "amount": 13505.44,
+          "validUntil": "2026-12-13"
+        }
+      ]
     },
     {
       "template": "RTX PRO 4000 Blackwell",
-      "slug": "rtx-pro-4000-blackwell",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 2787.15
+      "currency": "CAD",
+      "memoryGB": 24,
+      "offers": [
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/80200-pny-rtx-pro-4000-blackwell-nvidia-24-gb-gddr7.html",
+          "title": "PNY RTX PRO 4000 Blackwell NVIDIA 24 GB GDDR7",
+          "amount": 5415.82,
+          "validUntil": "2026-12-13"
+        }
+      ]
     },
     {
       "template": "RTX PRO 4500 Blackwell",
-      "slug": "rtx-pro-4500-blackwell",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 4376.32
-    },
-    {
-      "template": "RTX PRO 5000 Blackwell",
-      "slug": "rtx-pro-5000-blackwell-48gb",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 7699.99
-    },
-    {
-      "template": "RTX PRO 5000 Blackwell 72GB",
-      "slug": "rtx-pro-5000-blackwell-72gb",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 9183.37
+      "currency": "CAD",
+      "memoryGB": 32,
+      "offers": [
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/80455-pny-rtx-pro-4500-blackwell-nvidia-32-gb-gddr7.html",
+          "title": "PNY RTX PRO 4500 Blackwell NVIDIA 32 GB GDDR7",
+          "amount": 8694.01,
+          "validUntil": "2026-12-13"
+        }
+      ]
     },
     {
       "template": "RTX PRO 6000 Blackwell",
-      "slug": "rtx-pro-6000-blackwell",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 17999.99
+      "currency": "CAD",
+      "memoryGB": 96,
+      "offers": [
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/80936-pny-rtx-pro-6000-blackwell-workstation-edition-nvidia-96-gb-gddr7.html",
+          "title": "PNY RTX PRO 6000 Blackwell Workstation Edition NVIDIA 96 GB GDDR7",
+          "amount": 30338.17,
+          "validUntil": "2026-12-13"
+        }
+      ]
     },
     {
       "template": "RTX PRO 6000 Blackwell Max-Q",
-      "slug": "rtx-pro-6000-blackwell-max-q",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 16289.66
+      "currency": "CAD",
+      "memoryGB": 96,
+      "offers": [
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/80735-pny-rtx-pro-6000-blackwell-max-q-workstation-edition-nvidia-96-gb-gddr7.html",
+          "title": "PNY RTX PRO 6000 Blackwell Max-Q Workstation Edition NVIDIA 96 GB GDDR7",
+          "amount": 27657.3,
+          "validUntil": "2026-12-13"
+        }
+      ]
     },
     {
       "template": "RX 7600",
-      "slug": "radeon-rx-7600",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 439.99
-    },
-    {
-      "template": "RX 7900 XTX",
-      "slug": "radeon-rx-7900-xtx",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 1989
+      "currency": "CAD",
+      "memoryGB": 8,
+      "offers": [
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/80560-powercolor-fighter-rx-7600-amd-radeon-rx-7600-8-gb-gddr6.html",
+          "title": "PowerColor Fighter RX 7600 AMD Radeon RX 7600 8 GB GDDR6",
+          "amount": 802.82,
+          "validUntil": "2026-12-13"
+        }
+      ]
     },
     {
       "template": "RX 9060 XT",
-      "slug": "radeon-rx-9060-xt-16-gb",
-      "date": "2026-12-12",
-      "currency": "USD",
-      "amount": 749.99
+      "currency": "CAD",
+      "memoryGB": 16,
+      "offers": [
+        {
+          "store": "CDW",
+          "url": "https://www.cdw.ca/product/sapphire-pulse-radeon-rx-9060-xt-16gb-graphics-card-radeon-rx-9060-xt/9073420",
+          "title": "Sapphire Pulse Radeon RX 9060 XT 16GB - graphics card - Radeon RX 9060 XT - 16 GB",
+          "amount": 1238.99
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/76211-asus-dual-rx9060xt-16g-amd-radeon-rx-9060-xt-16-gb-gddr6.html",
+          "title": "ASUS Dual -RX9060XT-16G AMD Radeon RX 9060 XT 16 GB GDDR6",
+          "amount": 1302.85,
+          "validUntil": "2026-12-13"
+        }
+      ]
     },
     {
       "template": "RX 9070 XT",
-      "slug": "radeon-rx-9070-xt",
-      "date": "2026-12-12",
+      "currency": "CAD",
+      "memoryGB": 16,
+      "offers": [
+        {
+          "store": "CDW",
+          "url": "https://www.cdw.ca/product/asus-prime-radeon-rx-9070-xt-16gb-oc-edition-graphics-card-radeon-rx/8489644",
+          "title": "ASUS Prime Radeon RX 9070 XT 16GB - OC Edition - graphics card - Radeon RX 9070 XT - 16 GB",
+          "amount": 1651.99
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/73724-powercolor-reaper-radeon-rx-9070-xt-amd-16-gb-gddr6.html",
+          "title": "PowerColor Reaper Radeon RX 9070 XT AMD 16 GB GDDR6",
+          "amount": 1880.01,
+          "validUntil": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "template": "AMD Radeon AI PRO R9700",
       "currency": "USD",
-      "amount": 1019.99
+      "memoryGB": 32,
+      "offers": [
+        {
+          "store": "Central Computers",
+          "url": "https://www.centralcomputer.com/asrock-r9700-ct-32g-amd-radeon-ai-pro-r9700-creator-32gb-gddr6-on-256-bit-memory-bus-graphics-card-pcie-5-0-4-x-displayport-2-1a.html",
+          "title": "ASRock R9700 CT 32G AMD Radeon AI PRO R9700 Creator 32GB GDDR6 on 256-Bit Memory Bus Graphics Card PCIe 5.0 4 x DisplayPort 2.1a",
+          "amount": 1799.99
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/79840-powercolor-radeon-ai-pro-r9700-amd-32-gb-gddr6.html",
+          "title": "PowerColor Radeon AI PRO R9700 AMD 32 GB GDDR6",
+          "amount": 2719.92,
+          "validUntil": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "template": "Intel Arc A770",
+      "currency": "USD",
+      "memoryGB": 16,
+      "offers": [
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/71096-sparkle-technology-sa770r-16goc-intel-arc-a770-16-gb-gddr6.html",
+          "title": "Sparkle Technology SA770R-16GOC Intel Arc A770 16 GB GDDR6",
+          "amount": 823.54,
+          "validUntil": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "template": "Intel Arc B580",
+      "currency": "USD",
+      "memoryGB": 12,
+      "offers": [
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/81215-sparkle-technology-intel-arc-b580-12-gb-gddr6.html",
+          "title": "Sparkle Technology Intel ARC B580 12 GB GDDR6",
+          "amount": 748.82,
+          "validUntil": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "template": "Intel Arc Pro B50",
+      "currency": "USD",
+      "memoryGB": 16,
+      "offers": [
+        {
+          "store": "B&H",
+          "url": "https://www.bhphotovideo.com/c/product/1915620-REG/intel_33p6peb0bb_arc_pro_b50_graphics.html",
+          "title": "Intel Arc Pro B50 Workstation SFF Graphics Card",
+          "amount": 599.99
+        }
+      ]
+    },
+    {
+      "template": "Intel Arc Pro B60",
+      "currency": "USD",
+      "memoryGB": 24,
+      "offers": [
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/80196-sparkle-technology-arc-pro-b60-blower-intel-24-gb-gddr6.html",
+          "title": "Sparkle Technology Arc Pro B60 Blower Intel 24 GB GDDR6",
+          "amount": 1244.81,
+          "validUntil": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "template": "Intel Arc Pro B70",
+      "currency": "USD",
+      "memoryGB": 32,
+      "offers": [
+        {
+          "store": "Central Computers",
+          "url": "https://www.centralcomputer.com/asrock-intel-arc-pro-b70-ct-creator-32gb-graphics.html",
+          "title": "Asrock Intel Arc Pro B70 Creator 32GB Graphics Card B70 CT 32G",
+          "amount": 1799.99
+        },
+        {
+          "store": "B&H",
+          "url": "https://www.bhphotovideo.com/c/product/1959142-REG/intel_33p01ib0bb_arc_pro_b70_32gb.html",
+          "title": "Intel Arc Pro B70 Graphics Card",
+          "amount": 1999.99
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/80197-sparkle-technology-arc-pro-b70-blower-intel-32-gb-gddr6.html",
+          "title": "Sparkle Technology Arc Pro B70 Blower Intel 32 GB GDDR6",
+          "amount": 2293.79,
+          "validUntil": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "template": "RTX 2060",
+      "currency": "USD",
+      "memoryGB": 6,
+      "offers": [
+        {
+          "store": "Central Computers",
+          "url": "https://www.centralcomputer.com/asus-dual-rtx2060-o6g-evo-dual-rtx-2060-oc-edition-evo-6gb-gddr6-1x-dvi-d-2x-hdmi-2-0b-1x-displayport-1-4-4-maximum-displays.html",
+          "title": "ASUS DUAL-RTX2060-O6G-EVO Dual RTX 2060 OC Edition EVO 6GB GDDR6 1x DVI-D 2x HDMI 2.0b 1x DisplayPort 1.4 4 Maximum Displays 1x 8-pin Power Dual Fans",
+          "amount": 279.99
+        }
+      ]
+    },
+    {
+      "template": "RTX 3050",
+      "currency": "USD",
+      "memoryGB": 8,
+      "offers": [
+        {
+          "store": "B&H",
+          "url": "https://www.bhphotovideo.com/c/product/1771674-REG/msi_g3050v2xxs8c_rtx_3050_ventus_2x.html",
+          "title": "MSI GeForce RTX 3050 VENTUS 2X XS 8G OC Graphics Card",
+          "amount": 359.95
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/56293-gigabyte-geforce-rtx-3050-windforce-oc-v2-8g-nvidia-8-gb-gddr6.html",
+          "title": "Gigabyte GeForce RTX 3050 WINDFORCE OC V2 8G NVIDIA 8 GB GDDR6",
+          "amount": 477.4,
+          "validUntil": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "template": "RTX 3060",
+      "currency": "USD",
+      "memoryGB": 12,
+      "offers": [
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/57661-manli-n63030600m25210-graphics-card-nvidia-geforce-rtx-3060-12-gb-gddr6.html",
+          "title": "Manli N63030600M25210 graphics card NVIDIA GeForce RTX 3060 12 GB GDDR6",
+          "amount": 580.7,
+          "validUntil": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "template": "RTX 5060 Ti 16GB",
+      "currency": "USD",
+      "memoryGB": 16,
+      "offers": [
+        {
+          "store": "B&H",
+          "url": "https://www.bhphotovideo.com/c/product/1896299-REG/pny_vcg5060t16tfxxpb1_o_geforce_rtx_5060_ti.html",
+          "title": "PNY NVIDIA GeForce RTX 5060 Ti 16GB EPIC-X RGB OC Triple Fan Graphics Card",
+          "amount": 849.99
+        },
+        {
+          "store": "Central Computers",
+          "url": "https://www.centralcomputer.com/asus-dual-rtx5060ti-o16g-white-dual-geforce-rtx-5060-ti-white-oc-edition-graphics-card-16gb-gddr7-pci-express-5-0.html",
+          "title": "ASUS DUAL-RTX5060TI-O16G-WHITE Dual GeForce RTX 5060 Ti White OC Edition Graphics Card 16GB GDDR7 PCI Express 5.0 2x HDMI 2.1a 3x DisplayPort 2.1a 1x 16-pin Power Connector",
+          "amount": 849.99
+        },
+        {
+          "store": "CDW",
+          "url": "https://www.cdw.com/product/msi-nvidia-geforce-rtx-5060-ti-graphic-card-16-gb-gddr7-black/9218171",
+          "title": "MSI NVIDIA GeForce RTX 5060 Ti Graphic Card - 16 GB GDDR7 - Black",
+          "amount": 989.99
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/75252-inno3d-geforce-rtx-5060-ti-twin-x2-nvidia-16-gb-gddr7.html",
+          "title": "INNO3D GeForce RTX 5060 Ti TWIN X2 NVIDIA 16 GB GDDR7",
+          "amount": 1081.03,
+          "validUntil": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "template": "RTX 5060 Ti 8GB",
+      "currency": "USD",
+      "memoryGB": 8,
+      "offers": [
+        {
+          "store": "Central Computers",
+          "url": "https://www.centralcomputer.com/msi-g506t-8s2cp-nvidia-geforce-rtx-5060-ti-graphics-card-8gb-gddr7-pci-express-5-0.html",
+          "title": "MSI G506T-8S2CP NVIDIA GeForce RTX 5060 Ti Graphics Card 8GB GDDR7 PCI Express 5.01x HDMI 2.1a 3x DisplayPort 2.1a 1x 16-pin Power Connector",
+          "amount": 519.99
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/76095-inno3d-geforce-rtx-5060-ti-twin-x2-oc-nvidia-8-gb-gddr7.html",
+          "title": "INNO3D GeForce RTX 5060 Ti TWIN X2 OC NVIDIA 8 GB GDDR7",
+          "amount": 750.63,
+          "validUntil": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "template": "RTX 5070",
+      "currency": "USD",
+      "memoryGB": 12,
+      "offers": [
+        {
+          "store": "Central Computers",
+          "url": "https://www.centralcomputer.com/msi-g5070-12v2cw-nvidia-geforce-rtx-5070-ventus-2x-oc-white-graphics-card-12gb-gddr7-pci-express-5-0.html",
+          "title": "MSI G5070-12V2CW NVIDIA GeForce RTX 5070 VENTUS 2X OC WHITE Graphics Card 12GB GDDR7 PCI Express 5.01x HDMI 2.1a 3x DisplayPort 2.1a 1x 16-pin Power Connector",
+          "amount": 899.99
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/73569-inno3d-geforce-rtx-5070-twin-x2-oc-nvidia-12-gb-gddr7.html",
+          "title": "Inno3D GeForce RTX 5070 TWIN X2 OC NVIDIA 12 GB GDDR7",
+          "amount": 1228.32,
+          "validUntil": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "template": "RTX 5070 Ti",
+      "currency": "USD",
+      "memoryGB": 16,
+      "offers": [
+        {
+          "store": "Central Computers",
+          "url": "https://www.centralcomputer.com/msi-g507t-16v3zcb-nvidia-geforce-rtx-5070-ti-ventus-3x-pz-oc-black-graphics-card-16gb-gddr7-pci-express-5-0.html",
+          "title": "MSI G507T-16V3ZCB NVIDIA GeForce RTX 5070 Ti VENTUS 3X PZ OC BLACK Graphics Card 16GB GDDR7 PCI Express 5.0",
+          "amount": 1369.99
+        },
+        {
+          "store": "B&H",
+          "url": "https://www.bhphotovideo.com/c/product/1875968-REG/asus_prime_rtx5070ti_o16ging_geforce_rtx_5070_ti.html",
+          "title": "ASUS GeForce RTX 5070 Ti PRIME OC Graphics Card",
+          "amount": 1599
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/80866-pny-geforce-rtx-5070-ti-argb-epic-x-rgb-nvidia-16-gb-gddr7.html",
+          "title": "PNY GeForce RTX 5070 Ti ARGB EPIC-X RGB NVIDIA 16 GB GDDR7",
+          "amount": 1895.31,
+          "validUntil": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "template": "RTX 5080",
+      "currency": "USD",
+      "memoryGB": 16,
+      "offers": [
+        {
+          "store": "Central Computers",
+          "url": "https://www.centralcomputer.com/asus-tuf-rtx5080-o16g-gaming-tuf-gaming-geforce-rtx-5080-oc-edition-graphics-card-16gb-gddr7-pci-express-5-0-2x-hdmi-2-1a.html",
+          "title": "ASUS TUF-RTX5080-O16G-GAMING TUF Gaming GeForce RTX 5080 OC Edition Graphics Card 16GB GDDR7 PCI Express 5.0 2x HDMI 2.1a3x DisplayPort 2.1a 1x 16-pin Power Connector ARGB",
+          "amount": 2199.99
+        },
+        {
+          "store": "B&H",
+          "url": "https://www.bhphotovideo.com/c/product/1872330-REG/asus_tuf_rtx5080_o16g_gaming_geforce_rtx_5080_tuf.html",
+          "title": "ASUS GeForce RTX 5080 TUF GAMING OC Graphics Card",
+          "amount": 2299
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/75600-pny-geforce-rtx-5080-triple-fan-nvidia-16-gb-gddr7.html",
+          "title": "PNY GeForce RTX 5080 Triple Fan NVIDIA 16 GB GDDR7",
+          "amount": 2533.93,
+          "validUntil": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "template": "RTX 5090",
+      "currency": "USD",
+      "memoryGB": 32,
+      "offers": [
+        {
+          "store": "B&H",
+          "url": "https://www.bhphotovideo.com/c/product/1875465-REG/msi_g5090_32gtc_geforce_rtx_5090_gaming.html",
+          "title": "MSI GeForce RTX 5090 GAMING TRIO OC Graphics Card",
+          "amount": 7799
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/74363-inno3d-geforce-rtx-5090-x3-nvidia-32-gb-gddr7.html",
+          "title": "INNO3D GeForce RTX 5090 X3 NVIDIA 32 GB GDDR7",
+          "amount": 9527.77,
+          "validUntil": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "template": "RTX PRO 4000 Blackwell",
+      "currency": "USD",
+      "memoryGB": 24,
+      "offers": [
+        {
+          "store": "Central Computers",
+          "url": "https://www.centralcomputer.com/nvidia-rtx-pro-4000-blackwell-workstation-24gb-oem-gddr7-8-960-cuda-cores-pci-express-5-0-x16-140w-900-5g147-2270-000-01.html",
+          "title": "NVIDIA RTX Pro 4000 Blackwell Workstation 24GB OEM GDDR7 8960 CUDA Cores PCI Express 5.0 x16 140W - 900-5G147-2270-000-01Graphics Card Non-Retail",
+          "amount": 2799.99
+        },
+        {
+          "store": "B&H",
+          "url": "https://www.bhphotovideo.com/c/product/1898511-REG/pny_vcnrtxpro4000b_pb_nvidia_rtx_pro_4000.html",
+          "title": "PNY NVIDIA RTX PRO 4000 Blackwell Generation Graphics Card",
+          "amount": 3399
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/80200-pny-rtx-pro-4000-blackwell-nvidia-24-gb-gddr7.html",
+          "title": "PNY RTX PRO 4000 Blackwell NVIDIA 24 GB GDDR7",
+          "amount": 3838.68,
+          "validUntil": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "template": "RTX PRO 4500 Blackwell",
+      "currency": "USD",
+      "memoryGB": 32,
+      "offers": [
+        {
+          "store": "Central Computers",
+          "url": "https://www.centralcomputer.com/nvidia-rtx-pro-4500-blackwell-workstation-32gb-oem-gddr7-10496-cuda-cores-pci-express-5-0-x16-200w-900-5g147-2250-000-01.html",
+          "title": "NVIDIA RTX Pro 4500 Blackwell Workstation 32GB OEM GDDR7 10496 CUDA Cores PCI Express 5.0 x16 200W - 900-5G147-2250-000-01Graphics Card - OEM",
+          "amount": 3899.99
+        },
+        {
+          "store": "B&H",
+          "url": "https://www.bhphotovideo.com/c/product/1898512-REG/pny_vcnrtxpro4500b_pb_nvidia_rtx_pro_4500.html",
+          "title": "PNY NVIDIA RTX PRO 4500 Blackwell Generation Graphics Card",
+          "amount": 5199
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/80455-pny-rtx-pro-4500-blackwell-nvidia-32-gb-gddr7.html",
+          "title": "PNY RTX PRO 4500 Blackwell NVIDIA 32 GB GDDR7",
+          "amount": 6143.93,
+          "validUntil": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "template": "RTX PRO 5000 Blackwell",
+      "currency": "USD",
+      "memoryGB": 48,
+      "offers": [
+        {
+          "store": "Central Computers",
+          "url": "https://www.centralcomputer.com/nvidia-900-5g153-2550-000-rtx-pro-5000-48gb-gddr7-14080-cuda-cores-pci-express-5-0-x16-300w-blackwell-workstation.html",
+          "title": "NVIDIA RTX Pro 5000 Blackwell Workstation 48GB GDDR7 14080 CUDA Cores PCI Express 5.0 x16 300W - 900-5G153-2550-000Graphics Card",
+          "amount": 7999.99
+        },
+        {
+          "store": "B&H",
+          "url": "https://www.bhphotovideo.com/c/product/1943539-REG/nvidia_900_5g153_2250_000_01_rtx_pro_5000_blackwell.html",
+          "title": "NVIDIA RTX PRO 5000 Blackwell Generation Graphics Card (OEM)",
+          "amount": 9499.99
+        }
+      ]
+    },
+    {
+      "template": "RTX PRO 5000 Blackwell 72GB",
+      "currency": "USD",
+      "memoryGB": 72,
+      "offers": [
+        {
+          "store": "Central Computers",
+          "url": "https://www.centralcomputer.com/pny-nvidia-rtx-pro-5000-blackwell-workstation-72gb-gddr7-14-080-cuda-cores-pci-express-5-0-x16-300w-vcnrtxpro5000b72-pb.html",
+          "title": "PNY NVIDIA RTX Pro 5000 Blackwell Workstation 72GB GDDR7 14080 CUDA Cores PCI Express 5.0 x16 300W - VCNRTXPRO5000B72-PBGraphics Card",
+          "amount": 8999.99
+        },
+        {
+          "store": "B&H",
+          "url": "https://www.bhphotovideo.com/c/product/1980031-REG/pny_vcnrtxpro5000b72_pb_nvidia_rtx_pro_5000.html",
+          "title": "PNY NVIDIA RTX PRO 5000 72GB Blackwell GPU",
+          "amount": 11999
+        }
+      ]
+    },
+    {
+      "template": "RTX PRO 6000 Blackwell",
+      "currency": "USD",
+      "memoryGB": 96,
+      "offers": [
+        {
+          "store": "B&H",
+          "url": "https://www.bhphotovideo.com/c/product/1895402-REG/nvidia_900_5g144_2200_000_rtx_pro_6000_blackwell.html",
+          "title": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition Graphics Card (OEM)",
+          "amount": 19999.99
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/80936-pny-rtx-pro-6000-blackwell-workstation-edition-nvidia-96-gb-gddr7.html",
+          "title": "PNY RTX PRO 6000 Blackwell Workstation Edition NVIDIA 96 GB GDDR7",
+          "amount": 21365.15,
+          "validUntil": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "template": "RTX PRO 6000 Blackwell Max-Q",
+      "currency": "USD",
+      "memoryGB": 96,
+      "offers": [
+        {
+          "store": "B&H",
+          "url": "https://www.bhphotovideo.com/c/product/1895189-REG/nvidia_900_5g153_2200_000_rtx_pro_6000_blackwell.html",
+          "title": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Graphics Card (OEM)",
+          "amount": 16299.99
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/80735-pny-rtx-pro-6000-blackwell-max-q-workstation-edition-nvidia-96-gb-gddr7.html",
+          "title": "PNY RTX PRO 6000 Blackwell Max-Q Workstation Edition NVIDIA 96 GB GDDR7",
+          "amount": 19479.46,
+          "validUntil": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "template": "RX 7600",
+      "currency": "USD",
+      "memoryGB": 8,
+      "offers": [
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/80560-powercolor-fighter-rx-7600-amd-radeon-rx-7600-8-gb-gddr6.html",
+          "title": "PowerColor Fighter RX 7600 AMD Radeon RX 7600 8 GB GDDR6",
+          "amount": 580.94,
+          "validUntil": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "template": "RX 9060 XT",
+      "currency": "USD",
+      "memoryGB": 16,
+      "offers": [
+        {
+          "store": "B&H",
+          "url": "https://www.bhphotovideo.com/c/product/1900328-REG/asus_prime_rx9060xt_o16g_radeon_rx_9060_xt.html",
+          "title": "ASUS Radeon RX 9060 XT Prime OC 16G Graphics Card",
+          "amount": 819.99
+        },
+        {
+          "store": "Central Computers",
+          "url": "https://www.centralcomputer.com/asus-prime-rx9060xt-o16g-amd-radeon-rx-9060-xt-prime-oc-16gb-graphics-card-pcie-5-0-3x-displayport-2-1-1x-hdmi-2-1-8-pin-power-connectors.html",
+          "title": "ASUS PRIME-RX9060XT-O16G AMD Radeon RX 9060 XT Prime OC 16GB Graphics Card PCIe 5.0 3x DisplayPort 2.1 1x HDMI 2.1 8-pin Power Connectors",
+          "amount": 819.99
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/76211-asus-dual-rx9060xt-16g-amd-radeon-rx-9060-xt-16-gb-gddr6.html",
+          "title": "ASUS Dual -RX9060XT-16G AMD Radeon RX 9060 XT 16 GB GDDR6",
+          "amount": 932.44,
+          "validUntil": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "template": "RX 9070 XT",
+      "currency": "USD",
+      "memoryGB": 16,
+      "offers": [
+        {
+          "store": "Central Computers",
+          "url": "https://www.centralcomputer.com/asrock-rx9070xt-sl-16g-amd-radeon-rx-9070-xt-steel-legend-16gb-graphics-card-pcie-5-0-3x-displayport-2-1-1x-hdmi-2-1.html",
+          "title": "ASRock RX9070XT SL 16G AMD Radeon RX 9070 XT Steel Legend 16GB Graphics Card PCIe 5.0 3x DisplayPort 2.1 1x HDMI 2.1 16-pin Power Connectors",
+          "amount": 1049.99
+        },
+        {
+          "store": "B&H",
+          "url": "https://www.bhphotovideo.com/c/product/1872844-REG/asus_prime_rx9070xt_o16g_radeon_rx_9070_xt.html",
+          "title": "ASUS Radeon RX 9070 XT Prime OC Graphics Card",
+          "amount": 1079.99
+        },
+        {
+          "store": "MemoryC",
+          "url": "https://www.memoryc.com/73724-powercolor-reaper-radeon-rx-9070-xt-amd-16-gb-gddr6.html",
+          "title": "PowerColor Reaper Radeon RX 9070 XT AMD 16 GB GDDR6",
+          "amount": 1352.28,
+          "validUntil": "2026-12-13"
+        }
+      ]
     }
   ]
 }

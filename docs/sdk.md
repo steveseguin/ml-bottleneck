@@ -391,7 +391,9 @@ console.table(offers.filter(row => row.fits));
 
 Use `engine.shopHardware({ prices, workload: 'large', budgetUSD: 2500, maxCards: 4, rankBy: 'expected' })` to rank affordable setups. The default ranking is `ideal`. The search compares 1, 2, 4, 6 and 8 identical GPUs up to the card limit. Set `cards: 'auto'` in `rankHardwareValue` or `maxCards: 'auto'` in `shopHardware` to compare the smallest of those setups that fits each GPU model. Include room for the host and power supply when setting the GPU budget.
 
-[GPU value](https://mlbottleneck.com/#value) lists US daily lows from [GPU Trend](https://gputrend.com/) and [MaxMyBuild](https://www.maxmybuild.com/graphics-cards), [Canadian offers](https://www.maxmybuild.com/ca/graphics-cards), [GPU Economy](https://gpueconomy.com/data) retail medians, launch prices and saved quotes. Choose the market under Price source and the display currency separately. Each daily low links to the most recent quote, using the lower price for same-day matches. Run `npm run refresh:prices` to update the snapshot.
+[GPU value](https://mlbottleneck.com/#value) defaults to the median of at least three US store lows. With an even count, it uses the lower middle offer so you can open the listing at that price. Expand the store count to compare prices per card. Choose US lows or Canada lows for models with fewer stores. Currency changes the display only.
+
+The daily price check reads each retailer's product page. It requires matching GPU and VRAM, a price in the selected market, online stock and a purchase button. Prices expire after 36 hours. Check the store's shipping country, quantity and final total before buying. Run `npm run refresh:prices` to update the snapshot.
 
 Each workload uses a fixed model, 128 output tokens and FP16 KV. Missing VRAM gives a null score. Image + text includes one 1024 x 1024 image's tokens and projector memory. It excludes image encoding time.
 

@@ -114,11 +114,11 @@ test('measured output imports preserve fractional rates and B70 reference identi
 
 test('dated US prices and budget ranking preserve affordable card counts on mobile', async ({page})=>{
   await page.setViewportSize({width:390,height:844});
-  await page.route('https://gpueconomy.com/gpus.json',route=>route.abort());
-  await page.route('**/data/gpu-prices.json',route=>route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{currency:'USD',rows:[
-    {template:'Intel Arc B580',slug:'arc-b580',date:'2026-12-10',usd:300},
-    {template:'RX 7900 XT',slug:'rx-7900-xt',date:'2026-12-10',usd:850}
-  ]}}));
+  await page.route('**/data/gpu-prices.json',route=>route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{
+    source:'retailer-pages',checkedAt:new Date().toISOString(),rows:[
+      {template:'Intel Arc B580',currency:'USD',memoryGB:12,offers:[{store:'CDW',amount:300,title:'B580 12GB',url:'https://www.cdw.com/product/b580/123'}]},
+      {template:'RX 7900 XT',currency:'USD',memoryGB:20,offers:[{store:'MemoryC',amount:850,title:'RX 7900 XT 20GB',url:'https://www.memoryc.com/123-rx7900xt.html'}]}
+    ]}}));
   await loadApp(page);
   await page.click('#extraNav summary');
   await page.click('#extraNav [data-workspace-link="value"]');
@@ -148,11 +148,24 @@ test('GPU value links start a fresh standard plan with the chosen workload and c
   await page.goto(appUrl+'?model=llama3_8b&hardware=RTX+5090&spec=mtp:3#plan');
   await expect(page.locator('#optimizationMode')).toHaveValue('speculative');
   let reads=0;
-  await page.route('https://gpueconomy.com/gpus.json',route=>{
+  const offers=[
+    {store:'Central Computers',amount:2125,title:'RTX 5090 TUF OC',url:'https://www.centralcomputer.com/rtx-5090-tuf.html'},
+    {store:'CDW',amount:2100,title:'RTX 5090 Ventus',url:'https://www.cdw.com/product/rtx-5090-ventus/123'},
+    {store:'Central Computers',amount:2450,title:'RTX 5090 Strix',url:'https://www.centralcomputer.com/rtx-5090-strix.html'},
+    {store:'B&H',amount:2300,title:'RTX 5090 Gaming',url:'https://www.bhphotovideo.com/c/product/1234/test.html'},
+    {store:'MemoryC',amount:2800,title:'RTX 5090 Trio',url:'https://www.memoryc.com/123-rtx-5090-trio.html'},
+    {store:'Missing link',amount:100,title:'No link'},
+    {store:'Unknown',amount:90,title:'Unverified',url:'https://example.org/'}
+  ];
+  await page.route('**/data/gpu-prices.json',route=>{
     reads++;
-    return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{data_updated_at:'2026-10-01',gpus:[
-      {id:'rtx-5090',vram_gb:32,retail_median_new_usd:2125,retail_sellers:5},
-      {id:'rtx-4090',vram_gb:24,retail_median_new_usd:1234,retail_sellers:1}
+    const checkedAt=new Date(Date.now()-(reads>2?37:0)*3600000).toISOString();
+    return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{source:'retailer-pages',checkedAt,rows:[
+      {template:'RTX 5090',currency:'USD',memoryGB:32,offers},
+      {template:'RTX 4090',currency:'USD',memoryGB:24,offers:offers.slice(0,3)},
+      {template:'RTX 5070',currency:'USD',memoryGB:16,offers},
+      {template:'RTX 5080',currency:'CAD',memoryGB:16,offers:[{store:'CDW',amount:3000,title:'RTX 5080',url:'https://www.cdw.ca/product/rtx-5080/123'}]},
+      {template:'RTX 4080',currency:'USD',memoryGB:16,offers:offers.map(o=>({...o,validUntil:'2020-01-01'}))}
     ]}});
   });
   await page.click('[data-workspace="value"]');
@@ -162,10 +175,21 @@ test('GPU value links start a fresh standard plan with the chosen workload and c
     await expect(page.locator('#priceSource')).toHaveValue('retail');
     await expect(page.locator('#valueRanking .price-row')).toHaveCount(1);
     await expect(page.locator('#valueRanking')).toContainText('$2,125');
-    await expect(page.locator('#valueRanking a').last()).toHaveAttribute('href','https://gpueconomy.com/gpu/rtx-5090');
+    await expect(page.getByText('Buy at Central Computers')).toHaveAttribute('href','https://www.centralcomputer.com/rtx-5090-tuf.html');
+    await page.getByText('4 stores').click();
+    await expect(page.locator('.store-prices a')).toHaveCount(4);
+    await expect(page.locator('.store-prices')).toContainText('$2,100.00');
     if (!i) await page.reload();
   }
-  expect(reads).toEqual(1);
+  await page.selectOption('#priceSource','canada');
+  await expect(page.locator('.price-row')).toHaveCount(1);
+  await expect(page.locator('#valueRanking')).toContainText('RTX 5080');
+  await page.selectOption('#priceSource','retail');
+  await expect(page.locator('#valueRanking')).toContainText('RTX 5090');
+  expect(reads).toEqual(2);
+  await page.reload();
+  await expect(page.locator('#valueStatus')).toContainText('No current store prices');
+  await expect(page.locator('#valueRanking .price-row')).toHaveCount(0);
   await page.selectOption('#priceSource','custom');
   await page.selectOption('#quoteDevice','Intel Arc Pro B70');
   await page.fill('#quotePrice','899');
