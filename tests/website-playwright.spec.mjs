@@ -114,6 +114,7 @@ test('measured output imports preserve fractional rates and B70 reference identi
 
 test('dated US prices and budget ranking preserve affordable card counts on mobile', async ({page})=>{
   await page.setViewportSize({width:390,height:844});
+  await page.route('https://gpueconomy.com/gpus.json',route=>route.abort());
   await page.route('**/data/gpu-prices.json',route=>route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{currency:'USD',rows:[
     {template:'Intel Arc B580',slug:'arc-b580',date:'2026-12-10',usd:300},
     {template:'RX 7900 XT',slug:'rx-7900-xt',date:'2026-12-10',usd:850}
@@ -130,6 +131,15 @@ test('dated US prices and budget ranking preserve affordable card counts on mobi
   await expect(page.locator('#valueRanking')).toContainText('2 cards / $600');
   await page.selectOption('#budgetSpeed','expected');
   await expect(page.locator('#valueStatus')).toContainText('expected speed');
+  const shared=page.url();
+  expect(new URL(shared).searchParams.get('budget')).toBe('650');
+  await page.goto(appUrl+'?model=qwen3_8b&source=market&cards=auto#value');
+  await expect(page.locator('#workspace-value')).toBeVisible();
+  await expect(page.locator('#valueTask')).toHaveValue('qwen3_8b');
+  await expect(page.locator('#gpuBudget')).toHaveValue('');
+  await page.goto(appUrl+'#value');
+  await expect(page).toHaveURL(shared);
+  await expect(page.locator('#valueRanking')).toContainText('2 cards / $600');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
@@ -137,8 +147,6 @@ test('GPU value links start a fresh standard plan with the chosen workload and c
   await loadApp(page);
   await page.goto(appUrl+'?model=llama3_8b&hardware=RTX+5090&spec=mtp:3#plan');
   await expect(page.locator('#optimizationMode')).toHaveValue('speculative');
-  await page.click('[data-workspace="value"]');
-  await expect(page.locator('#quoteForm')).toBeHidden();
   let reads=0;
   await page.route('https://gpueconomy.com/gpus.json',route=>{
     reads++;
@@ -147,8 +155,11 @@ test('GPU value links start a fresh standard plan with the chosen workload and c
       {id:'rtx-4090',vram_gb:24,retail_median_new_usd:1234,retail_sellers:1}
     ]}});
   });
+  await page.click('[data-workspace="value"]');
+  await expect(page.locator('#quoteForm')).toBeHidden();
+  await expect(page.locator('#valueCards')).toHaveValue('auto');
   for (let i=0;i<2;i++) {
-    await page.selectOption('#priceSource','retail');
+    await expect(page.locator('#priceSource')).toHaveValue('retail');
     await expect(page.locator('#valueRanking .price-row')).toHaveCount(1);
     await expect(page.locator('#valueRanking')).toContainText('$2,125');
     await expect(page.locator('#valueRanking a').last()).toHaveAttribute('href','https://gpueconomy.com/gpu/rtx-5090');
@@ -160,6 +171,9 @@ test('GPU value links start a fresh standard plan with the chosen workload and c
   await page.fill('#quotePrice','899');
   await page.click('#quoteForm button');
   await page.selectOption('#valueTask','large');
+  await expect(page.locator('#valueRanking')).toContainText('2 cards / $1,798');
+  expect(page.url()).not.toContain('899');
+  await page.selectOption('#valueCards','1');
   await expect(page.locator('#valueRanking')).toContainText('Does not fit');
   await page.selectOption('#valueCards','2');
   await expect(page.locator('#valueRanking')).toContainText('$1,798');

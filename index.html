@@ -57,7 +57,7 @@
 	<script src="data/lab-evidence.js?v=fa5bb4de7d6a"></script>
 	<script src="engine.js?v=873c603d4af6"></script>
     <script src="data/exchange-rates.js"></script>
-    <script src="sdk/benchmarks.js?v=79e4e4ee95ce"></script>
+    <script src="sdk/benchmarks.js?v=a66bdf31a3af"></script>
 	<script src="data/model-blueprints.js?v=f556fa44959c"></script>
     <script src="sdk/experiments.js?v=011f7d5a9814"></script>
     <script src="sdk/explore.js?v=83050829eeb8"></script>
@@ -3838,8 +3838,15 @@ th[data-sort] button { display: inline-block; min-height: 32px; border: 0; paddi
 .run-summary .comparison-row { font-size:.84rem; }
 #extraNav summary:after { content:none; }
 #valueStatus { font-size:.95rem; }
-#priceOptions { display:grid; grid-template-columns:1.35fr 1.25fr .85fr .75fr .85fr .85fr; }
-@media(max-width:940px) { #priceOptions { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+#priceOptions { display:grid; grid-template-columns:2.3fr 1.45fr .9fr .8fr .95fr .95fr; }
+#priceOptions .journal-field { min-width:0; }
+#priceOptions .model-label { display:flex; gap:.7rem; justify-content:space-between; }
+#toggleValueSearch { flex:none; white-space:nowrap; }
+#valueCopyStatus { font-size:.84rem; }
+@media(max-width:980px) {
+    #priceOptions { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    #priceOptions .journal-field, #priceOptions label:has(#priceSource) { grid-column:span 2; }
+}
 #workspace-value #valueStatus { margin:1rem 0 .3rem; font-weight:560; }
 #valueCredit { display:flex; flex-wrap:wrap; gap:.32rem 1.2rem; font-size:.84rem; margin:0 0 1rem; }
 #valueCredit a,.price-row small a { text-underline-offset:.15em; }
@@ -4046,7 +4053,9 @@ dialog#shareDialog { width:min(92vw,40rem); max-height:85vh; padding:1.6rem; bor
     .app-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; }
     #workspace-plan > .app-header { margin-bottom:.3rem; }
     .journal-controls label { flex:1 1 40%; }
-    #priceOptions, #budgetForm { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); }
+    #priceOptions { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    #priceOptions .journal-field { grid-column:1/-1; }
+    #budgetForm { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); }
     #budgetForm button { grid-column:1/-1; }
     #budgetForm button { width:100%; margin:0; }
     .workspace-heading { margin-bottom:1.3rem; }
@@ -5461,14 +5470,27 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
 
     <section id="workspace-value" class="workspace-view" data-workspace-view="value" hidden>
         <header class="workspace-heading">
-            <h1>GPU value</h1>
+            <div class="inline-tools"><h1>GPU value</h1><button type="button" class="link-button" id="copyValueLink">Copy link</button></div>
+            <div id="valueCopyStatus" role="status"></div>
             <p id="valueBasis">Compare GPU speed per dollar or find the fastest setup in your budget.</p>
         </header>
         <div class="journal-controls" id="priceOptions">
-            <label>Workload<select class="input" id="valueTask" data-tip="Choose the type of model to use for every GPU comparison."><option value="dense">Dense</option><option value="moe">Mixture of experts</option><option value="vision">Image + text</option><option value="large">Large dense</option></select></label>
-            <label>Price source<select class="input" id="priceSource" data-tip="Choose where prices come from. US and Canadian offers are separate markets."><option value="launch">US launch</option><option value="market">US lows</option><option value="canada">Canada lows</option><option value="retail">Retail medians</option><option value="custom">My prices</option></select></label>
+            <div class="journal-field">
+                <div class="model-label"><label for="valueTask" id="valueModelLabel">Model</label><button type="button" class="link-button" id="toggleValueSearch">Search</button></div>
+                <select class="input" id="valueTask" data-tip="Choose an example or a specific model. Models are sorted by size within each architecture.">
+                    <optgroup label="Examples">
+                        <option value="dense">Typical dense · 8B</option>
+                        <option value="moe">Typical MoE · 26B</option>
+                        <option value="large">Typical dense · 70B</option>
+                        <option value="vision">Image + text · Qwen4 35B</option>
+                    </optgroup>
+                </select>
+                <input class="input" type="search" id="valueModelSearch" list="valueModelOptions" placeholder="Name or size, e.g. 30B" autocomplete="off" hidden>
+                <datalist id="valueModelOptions"></datalist>
+            </div>
+            <label>Price source<select class="input" id="priceSource" data-tip="Choose where prices come from. US and Canadian offers are separate markets."><option value="retail">Retail medians</option><option value="market">US lows</option><option value="canada">Canada lows</option><option value="launch">US launch</option><option value="custom">My prices</option></select></label>
             <label>Currency<select class="input" id="valueCurrency" data-tip="Convert prices and the budget for display. Choose the shopping market under Price source."><option value="USD">USD</option></select></label>
-            <label><span id="valueCardLabel">Cards</span><select class="input" id="valueCards" data-tip="Compare setups of this size, or set the maximum number of cards when using a budget."><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
+            <label><span id="valueCardLabel">Cards</span><select class="input" id="valueCards" data-tip="Auto tries 1, 2, 4, 6 or 8 cards per GPU type and stops when the model fits. A number sets the card count, or the maximum with a budget."><option value="auto">Auto</option><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
             <label>Weights<select class="input" id="valueQuant" data-tip="Set the weight precision for every GPU. Smaller weights can make a model fit on fewer cards."><option value="q4">4-bit</option><option value="int8">INT8</option><option value="bfloat16">BF16</option></select></label>
             <label>Prompt<select class="input" id="valuePrompt" data-tip="How many input tokens each GPU processes before generating the reply."><option>512</option><option selected>4096</option><option>8192</option><option>32768</option></select></label>
         </div>
@@ -8818,7 +8840,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 button.setAttribute('aria-current', selected ? 'page' : 'false');
             });
             if (updateHash && window.history?.replaceState) {
-                const clean = ['community','runs','value'].includes(next) || ['#runs','#community'].includes(window.location?.hash);
+                const clean = ['community','runs','value'].includes(next) || ['#runs','#community','#value'].includes(window.location?.hash);
                 window.history.replaceState(null, '', (clean ? window.location.pathname : '') + '#' + next);
             }
             const extras = document.getElementById('extraNav');
@@ -8832,7 +8854,13 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             }
             if (next === 'home') renderHomePreview();
             if (next === 'plan') updatePlanPreview();
-            if (next === 'value') renderHardwareValue();
+            if (next === 'value') {
+                if (!valueModelsReady) {
+                    setupValueModels();
+                    restoreValueOptions(new URLSearchParams(location.search));
+                }
+                applyValueOptions(false);
+            }
             if (next === 'runs') renderRunHistory();
             if (next === 'community') openCommunity(new URLSearchParams(updateHash ? filters || {} : location.search));
             else browseGeneration++;
@@ -10325,7 +10353,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         const retailKey = 'mlBottleneck:retail:1';
         let retailRequest, retailFeed = readSaved(retailKey,null);
         async function fetchRetailPrices() {
-            const response = await fetch('https://gpueconomy.com/gpus.json',{credentials:'omit'});
+            const response = await fetch('https://gpueconomy.com/gpus.json',{cache:'no-cache',credentials:'omit'});
             if (!response.ok) throw Error('Price feed unavailable.');
             const feed = await response.json();
             const prices = {};
@@ -10367,21 +10395,113 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             return markets;
         }
 
-        let markets, marketRequest, budgetUSD=0;
+        let valueModelsReady=false;
+        function setupValueModels() {
+            const select=document.getElementById('valueTask');
+            const search=document.getElementById('valueModelSearch');
+            const toggle=document.getElementById('toggleValueSearch');
+            const models=getCatalogModels(true).filter(m=>resolveValueWorkload(m.presetKey))
+                .sort((a,b)=>a.paramsB-b.paramsB || a.name.localeCompare(b.name));
+            const suggestions=document.getElementById('valueModelOptions');
+            for (const isMoE of [false,true]) {
+                const group=document.createElement('optgroup');
+                group.label=isMoE?'Mixture of experts':'Dense';
+                for (const model of models) {
+                    if (model.isMoE!==isMoE) continue;
+                    const size=Number(model.paramsB.toFixed(2))+'B';
+                    const name=/\d[BMT]\b/i.test(model.name) ? model.name : model.name+' · '+size;
+                    group.append(new Option(name,model.presetKey));
+                    suggestions.append(new Option(group.label+' · '+size+' total · '+model.hfId,name));
+                }
+                select.append(group);
+            }
+            function showSearch(open) {
+                select.hidden=open;
+                search.hidden=!open;
+                search.value='';
+                search.setCustomValidity('');
+                document.getElementById('valueModelLabel').htmlFor=open?search.id:select.id;
+                toggle.textContent=open?'Browse':'Search';
+                (open?search:select).focus();
+            }
+            toggle.addEventListener('click',()=>showSearch(search.hidden));
+            search.addEventListener('keydown',event=>{
+                if (event.key==='Escape') showSearch(false);
+            });
+            search.addEventListener('input',()=>search.setCustomValidity(''));
+            search.addEventListener('change',()=>{
+                const query=search.value.trim().toLowerCase();
+                if (!query) return;
+                const option=Array.from(select.options).find(o=>o.text.toLowerCase()===query);
+                const key=option?.value || models.find(m=>[m.name,m.hfId,m.presetKey].some(v=>v.toLowerCase()===query))?.presetKey;
+                if (!key) {
+                    search.setCustomValidity('Choose a model from the suggestions.');
+                    search.reportValidity();
+                    return;
+                }
+                select.value=key;
+                showSearch(false);
+                applyValueOptions();
+            });
+            valueModelsReady=true;
+        }
+
+        let markets, marketRequest, valueGeneration=0;
+        const valueKey='mlBottleneck:value:1';
+        const valueFields={source:'priceSource',currency:'valueCurrency',cards:'valueCards',quant:'valueQuant',prompt:'valuePrompt',rank:'budgetSpeed'};
+        const budgetInput=document.getElementById('gpuBudget');
+        function restoreValueOptions(params) {
+            if (!['model','workload','budget',...Object.keys(valueFields)].some(key=>params.has(key))) {
+                const saved=readSaved(valueKey,'');
+                if (typeof saved==='string') params=new URLSearchParams(saved);
+            }
+            setStoredControlValue('valueTask',params.get('model') || params.get('workload'));
+            for (const [key,id] of Object.entries(valueFields)) setStoredControlValue(id,params.get(key));
+            // Shared amounts are in the displayed currency. Leave the viewer's preference alone.
+            changeCurrency(currencySelect.value);
+            const budget=params.get('budget');
+            if (budget && (!params.has('currency') || params.get('currency')===valueCurrency)) {
+                budgetInput.value=budget;
+                if (!budgetInput.validity.valid) budgetInput.value='';
+            }
+        }
+        function applyValueOptions(remember=true) {
+            const task=fieldValue('valueTask');
+            const params=new URLSearchParams();
+            params.set(Object.hasOwn(VALUE_WORKLOADS,task)?'workload':'model',task);
+            for (const [key,id] of Object.entries(valueFields)) params.set(key,fieldValue(id));
+            if (budgetInput.validity.valid && budgetInput.value) params.set('budget',budgetInput.value);
+            history.replaceState(null,'',location.pathname+'?'+params+'#value');
+            if (remember) {
+                try { localStorage.setItem(valueKey,JSON.stringify(params.toString())); } catch { /* Link still works. */ }
+            }
+            document.getElementById('valueCopyStatus').textContent='';
+            renderHardwareValue();
+        }
+        document.getElementById('copyValueLink')?.addEventListener('click',()=>{
+            if (!budgetInput.reportValidity()) return;
+            copyPlanText(location.href,fieldValue('priceSource')==='custom'?'Link copied without private prices.':'Link copied.','valueCopyStatus');
+        });
         document.getElementById('budgetForm')?.addEventListener('submit',event=>{
             event.preventDefault();
-            budgetUSD=(optionalNumber('gpuBudget') || 0)/fx;
-            renderHardwareValue();
+            applyValueOptions();
         });
-        document.getElementById('budgetSpeed')?.addEventListener('change',renderHardwareValue);
+        budgetInput.addEventListener('input',()=>{
+            if (budgetInput.validity.valid) applyValueOptions();
+        });
+        document.getElementById('budgetSpeed')?.addEventListener('change',()=>applyValueOptions());
         document.getElementById('clearBudget')?.addEventListener('click',()=>{
-            budgetUSD=0;
-            document.getElementById('gpuBudget').value='';
-            delete document.getElementById('gpuBudget').dataset.usd;
-            renderHardwareValue();
+            budgetInput.value='';
+            delete budgetInput.dataset.usd;
+            applyValueOptions();
         });
         async function renderHardwareValue() {
+            const generation=++valueGeneration;
             const source = fieldValue('priceSource');
+            const auto=fieldValue('valueCards')==='auto';
+            const budgetUSD=budgetInput.validity.valid ? (optionalNumber('gpuBudget') || 0)/fx : 0;
+            document.getElementById('valueCardLabel').textContent=budgetUSD && !auto?'Max cards':'Cards';
+            document.getElementById('clearBudget').hidden=!budgetUSD;
             document.getElementById('valueBasis').textContent=fieldValue('budgetSpeed')==='ideal'
                 ? 'Theoretical uses ideal GPU speed with zero runtime or link overhead.'
                 : 'Expected estimates llama.cpp speed using comparable benchmarks when available.';
@@ -10403,10 +10523,10 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                     if (!marketRequest) marketRequest=fetchMarketPrices().finally(()=>{marketRequest=null;});
                     markets=await marketRequest;
                 } catch {
-                    if (fieldValue('priceSource')===source) status.textContent='Price snapshot unavailable. Try retail medians or enter a quote.';
+                    if (generation===valueGeneration) status.textContent='Price snapshot unavailable. Try retail medians or enter a quote.';
                     return;
                 }
-                if (fieldValue('priceSource')!==source) return;
+                if (generation!==valueGeneration) return;
             }
             const marketRows=market && markets[source];
             if (market && !marketRows.size) {
@@ -10415,7 +10535,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 return;
             }
             const retail = source==='retail';
-            if (retail && !(retailFeed?.fetched>Date.now()-3600000 && retailFeed?.prices &&
+            if (retail && !(retailFeed?.fetched>Date.now()-3600000 && retailFeed?.prices && Object.keys(retailFeed.prices).length &&
                     Object.entries(retailFeed.prices).every(([key,usd])=>Object.values(retailTemplates).includes(key) && Number.isFinite(usd) && usd>0 && usd<=1e8))) {
                 status.textContent='Loading US retail medians...';
                 credit.textContent=list.textContent='';
@@ -10424,10 +10544,10 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                     retailFeed=await retailRequest;
                 }
                 catch {
-                    if (fieldValue('priceSource')==='retail') status.textContent='Retail feed unavailable. Select launch prices or add a quote.';
+                    if (generation===valueGeneration) status.textContent='Retail medians unavailable. Try US lows, Canada lows or My prices.';
                     return;
                 }
-                if (fieldValue('priceSource')!=='retail') return;
+                if (generation!==valueGeneration) return;
             }
             const rankBy=fieldValue('budgetSpeed');
             const quotes = readSaved(priceKey,{});
@@ -10435,13 +10555,16 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 : market ? Object.fromEntries([...marketRows].map(([key,r])=>[key,r.usd]))
                 : retail ? retailFeed.prices : launchPrices;
             const workload = fieldValue('valueTask');
-            const cards = Number(fieldValue('valueCards'));
+            const cards = auto?'auto':Number(fieldValue('valueCards'));
             const promptTokens = Number(fieldValue('valuePrompt'));
             const quantization = fieldValue('valueQuant');
-            const model = VALUE_WORKLOADS[workload].model;
+            const {model} = resolveValueWorkload(workload);
             const preset = MODEL_PRESETS[model];
-            document.getElementById('valueCardLabel').textContent=budgetUSD?'Max cards':'Cards';
-            document.getElementById('clearBudget').hidden=!budgetUSD;
+            if (preset.contextLength && promptTokens+128>preset.contextLength) {
+                status.textContent=getModelPresetLabel(model)+' supports '+preset.contextLength.toLocaleString()+' tokens including the 128-token reply. Choose a shorter prompt.';
+                credit.textContent=list.textContent='';
+                return;
+            }
             const options={workload,promptTokens,quantization,prices};
             // The SDK rounds USD totals to cents. Keep boundary candidates and check
             // affordability against the same local total the shopper sees.
@@ -10458,14 +10581,17 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             const best=Math.max(0,...result.flatMap(row=>[rate(row,'ideal'),rate(row,'expected')]));
             const visual = result[0]?.visualTokens;
             const dates=market ? [...new Set([...marketRows.values()].map(r=>r.date))].sort() : [];
-            status.textContent = getModelPresetLabel(model) + ' / 128 out / FP16 KV' +
+            const example=Object.hasOwn(VALUE_WORKLOADS,workload);
+            const size=example ? '' : ' / '+Number(preset.totalParamsB.toFixed(2))+'B total';
+            const active=preset.isMoE && preset.activeParamsB ? ' / '+Number(preset.activeParamsB.toFixed(2))+'B active' : '';
+            status.textContent = (example?'Based on ':'')+getModelPresetLabel(model) + size + active + ' / 128 out / FP16 KV' +
                 (!budgetUSD ? ' / '+(rankBy==='ideal'?'Ideal':'Expected')+' tok/s '+perThousand : '') +
                 (visual ? ' / 1024 x 1024 image, '+visual+' visual tokens. Includes projector storage. Excludes image encoding.' : '') +
                 (preset.lookupPlacement==='ram'?' Lookup table in host RAM.':'') +
                 (!Object.keys(prices).length ? ' / Add your first price above.' :
                     budgetUSD ? (!result.length ? ' / No setup fits this budget and memory requirement.' :
                         ' / Fastest within '+money(budget)+' by '+(rankBy==='ideal'?'theoretical':'expected')+' speed') :
-                    !best ? ' / No fits. Try more cards or lower precision.' : '');
+                    !best ? (auto?' / No fit with up to 8 cards. Try smaller weights.':' / No fits. Try more cards or lower precision.') : '');
             const priceDate=market ? '<time>'+dates[0]+'</time>'+(dates.length>1?' to <time>'+dates.at(-1)+'</time>':'') : retail ? retailFeed.date : '';
             const providers=market && new Set([...marketRows.values()].map(r=>r.provider));
             const links=market && [
@@ -10474,9 +10600,10 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             ].filter(Boolean).join(' + ');
             const sourceNote=market ? `${links} · ${canadian?'Canadian':'US'} daily lows · ${priceDate}`
                 : retail ? `<a href="https://gpueconomy.com/gpus.json" target="_blank" rel="noopener">GPU Economy</a> · Weekly medians from 3+ sellers · Feed dated ${escapeHtml(priceDate)} · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>`
-                : custom ? 'Your per-card quotes, saved in this browser.' : 'US launch prices · Manufacturer announcement dates';
+                : custom ? 'Saved in this browser only. Links exclude your prices.' : 'US launch prices · Manufacturer announcement dates';
             const showRate=custom ? Object.keys(prices).some(k=>(quotes[k]?.currency||'USD')!==valueCurrency) : valueCurrency!==baseCurrency;
             credit.innerHTML=`<span>${Object.keys(prices).length} GPUs · ${sourceNote}</span>`;
+            if (retail) credit.innerHTML+='<span>More GPUs · <button class="link-button" data-market="market">US lows</button> · <button class="link-button" data-market="canada">Canada lows</button></span>';
             if (showRate && exchange) {
                 const pair=custom && valueCurrency==='USD'?'':`1 ${baseCurrency} = ${Number((fx/unitsPerUSD(baseCurrency)).toPrecision(6))} ${valueCurrency} · `;
                 credit.innerHTML+=`<span>${pair}<a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener">ECB rates</a> · ${escapeHtml(exchange.date)}</span>`;
@@ -10497,13 +10624,13 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                     : launch ? `<a href="${launch[2]}" target="_blank" rel="noopener">${launch[0]} · <time>${launch[1]}</time></a>`
                     : saved?.date ? 'Saved '+escapeHtml(saved.date)+' · '+escapeHtml(saved.currency) : 'Undated USD quote';
                 const ideal=rate(r,'ideal'), expected=rate(r,'expected');
-                const valueTip=!r.fits?'This workload exceeds available memory. Try more cards or smaller weights.'
+                const valueTip=!r.fits?(auto?'This model exceeds memory even with 8 cards. Try smaller weights.':'This workload exceeds available memory. Try more cards or smaller weights.')
                     :'Bar length shows '+score(ideal)+' ideal and '+score(expected)+' expected tok/s'+(budgetUSD?'':' '+perThousand)+'. Sorted by '+rankBy+' speed'+(budgetUSD?'':' per unit of cost')+'.';
                 const bars=r.fits && best>0 ? '<i class="ideal" style="width:'+100*ideal/best+'%"></i><i class="expected" style="width:'+100*expected/best+'%"></i>' : '';
                 const other=rankBy==='ideal'?'expected':'ideal';
                 const speeds=budgetUSD ? score(rate(r,other))+' tok/s '+other
                     : formatCompactRate(r.idealTokS)+' ideal / '+formatCompactRate(r.expectedTokS)+' expected';
-                return '<div class="price-row"><div><a class="value-gpu" data-tip="Load this hardware and workload in Plan." href="'+escapeHtml(href)+'">'+runIcon('gpu')+escapeHtml(r.template)+'</a><small>'+
+                return '<div class="price-row"><div><a class="value-gpu" data-tip="Load this hardware and workload in Plan." href="'+escapeHtml(href)+'">'+runIcon('gpu')+(auto && cards>1 ? cards+'× ' : '')+escapeHtml(r.template)+'</a><small>'+
                     cards+' card'+(cards>1?'s':'')+' / '+money(cost(r))+' total</small><small class="price-links">'+sourceLink+
                     filterButton('hardware',r.template,'Community runs')+'</small></div>'+
                     '<div class="price-bar" data-tip="'+escapeHtml(valueTip)+'">'+bars+'</div><div class="price-score" data-tip="'+escapeHtml(valueTip)+'">'+
@@ -10512,7 +10639,14 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                     (custom?'<button class="link-button" data-tip="Remove this saved quote from your browser." data-remove-price="'+escapeHtml(r.template)+'">Remove</button>':'')+'</div></div>';
             }).join('');
         }
-        document.getElementById('priceOptions')?.addEventListener('change',renderHardwareValue);
+        document.getElementById('priceOptions')?.addEventListener('change',event=>{
+            if (event.target.tagName==='SELECT') applyValueOptions();
+        });
+        document.getElementById('valueCredit')?.addEventListener('click',event=>{
+            if (!event.target.dataset.market) return;
+            document.getElementById('priceSource').value=event.target.dataset.market;
+            applyValueOptions();
+        });
         function setQuote(template, amount) {
             const prices = readSaved(priceKey,{});
             if (amount) prices[template]={amount,currency:valueCurrency,date:new Date().toISOString().slice(0,10)};
@@ -13976,7 +14110,7 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
 	    const initialWorkspace = typeof window.location?.hash === 'string' ? window.location.hash.replace('#', '') : 'home';
 	    const hfPage = window.location?.search && new URLSearchParams(window.location.search).get('hf');
         const publicLink = initialWorkspace==='community' || (initialWorkspace==='runs' && window.location?.search && new URLSearchParams(window.location.search).has('channel'));
-        const deepLinked = !publicLink && !hfPage && applyPlanFromQuery();
+        const deepLinked = initialWorkspace!=='value' && !publicLink && !hfPage && applyPlanFromQuery();
         if (hfPage) {
             document.getElementById('hubQuickId').value = hfPage;
             importHuggingFaceModel(null, true);

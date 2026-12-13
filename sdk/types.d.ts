@@ -356,7 +356,9 @@ export interface Benchmark {
   targetTokS: number; targetPercent: number; suggestion: string; technique?: string; source?: string;
 }
 export interface ValueOptions {
-  workload?: 'dense' | 'moe' | 'large' | 'vision'; prices: Record<string,number>;
+  /** Language model key from listModels(), or dense (default), moe, large or vision. */
+  workload?: string;
+  prices: Record<string,number>;
   promptTokens?: number; quantization?: 'q4' | 'int8' | 'bfloat16';
 }
 export interface ValueOffer {
@@ -464,8 +466,8 @@ export interface Engine {
   };
   runOptimizationLoop(request: PredictRequest, measure: (input: LoopInput)=>Measurement | null | Promise<Measurement | null>,
     options?: {maxRuns?:number;signal?:AbortSignal}): Promise<LoopStep[]>;
-  rankHardwareValue(options: ValueOptions & {cards?: 1 | 2 | 4 | 6 | 8}): ValueOffer[];
-  shopHardware(options: ValueOptions & {budgetUSD: number; maxCards?: number; rankBy?: 'ideal' | 'expected'}): ValueOffer[];
+  rankHardwareValue(options: ValueOptions & {cards?: 'auto' | 1 | 2 | 4 | 6 | 8}): ValueOffer[];
+  shopHardware(options: ValueOptions & {budgetUSD: number; maxCards?: 'auto' | number; rankBy?: 'ideal' | 'expected'}): ValueOffer[];
   predictPersonal(request: PredictRequest, evidence?: PersonalEvidence): PersonalForecast;
   adviseBenchmark(request: PredictRequest, measurement: Measurement, evidence?: PersonalEvidence): {
     run: Benchmark; forecast: PersonalForecast; experiment: { previousBestTokS: number | null; remainingTokS: number;

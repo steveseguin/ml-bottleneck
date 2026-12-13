@@ -322,6 +322,18 @@ test('GPU value uses the physical ceiling, total price and resident memory for e
   const [dual] = engine.rankHardwareValue({...large,cards:2});
   assert.ok(dual.fits && dual.idealTokS>0);
   assert.equal(dual.costUSD,1898);
+  const comparison = {workload:'qwen3_30b_a3b',prices:{'Intel Arc Pro B60':999.99,'RTX 5070':899}};
+  const auto = engine.rankHardwareValue({...comparison,cards:'auto'});
+  assert.equal(auto.length,2);
+  for (const [template,cards] of [['Intel Arc Pro B60',1],['RTX 5070',2]]) {
+    const row=auto.find(r=>r.template===template);
+    assert.equal(row.model,comparison.workload);
+    assert.equal(row.cards,cards);
+    assert.ok(row.fits);
+    assert.deepEqual(row,engine.rankHardwareValue({...comparison,cards}).find(r=>r.template===template));
+  }
+  assert.deepEqual(engine.shopHardware({...comparison,maxCards:'auto',budgetUSD:1797.99}).map(r=>r.template),['Intel Arc Pro B60']);
+  assert.equal(engine.shopHardware({...comparison,maxCards:'auto',budgetUSD:1798}).length,2);
   const [vision] = engine.rankHardwareValue({prices, workload:'vision'});
   assert.equal(vision.visualTokens,1024);
   assert.ok(vision.projectorGB>0);

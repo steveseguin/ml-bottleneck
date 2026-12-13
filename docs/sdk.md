@@ -379,7 +379,7 @@ Select one generation-only row from llama-bench. Ollama durations are nanosecond
 
 ## Compare hardware prices
 
-Pass current USD prices per card, keyed by `listHardware()` template. Choose `dense`, `moe`, `large` or `vision`. The score is ideal single-user decode per $1,000 of GPUs, including all cards. Use `predict` to check expected performance.
+Pass current USD prices per card, keyed by `listHardware()` template. Set `workload` to a language model key from `listModels()` for text, or use an example (`dense`, `moe`, `large` or `vision`). The score is ideal single-user decode per $1,000 of GPUs, including all cards. Use `predict` to check expected performance.
 
 ```js
 const offers = engine.rankHardwareValue({
@@ -389,7 +389,7 @@ const offers = engine.rankHardwareValue({
 console.table(offers.filter(row => row.fits));
 ```
 
-Use `engine.shopHardware({ prices, workload: 'large', budgetUSD: 2500, maxCards: 4, rankBy: 'expected' })` to rank affordable setups. The default ranking is `ideal`. The search compares 1, 2, 4, 6 and 8 identical GPUs up to the card limit. Include room for the host and power supply when setting the GPU budget.
+Use `engine.shopHardware({ prices, workload: 'large', budgetUSD: 2500, maxCards: 4, rankBy: 'expected' })` to rank affordable setups. The default ranking is `ideal`. The search compares 1, 2, 4, 6 and 8 identical GPUs up to the card limit. Set `cards: 'auto'` in `rankHardwareValue` or `maxCards: 'auto'` in `shopHardware` to compare the smallest of those setups that fits each GPU model. Include room for the host and power supply when setting the GPU budget.
 
 [GPU value](https://mlbottleneck.com/#value) lists US daily lows from [GPU Trend](https://gputrend.com/) and [MaxMyBuild](https://www.maxmybuild.com/graphics-cards), [Canadian offers](https://www.maxmybuild.com/ca/graphics-cards), [GPU Economy](https://gpueconomy.com/data) retail medians, launch prices and saved quotes. Choose the market under Price source and the display currency separately. Each daily low links to the most recent quote, using the lower price for same-day matches. Run `npm run refresh:prices` to update the snapshot.
 

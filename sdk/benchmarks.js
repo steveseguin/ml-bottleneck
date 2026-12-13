@@ -7,42 +7,63 @@ const VALUE_WORKLOADS = {
     // https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct
     large: { label: 'Large dense', model: 'llama3.3_70b', contextLength: 131072 }
 };
+const VALUE_CARD_COUNTS = [1, 2, 4, 6, 8];
+
+function resolveValueWorkload(key) {
+    if (typeof key !== 'string') return null;
+    if (Object.hasOwn(VALUE_WORKLOADS, key)) return VALUE_WORKLOADS[key];
+    if (!Object.hasOwn(MODEL_PRESETS, key)) return null;
+    const preset = MODEL_PRESETS[key];
+    if (preset.isImageGen || preset.isVideoGen || preset.isAudioModel ||
+        key === 'large_model_400b' || key === 'very_large_model_1kb') return null;
+    return { model: key };
+}
 
 function rankHardwareValue({ workload = 'dense', prices, cards = 1, promptTokens = 4096, quantization = 'q4' } = {}) {
-    if (!Object.hasOwn(VALUE_WORKLOADS, workload) || ![1,2,4,6,8].includes(cards) ||
+    const task = resolveValueWorkload(workload);
+    if (!task || (cards !== 'auto' && !VALUE_CARD_COUNTS.includes(cards)) ||
         !Number.isSafeInteger(promptTokens) || promptTokens < 1 || !['q4','int8','bfloat16'].includes(quantization) ||
         !prices || typeof prices !== 'object') throw Error('Check workload, price map, cards and prompt length.');
-    const { model, image } = VALUE_WORKLOADS[workload];
+    const { model, image } = task;
     const preset = MODEL_PRESETS[model];
-    const config = normalizeModelConfig({ ...preset, modelPreset: model, runtimeFramework: 'llama_cpp',
+    const base = normalizeModelConfig({ ...preset, modelPreset: model, runtimeFramework: 'llama_cpp',
         promptTokens, outputTokens: 128, seqLength: promptTokens + 128, batchSize: 1,
         quantizationType: quantization, dtype: quantization, quantFormat: '', kvCacheCompression: 'none',
-        optimizationMode: 'none', parallelismStrategy: cards === 1 ? 'pipeline' : 'tensor' });
-    const vision = image && analyzeVision(config, image);
+        optimizationMode: 'none' });
+    const vision = image && analyzeVision(base, image);
     const visualTokens = vision?.estimate?.tokensPerImage || 0;
-    config.promptTokens += visualTokens;
-    config.seqLength += visualTokens;
-    if (config.seqLength > (preset.contextLength || VALUE_WORKLOADS[workload].contextLength)) throw Error('This prompt and reply exceed the model context limit.');
+    base.promptTokens += visualTokens;
+    base.seqLength += visualTokens;
+    if (base.seqLength > (preset.contextLength || task.contextLength)) throw Error('This prompt and reply exceed the model context limit.');
+    const counts = cards === 'auto' ? VALUE_CARD_COUNTS : [cards];
+    const projectorGB = vision?.projectorGB || 0;
     return Object.entries(prices).map(([template, usd]) => {
         if (!Object.hasOwn(DEVICE_TEMPLATES, template) || !Number.isFinite(usd) || usd < 0.01 || usd > 1e8)
             throw Error('Use catalog hardware keys and positive USD prices per card.');
-        const devices = Array.from({length: cards}, (_, id) => ({ ...DEVICE_TEMPLATES[template], template, id: id + 1 }));
-        const metrics = calculateMetricsForConfig(config, devices);
-        const projectorGB = vision?.projectorGB || 0;
-        const fits = metrics.every((m,i) => !m.hasOverflow && (m.rawMemoryUtilization ?? m.memoryUtilization) + (i ? 0 : 100 * projectorGB / devices[i].memoryGB) <= 100);
-        const ceiling = calculateProjectionBounds(config, metrics, config.parallelismStrategy, devices).physicalTokS;
-        const rate=getSystemDecodeRateForMetrics(config,metrics,devices,config.parallelismStrategy);
-        const expected=fits ? calculateCurrentCalibration(config,metrics,rate,config.parallelismStrategy,devices).expectedTokS : null;
-        const costUSD = Math.round(cards * usd * 100) / 100;
-        return { template, cards, costUSD, model, fits, visualTokens, projectorGB,
-            expectedTokS:expected, idealTokS: fits ? ceiling : null, perThousandUSD: fits ? ceiling * 1000 / costUSD : null };
+        // Check each device after splitting. KV cache and projector memory need not split evenly.
+        for (const count of counts) {
+            const strategy = count === 1 ? 'pipeline' : 'tensor';
+            const config = { ...base, parallelismStrategy: strategy };
+            const devices = Array.from({length: count}, (_, id) => ({ ...DEVICE_TEMPLATES[template], template, id: id + 1 }));
+            const metrics = calculateMetricsForConfig(config, devices);
+            const fits = metrics.every((m,i) => !m.hasOverflow && (m.rawMemoryUtilization ?? m.memoryUtilization) + (i ? 0 : 100 * projectorGB / devices[i].memoryGB) <= 100);
+            if (!fits && count !== counts.at(-1)) continue;
+            const costUSD = Math.round(count * usd * 100) / 100;
+            const offer = { template, cards: count, costUSD, model, fits, visualTokens, projectorGB };
+            if (!fits) return { ...offer, expectedTokS: null, idealTokS: null, perThousandUSD: null };
+            const idealTokS = calculateProjectionBounds(config, metrics, strategy, devices).physicalTokS;
+            const rate = getSystemDecodeRateForMetrics(config, metrics, devices, strategy);
+            const expectedTokS = calculateCurrentCalibration(config, metrics, rate, strategy, devices).expectedTokS;
+            return { ...offer, expectedTokS, idealTokS, perThousandUSD: idealTokS * 1000 / costUSD };
+        }
     }).sort((a,b) => (b.perThousandUSD || 0) - (a.perThousandUSD || 0) || a.costUSD - b.costUSD);
 }
 
 function shopHardware({budgetUSD, maxCards=4, rankBy='ideal', ...options}={}) {
-    if (!(Number.isFinite(budgetUSD) && budgetUSD>0 && Number.isInteger(maxCards) && maxCards>=1 && maxCards<=8 &&
+    if (!(Number.isFinite(budgetUSD) && budgetUSD>0 && (maxCards==='auto' || (Number.isInteger(maxCards) && maxCards>=1 && maxCards<=8)) &&
         ['ideal','expected'].includes(rankBy))) throw Error('Check budget, card limit and speed metric.');
-    const rows=[1,2,4,6,8].filter(n=>n<=maxCards).flatMap(cards=>rankHardwareValue({...options,cards}))
+    const counts=maxCards==='auto' ? ['auto'] : VALUE_CARD_COUNTS.filter(n=>n<=maxCards);
+    const rows=counts.flatMap(cards=>rankHardwareValue({...options,cards}))
         .filter(r=>r.fits && r.costUSD<=budgetUSD);
     const key=rankBy==='ideal' ? 'idealTokS' : 'expectedTokS';
     return rows.sort((a,b)=>b[key]-a[key] || a.costUSD-b.costUSD);
