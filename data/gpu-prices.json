@@ -1,20 +1,12 @@
 {
   "source": "retailer-pages",
-  "checkedAt": "2026-12-14T02:31:58.811Z",
+  "checkedAt": "2026-12-15T08:45:24.330Z",
   "rows": [
     {
       "template": "AMD Radeon AI PRO R9700",
       "currency": "CAD",
       "memoryGB": 32,
       "offers": [
-        {
-          "store": "Newegg",
-          "url": "https://www.newegg.ca/asrock-creator-r9700-ct-radeon-ai-pro-r9700-32gb-graphics-card/p/N82E16814930143",
-          "title": "ASRock Creator Radeon AI Pro R9700 R9700 CT 32GB 256-bit GDDR6 PCI Express 5.0 x16 Graphics Card",
-          "amount": 2899.99,
-          "limit": 1,
-          "checkedAt": "2026-12-13T04:17:00.000Z"
-        },
         {
           "store": "shopRBC",
           "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60554378",
@@ -26,7 +18,7 @@
           "store": "CDW",
           "url": "https://www.cdw.ca/product/asus-turbo-graphics-card-radeon-ai-pro-r9700-32-gb/9014272",
           "title": "ASUS Turbo - graphics card - Radeon AI PRO R9700 - 32 GB",
-          "amount": 3655.99
+          "amount": 3667.99
         },
         {
           "store": "Vuugo",
@@ -37,68 +29,15 @@
       ]
     },
     {
-      "template": "Intel Arc Pro B50",
-      "memoryGB": 16,
-      "currency": "CAD",
-      "offers": [
-        {
-          "store": "Newegg",
-          "url": "https://www.newegg.ca/intel-arc-pro-b50-16gb-workstation-sff-graphics-card/p/N82E16814883007",
-          "title": "Intel Arc Pro B50 16GB 128-bit GDDR6 PCI Express 5.0 x8 Workstation SFF Graphics Card",
-          "amount": 899.99,
-          "limit": 1,
-          "checkedAt": "2026-12-13T04:17:00.000Z"
-        }
-      ]
-    },
-    {
-      "template": "Intel Arc Pro B60",
-      "currency": "CAD",
-      "memoryGB": 24,
-      "offers": [
-        {
-          "store": "Newegg",
-          "url": "https://www.newegg.ca/asrock-intel-arc-pro-b60-24gb-graphics/p/N82E16814930148",
-          "title": "ASRock B60 Intel Arc Pro B60 CT 24GB 192-bit GDDR6 PCI Express 5.0 x8 Graphics Card",
-          "amount": 1499.99,
-          "limit": 1,
-          "checkedAt": "2026-12-13T04:17:00.000Z"
-        }
-      ]
-    },
-    {
       "template": "Intel Arc Pro B70",
       "currency": "CAD",
       "memoryGB": 32,
       "offers": [
         {
-          "store": "Newegg",
-          "url": "https://www.newegg.ca/asrock-b70-ct-intel-arc-pro-b70-32gb-graphics-card/p/N82E16814930149",
-          "title": "ASRock B70 Intel Arc Pro B70 CT 32GB 256-bit GDDR6 PCI Express 5.0 x16 Graphics Card",
-          "amount": 2699.99,
-          "limit": 1,
-          "checkedAt": "2026-12-13T04:17:00.000Z"
-        },
-        {
           "store": "Vuugo",
           "url": "https://www.vuugo.com/product/intel-arc-pro-33p01ib0bb/",
           "title": "Intel Arc Pro B70 Workstation Graphics Card - 32GB ECC 256-bit GDDR6 - 2800 MHz Boost Clock Speed - PCI Express 5.0 x16 - 32 Ray Tracing Units - 32 Xe Cores - 4x DisplayPort 2.1 (33P01IB0BB)",
-          "amount": 2893.4
-        }
-      ]
-    },
-    {
-      "template": "RTX 3050",
-      "currency": "CAD",
-      "memoryGB": 8,
-      "offers": [
-        {
-          "store": "Newegg",
-          "url": "https://www.newegg.ca/msi-rtx-3050-ventus-2x-xs-8g-oc-geforce-rtx-3050-8gb-graphics-card-double-fans/p/N82E16814137810",
-          "title": "MSI Ventus GeForce RTX 3050 8GB GDDR6 PCI Express 4.0 x8 ATX Graphics Card RTX 3050 VENTUS 2X XS 8G OC",
-          "amount": 524.99,
-          "limit": 1,
-          "checkedAt": "2026-12-13T04:17:00.000Z"
+          "amount": 2933.58
         }
       ]
     },
@@ -107,14 +46,6 @@
       "currency": "CAD",
       "memoryGB": 12,
       "offers": [
-        {
-          "store": "Newegg",
-          "url": "https://www.newegg.ca/msi-rtx-3060-ventus-2x-12g-oc-geforce-rtx-3060-12gb-graphics-card-double-fans/p/N82E16814982013",
-          "title": "MSI Ventus GeForce RTX 3060 12GB GDDR6 PCI Express 4.0 Graphics Card RTX 3060 Ventus 2X 12G OCV1",
-          "amount": 684.99,
-          "limit": 1,
-          "checkedAt": "2026-12-13T04:17:00.000Z"
-        },
         {
           "store": "shopRBC",
           "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60551417",
@@ -136,14 +67,6 @@
       "memoryGB": 16,
       "offers": [
         {
-          "store": "Newegg",
-          "url": "https://www.newegg.ca/gigabyte-windforce-gv-n506twf2oc-16gd-geforce-rtx-5060-ti-16gb-graphics-card-double-fans/p/N82E16814932790",
-          "title": "GIGABYTE WindForce GeForce RTX 5060 Ti 16GB GDDR7 PCI Express 5.0 x8 ATX Graphics Card GV-N506TWF2OC-16GD",
-          "amount": 1179.99,
-          "limit": 1,
-          "checkedAt": "2026-12-13T04:17:00.000Z"
-        },
-        {
           "store": "Vuugo",
           "url": "https://www.vuugo.com/product/msi-geforce-rtx-g506t-16v2cbp/",
           "title": "MSI GeForce RTX 5060 Ti 16G VENTUS 2X OC BLACK PLUS Graphics Card - 16GB 128-bit GDDR7 - 2617MHz Extreme Performance Core Clock - PCI Express 5.0 - HDMI 2.1b - 3x DisplayPort 2.1b - STORMFORCE Fans - Metal Backplate (G506T-16V2CBP)",
@@ -154,7 +77,8 @@
           "url": "https://www.memoryexpress.com/Products/MX00135876",
           "title": "GeForce RTX 5060 Ti DUAL OC 16GB PCI-E w/ HDMI, Triple DP",
           "amount": 1229.99,
-          "stock": "1"
+          "stock": "1",
+          "checkedAt": "2026-12-14T02:31:58.811Z"
         }
       ]
     },
@@ -163,14 +87,6 @@
       "currency": "CAD",
       "memoryGB": 8,
       "offers": [
-        {
-          "store": "Newegg",
-          "url": "https://www.newegg.ca/gigabyte-gv-n506tgaming-oc-8gd-geforce-rtx-5060-ti-8gb-graphics-card-triple-fans/p/N82E16814932793",
-          "title": "GIGABYTE Gaming GeForce RTX 5060 Ti 8GB GDDR7 PCI Express 5.0 x8 ATX Graphics Card GV-N506TGAMING OC-8GD",
-          "amount": 789.99,
-          "limit": 1,
-          "checkedAt": "2026-12-13T04:58:59.889Z"
-        },
         {
           "store": "Vuugo",
           "url": "https://www.vuugo.com/product/msi-geforce-rtx-g506t-8s2cp/",
@@ -181,7 +97,7 @@
           "store": "CDW",
           "url": "https://www.cdw.ca/product/asus-dual-geforce-rtx-5060-ti-8gb-oc-edition-graphics-card-geforce-rt/8471669",
           "title": "ASUS Dual GeForce RTX 5060 Ti 8GB - OC Edition - graphics card - GeForce RTX 5060 Ti - 8 GB",
-          "amount": 885.99
+          "amount": 888.99
         }
       ]
     },
@@ -191,32 +107,19 @@
       "memoryGB": 12,
       "offers": [
         {
-          "store": "Newegg",
-          "url": "https://www.newegg.ca/asus-geforce-rtx-5070-graphics-card/p/N82E16814126825",
-          "title": "ASUS DUAL OC RTX 5070 GeForce RTX 5070 12GB 192-Bit GDDR7 PCI Express 5.0 x16 Graphics Card DUAL-RTX5070-O12G DLSS 4.0",
-          "amount": 1229.99,
-          "limit": 2,
-          "checkedAt": "2026-12-13T04:17:00.000Z"
-        },
-        {
           "store": "Memory Express",
           "url": "https://www.memoryexpress.com/Products/MX00133160",
           "title": "GeForce RTX 5070 SHADOW 2X OC 12GB PCI-E w/ HDMI, Triple DP",
           "amount": 1289.99,
           "limit": 1,
-          "stock": "1"
+          "stock": "1",
+          "checkedAt": "2026-12-14T02:31:58.811Z"
         },
         {
           "store": "Vuugo",
           "url": "https://www.vuugo.com/product/asus-prime-geforce-prime-rtx5070-o12g/",
           "title": "ASUS PRIME GeForce RTX 5070 12GB GDDR7 OC Edition Graphics Card - 12GB 192-bit GDDR7 - 2587MHz OC Mode Core Clock - PCI Express 5.0 - HDMI 2.1b - 3x DisplayPort 2.1b - SFF-Ready - 2.5-Slot Design (PRIME-RTX5070-O12G)",
           "amount": 1328.99
-        },
-        {
-          "store": "CDW",
-          "url": "https://www.cdw.ca/product/asus-prime-geforce-rtx-5070-12gb-oc-edition-graphics-card-geforce-rtx/8368833",
-          "title": "ASUS PRIME GeForce RTX 5070 12GB - OC Edition - graphics card - GeForce RTX 5070 - 12 GB",
-          "amount": 1438.99
         }
       ]
     },
@@ -226,24 +129,10 @@
       "memoryGB": 16,
       "offers": [
         {
-          "store": "Newegg",
-          "url": "https://www.newegg.ca/gigabyte-windforce-gv-n507twf3oc-16gd-geforce-rtx-5070-ti-16gb-graphics-card-triple-fans/p/N82E16814932771",
-          "title": "GIGABYTE WindForce GeForce RTX 5070 Ti 16GB GDDR7 PCI Express 5.0 ATX Graphics Card GV-N507TWF3OC-16GD",
-          "amount": 1949.99,
-          "limit": 1,
-          "checkedAt": "2026-12-13T04:17:00.000Z"
-        },
-        {
           "store": "Vuugo",
           "url": "https://www.vuugo.com/product/gigabyte-geforce-rtx-gv-n507teagle-oc-16gd/",
           "title": "GIGABYTE GeForce RTX 5070 Ti EAGLE OC SFF 16G Graphics Card - 16GB 256-bit GDDR7 - 2542MHz Core Clock - PCI Express 5.0 - HDMI 2.1b - 3x DisplayPort 2.1b - RGB Lighting - Versatile VGA Holder (GV-N507TEAGLE OC-16GD)",
           "amount": 1978.99
-        },
-        {
-          "store": "CDW",
-          "url": "https://www.cdw.ca/product/asus-prime-geforce-rtx-5070-ti-16gb-oc-edition-graphics-card-geforce/8432474",
-          "title": "ASUS PRIME GeForce RTX 5070 Ti 16GB - OC Edition - graphics card - GeForce RTX 5070 Ti - 16 GB",
-          "amount": 2159.99
         }
       ]
     },
@@ -252,14 +141,6 @@
       "currency": "CAD",
       "memoryGB": 16,
       "offers": [
-        {
-          "store": "Newegg",
-          "url": "https://www.newegg.ca/msi-rtx-5080-16g-ventus-3x-oc-geforce-rtx-5080-16gb-graphics-card/p/N82E16814137930",
-          "title": "MSI Ventus GeForce RTX 5080 16GB GDDR7 PCI Express 5.0 Graphics Card RTX 5080 16G VENTUS 3X OC",
-          "amount": 2899.99,
-          "limit": 1,
-          "checkedAt": "2026-12-13T04:17:00.000Z"
-        },
         {
           "store": "Vuugo",
           "url": "https://www.vuugo.com/product/gigabyte-geforce-rtx-gv-n5080gaming-oc-16gd/",
@@ -279,21 +160,8 @@
           "title": "GeForce RTX 5090 GAMING OC 32GB PCI-E w/ HDMI, Triple DP",
           "amount": 10099.99,
           "limit": 1,
-          "stock": "10+"
-        }
-      ]
-    },
-    {
-      "template": "RTX PRO 5000 Blackwell",
-      "currency": "CAD",
-      "memoryGB": 48,
-      "offers": [
-        {
-          "store": "shopRBC",
-          "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60017815",
-          "title": "PNY RTX PRO 5000 48GB Blackwell Video Card",
-          "amount": 13511,
-          "stock": "1"
+          "stock": "10+",
+          "checkedAt": "2026-12-14T02:31:58.811Z"
         }
       ]
     },
@@ -303,18 +171,10 @@
       "memoryGB": 8,
       "offers": [
         {
-          "store": "Newegg",
-          "url": "https://www.newegg.ca/asrock-challenger-rx7600-cl-8go-radeon-rx-7600-8gb-graphics-card-double-fans/p/N82E16814930093",
-          "title": "ASRock Challenger Radeon RX 7600 8GB GDDR6 PCI Express 4.0 x8 ATX Graphics Card RX7600 CL 8GO",
-          "amount": 599.99,
-          "limit": 2,
-          "checkedAt": "2026-12-13T04:17:00.000Z"
-        },
-        {
           "store": "Vuugo",
           "url": "https://www.vuugo.com/product/sapphire-pulse-amd-11324-01-20g/",
           "title": "SAPPHIRE PULSE AMD Radeon RX 7600 8G GDDR6 Video Card - 8GB 128-bit GDDR6 - 2755MHz Boost Core Clock - PCI Express 4.0 - HDMI 2.1 - 3x DisplayPort 1.4 - Aluminum Backplate (11324-01-20G)",
-          "amount": 846.48
+          "amount": 846.54
         }
       ]
     },
@@ -327,7 +187,7 @@
           "store": "Vuugo",
           "url": "https://www.vuugo.com/product/asrock-radeon-rx-rx9060xt-cl-16go/",
           "title": "ASRock Radeon RX 9060 XT Challenger 16GB OC Graphics Card - 16GB 128-bit GDDR6 - 3290MHz Boost Core Clock - PCI Express 5.0 - HDMI 2.1b - 2x DisplayPort 2.1a - LED Indicators - Metal Backplate (RX9060XT CL 16GO)",
-          "amount": 1028.99
+          "amount": 1039.99
         },
         {
           "store": "shopRBC",
@@ -337,19 +197,12 @@
           "stock": "9"
         },
         {
-          "store": "Newegg",
-          "url": "https://www.newegg.ca/yeston-rx9060xt-radeon-rx-9060-xt-16gb-graphics-card-triple-fans/p/N82E16814980004",
-          "title": "Yeston Sakura Radeon RX 9060 XT 16GB GDDR6 PCI Express 5.0 Graphics Card RX9060XT",
-          "amount": 1049.99,
-          "limit": 2,
-          "checkedAt": "2026-12-13T04:57:51.306Z"
-        },
-        {
           "store": "Memory Express",
           "url": "https://www.memoryexpress.com/Products/MX00135012",
           "title": "Radeon RX 9060 XT DUAL 16GB PCI-E w/ HDMI, Dual DP",
           "amount": 1129.99,
-          "stock": "10+"
+          "stock": "10+",
+          "checkedAt": "2026-12-14T02:31:58.811Z"
         },
         {
           "store": "CDW",
@@ -371,26 +224,19 @@
           "amount": 1361.8
         },
         {
-          "store": "Newegg",
-          "url": "https://www.newegg.ca/asrock-challenger-rx9070xt-cl-16g-radeon-rx-9070-xt-16gb-graphics-card-triple-fans/p/N82E16814930145",
-          "title": "ASRock Challenger Radeon RX 9070 XT 16GB GDDR6 PCI Express 5.0 x16 Graphics Card RX9070XT CL 16G",
-          "amount": 1429.99,
-          "limit": 1,
-          "checkedAt": "2026-12-13T04:17:00.000Z"
-        },
-        {
           "store": "Memory Express",
           "url": "https://www.memoryexpress.com/Products/MX00132450",
           "title": "Radeon RX 9070 XT GAMING OC 16GB PCI-E w/ Dual HDMI, Dual DP",
           "amount": 1489.99,
           "limit": 1,
-          "stock": "10+"
+          "stock": "10+",
+          "checkedAt": "2026-12-14T02:31:58.811Z"
         },
         {
           "store": "CDW",
           "url": "https://www.cdw.ca/product/asus-prime-radeon-rx-9070-xt-16gb-oc-edition-graphics-card-radeon-rx/8489644",
           "title": "ASUS Prime Radeon RX 9070 XT 16GB - OC Edition - graphics card - Radeon RX 9070 XT - 16 GB",
-          "amount": 1651.99
+          "amount": 1656.99
         },
         {
           "store": "shopRBC",
@@ -415,20 +261,6 @@
       ]
     },
     {
-      "template": "Intel Arc Pro B50",
-      "currency": "USD",
-      "memoryGB": 16,
-      "offers": [
-        {
-          "store": "B&H",
-          "url": "https://www.bhphotovideo.com/c/product/1915620-REG/intel_33p6peb0bb_arc_pro_b50_graphics.html",
-          "title": "Intel Arc Pro B50 Workstation SFF Graphics Card",
-          "amount": 599.99,
-          "checkedAt": "2026-12-13T04:03:02.608Z"
-        }
-      ]
-    },
-    {
       "template": "Intel Arc Pro B70",
       "currency": "USD",
       "memoryGB": 32,
@@ -438,13 +270,6 @@
           "url": "https://www.centralcomputer.com/asrock-intel-arc-pro-b70-ct-creator-32gb-graphics.html",
           "title": "Asrock Intel Arc Pro B70 Creator 32GB Graphics Card B70 CT 32G",
           "amount": 1799.99
-        },
-        {
-          "store": "B&H",
-          "url": "https://www.bhphotovideo.com/c/product/1959142-REG/intel_33p01ib0bb_arc_pro_b70_32gb.html",
-          "title": "Intel Arc Pro B70 Graphics Card",
-          "amount": 1999.99,
-          "checkedAt": "2026-12-13T04:03:02.608Z"
         }
       ]
     },
@@ -462,31 +287,10 @@
       ]
     },
     {
-      "template": "RTX 3050",
-      "currency": "USD",
-      "memoryGB": 8,
-      "offers": [
-        {
-          "store": "B&H",
-          "url": "https://www.bhphotovideo.com/c/product/1771674-REG/msi_g3050v2xxs8c_rtx_3050_ventus_2x.html",
-          "title": "MSI GeForce RTX 3050 VENTUS 2X XS 8G OC Graphics Card",
-          "amount": 359.95,
-          "checkedAt": "2026-12-13T04:03:02.608Z"
-        }
-      ]
-    },
-    {
       "template": "RTX 5060 Ti 16GB",
       "currency": "USD",
       "memoryGB": 16,
       "offers": [
-        {
-          "store": "B&H",
-          "url": "https://www.bhphotovideo.com/c/product/1896299-REG/pny_vcg5060t16tfxxpb1_o_geforce_rtx_5060_ti.html",
-          "title": "PNY NVIDIA GeForce RTX 5060 Ti 16GB EPIC-X RGB OC Triple Fan Graphics Card",
-          "amount": 849.99,
-          "checkedAt": "2026-12-13T04:03:02.608Z"
-        },
         {
           "store": "Central Computers",
           "url": "https://www.centralcomputer.com/asus-dual-rtx5060ti-o16g-white-dual-geforce-rtx-5060-ti-white-oc-edition-graphics-card-16gb-gddr7-pci-express-5-0.html",
@@ -537,13 +341,6 @@
           "url": "https://www.centralcomputer.com/msi-g507t-16v3zcb-nvidia-geforce-rtx-5070-ti-ventus-3x-pz-oc-black-graphics-card-16gb-gddr7-pci-express-5-0.html",
           "title": "MSI G507T-16V3ZCB NVIDIA GeForce RTX 5070 Ti VENTUS 3X PZ OC BLACK Graphics Card 16GB GDDR7 PCI Express 5.0",
           "amount": 1369.99
-        },
-        {
-          "store": "B&H",
-          "url": "https://www.bhphotovideo.com/c/product/1875968-REG/asus_prime_rtx5070ti_o16ging_geforce_rtx_5070_ti.html",
-          "title": "ASUS GeForce RTX 5070 Ti PRIME OC Graphics Card",
-          "amount": 1599,
-          "checkedAt": "2026-12-13T04:03:02.608Z"
         }
       ]
     },
@@ -557,27 +354,6 @@
           "url": "https://www.centralcomputer.com/asus-tuf-rtx5080-o16g-gaming-tuf-gaming-geforce-rtx-5080-oc-edition-graphics-card-16gb-gddr7-pci-express-5-0-2x-hdmi-2-1a.html",
           "title": "ASUS TUF-RTX5080-O16G-GAMING TUF Gaming GeForce RTX 5080 OC Edition Graphics Card 16GB GDDR7 PCI Express 5.0 2x HDMI 2.1a3x DisplayPort 2.1a 1x 16-pin Power Connector ARGB",
           "amount": 2199.99
-        },
-        {
-          "store": "B&H",
-          "url": "https://www.bhphotovideo.com/c/product/1872330-REG/asus_tuf_rtx5080_o16g_gaming_geforce_rtx_5080_tuf.html",
-          "title": "ASUS GeForce RTX 5080 TUF GAMING OC Graphics Card",
-          "amount": 2299,
-          "checkedAt": "2026-12-13T04:03:02.608Z"
-        }
-      ]
-    },
-    {
-      "template": "RTX 5090",
-      "currency": "USD",
-      "memoryGB": 32,
-      "offers": [
-        {
-          "store": "B&H",
-          "url": "https://www.bhphotovideo.com/c/product/1875465-REG/msi_g5090_32gtc_geforce_rtx_5090_gaming.html",
-          "title": "MSI GeForce RTX 5090 GAMING TRIO OC Graphics Card",
-          "amount": 7799,
-          "checkedAt": "2026-12-13T04:03:02.608Z"
         }
       ]
     },
@@ -591,13 +367,6 @@
           "url": "https://www.centralcomputer.com/nvidia-rtx-pro-4000-blackwell-workstation-24gb-oem-gddr7-8-960-cuda-cores-pci-express-5-0-x16-140w-900-5g147-2270-000-01.html",
           "title": "NVIDIA RTX Pro 4000 Blackwell Workstation 24GB OEM GDDR7 8960 CUDA Cores PCI Express 5.0 x16 140W - 900-5G147-2270-000-01Graphics Card Non-Retail",
           "amount": 2799.99
-        },
-        {
-          "store": "B&H",
-          "url": "https://www.bhphotovideo.com/c/product/1898511-REG/pny_vcnrtxpro4000b_pb_nvidia_rtx_pro_4000.html",
-          "title": "PNY NVIDIA RTX PRO 4000 Blackwell Generation Graphics Card",
-          "amount": 3399,
-          "checkedAt": "2026-12-13T04:03:02.608Z"
         }
       ]
     },
@@ -611,13 +380,6 @@
           "url": "https://www.centralcomputer.com/nvidia-rtx-pro-4500-blackwell-workstation-32gb-oem-gddr7-10496-cuda-cores-pci-express-5-0-x16-200w-900-5g147-2250-000-01.html",
           "title": "NVIDIA RTX Pro 4500 Blackwell Workstation 32GB OEM GDDR7 10496 CUDA Cores PCI Express 5.0 x16 200W - 900-5G147-2250-000-01Graphics Card - OEM",
           "amount": 3899.99
-        },
-        {
-          "store": "B&H",
-          "url": "https://www.bhphotovideo.com/c/product/1898512-REG/pny_vcnrtxpro4500b_pb_nvidia_rtx_pro_4500.html",
-          "title": "PNY NVIDIA RTX PRO 4500 Blackwell Generation Graphics Card",
-          "amount": 5199,
-          "checkedAt": "2026-12-13T04:03:02.608Z"
         }
       ]
     },
@@ -631,61 +393,6 @@
           "url": "https://www.centralcomputer.com/nvidia-900-5g153-2550-000-rtx-pro-5000-48gb-gddr7-14080-cuda-cores-pci-express-5-0-x16-300w-blackwell-workstation.html",
           "title": "NVIDIA RTX Pro 5000 Blackwell Workstation 48GB GDDR7 14080 CUDA Cores PCI Express 5.0 x16 300W - 900-5G153-2550-000Graphics Card",
           "amount": 7999.99
-        },
-        {
-          "store": "B&H",
-          "url": "https://www.bhphotovideo.com/c/product/1943539-REG/nvidia_900_5g153_2250_000_01_rtx_pro_5000_blackwell.html",
-          "title": "NVIDIA RTX PRO 5000 Blackwell Generation Graphics Card (OEM)",
-          "amount": 9499.99,
-          "checkedAt": "2026-12-13T04:03:02.608Z"
-        }
-      ]
-    },
-    {
-      "template": "RTX PRO 5000 Blackwell 72GB",
-      "currency": "USD",
-      "memoryGB": 72,
-      "offers": [
-        {
-          "store": "Central Computers",
-          "url": "https://www.centralcomputer.com/pny-nvidia-rtx-pro-5000-blackwell-workstation-72gb-gddr7-14-080-cuda-cores-pci-express-5-0-x16-300w-vcnrtxpro5000b72-pb.html",
-          "title": "PNY NVIDIA RTX Pro 5000 Blackwell Workstation 72GB GDDR7 14080 CUDA Cores PCI Express 5.0 x16 300W - VCNRTXPRO5000B72-PBGraphics Card",
-          "amount": 8999.99
-        },
-        {
-          "store": "B&H",
-          "url": "https://www.bhphotovideo.com/c/product/1980031-REG/pny_vcnrtxpro5000b72_pb_nvidia_rtx_pro_5000.html",
-          "title": "PNY NVIDIA RTX PRO 5000 72GB Blackwell GPU",
-          "amount": 11999,
-          "checkedAt": "2026-12-13T04:03:02.608Z"
-        }
-      ]
-    },
-    {
-      "template": "RTX PRO 6000 Blackwell",
-      "currency": "USD",
-      "memoryGB": 96,
-      "offers": [
-        {
-          "store": "B&H",
-          "url": "https://www.bhphotovideo.com/c/product/1895402-REG/nvidia_900_5g144_2200_000_rtx_pro_6000_blackwell.html",
-          "title": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition Graphics Card (OEM)",
-          "amount": 19999.99,
-          "checkedAt": "2026-12-13T04:03:02.608Z"
-        }
-      ]
-    },
-    {
-      "template": "RTX PRO 6000 Blackwell Max-Q",
-      "currency": "USD",
-      "memoryGB": 96,
-      "offers": [
-        {
-          "store": "B&H",
-          "url": "https://www.bhphotovideo.com/c/product/1895189-REG/nvidia_900_5g153_2200_000_rtx_pro_6000_blackwell.html",
-          "title": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Graphics Card (OEM)",
-          "amount": 16299.99,
-          "checkedAt": "2026-12-13T04:03:02.608Z"
         }
       ]
     },
@@ -694,13 +401,6 @@
       "currency": "USD",
       "memoryGB": 16,
       "offers": [
-        {
-          "store": "B&H",
-          "url": "https://www.bhphotovideo.com/c/product/1900328-REG/asus_prime_rx9060xt_o16g_radeon_rx_9060_xt.html",
-          "title": "ASUS Radeon RX 9060 XT Prime OC 16G Graphics Card",
-          "amount": 819.99,
-          "checkedAt": "2026-12-13T04:03:02.608Z"
-        },
         {
           "store": "Central Computers",
           "url": "https://www.centralcomputer.com/asus-prime-rx9060xt-o16g-amd-radeon-rx-9060-xt-prime-oc-16gb-graphics-card-pcie-5-0-3x-displayport-2-1-1x-hdmi-2-1-8-pin-power-connectors.html",
@@ -719,13 +419,6 @@
           "url": "https://www.centralcomputer.com/asrock-rx9070xt-sl-16g-amd-radeon-rx-9070-xt-steel-legend-16gb-graphics-card-pcie-5-0-3x-displayport-2-1-1x-hdmi-2-1.html",
           "title": "ASRock RX9070XT SL 16G AMD Radeon RX 9070 XT Steel Legend 16GB Graphics Card PCIe 5.0 3x DisplayPort 2.1 1x HDMI 2.1 16-pin Power Connectors",
           "amount": 1049.99
-        },
-        {
-          "store": "B&H",
-          "url": "https://www.bhphotovideo.com/c/product/1872844-REG/asus_prime_rx9070xt_o16g_radeon_rx_9070_xt.html",
-          "title": "ASUS Radeon RX 9070 XT Prime OC Graphics Card",
-          "amount": 1079.99,
-          "checkedAt": "2026-12-13T04:03:02.608Z"
         }
       ]
     }
