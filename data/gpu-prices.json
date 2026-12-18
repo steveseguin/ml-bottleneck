@@ -1,6 +1,6 @@
 {
   "source": "retailer-pages",
-  "checkedAt": "2026-12-17T17:14:47.659Z",
+  "checkedAt": "2026-12-18T16:50:27.055Z",
   "rows": [
     {
       "template": "AMD Radeon AI PRO R9700",
@@ -59,7 +59,8 @@
           "url": "https://www.memoryexpress.com/Products/MX00135876",
           "title": "GeForce RTX 5060 Ti DUAL OC 16GB PCI-E w/ HDMI, Triple DP",
           "amount": 1229.99,
-          "stock": "1"
+          "stock": "1",
+          "checkedAt": "2026-12-17T17:14:47.659Z"
         }
       ]
     },
@@ -78,7 +79,7 @@
           "store": "CDW",
           "url": "https://www.cdw.ca/product/asus-dual-geforce-rtx-5060-ti-8gb-oc-edition-graphics-card-geforce-rt/8471669",
           "title": "ASUS Dual GeForce RTX 5060 Ti 8GB - OC Edition - graphics card - GeForce RTX 5060 Ti - 8 GB",
-          "amount": 891.99
+          "amount": 889.99
         }
       ]
     },
@@ -92,7 +93,8 @@
           "url": "https://www.memoryexpress.com/Products/MX00134376",
           "title": "DUAL GeForce RTX 5070 OC Edition 12GB PCI-E w/ HDMI, Triple DP",
           "amount": 1299.99,
-          "stock": "4"
+          "stock": "4",
+          "checkedAt": "2026-12-17T17:14:47.659Z"
         },
         {
           "store": "Vuugo",
@@ -104,14 +106,14 @@
           "store": "CDW",
           "url": "https://www.cdw.ca/product/asus-dual-oc-edition-graphics-card-geforce-rtx-5070-12-gb/9090278",
           "title": "ASUS Dual - OC Edition - graphics card - GeForce RTX 5070 - 12 GB",
-          "amount": 1417.99
+          "amount": 1413.99
         },
         {
           "store": "shopRBC",
           "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60006387",
           "title": "Asus GF RTX 5070 PRIME OC 12GB Video Card White Edition",
           "amount": 1541,
-          "stock": "3"
+          "stock": "2"
         }
       ]
     },
@@ -135,8 +137,8 @@
       "offers": [
         {
           "store": "Vuugo",
-          "url": "https://www.vuugo.com/product/gigabyte-geforce-rtx-gv-n5080gaming-oc-16gd/",
-          "title": "GIGABYTE GeForce RTX 5080 GAMING OC 16G Video Card - 16GB 256-bit GDDR7 - 2730 MHz Core Clock - PCI Express 5.0 - HDMI 2.1b - 3x DisplayPort 2.1b - Versatile VGA Holder - WINDFORCE Cooling System (GV-N5080GAMING OC-16GD)",
+          "url": "https://www.vuugo.com/product/asus-prime-geforce-prime-rtx5080-16g/",
+          "title": "ASUS PRIME GeForce RTX 5080 16GB GDDR7 Video Card - 16GB 256-bit GDDR7 - 2640 MHz OC Mode Core Clock - PCI Express 5.0 - HDMI 2.1b - 3x DisplayPort 2.1b (PRIME-RTX5080-16G)",
           "amount": 2948.99
         }
       ]
@@ -178,7 +180,7 @@
           "store": "Vuugo",
           "url": "https://www.vuugo.com/product/sapphire-pulse-amd-11324-01-20g/",
           "title": "SAPPHIRE PULSE AMD Radeon RX 7600 8G GDDR6 Video Card - 8GB 128-bit GDDR6 - 2755MHz Boost Core Clock - PCI Express 4.0 - HDMI 2.1 - 3x DisplayPort 1.4 - Aluminum Backplate (11324-01-20G)",
-          "amount": 849.3
+          "amount": 852.25
         }
       ]
     },
@@ -189,9 +191,9 @@
       "offers": [
         {
           "store": "Vuugo",
-          "url": "https://www.vuugo.com/product/gigabyte-radeon-rx-gv-r9060xtgaming-oc-16gd/",
-          "title": "GIGABYTE Radeon RX 9060 XT GAMING OC 16G Graphics Card - 16GB 128-bit GDDR6 - 3230MHz Boost Core Clock - PCI Express 5.0 - HDMI 2.1b - 2x DisplayPort 2.1a - WINDFORCE Cooling - RGB Lighting (GV-R9060XTGAMING OC-16GD)",
-          "amount": 1065.99
+          "url": "https://www.vuugo.com/product/asrock-radeon-rx-rx9060xt-cl-16go/",
+          "title": "ASRock Radeon RX 9060 XT Challenger 16GB OC Graphics Card - 16GB 128-bit GDDR6 - 3290MHz Boost Core Clock - PCI Express 5.0 - HDMI 2.1b - 2x DisplayPort 2.1a - LED Indicators - Metal Backplate (RX9060XT CL 16GO)",
+          "amount": 1041.99
         },
         {
           "store": "shopRBC",
@@ -205,13 +207,14 @@
           "url": "https://www.memoryexpress.com/Products/MX00135012",
           "title": "Radeon RX 9060 XT DUAL 16GB PCI-E w/ HDMI, Dual DP",
           "amount": 1129.99,
-          "stock": "10+"
+          "stock": "10+",
+          "checkedAt": "2026-12-17T17:14:47.659Z"
         },
         {
           "store": "CDW",
           "url": "https://www.cdw.ca/product/sapphire-pulse-radeon-rx-9060-xt-16gb-graphics-card-radeon-rx-9060-xt/9073420",
           "title": "Sapphire Pulse Radeon RX 9060 XT 16GB - graphics card - Radeon RX 9060 XT - 16 GB",
-          "amount": 1258.99
+          "amount": 1248.99
         }
       ]
     },
@@ -232,7 +235,8 @@
           "title": "Radeon RX 9070 XT GAMING OC 16GB PCI-E w/ Dual HDMI, Dual DP",
           "amount": 1489.99,
           "limit": 1,
-          "stock": "10+"
+          "stock": "10+",
+          "checkedAt": "2026-12-17T17:14:47.659Z"
         },
         {
           "store": "shopRBC",
@@ -245,7 +249,7 @@
           "store": "CDW",
           "url": "https://www.cdw.ca/product/asus-prime-radeon-rx-9070-xt-16gb-oc-edition-graphics-card-radeon-rx/8489644",
           "title": "ASUS Prime Radeon RX 9070 XT 16GB - OC Edition - graphics card - Radeon RX 9070 XT - 16 GB",
-          "amount": 1662.99
+          "amount": 1657.99
         }
       ]
     },
