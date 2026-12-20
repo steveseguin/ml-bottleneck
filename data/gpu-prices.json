@@ -1,6 +1,6 @@
 {
   "source": "retailer-pages",
-  "checkedAt": "2026-12-19T15:56:28.819Z",
+  "checkedAt": "2026-12-20T16:12:23.232Z",
   "rows": [
     {
       "template": "AMD Radeon AI PRO R9700",
@@ -35,9 +35,9 @@
       "offers": [
         {
           "store": "Vuugo",
-          "url": "https://www.vuugo.com/product/intel-arc-pro-33p01ib0bb/",
-          "title": "Intel Arc Pro B70 Workstation Graphics Card - 32GB ECC 256-bit GDDR6 - 2800 MHz Boost Clock Speed - PCI Express 5.0 x16 - 32 Ray Tracing Units - 32 Xe Cores - 4x DisplayPort 2.1 (33P01IB0BB)",
-          "amount": 2933.58
+          "url": "https://www.vuugo.com/product/asrock-intel-arc-b70-ct-32g/",
+          "title": "ASRock Intel Arc Pro B70 Creator 32GB Professional Graphics Card - 32GB 256-bit GDDR6 - 2540 MHz Clock Speed - PCI Express 5.0 - Honeywell PTM7950 - Intel Xe2-HPG - 3x DisplayPort 2.1 - Die-cast Metal Shroud (B70 CT 32G)",
+          "amount": 2883.1
         }
       ]
     },
