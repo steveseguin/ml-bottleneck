@@ -1,6 +1,6 @@
 {
   "source": "retailer-pages",
-  "checkedAt": "2026-12-20T16:12:23.232Z",
+  "checkedAt": "2026-12-21T20:17:42.987Z",
   "rows": [
     {
       "template": "AMD Radeon AI PRO R9700",
@@ -12,13 +12,6 @@
           "url": "https://www.cdw.ca/product/asus-turbo-graphics-card-radeon-ai-pro-r9700-32-gb/9014272",
           "title": "ASUS Turbo - graphics card - Radeon AI PRO R9700 - 32 GB",
           "amount": 3669.99
-        },
-        {
-          "store": "shopRBC",
-          "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60554378",
-          "title": "Sapphire Radeon AI PRO R9700 32GB GDDR6 Video Card",
-          "amount": 3815,
-          "stock": "1"
         },
         {
           "store": "Vuugo",
@@ -38,6 +31,12 @@
           "url": "https://www.vuugo.com/product/asrock-intel-arc-b70-ct-32g/",
           "title": "ASRock Intel Arc Pro B70 Creator 32GB Professional Graphics Card - 32GB 256-bit GDDR6 - 2540 MHz Clock Speed - PCI Express 5.0 - Honeywell PTM7950 - Intel Xe2-HPG - 3x DisplayPort 2.1 - Die-cast Metal Shroud (B70 CT 32G)",
           "amount": 2883.1
+        },
+        {
+          "store": "CDW",
+          "url": "https://www.cdw.ca/product/asrock-creator-graphics-card-arc-pro-b70-32-gb/9240624",
+          "title": "ASRock Creator - graphics card - Arc Pro B70 - 32 GB",
+          "amount": 3053.99
         }
       ]
     },
@@ -67,11 +66,11 @@
           "amount": 1207.8
         },
         {
-          "store": "Memory Express",
-          "url": "https://www.memoryexpress.com/Products/MX00135876",
-          "title": "GeForce RTX 5060 Ti DUAL OC 16GB PCI-E w/ HDMI, Triple DP",
-          "amount": 1229.99,
-          "stock": "1"
+          "store": "shopRBC",
+          "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60006395",
+          "title": "Asus GF RTX 5060 Ti Dual OC 16GB Video Card",
+          "amount": 1410,
+          "stock": "16"
         }
       ]
     },
@@ -104,7 +103,7 @@
           "url": "https://www.memoryexpress.com/Products/MX00134376",
           "title": "DUAL GeForce RTX 5070 OC Edition 12GB PCI-E w/ HDMI, Triple DP",
           "amount": 1299.99,
-          "stock": "4"
+          "stock": "10+"
         },
         {
           "store": "Vuugo",
@@ -133,10 +132,23 @@
       "memoryGB": 16,
       "offers": [
         {
+          "store": "Memory Express",
+          "url": "https://www.memoryexpress.com/Products/MX00132601",
+          "title": "PRIME GeForce RTX 5070 Ti 16GB PCI-E w/ HDMI, Triple DP",
+          "amount": 1849.99,
+          "stock": "7"
+        },
+        {
           "store": "Vuugo",
           "url": "https://www.vuugo.com/product/gigabyte-geforce-rtx-gv-n507teagle-oc-16gd/",
           "title": "GIGABYTE GeForce RTX 5070 Ti EAGLE OC SFF 16G Graphics Card - 16GB 256-bit GDDR7 - 2542MHz Core Clock - PCI Express 5.0 - HDMI 2.1b - 3x DisplayPort 2.1b - RGB Lighting - Versatile VGA Holder (GV-N507TEAGLE OC-16GD)",
           "amount": 1978.99
+        },
+        {
+          "store": "CDW",
+          "url": "https://www.cdw.ca/product/asus-prime-geforce-rtx-5070-ti-16gb-oc-edition-graphics-card-geforce/8432474",
+          "title": "ASUS PRIME GeForce RTX 5070 Ti 16GB - OC Edition - graphics card - GeForce RTX 5070 Ti - 16 GB",
+          "amount": 2169.99
         }
       ]
     },
@@ -150,6 +162,13 @@
           "url": "https://www.vuugo.com/product/asus-prime-geforce-prime-rtx5080-16g/",
           "title": "ASUS PRIME GeForce RTX 5080 16GB GDDR7 Video Card - 16GB 256-bit GDDR7 - 2640 MHz OC Mode Core Clock - PCI Express 5.0 - HDMI 2.1b - 3x DisplayPort 2.1b (PRIME-RTX5080-16G)",
           "amount": 2948.99
+        },
+        {
+          "store": "shopRBC",
+          "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60017827",
+          "title": "Asus GF RTX 5080 ROG Astral OC 16GB Video Card",
+          "amount": 3769,
+          "stock": "16"
         }
       ]
     },
@@ -209,7 +228,7 @@
           "store": "CDW",
           "url": "https://www.cdw.ca/product/sapphire-pulse-radeon-rx-9060-xt-16gb-graphics-card-radeon-rx-9060-xt/9073420",
           "title": "Sapphire Pulse Radeon RX 9060 XT 16GB - graphics card - Radeon RX 9060 XT - 16 GB",
-          "amount": 1248.99
+          "amount": 1529.99
         }
       ]
     },
