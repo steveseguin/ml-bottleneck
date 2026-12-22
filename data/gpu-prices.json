@@ -1,6 +1,6 @@
 {
   "source": "retailer-pages",
-  "checkedAt": "2026-12-21T20:17:42.987Z",
+  "checkedAt": "2026-12-22T17:59:57.440Z",
   "rows": [
     {
       "template": "AMD Radeon AI PRO R9700",
@@ -11,13 +11,13 @@
           "store": "CDW",
           "url": "https://www.cdw.ca/product/asus-turbo-graphics-card-radeon-ai-pro-r9700-32-gb/9014272",
           "title": "ASUS Turbo - graphics card - Radeon AI PRO R9700 - 32 GB",
-          "amount": 3669.99
+          "amount": 3654.99
         },
         {
           "store": "Vuugo",
           "url": "https://www.vuugo.com/product/asus-turbo-radeon-turbo-ai-pro-r9700-32g/",
           "title": "ASUS TURBO Radeon AI PRO R9700 Graphics Card - 32GB 256-bit GDDR6 - 4096 Stream Processors - 128 AI Accelerators - 2940MHz OC Mode Boost Core Clock - PCI Express 5.0 - HDMI 2.1b - 3x DisplayPort 2.1a - TURBO Blower Fan (TURBO-AI-PRO-R9700-32G)",
-          "amount": 3830.07
+          "amount": 3816.07
         }
       ]
     },
@@ -30,13 +30,13 @@
           "store": "Vuugo",
           "url": "https://www.vuugo.com/product/asrock-intel-arc-b70-ct-32g/",
           "title": "ASRock Intel Arc Pro B70 Creator 32GB Professional Graphics Card - 32GB 256-bit GDDR6 - 2540 MHz Clock Speed - PCI Express 5.0 - Honeywell PTM7950 - Intel Xe2-HPG - 3x DisplayPort 2.1 - Die-cast Metal Shroud (B70 CT 32G)",
-          "amount": 2883.1
+          "amount": 2872.1
         },
         {
           "store": "CDW",
           "url": "https://www.cdw.ca/product/asrock-creator-graphics-card-arc-pro-b70-32-gb/9240624",
           "title": "ASRock Creator - graphics card - Arc Pro B70 - 32 GB",
-          "amount": 3053.99
+          "amount": 3042.99
         }
       ]
     },
@@ -83,13 +83,13 @@
           "store": "Vuugo",
           "url": "https://www.vuugo.com/product/msi-geforce-rtx-g506t-8s2cp/",
           "title": "MSI GeForce RTX 5060 Ti 8G SHADOW 2X OC PLUS Graphics Card - 8GB 128-bit GDDR7 - 2617MHz Extreme Performance Core Clock - PCI Express 5.0 - HDMI 2.1b - 3x DisplayPort 2.1b - STORMFORCE Fan - Reinforcing Vented Backplate (G506T-8S2CP)",
-          "amount": 861.3
+          "amount": 858
         },
         {
           "store": "CDW",
           "url": "https://www.cdw.ca/product/asus-dual-geforce-rtx-5060-ti-8gb-oc-edition-graphics-card-geforce-rt/8471669",
           "title": "ASUS Dual GeForce RTX 5060 Ti 8GB - OC Edition - graphics card - GeForce RTX 5060 Ti - 8 GB",
-          "amount": 889.99
+          "amount": 885.99
         }
       ]
     },
@@ -115,7 +115,7 @@
           "store": "CDW",
           "url": "https://www.cdw.ca/product/asus-dual-oc-edition-graphics-card-geforce-rtx-5070-12-gb/9090278",
           "title": "ASUS Dual - OC Edition - graphics card - GeForce RTX 5070 - 12 GB",
-          "amount": 1413.99
+          "amount": 1407.99
         },
         {
           "store": "shopRBC",
@@ -142,13 +142,7 @@
           "store": "Vuugo",
           "url": "https://www.vuugo.com/product/gigabyte-geforce-rtx-gv-n507teagle-oc-16gd/",
           "title": "GIGABYTE GeForce RTX 5070 Ti EAGLE OC SFF 16G Graphics Card - 16GB 256-bit GDDR7 - 2542MHz Core Clock - PCI Express 5.0 - HDMI 2.1b - 3x DisplayPort 2.1b - RGB Lighting - Versatile VGA Holder (GV-N507TEAGLE OC-16GD)",
-          "amount": 1978.99
-        },
-        {
-          "store": "CDW",
-          "url": "https://www.cdw.ca/product/asus-prime-geforce-rtx-5070-ti-16gb-oc-edition-graphics-card-geforce/8432474",
-          "title": "ASUS PRIME GeForce RTX 5070 Ti 16GB - OC Edition - graphics card - GeForce RTX 5070 Ti - 16 GB",
-          "amount": 2169.99
+          "amount": 1958.99
         }
       ]
     },
@@ -159,9 +153,9 @@
       "offers": [
         {
           "store": "Vuugo",
-          "url": "https://www.vuugo.com/product/asus-prime-geforce-prime-rtx5080-16g/",
-          "title": "ASUS PRIME GeForce RTX 5080 16GB GDDR7 Video Card - 16GB 256-bit GDDR7 - 2640 MHz OC Mode Core Clock - PCI Express 5.0 - HDMI 2.1b - 3x DisplayPort 2.1b (PRIME-RTX5080-16G)",
-          "amount": 2948.99
+          "url": "https://www.vuugo.com/product/asus-tuf-gaming-tuf-rtx5080-o16g-gaming/",
+          "title": "ASUS TUF Gaming GeForce RTX 5080 16GB GDDR7 OC Edition Video Card - 16GB 256-bit GDDR7 - 2730 MHz OC Mode Core Clock - PCI Express 5.0 - 2x HDMI 2.1b - 3x DisplayPort 2.1b - TUF Graphics Card Holder (TUF-RTX5080-O16G-GAMING)",
+          "amount": 2988.99
         },
         {
           "store": "shopRBC",
@@ -178,11 +172,23 @@
       "memoryGB": 72,
       "offers": [
         {
+          "store": "Vuugo",
+          "url": "https://www.vuugo.com/product/pny-nvidia-rtx-vcnrtxpro5000b72-pb/",
+          "title": "PNY NVIDIA RTX PRO 5000 72GB Blackwell Professional Graphics Card - 72GB 384-bit GDDR7 with ECC - 14080 CUDA Parallel Processing Cores - PCI Express 5.0 X16 - 440 Tensor Cores - 110 RT Cores - 4x DisplayPort 2.1 - Blower Active Fan (VCNRTXPRO5000B72-PB)",
+          "amount": 13776.4
+        },
+        {
           "store": "shopRBC",
           "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60307303",
           "title": "PNY Nvidia RTX Pro 5000 Blackwell 72GB Video Card",
           "amount": 14781,
           "stock": "1049"
+        },
+        {
+          "store": "CDW",
+          "url": "https://www.cdw.ca/product/nvidia-rtx-pro-5000-blackwell-72gb/9258886",
+          "title": "NVIDIA RTX PRO™ 5000 Blackwell 72GB",
+          "amount": 14839.99
         }
       ]
     },
@@ -195,7 +201,7 @@
           "store": "Vuugo",
           "url": "https://www.vuugo.com/product/sapphire-pulse-amd-11324-01-20g/",
           "title": "SAPPHIRE PULSE AMD Radeon RX 7600 8G GDDR6 Video Card - 8GB 128-bit GDDR6 - 2755MHz Boost Core Clock - PCI Express 4.0 - HDMI 2.1 - 3x DisplayPort 1.4 - Aluminum Backplate (11324-01-20G)",
-          "amount": 850
+          "amount": 849.93
         }
       ]
     },
@@ -206,9 +212,9 @@
       "offers": [
         {
           "store": "Vuugo",
-          "url": "https://www.vuugo.com/product/asus-dual-radeon-dual-rx9060xt-16g/",
-          "title": "ASUS Dual Radeon RX 9060 XT 16GB GDDR6 Graphics Card - 16GB 128-bit GDDR6 - 3250MHz OC Mode Boost Core Clock - PCI Express 5.0 - HDMI 2.1b - 2x DisplayPort 2.1a - Vented Backplate - Axial-Tech Fans (DUAL-RX9060XT-16G)",
-          "amount": 1028.5
+          "url": "https://www.vuugo.com/product/asrock-radeon-rx-rx9060xt-cl-16go/",
+          "title": "ASRock Radeon RX 9060 XT Challenger 16GB OC Graphics Card - 16GB 128-bit GDDR6 - 3290MHz Boost Core Clock - PCI Express 5.0 - HDMI 2.1b - 2x DisplayPort 2.1a - LED Indicators - Metal Backplate (RX9060XT CL 16GO)",
+          "amount": 1008.99
         },
         {
           "store": "shopRBC",
@@ -228,7 +234,7 @@
           "store": "CDW",
           "url": "https://www.cdw.ca/product/sapphire-pulse-radeon-rx-9060-xt-16gb-graphics-card-radeon-rx-9060-xt/9073420",
           "title": "Sapphire Pulse Radeon RX 9060 XT 16GB - graphics card - Radeon RX 9060 XT - 16 GB",
-          "amount": 1529.99
+          "amount": 1526.99
         }
       ]
     },
@@ -238,18 +244,18 @@
       "memoryGB": 16,
       "offers": [
         {
-          "store": "Vuugo",
-          "url": "https://www.vuugo.com/product/asus-prime-radeon-prime-rx9070xt-o16g/",
-          "title": "ASUS Prime Radeon RX 9070 XT OC Edition Graphics Card - 16GB 256-bit GDDR6 - 3030MHz OC Mode Boost Core Clock - PCI Express 5.0 - HDMI 2.1b - 3x DisplayPort 2.1a - 2.5 Slot Design - Axial-Tech Fans (PRIME-RX9070XT-O16G)",
-          "amount": 1361.8
-        },
-        {
           "store": "Memory Express",
           "url": "https://www.memoryexpress.com/Products/MX00132450",
           "title": "Radeon RX 9070 XT GAMING OC 16GB PCI-E w/ Dual HDMI, Dual DP",
           "amount": 1489.99,
           "limit": 1,
           "stock": "10+"
+        },
+        {
+          "store": "Vuugo",
+          "url": "https://www.vuugo.com/product/asrock-radeon-rx-rx9070xt-cl-16g/",
+          "title": "ASRock Radeon RX 9070 XT Challenger 16GB Graphics Card - 16GB 256-bit GDDR6 - 2970MHz Boost Core Clock - PCI Express 5.0 - HDMI 2.1b - 3x DisplayPort 2.1a - Metal Backplate - LED Indicator (RX9070XT CL 16G)",
+          "amount": 1500.99
         },
         {
           "store": "shopRBC",
@@ -262,7 +268,7 @@
           "store": "CDW",
           "url": "https://www.cdw.ca/product/asus-prime-radeon-rx-9070-xt-16gb-oc-edition-graphics-card-radeon-rx/8489644",
           "title": "ASUS Prime Radeon RX 9070 XT 16GB - OC Edition - graphics card - Radeon RX 9070 XT - 16 GB",
-          "amount": 1657.99
+          "amount": 1649.99
         }
       ]
     },
