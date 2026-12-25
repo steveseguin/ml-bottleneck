@@ -1,6 +1,6 @@
 {
   "source": "retailer-pages",
-  "checkedAt": "2026-12-24T17:48:40.316Z",
+  "checkedAt": "2026-12-25T17:49:46.051Z",
   "rows": [
     {
       "template": "AMD Radeon AI PRO R9700",
@@ -17,7 +17,7 @@
           "store": "shopRBC",
           "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60554378",
           "title": "Sapphire Radeon AI PRO R9700 32GB GDDR6 Video Card",
-          "amount": 3755,
+          "amount": 3744,
           "stock": "1"
         },
         {
@@ -56,7 +56,7 @@
           "store": "shopRBC",
           "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60549543",
           "title": "MSI GF RTX 3060 Ventus 2X OC 12GB Video Card",
-          "amount": 742,
+          "amount": 740,
           "stock": "17"
         },
         {
@@ -89,8 +89,8 @@
           "store": "shopRBC",
           "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60025784",
           "title": "MSI GF RTX 5060 Ti SHADOW 2X OC PLUS 8GB Video Card",
-          "amount": 850,
-          "stock": "5"
+          "amount": 843,
+          "stock": "1"
         },
         {
           "store": "Vuugo",
@@ -134,7 +134,7 @@
           "store": "shopRBC",
           "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60006387",
           "title": "Asus GF RTX 5070 PRIME OC 12GB Video Card White Edition",
-          "amount": 1541,
+          "amount": 1535,
           "stock": "2"
         }
       ]
@@ -181,7 +181,7 @@
           "store": "shopRBC",
           "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60017815",
           "title": "PNY RTX PRO 5000 48GB Blackwell Video Card",
-          "amount": 13701,
+          "amount": 13646,
           "stock": "1"
         }
       ]
@@ -195,7 +195,7 @@
           "store": "shopRBC",
           "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60307303",
           "title": "PNY Nvidia RTX Pro 5000 Blackwell 72GB Video Card",
-          "amount": 14781,
+          "amount": 14721,
           "stock": "1049"
         }
       ]
@@ -209,7 +209,7 @@
           "store": "Vuugo",
           "url": "https://www.vuugo.com/product/sapphire-pulse-amd-11324-01-20g/",
           "title": "SAPPHIRE PULSE AMD Radeon RX 7600 8G GDDR6 Video Card - 8GB 128-bit GDDR6 - 2755MHz Boost Core Clock - PCI Express 4.0 - HDMI 2.1 - 3x DisplayPort 1.4 - Aluminum Backplate (11324-01-20G)",
-          "amount": 844.51
+          "amount": 845.71
         }
       ]
     },
@@ -225,18 +225,18 @@
           "amount": 1028.5
         },
         {
+          "store": "shopRBC",
+          "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60307279",
+          "title": "Gigabyte Radeon RX 9060 XT GAMING OC ICE 16GB Video Card",
+          "amount": 1109,
+          "stock": "5"
+        },
+        {
           "store": "Memory Express",
           "url": "https://www.memoryexpress.com/Products/MX00135012",
           "title": "Radeon RX 9060 XT DUAL 16GB PCI-E w/ HDMI, Dual DP",
           "amount": 1129.99,
           "stock": "10+"
-        },
-        {
-          "store": "shopRBC",
-          "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60307279",
-          "title": "Gigabyte Radeon RX 9060 XT GAMING OC ICE 16GB Video Card",
-          "amount": 1135,
-          "stock": "5"
         },
         {
           "store": "CDW",
@@ -263,13 +263,13 @@
           "store": "Vuugo",
           "url": "https://www.vuugo.com/product/asrock-radeon-rx-rx9070xt-cl-16g/",
           "title": "ASRock Radeon RX 9070 XT Challenger 16GB Graphics Card - 16GB 256-bit GDDR6 - 2970MHz Boost Core Clock - PCI Express 5.0 - HDMI 2.1b - 3x DisplayPort 2.1a - Metal Backplate - LED Indicator (RX9070XT CL 16G)",
-          "amount": 1495.99
+          "amount": 1490.99
         },
         {
           "store": "shopRBC",
           "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60174529",
           "title": "ASRock Radeon RX 9070 XT Challenger 16GB Video Card",
-          "amount": 1523,
+          "amount": 1519,
           "stock": "1"
         },
         {
@@ -332,9 +332,9 @@
       "offers": [
         {
           "store": "Central Computers",
-          "url": "https://www.centralcomputer.com/msi-g506t-8s2cp-nvidia-geforce-rtx-5060-ti-graphics-card-8gb-gddr7-pci-express-5-0.html",
-          "title": "MSI G506T-8S2CP NVIDIA GeForce RTX 5060 Ti Graphics Card 8GB GDDR7 PCI Express 5.01x HDMI 2.1a 3x DisplayPort 2.1a 1x 16-pin Power Connector",
-          "amount": 519.99
+          "url": "https://www.centralcomputer.com/pny-vcg5060t8dfxpb1-nvidia-geforce-rtx-5060-ti-8gb-128-bit-gddr7-dlss-4-0-pci-express-5-0-x8-video-card.html",
+          "title": "PNY VCG5060T8DFXPB1 Nvidia GeForce RTX 5060 Ti 8GB 128-Bit GDDR7 DLSS 4.0 PCI Express 5.0 x8 Video Card",
+          "amount": 549.99
         }
       ]
     },
