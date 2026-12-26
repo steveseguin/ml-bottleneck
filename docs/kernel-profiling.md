@@ -2,6 +2,20 @@
 
 MLBottleneck owns the model forecast and the profiling analysis separately from any inference engine. The existing planner predicts a model's expected rate, achievable tuning target and physical limit from its architecture and hardware. The new profiler collects actual device activity from the user's existing launcher, groups exact reported operation names and shapes, and ranks the time that could plausibly be saved on this specific workload. It does **not** change a global calibration constant, run a model in the browser, download weights or rewrite your inference engine.
 
+## Start with only model + hardware, no model run
+
+Open [Model + hardware ideal profile](../model-ideal.html) or use the CLI with a regular SDK plan JSON:
+
+```sh
+node scripts/profile-model.mjs workload.json model-ideal-profile.json
+```
+
+The report automatically exposes the same catalog physics, logical target FLOPs/bytes, per-device physical memory/compute floors, expected/tuning/physical aggregate decode rates, and a compute-only optimistic prefill ceiling (planner work partition; excludes memory and communication). It works without model weights or GPU access. The physical speculative rate assumes maximum acceptance; actual speed still depends on accept rate, model/quantization, workload and placement. The report separately exposes modeled emitted yield, a fixed-yield verification-only ceiling, and (one resident device) a same-traffic route-aware ceiling charging the planner’s estimated distinct target expert reads and draft bytes. That scenario omits draft compute and runtime overhead; routing and acceptance are still modeled rather than measured.
+
+For supported ordinary dense gated Llama 3/Qwen3 full-attention single-resident-device target-only setups, it additionally constructs an explicit projection/FFN/attention/last-token-logit logical shape graph. Uniform FP weights use their element widths; mixed quants apportion the planner's aggregate active packed bytes by logical matrix elements and are not exact per-tensor storage. This graph intentionally excludes unknown implementation costs/traffic (norms, activations, dequantization, extra memory reads and launch overhead, for example). It is a conditional fixed-graph idealized calculation, not a measured kernel profile. More complex MoE, recurrent/sliding/MLA, speculative, multimodal and sharded setups retain the underlying planner's broad physics budget and say that a detailed shape graph is not established. Don't silently pretend that a logical operator graph is an actual execution trace.
+
+`options.capacityBasis: "sustained"` uses an explicitly supplied sustained bandwidth for the detailed graph when available; default is the hardware design peak. `options.computePrecision` may override its declared arithmetic precision. The main planner is unchanged. Use actual trace capture below to validate implementation overhead, refine uncertain model-specific work and prioritize real code changes.
+
 ## Capture on the GPU host (Intel Level Zero/OpenCL)
 
 Use an existing Intel PTI [unitrace](https://github.com/intel/pti-gpu/tree/master/tools/unitrace) installation that supports `--chrome-kernel-logging`, `--output-dir-path` and `--verbose`. This uses native Level Zero device logging by default and does not require SYCL. No GPU software, drivers or privileges are installed or changed by the script. Use an isolated benchmark workload and a free GPU, not a production server. PTI reports `gpu_op` Chrome complete events; the trace can also contain device copies and barriers.

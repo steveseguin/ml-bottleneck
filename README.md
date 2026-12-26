@@ -38,7 +38,7 @@ In [Explain](https://mlbottleneck.com/#explain), paste llama.cpp, Ollama or vLLM
 
 In [Community runs](https://mlbottleneck.com/#community), filter by model and hardware or choose **Use my plan**. The timing chart estimates where decode time goes. **What to test first** shows the potential gain from halving one stage's time.
 
-For actual kernel timings, open the [kernel profiler](https://mlbottleneck.com/kernel-profiler.html). The [local capture CLI](docs/kernel-profiling.md) profiles the existing model launcher with unitrace, ranks candidate operations and compares the measured phase with the model forecast.
+To estimate logical work and ideal speed from a model and hardware alone, open the [model ideal profile](https://mlbottleneck.com/model-ideal.html). For actual kernel timings, open the [kernel profiler](https://mlbottleneck.com/kernel-profiler.html). The [local capture CLI](docs/kernel-profiling.md) profiles the existing model launcher with unitrace, ranks candidate operations and compares the measured phase with the model forecast.
 
 Open the KV and storage comparisons to check context limits, GPU transfers and the cost of reading from RAM or disk. For Qwen4 and Flash Next, choose the lookup precision or check a local PLE file under checkpoint settings. The browser reads only its header.
 

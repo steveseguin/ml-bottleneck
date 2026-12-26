@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model + hardware ideal profile | ML Bottleneck</title><link rel="icon" href="icon.svg">
+<style>
+:root{color-scheme:light dark;font-family:system-ui,sans-serif;line-height:1.5}body{margin:0;background:Canvas;color:CanvasText}header{background:#09142d;color:white;padding:1rem}header a{color:white}header div,main{max-width:76rem;margin:auto;padding-inline:1rem}main{padding-block:1.5rem}h1{line-height:1.1}section,form{border:1px solid GrayText;padding:1rem;margin:1rem 0;border-radius:.5rem}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem}label{display:flex;flex-direction:column;gap:.35rem}input,select,button{font:inherit;min-width:0;padding:.45rem;max-width:100%}button{cursor:pointer}#run{align-self:end}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.7rem}dl div{border:1px solid GrayText;border-radius:.3rem;padding:.6rem}dd{margin:0;font-size:1.3rem;font-weight:bold}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{padding:.5rem;border-bottom:1px solid GrayText;text-align:right;white-space:nowrap}td:first-child,th:first-child{text-align:left;white-space:normal}#status{overflow-wrap:anywhere}h2,h3{margin-block:.4rem}a{color:LinkText}
+</style>
+</head>
+<body>
+<header><div><a href="./">ML Bottleneck</a> · <a href="kernel-profiler.html">Measured kernel profiler</a></div></header>
+<main>
+<h1>Model + hardware ideal profile</h1>
+<p>Estimate work and hardware ceilings without running the model. A measured trace is a separate validation step. Values depend on the selected precision, placement, context, workload and graph assumptions; they are not benchmark results.</p>
+<form id="plan">
+<label>Model <select id="model" required></select></label>
+<label>Hardware <select id="hardware" required></select></label>
+<label>Devices <input id="count" type="number" min="1" max="64" value="1" required></label>
+<label>Weight format <input id="quant" value="XeBit4" required></label>
+<label>Runtime <select id="runtime"><option value="arcane">Arcane</option><option value="auto">Auto</option><option value="llama_cpp">llama.cpp</option><option value="vllm">vLLM</option><option value="sglang">SGLang</option><option value="mlx">MLX</option></select></label>
+<label>Parallelism <select id="strategy"><option value="auto">Auto</option><option value="tensor">Tensor</option><option value="pipeline">Pipeline</option><option value="expert">Expert</option><option value="data">Data</option></select></label>
+<label>Prompt tokens <input id="prompt" type="number" min="1" value="4096" required></label>
+<label>Output tokens <input id="output" type="number" min="1" value="128" required></label>
+<label>Batch size <input id="batch" type="number" min="1" value="1" required></label>
+<label>Speculative method <select id="spec"><option value="">None</option><option value="mtp">MTP</option><option value="dflash2">DFlash-2</option><option value="dspark">DSpark</option><option value="eagle3">EAGLE3</option><option value="ngram">N-gram</option></select></label>
+<label>Draft tokens <input id="draft" type="number" min="1" max="64" value="7"></label>
+<label>Acceptance (optional 0–1) <input id="accept" type="number" min="0" max="1" step="0.01" placeholder="best case"></label>
+<button id="run" type="submit" disabled>Profile selected model</button>
+</form>
+<p id="status" role="status">Loading model catalog…</p>
+<section id="results" hidden>
+<h2 id="title"></h2><p id="confidence"></p>
+<dl id="summary"></dl>
+<h3>Per-device theoretical pass budgets</h3>
+<div class="scroll"><table><thead><tr><th>Device</th><th>Weight reads GB</th><th>KV reads GB</th><th>Memory floor ms</th><th>Compute floor ms</th><th>Prefill compute floor ms</th><th>Binding</th></tr></thead><tbody id="devices"></tbody></table></div>
+<h3>Detailed logical operation graph</h3>
+<p id="details"></p><div class="scroll"><table><thead><tr><th>Phase / stage</th><th>Instances</th><th>Logical GB</th><th>GFLOPs</th><th>Fixed-stage floor ms</th></tr></thead><tbody id="operations"></tbody></table></div>
+<h3>Assumptions and limits</h3><ul id="warnings"></ul><button id="save" type="button">Download model profile JSON</button>
+</section>
+</main>
+<script type="module">
+import {createEngine} from './dist/mlbottleneck-engine.mjs';
+import {profileIdealModel} from './model-ideal-profile.mjs';
+const el=id=>document.getElementById(id);
+let snapshot=null;
+try{const response=await fetch('./dist/localmaxxing-snapshot.json');if(response.ok)snapshot=await response.json();}catch{}
+const engine=createEngine(snapshot?{snapshot}:{});
+function options(target,entries,key,label,selected){for(const entry of entries){const option=document.createElement('option');option.value=entry[key];option.textContent=entry[label];if(option.value===selected)option.selected=true;target.append(option);}}
+options(el('model'),engine.listModels(),'key','label','qwen4_35b_a3b');
+options(el('hardware'),engine.listHardware(),'key','name','Intel Arc Pro B70');
+const fmt=(x,d=2)=>typeof x==='number'&&Number.isFinite(x)?x.toLocaleString(undefined,{maximumFractionDigits:d}):'Unknown';
+const metric=(label,value)=>{const div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;div.append(dt,dd);el('summary').append(div);};
+function row(target,values){const tr=document.createElement('tr');for(const v of values){const td=document.createElement('td');td.textContent=String(v??'Unknown');tr.append(td);}el(target).append(tr);}
+let current=null;
+el('run').disabled=false;el('status').textContent='Choose a model and hardware; no native profiling or downloads.';
+el('plan').addEventListener('submit',event=>{
+  event.preventDefault();current=null;el('results').hidden=true;
+  try{
+    const request={model:el('model').value,hardware:{template:el('hardware').value,count:Number(el('count').value)},quantization:el('quant').value,runtime:el('runtime').value,strategy:el('strategy').value,promptTokens:Number(el('prompt').value),outputTokens:Number(el('output').value),batchSize:Number(el('batch').value)};
+    if(el('spec').value){request.speculation={method:el('spec').value,tokens:Number(el('draft').value)};if(el('accept').value!=='')request.speculation.acceptance=Number(el('accept').value);}
+    current=profileIdealModel(request,engine);
+    const p=current.planner;
+    el('title').textContent=current.request.model+' · '+current.strategy;
+    el('confidence').textContent='Forecast confidence: '+(p.confidence||'unknown')+' · Fits selected devices: '+(current.fits?'yes':'no');
+    for(const id of ['summary','devices','operations','warnings'])el(id).replaceChildren();
+    metric('Expected aggregate decode',fmt(p.expectedAggregateDecodeTokS)+' tok/s');metric('Tuning target',fmt(p.tuningAggregateDecodeTokS)+' tok/s');metric('Physics ceiling',fmt(p.physicalAggregateDecodeTokS)+' tok/s');
+    metric('Expected prefill',fmt(p.expectedPrefillTokS)+' tok/s');metric('Compute-only prefill ceiling',fmt(p.prefillComputeOnlyCeilingTokS)+' tok/s');
+    metric('Expected→tuning gap',fmt(p.expectedToTuningGapMsPerToken,3)+' ms/aggregate token');
+    if(current.speculativeBudget){const s=current.speculativeBudget;metric('Modeled accepted tokens/step',fmt(s.modeledAcceptedTokensPerStep,3));metric('Fixed-yield verification ceiling',fmt(s.sameYieldVerifyOnlyCeilingTokS)+' tok/s');metric('Fixed-yield, routed weights + draft traffic',fmt(s.sameTrafficRouteAwareCeilingTokS)+' tok/s');}
+    for(const x of current.deviceBudgets)row('devices',[x.device,fmt(x.activeWeightReadGB,4),fmt(x.kvReadGB,4),fmt(x.targetPassMemoryFloorMs,3),fmt(x.targetPassComputeFloorMs,3),fmt(x.prefillComputeOnlyFloorMs,3),x.binding]);
+    const detail=current.detailedShapeGraph;el('details').textContent=detail?'Fixed logical shape graph (not measured native kernels). Decode: '+fmt(detail.decode?.graph?.conditionalSpeedCeilingTokS)+' tok/s; prefill: '+fmt(detail.prefill?.graph?.conditionalSpeedCeilingTokS)+' tok/s.':'Detailed shape graph not verified for this model/topology. The architecture and device physics budgets above remain available.';
+    for(const phase of ['decode','prefill'])for(const g of detail?.[phase]?.operationGroups??[])row('operations',[phase+' · '+g.group,g.instances,fmt(g.bytes/1e9,4),fmt(g.flops/1e9,4),fmt(g.fixedStageFloorUs/1000,3)]);
+    const warnings=[...current.warnings,...(current.speculativeBudget?[current.speculativeBudget.note]:[]),...(detail?.decode?.warnings??[]),...(detail?.prefill?.warnings??[])];
+    for(const warning of new Set(warnings)){const li=document.createElement('li');li.textContent=warning;el('warnings').append(li);}
+    el('results').hidden=false;el('status').textContent='Architecture/hardware estimate generated locally.';
+  }catch(error){el('status').textContent=error.message;}
+});
+el('save').addEventListener('click',()=>{if(!current)return;const url=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='model-ideal-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+</script>
+</body>
+</html>
