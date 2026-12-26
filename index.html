@@ -11586,7 +11586,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             if (imported.quantizationType) document.getElementById('quantizationType').value = imported.quantizationType;
             document.getElementById('quantFormat').value = imported.quantFormat || '';
             document.getElementById('kvCacheCompression').value = imported.kvCacheCompression || 'none';
-            if (Number(imported.batchSize) > 0) document.getElementById('batchSize').value = imported.batchSize;
+            if (Number(imported.batchSize) > 0) setStoredControlValue('batchSize', imported.batchSize);
             if (imported.optimizationMode) document.getElementById('optimizationMode').value = imported.optimizationMode;
             document.getElementById('draftWorkload').value=['code','math','prose'].includes(imported.speculation?.workload)?imported.speculation.workload:'auto';
             if (imported.speculation?.method && Object.hasOwn(SPECULATION_METHODS, imported.speculation.method)) {
