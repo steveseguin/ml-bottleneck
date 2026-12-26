@@ -72,19 +72,23 @@ export function analyzeKernelTraces(traces, options={}) {
         for (const e of events) {
             if (!e || e.ph !== 'X') continue;
             if (!DEVICE_CATEGORIES.has(e.cat)) { ignoredCompleteEvents++; continue; }
-            if (typeof e.name !== 'string' || !e.name.trim() || !finite(e.ts) || !positive(e.dur) || !finite(e.ts+e.dur) || e.ts+e.dur<=e.ts) { invalidDeviceEvents++; continue; }
-            all.push({name:e.name,key:shapeKey(e),category:e.cat,start:e.ts,end:e.ts+e.dur,counterBytes:options.trustedQueryCounters===true&&finite(e.mlbottleneckQueryBytes)&&e.mlbottleneckQueryBytes>=0?e.mlbottleneckQueryBytes:null});
+            if (typeof e.name !== 'string' || !e.name.trim() || !finite(e.ts) || !positive(e.dur)) { invalidDeviceEvents++; continue; }
+            all.push({name:e.name,key:shapeKey(e),category:e.cat,start:e.ts,duration:e.dur,counterBytes:options.trustedQueryCounters===true&&finite(e.mlbottleneckQueryBytes)&&e.mlbottleneckQueryBytes>=0?e.mlbottleneckQueryBytes:null});
         }
     }
     if (all.length===0) throw new Error('No positive-duration GPU device events found (unitrace gpu_op / Chrome kernel categories).');
     const first = all.reduce((n,e)=>Math.min(n,e.start),Infinity);
-    const last = all.reduce((n,e)=>Math.max(n,e.end),-Infinity);
+    // Chrome traces carry epoch-sized timestamps and fractional microsecond
+    // durations separately. Adding duration to epoch before rebasing loses
+    // precision (0.25 µs ULP at current dates) and can erase short kernels.
+    for(const e of all){e.start-=first;e.end=e.start+e.duration;if(!finite(e.end)||e.end<=e.start)throw new Error('Device timestamp range is too large to represent launch durations.');}
+    const last = all.reduce((n,e)=>Math.max(n,e.end),0);
     // Relative to first device event, not wall-clock epoch. Only include complete
     // events inside a chosen phase, and fail if the window cuts a device operation.
     const window=options.window;
     if (window && (!finite(window.startUs) || !finite(window.endUs) || window.startUs<0 || window.endUs<=window.startUs)) throw new Error('Invalid window: use relative startUs/endUs.');
-    const start=window ? first+window.startUs : first, end=window ? first+window.endUs : last;
-    if (start<first || end>last || !(end>start)) throw new Error('Window outside captured device span.');
+    const start=window ? window.startUs : 0, end=window ? window.endUs : last;
+    if (start<0 || end>last || !(end>start)) throw new Error('Window outside captured device span.');
     const events=all.filter(e=>e.start<end && e.end>start);
     if (!events.length) throw new Error('Selected window contains no device events.');
     if (events.some(e=>e.start<start || e.end>end)) throw new Error('Window bisects a GPU event. Select complete launches for shape statistics.');
@@ -94,7 +98,7 @@ export function analyzeKernelTraces(traces, options={}) {
         e.start-=start; e.end-=start;
         let g=groups.get(e.key);
         if (!g) { g={key:e.key,name:e.name,category:e.category,durations:[],counterBytes:[],totalDeviceUs:0,exclusiveUs:0};groups.set(e.key,g); }
-        const duration=e.end-e.start; g.durations.push(duration); g.totalDeviceUs+=duration; if(e.counterBytes!==null)g.counterBytes.push(e.counterBytes);
+        const duration=e.duration; g.durations.push(duration); g.totalDeviceUs+=duration; if(e.counterBytes!==null)g.counterBytes.push(e.counterBytes);
     }
     const spanUs=end-start;
     const {busyUs,idleUs}=intervals(events,0,spanUs,groups);
@@ -134,7 +138,7 @@ export function analyzeKernelTraces(traces, options={}) {
     if (options.trustedQueryCounters===true) warnings.push('Query counters require exact launch association and complete uniform bytes for same-traffic bandwidth scenarios; other calls have unknown counter floors. A same-traffic scenario is not an irreducible physical bound.');
     if (traces.length>1) warnings.push('All supplied traces must share an invocation and clock; cross-host or differently anchored traces are unsupported.');
     return {schema:KERNEL_PROFILE_SCHEMA,traceCount:traces.length,eventCount:events.length,ignoredCompleteEvents,invalidDeviceEvents,
-        window:{startUs:start-first,endUs:end-first},deviceSpanUs:spanUs,deviceBusyUs:busyUs,deviceIdleUs:idleUs,
+        window:{startUs:start,endUs:end},deviceSpanUs:spanUs,deviceBusyUs:busyUs,deviceIdleUs:idleUs,
         summedDeviceUs:sum(operations,'totalDeviceUs'),exclusiveDeviceUs:sum(operations,'exclusiveUs'),
         overlappingGroupsUs:Math.max(0,busyUs-sum(operations,'exclusiveUs')),
         boundCoverage:busyUs?sum(known,'exclusiveUs')/busyUs:null,

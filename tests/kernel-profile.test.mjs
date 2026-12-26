@@ -157,3 +157,14 @@ if(query){
         assert.equal(partial.operations[0].floorUs,null);assert.equal(partial.operations[0].meanUs,100);
     }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+test('real unitrace-style epoch timestamps retain fractional microsecond launch durations',()=>{
+    // Reproduction scaled from B70 lab's unitrace-itt-graph-traced-excerpt.json:
+    // epoch timestamp ULP is 0.25 us, but duration fields are independent.
+    const r=analyzeKernelTraces([trace(ev('gemm',1792196107661695,3.020),ev('gemm',1792196107717353,1.875),
+        ev('tiny',1792196107717360.5,.0625))]);
+    assert.equal(r.eventCount,3);
+    close(r.operations.find(x=>x.name==='gemm').totalDeviceUs,4.895);
+    close(r.operations.find(x=>x.name==='tiny').totalDeviceUs,.0625);
+    close(r.summedDeviceUs,4.9575);
+});
