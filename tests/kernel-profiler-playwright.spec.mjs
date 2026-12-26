@@ -7,7 +7,7 @@ import {buildKernelProfile} from '../kernel-profile.mjs';
 
 test('kernel report loads locally, sorts, escapes operation names and rejects invalid reports',async({page})=>{
   const root=new URL('../',import.meta.url);
-  const allowed=new Map([['/kernel-profiler.html','text/html'],['/kernel-profile.mjs','text/javascript']]);
+  const allowed=new Map([['/kernel-profiler.html','text/html'],['/kernel-profile.mjs','text/javascript'],['/kernel-critical-path.mjs','text/javascript']]);
   const server=http.createServer(async(req,res)=>{
     if(!allowed.has(req.url)){res.writeHead(404).end();return;}
     try{res.writeHead(200,{'Content-Type':allowed.get(req.url)}).end(await fs.readFile(fileURLToPath(new URL(req.url.slice(1),root))));}

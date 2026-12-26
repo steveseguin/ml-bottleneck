@@ -74,4 +74,12 @@ test('repeated shapes map unique trace IDs or ordinal, not counts alone',async()
   assert.equal(duplicate.coverage.exactCallCoverage,false);
   const ambiguous=bindGraphTraceMeasurements({...good,nodes:[{...good.nodes[0],traceId:undefined},good.nodes[1]]},launches);
   assert.equal(ambiguous.coverage.exactCallCoverage,false);
+  const second=analyzeKernelTraces(t,{includeLaunches:true,window:{startUs:15,endUs:32}}).launches;
+  assert.equal(second[0].traceOrdinal,1);
+  assert.equal(second[0].startUs,0);
+  const bind=fields=>bindGraphTraceMeasurements({...good,nodes:[{...good.nodes[0],traceId:undefined,...fields}]},second);
+  assert.equal(bind({traceOrdinal:0}).coverage.exactCallCoverage,false);
+  assert.equal(bind({}).coverage.exactCallCoverage,false);
+  assert.equal(bind({traceOrdinal:1}).coverage.exactCallCoverage,true);
+  assert.equal(bind({traceId:launches[1].traceId}).boundGraph.nodes[0].measuredUs,17);
 });

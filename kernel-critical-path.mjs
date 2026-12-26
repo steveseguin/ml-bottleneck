@@ -165,7 +165,10 @@ export function bindGraphTraceMeasurements(graph,launches) {
             matched=byId.get(n.traceId);
             if(matched?.traceKey!==n.traceKey||(n.traceOrdinal!==undefined&&n.traceOrdinal!==matched.traceOrdinal))matched=null;
         }else if(Number.isSafeInteger(n.traceOrdinal)&&n.traceOrdinal>=0)matched=byKey.get(n.traceKey)?.get(n.traceOrdinal);
-        else if(byKey.get(n.traceKey)?.size===1)matched=byKey.get(n.traceKey).values().next().value;
+        else if(n.traceOrdinal===undefined&&byKey.get(n.traceKey)?.size===1){
+            const only=byKey.get(n.traceKey).values().next().value;
+            if((only.traceKeyCalls??1)===1)matched=only;
+        }
         if(!matched||used.has(matched.traceId)){ambiguous++;return {...n};}
         if(n.measuredUs!==undefined&&Math.abs(n.measuredUs-matched.measuredUs)>Math.max(1e-9,matched.measuredUs*1e-9)){
             durationMismatch++;return {...n};

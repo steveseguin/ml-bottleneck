@@ -23,8 +23,8 @@
 <label>Output tokens <input id="output" type="number" min="1" value="128" required></label>
 <label>Batch size <input id="batch" type="number" min="1" value="1" required></label>
 <label>Speculative method <select id="spec"><option value="">None</option><option value="mtp">MTP</option><option value="dflash2">DFlash-2</option><option value="dspark">DSpark</option><option value="eagle3">EAGLE3</option><option value="ngram">N-gram</option></select></label>
-<label>Draft tokens <input id="draft" type="number" min="1" max="64" value="7"></label>
-<label>Acceptance (optional 0–1) <input id="accept" type="number" min="0" max="1" step="0.01" placeholder="best case"></label>
+<label>Draft tokens <input id="draft" type="number" min="1" max="16" value="7" placeholder="Method default" disabled></label>
+<label>First-token acceptance <input id="accept" type="number" min="0.05" max="1" step="0.01" placeholder="Method default" disabled></label>
 <button id="run" type="submit" disabled>Profile selected model</button>
 </form>
 <p id="status" role="status">Loading model catalog…</p>
@@ -52,12 +52,21 @@ const fmt=(x,d=2)=>typeof x==='number'&&Number.isFinite(x)?x.toLocaleString(unde
 const metric=(label,value)=>{const div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;div.append(dt,dd);el('summary').append(div);};
 function row(target,values){const tr=document.createElement('tr');for(const v of values){const td=document.createElement('td');td.textContent=String(v??'Unknown');tr.append(td);}el(target).append(tr);}
 let current=null;
+function updateDraftFields(){
+  el('draft').disabled=el('accept').disabled=!el('spec').value;
+}
+el('spec').addEventListener('change',updateDraftFields);
+updateDraftFields();
 el('run').disabled=false;el('status').textContent='Choose a model and hardware; no native profiling or downloads.';
 el('plan').addEventListener('submit',event=>{
   event.preventDefault();current=null;el('results').hidden=true;
   try{
     const request={model:el('model').value,hardware:{template:el('hardware').value,count:Number(el('count').value)},quantization:el('quant').value,runtime:el('runtime').value,strategy:el('strategy').value,promptTokens:Number(el('prompt').value),outputTokens:Number(el('output').value),batchSize:Number(el('batch').value)};
-    if(el('spec').value){request.speculation={method:el('spec').value,tokens:Number(el('draft').value)};if(el('accept').value!=='')request.speculation.acceptance=Number(el('accept').value);}
+    if(el('spec').value){
+      request.speculation={method:el('spec').value};
+      if(el('draft').value!=='')request.speculation.tokens=el('draft').valueAsNumber;
+      if(el('accept').value!=='')request.speculation.acceptance=el('accept').valueAsNumber;
+    }
     current=profileIdealModel(request,engine);
     const p=current.planner;
     el('title').textContent=current.request.model+' · '+current.strategy;

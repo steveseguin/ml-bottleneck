@@ -69,6 +69,7 @@ test('capture CLI invokes a simulated unitrace with argv, produces a verified re
         fs.writeFileSync(fake,`#!/usr/bin/env node
 const fs=require('node:fs'),path=require('node:path');
 const args=process.argv.slice(2);
+if (args[0]==='--help') {console.log('--chrome-kernel-logging --output-dir-path');process.exit(0);}
 if (args[0]!=='--chrome-kernel-logging'||args[1]!=='--output-dir-path'||args[3]!=='--verbose'||args[4]!=='existing-benchmark'||args[5]!=='literal;not a shell') process.exit(3);
 fs.writeFileSync(path.join(args[2],'app.42.json'),JSON.stringify({traceEvents:[{ph:'X',name:'Shape {1; 32}',cat:'gpu_op',ts:100,dur:80,pid:4,tid:0,args:{id:'1'}}]}));
 `,{mode:0o700});
@@ -99,7 +100,7 @@ GpuTime[ns], GPU_MEMORY_BYTE_READ[bytes], GPU_MEMORY_BYTE_WRITE[bytes]
 Kernel, GlobalInstanceId
 "shape, A", 2
 GpuTime[ns], GPU_MEMORY_BYTE_READ[bytes], GPU_MEMORY_BYTE_WRITE[bytes]
-100000, 3000000, 
+100000, 3000000,
 
 Kernel, GlobalInstanceId
 "shape, A", 3
@@ -133,6 +134,8 @@ test('optional query capture runs a separate arm, joins exact bytes into timing-
         fs.writeFileSync(manifest,JSON.stringify({request:plan,phase:'decode',buildId:'fixture',counterBandwidthGBps:100,counterBandwidthEvidence:'synthetic bandwidth fixture'}));
         fs.writeFileSync(fake,`#!/usr/bin/env node
 const fs=require('node:fs'),path=require('node:path'),a=process.argv.slice(2),query=a.includes('--metric-query');
+if(a[0]==='--help'){console.log('--output-format <format>');process.exit(0);}
+if(a[1]!=='--output-format'||a[2]!=='json')process.exit(3);
 const event={ph:'X',name:'shape A',cat:'gpu_op',ts:100,dur:query?500:100,pid:4,tid:0,args:{id:'1'}};
 if(query){
  const out=path.join(a[a.indexOf('--result-dir')+1],'unitrace.12','app.42');fs.mkdirSync(out,{recursive:true});

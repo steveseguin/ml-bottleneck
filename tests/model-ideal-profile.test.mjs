@@ -24,6 +24,11 @@ test('hybrid MoE, speculative and unsupported multi-device graphs fall back to e
   assert.ok(q.warnings.some(s=>s.includes('not established')));
   const tp=profileIdealModel({...request,hardware:{template:'Intel Arc Pro B70',count:2},strategy:'tensor'},engine);
   assert.equal(tp.detailedShapeGraph,null);assert.equal(tp.deviceBudgets.length,2);assert.ok(tp.planner.prefillComputeOnlyCeilingTokS>0);
+  const replicas={...request,quantization:'float16',batchSize:8,runtime:'vllm',strategy:'data'};
+  const one=profileIdealModel({...replicas,hardware:'H100'},engine);
+  const four=profileIdealModel({...replicas,hardware:{template:'H100',count:4}},engine);
+  assert.equal(four.planner.prefillComputeOnlyCeilingTokS,4*one.planner.prefillComputeOnlyCeilingTokS);
+  assert.ok(four.planner.prefillComputeOnlyCeilingTokS>four.planner.expectedPrefillTokS);
   const dense=profileIdealModel({...request,hardware:{template:'Intel Arc Pro B70',sustainedBandwidthGBps:400}},engine,{capacityBasis:'sustained'});
   assert.equal(dense.detailedShapeGraph.decode.bandwidthGBps,400);
 });
@@ -43,4 +48,6 @@ test('fixed speculative yield separates raw maximum acceptance ceiling from mode
   assert.ok(q.speculativeBudget.sameTrafficRouteAwareCeilingTokS<q.speculativeBudget.sameYieldVerifyOnlyCeilingTokS);
   assert.ok(Math.abs(q.speculativeBudget.sameTrafficRouteAwareCeilingTokS-326.18693552522177)<.1);
   assert.ok(q.speculativeBudget.note.includes('not measured'));
+  const adjusted=profileIdealModel({...request,speculation:{method:'dflash',tokens:64,acceptance:0}},engine);
+  assert.ok(adjusted.warnings.some(s=>s.includes('16 draft tokens')&&s.includes('0.05')));
 });

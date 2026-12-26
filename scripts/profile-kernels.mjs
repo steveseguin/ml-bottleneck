@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
-import {spawn} from 'node:child_process';
+import {spawn,spawnSync} from 'node:child_process';
 import {createEngine} from '../dist/mlbottleneck-engine.mjs';
 import {buildKernelProfile,analyzeKernelTraces} from '../kernel-profile.mjs';
 import {attachQueryCounters} from '../kernel-counter-query.mjs';
@@ -98,11 +98,16 @@ async function main() {
     const output=path.resolve(options.out);
     fs.mkdirSync(output); // exclusive: never mix old captures or overwrite results
     let files=positional;
+    const unitrace=options.unitrace??'unitrace';
+    const traceArgs=['--chrome-kernel-logging'];
     if(mode==='capture') {
         const raw=path.join(output,'raw');fs.mkdirSync(raw);
-        // Current PTI unitrace CLI, Level Zero/OpenCL (not tied to SYCL).
-        // gpu_op Chrome events include the full kernel name and L0 launch shape.
-        await capture(options.unitrace??'unitrace',['--chrome-kernel-logging','--output-dir-path',raw,'--verbose',...positional],timeout);
+        // Perfetto builds default to protobuf. JSON-only builds lack this flag.
+        // Check once before running the workload, never retry a capture.
+        const help=spawnSync(unitrace,['--help'],{encoding:'utf8',windowsHide:true,timeout:10000});
+        if(help.error)throw help.error;
+        if(/--output-format\b/.test(help.stdout+'\n'+help.stderr))traceArgs.push('--output-format','json');
+        await capture(unitrace,[...traceArgs,'--output-dir-path',raw,'--verbose',...positional],timeout);
         files=fs.readdirSync(raw,{withFileTypes:true}).filter(x=>x.isFile()&&x.name.endsWith('.json')).map(x=>path.join(raw,x.name)).sort();
         if(!files.length) throw new Error('No Chrome JSON traces produced. Check unitrace and device activity.');
     }
@@ -121,7 +126,7 @@ async function main() {
         if(manifest.window)query.reason='Counter replay requires a phase-isolated launcher without a timestamp window.';
         else try{
             const queryDir=path.join(output,'query');
-            await capture(options.unitrace??'unitrace',['--chrome-kernel-logging','--output-format','json','--result-dir',queryDir,'--metric-query','--group','ComputeBasic','--verbose',...positional],timeout);
+            await capture(unitrace,[...traceArgs,'--result-dir',queryDir,'--metric-query','--group','ComputeBasic','--verbose',...positional],timeout);
             const qFiles=queryTraces(queryDir);
             if(!qFiles.length)throw new Error('No query-mode Chrome traces produced.');
             const qInputs=qFiles.map(readQueryTrace);

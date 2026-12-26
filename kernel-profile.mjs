@@ -94,6 +94,22 @@ export function analyzeKernelTraces(traces, options={}) {
     const events=all.filter(e=>e.start<end && e.end>start);
     if (!events.length) throw new Error('Selected window contains no device events.');
     if (events.some(e=>e.start<start || e.end>end)) throw new Error('Window bisects a GPU event. Select complete launches for shape statistics.');
+    let launches;
+    if(options.includeLaunches===true){
+        // Number each shape across the original capture. Moving the window
+        // changes relative times but must never change a launch's identity.
+        const ordinals=new Map(), counts=new Map();
+        for(const e of all){
+            counts.set(e.key,(counts.get(e.key)||0)+1);
+            if(e.start<start)ordinals.set(e.key,(ordinals.get(e.key)||0)+1);
+        }
+        launches=events.slice().sort((a,b)=>a.start-b.start||cmp(a.traceId,b.traceId)).map(e=>{
+            const ordinal=ordinals.get(e.key)||0;
+            ordinals.set(e.key,ordinal+1);
+            return {traceId:e.traceId,traceKey:e.key,traceOrdinal:ordinal,traceKeyCalls:counts.get(e.key),
+                name:e.name,pid:e.pid,tid:e.tid,startUs:e.start-start,measuredUs:e.duration};
+        });
+    }
     const groups=new Map();
     for(const e of events) {
         // Rebase epoch-sized times before taking sums.
@@ -139,14 +155,6 @@ export function analyzeKernelTraces(traces, options={}) {
     if (operations.some(x=>x.boundStatus==='inconsistent')) warnings.push('At least one supplied bound exceeds a measured launch; it was rejected.');
     if (options.trustedQueryCounters===true) warnings.push('Query counters require exact launch association and complete uniform bytes for same-traffic bandwidth scenarios; other calls have unknown counter floors. A same-traffic scenario is not an irreducible physical bound.');
     if (traces.length>1) warnings.push('All supplied traces must share an invocation and clock; cross-host or differently anchored traces are unsupported.');
-    let launches;
-    if(options.includeLaunches===true){
-        const ordinals=new Map();
-        launches=events.slice().sort((a,b)=>a.start-b.start||cmp(a.traceId,b.traceId)).map(e=>{
-            const ordinal=ordinals.get(e.key)||0;ordinals.set(e.key,ordinal+1);
-            return {traceId:e.traceId,traceKey:e.key,traceOrdinal:ordinal,name:e.name,pid:e.pid,tid:e.tid,startUs:e.start,measuredUs:e.duration};
-        });
-    }
     return {schema:KERNEL_PROFILE_SCHEMA,traceCount:traces.length,eventCount:events.length,ignoredCompleteEvents,invalidDeviceEvents,
         window:{startUs:start,endUs:end},deviceSpanUs:spanUs,deviceBusyUs:busyUs,deviceIdleUs:idleUs,
         summedDeviceUs:sum(operations,'totalDeviceUs'),exclusiveDeviceUs:sum(operations,'exclusiveUs'),

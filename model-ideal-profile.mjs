@@ -128,13 +128,24 @@ export function profileIdealModel(request,engine,options={}) {
         const bandwidth=options.capacityBasis==='sustained'?device.sustainedBandwidthGBps:device.localBandwidthGBps;
         detailed={decode:denseGraph({config,device,metric:raw.metrics[0],phase:'decode',precision,bandwidth,batch}),prefill:denseGraph({config,device,metric:raw.metrics[0],phase:'prefill',precision,bandwidth,batch})};
     }
-    const allPrefill=perDevice.every(d=>pos(d.prefillComputeOnlyFloorMs));
-    const prefillComputeFloorMs=allPrefill?(plan.strategy.key==='pipeline'&&batch===1?perDevice.reduce((sum,d)=>sum+d.prefillComputeOnlyFloorMs,0):Math.max(...perDevice.map(d=>d.prefillComputeOnlyFloorMs))):null;
+    const floors=perDevice.map(d=>d.prefillComputeOnlyFloorMs);
+    let prefillComputeFloorMs=null;
+    if(floors.every(pos)){
+        // Match the planner's ideal aggregation. Independent replicas add rates.
+        if(plan.strategy.key==='data')prefillComputeFloorMs=1/floors.reduce((sum,ms)=>sum+1/ms,0);
+        else if(plan.strategy.key==='pipeline'&&batch===1)prefillComputeFloorMs=floors.reduce((sum,ms)=>sum+ms,0);
+        else prefillComputeFloorMs=Math.max(...floors);
+    }
     const prefillComputeCeilingTokS=pos(prefillComputeFloorMs)?1000*config.promptTokens*batch/prefillComputeFloorMs:null;
     const warnings=['Architecture and device-only estimates; no measured kernel performance or actual model loading. Device compute/memory floors describe target passes, not speculative emitted-token rates. The new prefill compute-only ceiling uses the planner work partition and excludes memory and communication. The planner handles topology, cache and speculative assumptions separately.'];
     if(!detailed?.decode||!detailed?.prefill)warnings.push('Detailed automatic shape graph is not established for this model/topology/mode. Report the existing architecture/physics budget rather than inventing unverified per-layer dependencies.');
     if(raw.metrics.some(m=>m.hasOverflow))warnings.push('Model/runtime working set does not fit the selected devices; resident-only bounds are not applicable. Planner spill modeling remains an estimate.');
     if(plan.config.speculation?.method&&raw.metrics.some(m=>m.speculation?.effective))warnings.push('The planner physical ceiling assumes the full draft window is accepted; the tuned target uses supplied acceptance or best case. Neither is a verified emitted-token rate.');
+    const requested=request.speculation;
+    if(spec?.effective&&((requested?.tokens!=null&&requested.tokens!==spec.draftTokens)||
+        (requested?.acceptance!=null&&requested.acceptance!==spec.acceptance))){
+        warnings.push(`The planner adjusted the requested speculation settings to ${spec.draftTokens} draft tokens and ${spec.acceptance} first-token acceptance.`);
+    }
     return {schema:'mlbottleneck.model-ideal-profile.v1',request:plan.config,strategy:plan.strategy.key,fits:plan.fits,modelEvidence:{status:config.specStatus??null,url:config.specSourceUrl??null,note:config.specNote??null},
         logicalTarget:plan.synthetic,deviceBudgets:perDevice,
         planner:{expectedAggregateDecodeTokS:expected,tuningAggregateDecodeTokS:tuned,physicalAggregateDecodeTokS:physical,
