@@ -2,6 +2,8 @@
 
 MLBottleneck owns the model forecast and the profiling analysis separately from any inference engine. The existing planner predicts a model's expected rate, achievable tuning target and physical limit from its architecture and hardware. The new profiler collects actual device activity from the user's existing launcher, groups exact reported operation names and shapes, and ranks the time that could plausibly be saved on this specific workload. It does **not** change a global calibration constant, run a model in the browser, download weights or rewrite your inference engine.
 
+For the long-term goal, definition of done and next-agent handoff, see [Model + hardware ideal profiler: vision and handoff](profiler-vision.md).
+
 ## Start with only model + hardware, no model run
 
 Open [Model + hardware ideal profile](../model-ideal.html) or use the CLI with a regular SDK plan JSON:
