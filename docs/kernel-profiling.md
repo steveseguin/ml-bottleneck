@@ -4,7 +4,7 @@ MLBottleneck owns the model forecast and the profiling analysis separately from 
 
 ## Capture on the GPU host (Intel Level Zero/OpenCL)
 
-Use an existing Intel PTI [unitrace](https://github.com/intel/pti-gpu/tree/master/tools/unitrace) installation that supports `--chrome-device-logging`, `--output-dir-path` and `--verbose`. This uses native Level Zero device logging by default and does not require SYCL. No GPU software, drivers or privileges are installed or changed by the script. Use an isolated benchmark workload and a free GPU, not a production server. PTI reports `gpu_op` Chrome complete events; the trace can also contain device copies and barriers.
+Use an existing Intel PTI [unitrace](https://github.com/intel/pti-gpu/tree/master/tools/unitrace) installation that supports `--chrome-kernel-logging`, `--output-dir-path` and `--verbose`. This uses native Level Zero device logging by default and does not require SYCL. No GPU software, drivers or privileges are installed or changed by the script. Use an isolated benchmark workload and a free GPU, not a production server. PTI reports `gpu_op` Chrome complete events; the trace can also contain device copies and barriers.
 
 Create a local manifest with a normal SDK [PredictRequest](sdk.md), the phase, and a build/checkpoint identifier:
 
@@ -90,6 +90,52 @@ These are illustrative values, not B70 evidence. Never use the profiler's proces
 Or replace bytes/FLOPs/rates with `floorUs`. The floor is max(bytes/bandwidth, FLOPs/compute). It must not exceed any measured launch in that shape group; inconsistent or absent bounds are treated as unknown. The optional bound evidence is supplied separately, not synthesized from a kernel's name or invented counters. Coverage is reported, and the known-floor scenario only includes accounted exclusive GPU time. It deliberately leaves unmeasured host work, idle, barriers and overlap unclaimed. The profile does not solve dependencies, predict scheduling changes, or assert the physical limit has been reached. Independent end-to-end tests with the same quality/oracle remain necessary.
 
 **Next step:** validate the optional query adapter on the exact installed B70 profiler stack and extend its measured-work data to XMX work/compute bounds when trustworthy counters become available. Do not treat missing samples as zero. The initial tests use documented-format synthetic query fixtures; no live B70 counter capture has been verified here.
+
+## Full graph: a tighter conditional model-level ceiling
+
+A real model profile alone cannot tell you the irreducible work or all dependencies after a hypothetical rewrite. The existing planner covers the architecture/hardware forecast, and `kernel-critical-path.mjs` adds a conditional dependency/resource bound. It computes:
+
+- each node's lower duration: provably serial latency + max(work / capacity for its resources);
+- the longest dependency path and the aggregate work/capacity floor of each shared resource (memory, compute, PCIe/links, host submission, etc.);
+- the maximum of those lower bounds, plus an explicit modeled schedule reserving all named resources exclusively per node. When the two timings coincide, that is an exact answer **for this idealized fixed graph and resource model** only. The interval does not certify the physical optimum, because dependency structure, traffic, precision and resource allocation may change with an optimized implementation;
+- if each node has measured duration, the change in the measured-duration longest path when an entire operation group reaches its floor. This handles alternate critical paths and does not add isolated speedups.
+
+For capture, set `"includeLaunches": true` in the manifest. The resulting local report includes the exact source SHA256 identities under `provenance.traceSha256`, and each timed launch's `traceId`, `traceKey`, `traceOrdinal`, device lane, start and measured duration. These are machine-readable inputs for a runtime graph exporter or an agent mapping the model's actual work. The profiler deliberately does not infer semantic dependencies from a synthetic unitrace track or from the order of timestamps.
+
+For a fixed workload, graph inputs must come from the matching runtime/model graph (including KV/speculation and tensor/pipeline placement), and resource capacities must be calibrated for the selected hardware or explicitly labeled theoretical peaks. Rates below use units **per microsecond**: GB/s × 1000 gives bytes/µs; TFLOP/s × 1,000,000 gives FLOPs/µs. Model simultaneous work on shared physical resources with the same resource ID; avoid assigning independent capacities to INT8/FP16 operations that use the same XMX pipe. Use separate device IDs and explicit common transfer resources.
+
+After capture, specify a `dependencyGraph` in the manifest, then run the offline `analyze` command with the **same** raw trace(s). For illustration, this fabricated two-GPU graph would process one aggregate output token (replace all IDs, values and evidence with actual data):
+
+```json
+"dependencyGraph": {
+  "schema": "mlbottleneck.dependency-graph.v1",
+  "evidence": "same model, quantization, request, binary and trace; verified native dependencies",
+  "tokens": 1,
+  "traceSha256": ["copy exact trace SHA256 from the capture report"],
+  "resources": [
+    {"id":"gpu0.hbm","unit":"bytes","unitsPerUs":400000,"evidence":"illustrative calibrated bandwidth"},
+    {"id":"gpu1.hbm","unit":"bytes","unitsPerUs":400000,"evidence":"illustrative calibrated bandwidth"},
+    {"id":"pcie.shared","unit":"bytes","unitsPerUs":20000,"evidence":"illustrative calibrated link bandwidth"}
+  ],
+  "nodes": [
+    {"id":"rank0","group":"matmul","dependencies":[],"demands":{"gpu0.hbm":1000000},"traceKey":"exact key from report","traceOrdinal":0},
+    {"id":"rank1","group":"matmul","dependencies":[],"demands":{"gpu1.hbm":1400000},"traceKey":"a different exact key from report","traceOrdinal":0},
+    {"id":"exchange","group":"link","dependencies":["rank0","rank1"],"demands":{"pcie.shared":16000},"serialUs":2,"traceKey":"exact exchange key from report","traceOrdinal":0}
+  ]
+}
+```
+
+The solver matches actual GPU launch durations and rejects ambiguous duplicate keys. Repeated operation shapes need the individual `traceId` or `traceOrdinal`. A host-only node can be marked `hostOnly: true` with explicit demands, dependencies and separately verified measuredUs; a genuine zero-work marker requires `zeroCost: true`. No unknown node has zero work silently. For model rate output, all captured GPU calls must map uniquely, the raw trace hashes must match, the phase must be isolated, and the graph's aggregate token count must match the unprofiled measurement if supplied. A graph with missing coverage still returns its **conditional mathematical bounds**, but no model-level rate.
+
+The graph solver can also be used directly without a trace to evaluate a hypothetical dependency graph:
+
+```js
+import {solveKernelGraph} from './kernel-critical-path.mjs';
+const result = solveKernelGraph(graph, {tokens: 1});
+console.log(result.idealizedLowerTimeUs, result.exclusiveModeledScheduleUs);
+```
+
+This is the dependency/capacity solver, not an automatic parser for every model architecture or native runtime graph. The raw capture+launch export is the portable handoff. Model-specific graph export or a verified semantic dependency adapter is still needed for a defensible full-model bound. No global planner calibration is changed.
 
 ## Tests
 

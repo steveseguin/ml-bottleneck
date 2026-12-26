@@ -69,7 +69,7 @@ test('capture CLI invokes a simulated unitrace with argv, produces a verified re
         fs.writeFileSync(fake,`#!/usr/bin/env node
 const fs=require('node:fs'),path=require('node:path');
 const args=process.argv.slice(2);
-if (args[0]!=='--chrome-device-logging'||args[1]!=='--output-dir-path'||args[3]!=='--verbose'||args[4]!=='existing-benchmark'||args[5]!=='literal;not a shell') process.exit(3);
+if (args[0]!=='--chrome-kernel-logging'||args[1]!=='--output-dir-path'||args[3]!=='--verbose'||args[4]!=='existing-benchmark'||args[5]!=='literal;not a shell') process.exit(3);
 fs.writeFileSync(path.join(args[2],'app.42.json'),JSON.stringify({traceEvents:[{ph:'X',name:'Shape {1; 32}',cat:'gpu_op',ts:100,dur:80,pid:4,tid:0,args:{id:'1'}}]}));
 `,{mode:0o700});
         const cli=fileURLToPath(new URL('../scripts/profile-kernels.mjs',import.meta.url));

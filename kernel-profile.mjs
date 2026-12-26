@@ -1,6 +1,8 @@
 // Browser/Node, no dependencies. Device traces use Chrome timestamps in microseconds.
 // This is deliberately separate from the analytical planner: a trace is evidence for
 // ONE model/workload/build, not a new calibration constant for every workload.
+import {solveKernelGraph,bindGraphTraceMeasurements} from './kernel-critical-path.mjs';
+
 export const KERNEL_PROFILE_SCHEMA = 'mlbottleneck.kernel-profile.v1';
 const DEVICE_CATEGORIES = new Set(['gpu_op', 'kernel', 'gpu_kernel', 'gpu_memcpy', 'gpu_memset']);
 const finite = n => typeof n === 'number' && Number.isFinite(n);
@@ -66,14 +68,14 @@ export function analyzeKernelTraces(traces, options={}) {
     if (traces.length>1 && options.aligned !== true) throw new Error('Multiple traces require explicit same-invocation clock alignment.');
     const all = [];
     let ignoredCompleteEvents=0, invalidDeviceEvents=0;
-    for (const trace of traces) {
+    for (const [traceIndex,trace] of traces.entries()) {
         const events = Array.isArray(trace) ? trace : trace?.traceEvents;
         if (!Array.isArray(events)) throw new Error('Unsupported trace: expected Chrome traceEvents (microseconds).');
-        for (const e of events) {
+        for (const [eventIndex,e] of events.entries()) {
             if (!e || e.ph !== 'X') continue;
             if (!DEVICE_CATEGORIES.has(e.cat)) { ignoredCompleteEvents++; continue; }
             if (typeof e.name !== 'string' || !e.name.trim() || !finite(e.ts) || !positive(e.dur)) { invalidDeviceEvents++; continue; }
-            all.push({name:e.name,key:shapeKey(e),category:e.cat,start:e.ts,duration:e.dur,counterBytes:options.trustedQueryCounters===true&&finite(e.mlbottleneckQueryBytes)&&e.mlbottleneckQueryBytes>=0?e.mlbottleneckQueryBytes:null});
+            all.push({name:e.name,key:shapeKey(e),category:e.cat,start:e.ts,duration:e.dur,traceId:traceIndex+':'+eventIndex,pid:e.pid??null,tid:e.tid??null,counterBytes:options.trustedQueryCounters===true&&finite(e.mlbottleneckQueryBytes)&&e.mlbottleneckQueryBytes>=0?e.mlbottleneckQueryBytes:null});
         }
     }
     if (all.length===0) throw new Error('No positive-duration GPU device events found (unitrace gpu_op / Chrome kernel categories).');
@@ -137,19 +139,27 @@ export function analyzeKernelTraces(traces, options={}) {
     if (operations.some(x=>x.boundStatus==='inconsistent')) warnings.push('At least one supplied bound exceeds a measured launch; it was rejected.');
     if (options.trustedQueryCounters===true) warnings.push('Query counters require exact launch association and complete uniform bytes for same-traffic bandwidth scenarios; other calls have unknown counter floors. A same-traffic scenario is not an irreducible physical bound.');
     if (traces.length>1) warnings.push('All supplied traces must share an invocation and clock; cross-host or differently anchored traces are unsupported.');
+    let launches;
+    if(options.includeLaunches===true){
+        const ordinals=new Map();
+        launches=events.slice().sort((a,b)=>a.start-b.start||cmp(a.traceId,b.traceId)).map(e=>{
+            const ordinal=ordinals.get(e.key)||0;ordinals.set(e.key,ordinal+1);
+            return {traceId:e.traceId,traceKey:e.key,traceOrdinal:ordinal,name:e.name,pid:e.pid,tid:e.tid,startUs:e.start,measuredUs:e.duration};
+        });
+    }
     return {schema:KERNEL_PROFILE_SCHEMA,traceCount:traces.length,eventCount:events.length,ignoredCompleteEvents,invalidDeviceEvents,
         window:{startUs:start,endUs:end},deviceSpanUs:spanUs,deviceBusyUs:busyUs,deviceIdleUs:idleUs,
         summedDeviceUs:sum(operations,'totalDeviceUs'),exclusiveDeviceUs:sum(operations,'exclusiveUs'),
         overlappingGroupsUs:Math.max(0,busyUs-sum(operations,'exclusiveUs')),
         boundCoverage:busyUs?sum(known,'exclusiveUs')/busyUs:null,
-        knownFloorScenarioSavedUs:known.length?sum(known,'knownFloorScenarioSavedUs'):null,operations,warnings};
+        knownFloorScenarioSavedUs:known.length?sum(known,'knownFloorScenarioSavedUs'):null,operations,warnings,...(launches?{launches}:{})};
 }
 
 /** Combine a measured trace with the existing analytical SDK. Never mutate global calibration. */
 export function buildKernelProfile({traces,manifest,engine,provenance={},trustedQueryCounters=false}) {
     if (!manifest || !manifest.request || !manifest.request.model || !manifest.request.hardware) throw new Error('Manifest request must identify a model and hardware (SDK PredictRequest).');
     if (!['prefill','decode','mixed'].includes(manifest.phase)) throw new Error('Manifest phase must be prefill, decode or mixed.');
-    const profile=analyzeKernelTraces(traces,{aligned:manifest.aligned,window:manifest.window,bounds:manifest.bounds,trustedQueryCounters});
+    const profile=analyzeKernelTraces(traces,{aligned:manifest.aligned,window:manifest.window,bounds:manifest.bounds,trustedQueryCounters,includeLaunches:manifest.includeLaunches===true||manifest.dependencyGraph!==undefined});
     const expected=engine.predict(manifest.request);
     const batch=expected.config.batchSize;
     const modelForecast={config:expected.config,strategy:expected.strategy.key,fits:expected.fits,confidence:expected.ceiling?.confidence??null,
@@ -183,6 +193,26 @@ export function buildKernelProfile({traces,manifest,engine,provenance={},trusted
         if (!canProject) profile.warnings.push('Profiled device span differs materially from the matched unprofiled wall time, or the trace has invalid events. No scenario token rates were projected.');
         if (manifest.phase==='decode' && positive(modelForecast.physicalAggregateDecodeTokS) && (rate>modelForecast.physicalAggregateDecodeTokS || scenario>modelForecast.physicalAggregateDecodeTokS)) profile.warnings.push('Measured or scenario rate exceeds the analytical physical ceiling. Reconcile workload/model assumptions before calibration.');
     }
+    let dependencyGraph=null;
+    if(manifest.dependencyGraph!==undefined){
+        const graph=manifest.dependencyGraph;
+        // Validate structure independently, then bind real per-launch durations.
+        const {boundGraph,coverage}=bindGraphTraceMeasurements(graph,profile.launches);
+        const solved=solveKernelGraph(boundGraph);
+        const tokens=graph.tokens;
+        if(tokens!==undefined&&(!Number.isSafeInteger(tokens)||tokens<1))throw new Error('Dependency graph tokens must be a positive aggregate integer.');
+        if(tokens!==undefined&&measured&&tokens!==measured.tokens)throw new Error('Dependency graph and measured phase token counts disagree.');
+        const haveTraceIdentity=Array.isArray(provenance.traceSha256)&&provenance.traceSha256.length>0;
+        const identityMatched=haveTraceIdentity&&Array.isArray(graph.traceSha256)&&graph.traceSha256.length===provenance.traceSha256.length&&graph.traceSha256.every((sha,i)=>sha===provenance.traceSha256[i]);
+        const canProject=coverage.exactCallCoverage&&identityMatched&&!profile.invalidDeviceEvents&&manifest.phase!=='mixed'&&tokens!==undefined;
+        dependencyGraph={...solved,traceCoverage:{...coverage,identityMatched},measuredGraph:coverage.exactCallCoverage&&identityMatched?solved.measuredGraph:null,
+            conditionalSpeedCeilingTokS:canProject?tokens*1e6/solved.idealizedLowerTimeUs:null,
+            exclusiveModeledScheduleTokS:canProject?tokens*1e6/solved.exclusiveModeledScheduleUs:null};
+        if(!canProject)dependencyGraph.warnings.push('A model-level rate requires complete declared graph/trace call coverage, matching source SHA256 identities, a phase-isolated capture and matching aggregate token count.');
+        if(canProject&&measured&&solved.idealizedLowerTimeUs>measured.wallMs*1000)dependencyGraph.warnings.push('Declared graph floor exceeds the measured unprofiled phase time; resolve graph/work/capacity disagreement before interpreting its ceiling.');
+        if(canProject&&manifest.phase==='decode'&&positive(modelForecast.physicalAggregateDecodeTokS)&&dependencyGraph.conditionalSpeedCeilingTokS>modelForecast.physicalAggregateDecodeTokS)dependencyGraph.warnings.push('Graph ceiling and architecture planner ceiling disagree; reconcile fixed work, speculation and resource assumptions.');
+    }
+    if(manifest.includeLaunches!==true)delete profile.launches;
     return {...profile,phase:manifest.phase,request:manifest.request,buildId:manifest.buildId??null,
-        modelForecast,measured,provenance};
+        modelForecast,measured,dependencyGraph,provenance};
 }

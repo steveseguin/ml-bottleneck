@@ -8,6 +8,7 @@ import {spawn} from 'node:child_process';
 import {createEngine} from '../dist/mlbottleneck-engine.mjs';
 import {buildKernelProfile,analyzeKernelTraces} from '../kernel-profile.mjs';
 import {attachQueryCounters} from '../kernel-counter-query.mjs';
+import {solveKernelGraph} from '../kernel-critical-path.mjs';
 
 const usage = `Usage:
   node scripts/profile-kernels.mjs capture --manifest workload.json --out NEW_DIRECTORY [--unitrace /path/to/unitrace] [--timeout-s 600] [--counter-query] -- PROGRAM ARG...
@@ -93,6 +94,7 @@ async function main() {
     const engine=createEngine({snapshot:JSON.parse(fs.readFileSync(new URL('../dist/localmaxxing-snapshot.json',import.meta.url),'utf8'))});
     if(!manifest?.request?.model||!manifest?.request?.hardware||!['prefill','decode','mixed'].includes(manifest.phase)) throw new Error('Manifest must identify model, hardware and phase.');
     engine.predict(manifest.request);
+    if(manifest.dependencyGraph!==undefined)solveKernelGraph(manifest.dependencyGraph);
     const output=path.resolve(options.out);
     fs.mkdirSync(output); // exclusive: never mix old captures or overwrite results
     let files=positional;
@@ -100,7 +102,7 @@ async function main() {
         const raw=path.join(output,'raw');fs.mkdirSync(raw);
         // Current PTI unitrace CLI, Level Zero/OpenCL (not tied to SYCL).
         // gpu_op Chrome events include the full kernel name and L0 launch shape.
-        await capture(options.unitrace??'unitrace',['--chrome-device-logging','--output-dir-path',raw,'--verbose',...positional],timeout);
+        await capture(options.unitrace??'unitrace',['--chrome-kernel-logging','--output-dir-path',raw,'--verbose',...positional],timeout);
         files=fs.readdirSync(raw,{withFileTypes:true}).filter(x=>x.isFile()&&x.name.endsWith('.json')).map(x=>path.join(raw,x.name)).sort();
         if(!files.length) throw new Error('No Chrome JSON traces produced. Check unitrace and device activity.');
     }
@@ -119,7 +121,7 @@ async function main() {
         if(manifest.window)query.reason='Counter replay requires a phase-isolated launcher without a timestamp window.';
         else try{
             const queryDir=path.join(output,'query');
-            await capture(options.unitrace??'unitrace',['--chrome-device-logging','--output-format','json','--result-dir',queryDir,'--metric-query','--group','ComputeBasic','--verbose',...positional],timeout);
+            await capture(options.unitrace??'unitrace',['--chrome-kernel-logging','--output-format','json','--result-dir',queryDir,'--metric-query','--group','ComputeBasic','--verbose',...positional],timeout);
             const qFiles=queryTraces(queryDir);
             if(!qFiles.length)throw new Error('No query-mode Chrome traces produced.');
             const qInputs=qFiles.map(readQueryTrace);
@@ -159,6 +161,7 @@ async function main() {
     console.log('Screening rank: hypothetical 2x improvement (not a bound)');console.table(rows(report.operations));
     const known=report.operations.filter(r=>r.knownFloorScenarioSavedUs!==null).sort((a,b)=>b.knownFloorScenarioSavedUs-a.knownFloorScenarioSavedUs);
     if(known.length){console.log('Separate calibrated-floor scenario rank:');console.table(rows(known));}
+    if(report.dependencyGraph)console.log('Conditional graph timing enclosure (microseconds):',report.dependencyGraph.idealizedLowerTimeUs,'to',report.dependencyGraph.exclusiveModeledScheduleUs,'; trace call coverage:',report.dependencyGraph.traceCoverage.exactCallCoverage?'complete':'incomplete');
     console.log('Report: '+path.join(output,'kernel-profile.json'));
 }
 main().catch(error=>{console.error(error.message);process.exitCode=1;});

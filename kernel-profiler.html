@@ -37,6 +37,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal;min-width:16rem
 <section id="results" hidden>
 <h2 id="model"></h2>
 <dl id="summary"></dl>
+<div id="graph" hidden><h3>Conditional dependency graph</h3><dl id="graph-summary"></dl><p id="coverage"></p><ul id="graph-warnings"></ul><div class="scroll"><table><thead><tr><th>Operation group</th><th>Measured dependency-path saving ms</th><th>Summed node gap ms</th></tr></thead><tbody id="graph-rows"></tbody></table></div></div>
 <h3>Candidate operations</h3>
 <label for="sort">Rank by</label>
 <select id="sort"><option value="hypothetical2xSavedUs">Hypothetical 2× savings</option><option value="knownFloorScenarioSavedUs">Provided physical/counter floor</option><option value="exclusiveUs">Exclusive GPU time</option><option value="totalDeviceUs">Summed GPU time (may overlap)</option></select>
@@ -52,7 +53,7 @@ const el=id=>document.getElementById(id);
 let report=null, generation=0;
 const fmt=(n,d=2)=>typeof n==='number'&&Number.isFinite(n)?n.toLocaleString(undefined,{maximumFractionDigits:d}):'Unknown';
 const ms=n=>typeof n==='number'?fmt(n/1000,3):'Unknown';
-function summary(label,value){const div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;div.append(dt,dd);el('summary').append(div);}
+function summary(label,value,target='summary'){const div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;div.append(dt,dd);el(target).append(div);}
 function renderRows(){
     const key=el('sort').value;
     const rows=[...report.operations].sort((a,b)=>(typeof b[key]==='number'?b[key]:-1)-(typeof a[key]==='number'?a[key]:-1));
@@ -87,6 +88,19 @@ el('report').addEventListener('change',async()=>{
         summary('Profile-informed bound scenario',fmt(r.measured?.profileInformationalKnownFloorScenarioTokS)+' tok/s');
         summary('Supplied bound coverage',typeof r.boundCoverage==='number'?fmt(r.boundCoverage*100)+'% of GPU busy time':'Unknown');
         for(const warning of r.warnings){const li=document.createElement('li');li.textContent=String(warning);el('warnings').append(li);}
+        const g=r.dependencyGraph;el('graph').hidden=!g;
+        if(g){
+            el('graph-summary').replaceChildren();el('graph-warnings').replaceChildren();el('graph-rows').replaceChildren();
+            summary('Graph dependency floor',ms(g.graphCriticalPathUs)+' ms','graph-summary');
+            summary('Shared resource capacity floor',ms(g.resourceFloorUs)+' ms','graph-summary');
+            summary('Conditional idealized time lower bound',ms(g.idealizedLowerTimeUs)+' ms','graph-summary');
+            summary('Exclusive modeled schedule',ms(g.exclusiveModeledScheduleUs)+' ms','graph-summary');
+            summary('Conditional graph speed ceiling',fmt(g.conditionalSpeedCeilingTokS)+' tok/s','graph-summary');
+            summary('Exclusive schedule speed',fmt(g.exclusiveModeledScheduleTokS)+' tok/s','graph-summary');
+            el('coverage').textContent=g.traceCoverage?.exactCallCoverage&&g.traceCoverage?.identityMatched?'Declared GPU launches and trace identities matched; dependencies and cost assumptions are still conditional.':'Graph/trace coverage or source identity incomplete. No whole-model rate is inferred.';
+            for(const warning of g.warnings??[]){const li=document.createElement('li');li.textContent=String(warning);el('graph-warnings').append(li);}
+            for(const row of g.measuredGraph?.rankedGroups??[]){const tr=document.createElement('tr');for(const value of [row.group,ms(row.criticalPathSavedUs),ms(row.summedNodeGapUs)]){const td=document.createElement('td');td.textContent=value;tr.append(td);}el('graph-rows').append(tr);}
+        }
         renderRows();el('results').hidden=false;el('status').textContent='Report loaded locally.';
     }catch(error){if(ours!==generation)return;el('status').classList.add('error');el('status').textContent=error.message;el('results').hidden=true;}
 });
