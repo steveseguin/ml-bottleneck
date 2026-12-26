@@ -1,6 +1,6 @@
 {
   "source": "retailer-pages",
-  "checkedAt": "2026-12-25T17:49:46.051Z",
+  "checkedAt": "2026-12-26T16:52:55.942Z",
   "rows": [
     {
       "template": "AMD Radeon AI PRO R9700",
@@ -90,7 +90,7 @@
           "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60025784",
           "title": "MSI GF RTX 5060 Ti SHADOW 2X OC PLUS 8GB Video Card",
           "amount": 843,
-          "stock": "1"
+          "stock": "11"
         },
         {
           "store": "Vuugo",
