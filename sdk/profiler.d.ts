@@ -13,7 +13,7 @@ export interface Workload {
     devices?:number; strategy?:'single'|'tensor'|'expert'|'pipeline'|'data';
     runtime?:'arcane'|'ideal'; quality?:'reference'|'balanced'; sampling?:'greedy';
     slotLimit?:number|null; context?:number; kv?:'FP16'|'BF16'; activeExperts?:number;
-    draftTokens?:number; draftFormat?:'BF16'|'Q4_0'|'Q8_0'; accepted?:number[]; proposed?:number[];
+    draftTokens?:number; draftFormat?:'BF16'|'Q4_0'|'Q8_0'|'Q4_K_M'; accepted?:number[]; proposed?:number[];
     draftHead?:'shortlist'|'full'; draftPrefillSkip?:boolean;
     tokenIds?:number[]; routing?:'same'|'half'|'disjoint'; placement?:'gpu'|'host';
     routes?:Record<number,number[][]>; selections?:Record<number,Record<number,number[]>>;

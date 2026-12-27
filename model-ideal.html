@@ -36,7 +36,9 @@
 <button id="collect">Profile checkpoint</button>
 <label>Replay metadata or report<input type="file" id="replay" accept=".json"></label>
 </form>
-<div id="catalog-picker" hidden><label>Replay a reference<select id="catalog"><option value="">Choose a saved workload</option></select></label></div>
+<div id="catalog-picker" hidden><label>Replay a reference<select id="catalog"><option value="">Choose a saved workload</option></select></label>
+<a href="data/ideal-profiles/profiles/b70-ep6/6gpu/arcane/deepseek-v4-1-flash-1214/ud-iq2-xxs-mxfp8/PROFILE.md">DeepSeek 1214 on six B70s</a>
+<a href="data/inference-results/ep6/f72e2201115fce7e/index.html">Measured stage gaps</a></div>
 <p role="status" id="offline-status"></p>
 <section id="offline-output" hidden>
 <h2 id="offline-title"></h2>
@@ -145,7 +147,12 @@ function analyze(input){
     }
     stat('Target tensors',r.inventory.entries.length);
     stat('Hardware rates',input.board||(r.input.device.lab?.schema?'B70 lab':input.file?'Saved profile':'Catalog peaks'));
-    if(input.catalogId)stat('Prompt / output',r.input.workload.promptTokens+' / '+r.input.workload.outputTokens);
+    if(input.catalogId){
+      const w=r.input.workload;
+      stat('Prompt / output',w.promptTokens+' / '+w.outputTokens);
+      stat('Precision',input.mode);
+      if(w.draftTokens)stat('Assumed acceptance',w.accepted[0]+' of '+w.draftTokens);
+    }
     if(r.memory?.arcane)stat('Arcane context',fmt(r.input.workload.effectiveContext));
     if(r.memory)stat('Peak per GPU',fmt(r.memory.peak/2**30)+' GiB');
     if(r.memory?.hostPeak)stat('Host allocation',fmt(r.memory.hostPeak/2**30)+' GiB');
@@ -171,7 +178,7 @@ fetch('./data/ideal-profiles/index.json').then(r=>r.json()).then(index=>{
   }
   el('catalog').onchange=()=>{
     const p=index.profiles.find(p=>p.profileId===el('catalog').value);
-    if(p)analyze({catalogId:p.profileId,reference:p.name,board:index.boards[p.board].name});
+    if(p)analyze({catalogId:p.profileId,reference:p.name,board:index.boards[p.board].name,mode:p.mode});
   };
   el('catalog-picker').hidden=!index.profiles.length;
 }).catch(()=>{}); // Standalone deployments can omit the reference data.

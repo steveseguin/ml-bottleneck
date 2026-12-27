@@ -1,8 +1,12 @@
 # Profile a model or a running workload
 
+For an end-to-end example, compare [measured Arcane stages with modeled work on six GPUs](../data/inference-results/README.md).
+
 Use checkpoint headers to estimate inference work. For a running model, [capture a trace](#capture-on-the-gpu-host-intel-level-zeroopencl) to find which operations take the most time.
 
 ## Profile a checkpoint offline
+
+For [DeepSeek V4.1 Flash 1214 on six B70s](../data/ideal-profiles/profiles/b70-ep6/6gpu/arcane/deepseek-v4-1-flash-1214/ud-iq2-xxs-mxfp8/PROFILE.md), use the standalone EP6 calculator. To [record and compare systems](../data/ideal-profiles/MEASURE.md), use the portable measurement tool with your inference runtime.
 
 To replay a [B70 reference](../data/ideal-profiles/README.md), open [Checkpoint analysis](../model-ideal.html) and select **Replay a reference**. Each entry includes its own model, workload, GPU and rates. The browser loads local checkpoint headers and recalculates the schedule.
 
@@ -32,7 +36,7 @@ node scripts/profile-model.mjs --offline target.json draft-report.json options.j
 node scripts/profile-model.mjs --lab data/lab-evidence.json
 ```
 
-Use `--collect MODEL OUTPUT.json DIRECTORY` to read local headers when a remote host rejects byte ranges. The directory must match the pinned revision. For a local GGUF inventory, use `--gguf MODEL OUTPUT.json DIRECTORY PART1.gguf PART2.gguf` with all shards. Schedule generation uses the supported Safetensors architectures.
+Use `--collect MODEL OUTPUT.json DIRECTORY` to read local headers when a remote host rejects byte ranges. The directory must match the pinned revision. For a local GGUF inventory, use `--gguf MODEL OUTPUT.json DIRECTORY PART1.gguf PART2.gguf` with all shards. The [Muse Glimmer 1.5 profiles](../data/ideal-profiles/MUSE.md) include the target and draft GGUF headers for offline scheduling. Other GGUFs support inventory only.
 
 The reported interval covers the evaluated policies for fixed routes, acceptance, storage and resource assumptions. The low rate comes from the fastest scheduled candidate. The high rate uses the most optimistic time floor across feasible candidates. Check the recorded assumptions before comparing runs. Actual GPU speed requires an unprofiled measurement.
 

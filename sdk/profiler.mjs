@@ -161,8 +161,11 @@ export async function profileOffline(engine,request,{onStep}={}){
     const {target,draft,workload={},device={}}=request;
     await verifyMetadata(target);
     if(draft)await verifyMetadata(draft);
-    valid(Object.hasOwn(checkpoints,target.model)&&!Object.values(pair).includes(target.model)&&target.format!=='gguf','Supply a supported Safetensors target. GGUF provides inventory only.');
-    valid(!draft||draft.model===pair[target.model],'Draft and target are incompatible');
+    const muse=target.format==='gguf'&&target.model==='muse15_30b';
+    valid(muse||Object.hasOwn(checkpoints,target.model)&&!Object.values(pair).includes(target.model)&&target.format!=='gguf',
+        'Supply a supported Safetensors target or pinned Muse 1.5 GGUF. Other GGUF files provide inventory only.');
+    valid(!draft||(muse?draft.format==='gguf'&&draft.model==='muse15_dflash':draft.model===pair[target.model]&&draft.format!=='gguf'),
+        'Draft and target are incompatible');
     const a=dimensions(target);
     const h=hardware(engine,device.template,device);
     const w=normalize(workload,a,h,!!draft);
@@ -178,6 +181,10 @@ export async function profileOffline(engine,request,{onStep}={}){
     if(a.q&&w.runtime==='arcane'&&w.devices===1){
         warnings.push('Pinned Arcane layout with Q8 LM head and full slot allocation. Driver and optional kernel buffers are excluded.');
         if(w.draftTokens)warnings.push('Fixed chain without lookup or adaptive tree drafting. The selected draft head stays fixed. Host selector compute time is unknown.');
+    }else if(muse){
+        warnings.push('Muse Lossless FP16 KV. Full context and sliding rings are reserved. Logical scratch excludes driver allocations, repack buffers and optional kernels.',
+            'Packed bytes come from GGUF headers. One vector operation per unpacked value is a proxy. Matrix throughput and fusion are assumptions.');
+        if(w.draftTokens)warnings.push('Fixed DFlash chain with full target head. Tree search and adaptive depth are disabled in this scenario.');
     }else warnings.push('KV and state are reserved to the final depth.');
     if(h.lab?.schema)warnings.push('Lab probes come from different workloads. Empty events are a proxy for stage latency. Cache hits and sustained compute remain assumptions.');
     if(w.devices>1)warnings.push('Parallel estimates use the busiest expert rank, symmetric tensor shards, serialized collectives and no pipeline interleaving.');

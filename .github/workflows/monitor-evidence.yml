@@ -6,12 +6,42 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/monitor-evidence.mjs', '.github/workflows/monitor-evidence.yml']
+    paths: ['scripts/monitor-evidence.mjs', 'scripts/review-inference.py', 'data/inference-results/**', 'data/ideal-profiles/**', '.github/workflows/monitor-evidence.yml']
 
 permissions:
   contents: read
 
 jobs:
+  inference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      UV_THREADPOOL_SIZE: '2'
+      NODE_OPTIONS: --v8-pool-size=2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: steveseguin/b70-optimization-lab
+          ref: main
+          path: lab-feed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /data/inference-results/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Evaluate incoming data with the local calculator
+        run: |
+          git -C lab-feed rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
+          python3 -B scripts/review-inference.py "$RUNNER_TEMP/inference" --lab lab-feed/data/inference-results >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inference-review
+          retention-days: 30
+          path: ${{ runner.temp }}/inference
   compare:
     runs-on: ubuntu-latest
     timeout-minutes: 20

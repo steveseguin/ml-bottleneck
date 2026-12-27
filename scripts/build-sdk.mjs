@@ -90,7 +90,7 @@ fs.mkdirSync(distDir, { recursive: true });
 // Keep profiling optional. The static page, CLI and ESM subpath share these modules.
 const profilerDir = path.join(distDir, 'profiler');
 fs.mkdirSync(profilerDir, { recursive: true });
-for (const name of ['profiler','checkpoint','model-work','schedule','gguf','profile-evidence','arcane-layout','b70-lab']) {
+for (const name of ['profiler','checkpoint','model-work','schedule','gguf','muse-gguf','profile-evidence','arcane-layout','b70-lab']) {
     fs.copyFileSync(path.join(repoRoot, 'sdk', name + '.mjs'), path.join(profilerDir, name + '.mjs'));
 }
 fs.copyFileSync(path.join(repoRoot, 'kernel-critical-path.mjs'), path.join(distDir, 'kernel-critical-path.mjs'));

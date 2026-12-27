@@ -1,6 +1,6 @@
 # Validate a single B70
 
-Use Node 22 or newer. Put three [offline profiles](kernel-profiling.md#profile-a-checkpoint-offline) in `reports/`. Keep these files unchanged for the entire comparison.
+For Muse Glimmer 1.5 use the [single-card Muse runner](../data/ideal-profiles/MUSE.md). For Qwen4 and Llama use Node 22 or newer. Put the three [offline profiles](kernel-profiling.md#profile-a-checkpoint-offline) below in `reports/`. Keep these files unchanged for the entire comparison.
 
 For the [Intel 230 W references](../data/ideal-profiles/README.md), run `node scripts/ideal-profiles.mjs export reports` from the repository root with a new directory. This uses local headers and the measured hardware probes.
 

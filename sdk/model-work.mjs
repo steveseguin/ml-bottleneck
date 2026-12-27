@@ -1,5 +1,6 @@
 // Logical dimensions and storage are independent of device placement.
 import {arcaneLayout,arcaneTensor,shortlistRows} from './arcane-layout.mjs';
+import {museConfig,museTensor} from './muse-gguf.mjs';
 const product=a=>a.reduce((x,y)=>x*y,1);
 export function valid(ok,message){if(!ok)throw new Error(message);}
 export function integer(n,min,max,name){
@@ -7,7 +8,8 @@ export function integer(n,min,max,name){
     return n;
 }
 export function dimensions(m){
-    const c=m.config.text_config??m.config,q=m.model==='qwen4_35b_a3b',deep=m.model==='deepseek_v4.1_flash';
+    const muse=m.format==='gguf',q=m.model==='qwen4_35b_a3b',deep=m.model==='deepseek_v4.1_flash';
+    const c=muse?museConfig(m):m.config.text_config??m.config;
     const h=c.hidden_size, heads=c.num_attention_heads, hd=c.head_dim??h/heads;
     const order=Array.from({length:c.num_hidden_layers},(_,i)=>i);
     if(c.loop_config){
@@ -24,7 +26,7 @@ export function dimensions(m){
     });
     return {h,heads,hd,kv:c.num_key_value_heads,vocab:c.vocab_size,experts:c.num_experts??c.n_routed_experts??0,
         active:c.num_experts_per_tok??0,ff:c.moe_intermediate_size??c.intermediate_size,layers,
-        max:c.max_position_embeddings??c.model_max_length,q,deep,config:c};
+        max:c.max_position_embeddings??c.model_max_length,q,deep,muse,config:c};
 }
 function category(name,layer){
     if(/^(?:mtp\.|lm_head_draft|aligner\.|image_|vision\.|model\.(?:visual\.|vision_))/.test(name))return 'inactive';
@@ -101,14 +103,16 @@ export function inventory(m,format,w){
     const groups=new Map(),entries=[],unresolved=[],lookupRows={};
     let resident=0,table=0,parameters=0;
     for(const [id,t] of m.tensors.entries()){
-        const match=t.name.match(/(?:^|\.)layers\.(\d+)\./);
-        const layer=match?Number(match[1]):null,original=category(t.name,layer);
+        const gg=a.muse?museTensor(t):null;
+        const match=gg?t.name.match(/^blk\.(\d+)\./):t.name.match(/(?:^|\.)layers\.(\d+)\./);
+        const layer=match?Number(match[1]):null,original=gg?.role??category(t.name,layer);
         const override=arcane?arcaneTensor(t,original,a,w):null;
         const role=override?.role??original;
-        const shape=logical(t,names,a.config);
-        const matrix=shape&&shape.length>=2&&!/conv1d|base_kernel|sconv\.weight$/.test(t.name);
+        const shape=gg?.shape??logical(t,names,a.config);
+        const matrix=shape&&shape.length>=2&&!/conv1d|base_kernel|sconv\.weight$/.test(t.name)&&!(gg&&t.name.endsWith('_conv_base'));
         const {dtype,bytes,runtimeShape}=override??runtimeLayout(m,t,shape,matrix,format);
         let packing=null;
+        if(gg&&t.block>1)packing={block:t.block,bytesPerBlock:t.bytes*t.block/product(shape)};
         if(t.name.endsWith('.q_pack')){
             const q=m.config.quantization_config,k=shape.at(-1);
             valid(q?.format_version==='xebit_qwen4/1'&&q.group_size===16&&q.had_block===128&&
@@ -128,16 +132,17 @@ export function inventory(m,format,w){
         if(!groups.has(key))groups.set(key,{role,ids:[],bytes:0,mac:0,params:0,output:0,transform:0,contextKVBytes:0,codebooks:0,convolution:0});
         const group=groups.get(key);
         group.ids.push(id);group.bytes+=bytes;
-        if(t.name.endsWith('_codebook'))group.codebooks+=bytes;
+        if(t.name.endsWith('_codebook')||gg&&/^selector_(predecessor|successor)/.test(t.name))group.codebooks+=bytes;
         if(/\.ple\.conv1d\.weight$/.test(t.name))group.convolution+=product(shape);
-        if(/self_attn\.[kv]_proj\.weight$/.test(t.name))group.contextKVBytes+=bytes;
+        if(/self_attn\.[kv]_proj\.weight$/.test(t.name)||gg&&/\.attn_[kv]\.weight$/.test(t.name))group.contextKVBytes+=bytes;
         if(!shape)continue;
         const count=role==='draft head'?shortlistRows*a.h:product(shape);
         parameters+=count;group.params+=count;
         if(matrix){
             group.mac+=count;
             group.output+=role==='draft head'?shortlistRows:product(shape.slice(0,-1));
-            if(packing)group.transform+=shape.at(-1)*(shape.length===3?shape[0]:1);
+            if(gg&&packing)group.packed=(group.packed??0)+count;
+            else if(packing)group.transform+=shape.at(-1)*(shape.length===3?shape[0]:1);
         }
     }
     for(const {index,kind} of a.layers){
@@ -146,7 +151,7 @@ export function inventory(m,format,w){
         if(kind==='sparse'&&!(arcane&&(w.wide||w.effectiveContext<=2051)))valid(has('indexer'),'Missing sparse indexer');
         if(a.experts)valid(has('router')&&has('experts'),'Missing expert tensors');
     }
-    if(!['dflash2','muse_assistant','inkling_draft'].includes(m.model))valid(groups.has('root/head')&&groups.has('root/embedding'),'Missing embedding or output head');
+    if(!['dflash2','muse_assistant','muse15_dflash','inkling_draft'].includes(m.model))valid(groups.has('root/head')&&groups.has('root/embedding'),'Missing embedding or output head');
     let activeParameters=0;
     for(const [key,g] of groups){
         const layer=key.split('/')[0];
@@ -216,7 +221,7 @@ export function steps(w){
         // sparse row, the final token or the end of the allocated context.
         const chain=w.runtime==='arcane'&&w.dispatch?.dflash2&&!w.wide;
         const cap=chain?Math.min(w.draftTokens,remaining-1,w.effectiveContext-pos-1,
-            pos<2051?2050-pos:w.draftTokens):w.draftTokens;
+            pos<2051&&w.weights==='XeBit4'?2050-pos:w.draftTokens):w.draftTokens;
         const proposals=w.proposed?.[i]??cap;
         integer(proposals,0,cap,'draft length');
         const prefix=w.accepted[i%w.accepted.length];
