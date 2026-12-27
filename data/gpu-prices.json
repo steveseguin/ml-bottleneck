@@ -1,6 +1,6 @@
 {
   "source": "retailer-pages",
-  "checkedAt": "2026-12-26T16:52:55.942Z",
+  "checkedAt": "2026-12-27T17:25:15.157Z",
   "rows": [
     {
       "template": "AMD Radeon AI PRO R9700",
@@ -97,12 +97,6 @@
           "url": "https://www.vuugo.com/product/msi-geforce-rtx-g506t-8s2cp/",
           "title": "MSI GeForce RTX 5060 Ti 8G SHADOW 2X OC PLUS Graphics Card - 8GB 128-bit GDDR7 - 2617MHz Extreme Performance Core Clock - PCI Express 5.0 - HDMI 2.1b - 3x DisplayPort 2.1b - STORMFORCE Fan - Reinforcing Vented Backplate (G506T-8S2CP)",
           "amount": 855.8
-        },
-        {
-          "store": "CDW",
-          "url": "https://www.cdw.ca/product/asus-dual-geforce-rtx-5060-ti-8gb-oc-edition-graphics-card-geforce-rt/8471669",
-          "title": "ASUS Dual GeForce RTX 5060 Ti 8GB - OC Edition - graphics card - GeForce RTX 5060 Ti - 8 GB",
-          "amount": 884.99
         }
       ]
     },
@@ -209,7 +203,7 @@
           "store": "Vuugo",
           "url": "https://www.vuugo.com/product/sapphire-pulse-amd-11324-01-20g/",
           "title": "SAPPHIRE PULSE AMD Radeon RX 7600 8G GDDR6 Video Card - 8GB 128-bit GDDR6 - 2755MHz Boost Core Clock - PCI Express 4.0 - HDMI 2.1 - 3x DisplayPort 1.4 - Aluminum Backplate (11324-01-20G)",
-          "amount": 845.71
+          "amount": 861.55
         }
       ]
     },
@@ -399,7 +393,7 @@
           "store": "Central Computers",
           "url": "https://www.centralcomputer.com/nvidia-rtx-pro-4500-blackwell-workstation-32gb-oem-gddr7-10496-cuda-cores-pci-express-5-0-x16-200w-900-5g147-2250-000-01.html",
           "title": "NVIDIA RTX Pro 4500 Blackwell Workstation 32GB OEM GDDR7 10496 CUDA Cores PCI Express 5.0 x16 200W - 900-5G147-2250-000-01Graphics Card - OEM",
-          "amount": 3899.99
+          "amount": 4499.99
         }
       ]
     },
