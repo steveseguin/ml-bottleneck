@@ -87,6 +87,15 @@ ${indent(factoryBody)}
 
 const distDir = path.join(repoRoot, 'dist');
 fs.mkdirSync(distDir, { recursive: true });
+// Keep profiling optional. The static page, CLI and ESM subpath share these modules.
+const profilerDir = path.join(distDir, 'profiler');
+fs.mkdirSync(profilerDir, { recursive: true });
+for (const name of ['profiler','checkpoint','model-work','schedule','gguf','profile-evidence','arcane-layout','b70-lab']) {
+    fs.copyFileSync(path.join(repoRoot, 'sdk', name + '.mjs'), path.join(profilerDir, name + '.mjs'));
+}
+fs.copyFileSync(path.join(repoRoot, 'kernel-critical-path.mjs'), path.join(distDir, 'kernel-critical-path.mjs'));
+const profilerTypes = fs.readFileSync(path.join(repoRoot, 'sdk', 'profiler.d.ts'), 'utf8');
+fs.writeFileSync(path.join(profilerDir, 'profiler.d.ts'), profilerTypes.replace('./types.js', '../mlbottleneck-engine.js'));
 fs.writeFileSync(path.join(distDir, 'mlbottleneck-engine.mjs'), esm, 'utf8');
 fs.writeFileSync(path.join(distDir, 'mlbottleneck-engine.umd.js'), umd, 'utf8');
 fs.writeFileSync(path.join(distDir, 'mlbottleneck-engine.d.ts'), typesSource, 'utf8');
@@ -113,10 +122,11 @@ fs.writeFileSync(path.join(distDir, 'package.json'), JSON.stringify({
     types: './mlbottleneck-engine.d.ts',
     exports: {
         '.': { types: './mlbottleneck-engine.d.ts', import: './mlbottleneck-engine.mjs', require: './mlbottleneck-engine.umd.js' },
-        './snapshot': './localmaxxing-snapshot.json'
+        './snapshot': './localmaxxing-snapshot.json',
+        './profiler': { types: './profiler/profiler.d.ts', import: './profiler/profiler.mjs' }
     },
     sideEffects: false,
-    files: ['mlbottleneck-engine.mjs', 'mlbottleneck-engine.umd.js', 'mlbottleneck-engine.d.ts', 'localmaxxing-snapshot.json', 'README.md', 'LICENSE']
+    files: ['mlbottleneck-engine.mjs', 'mlbottleneck-engine.umd.js', 'mlbottleneck-engine.d.ts', 'localmaxxing-snapshot.json', 'README.md', 'LICENSE', 'profiler', 'kernel-critical-path.mjs']
 }, null, 2) + '\n', 'utf8');
 
 // Smoke: the strict-mode ESM wrapper must evaluate and predict.

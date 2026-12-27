@@ -35,7 +35,11 @@
       "import": "./mlbottleneck-engine.mjs",
       "require": "./mlbottleneck-engine.umd.js"
     },
-    "./snapshot": "./localmaxxing-snapshot.json"
+    "./snapshot": "./localmaxxing-snapshot.json",
+    "./profiler": {
+      "types": "./profiler/profiler.d.ts",
+      "import": "./profiler/profiler.mjs"
+    }
   },
   "sideEffects": false,
   "files": [
@@ -44,6 +48,8 @@
     "mlbottleneck-engine.d.ts",
     "localmaxxing-snapshot.json",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "profiler",
+    "kernel-critical-path.mjs"
   ]
 }

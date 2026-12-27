@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model + hardware ideal profile | ML Bottleneck</title><link rel="icon" href="icon.svg">
+<style>
+:root{color-scheme:light dark;font-family:system-ui,sans-serif;line-height:1.5}body{margin:0;background:Canvas;color:CanvasText}header{background:#09142d;color:white;padding:1rem}header a{color:white}header div,main{max-width:76rem;margin:auto;padding-inline:1rem}main{padding-block:1.5rem}h1{line-height:1.1}section,form{border:1px solid GrayText;padding:1rem;margin:1rem 0;border-radius:.5rem}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem}label{display:flex;flex-direction:column;gap:.35rem}input,select,button{font:inherit;min-width:0;padding:.45rem;max-width:100%}button{cursor:pointer}#run{align-self:end}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.7rem}dl div{border:1px solid GrayText;border-radius:.3rem;padding:.6rem}dd{margin:0;font-size:1.3rem;font-weight:bold}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{padding:.5rem;border-bottom:1px solid GrayText;text-align:right;white-space:nowrap}td:first-child,th:first-child{text-align:left;white-space:normal}#status{overflow-wrap:anywhere}h2,h3{margin-block:.4rem}a{color:LinkText}
+</style>
+<style>
+#offline-status{overflow-wrap:anywhere}#offline label{align-self:end}#offline input,#offline select{box-sizing:border-box}
+#offline button{align-self:end}#offline-output{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><div><a href="./">ML Bottleneck</a> · <a href="kernel-profiler.html">Measured kernel profiler</a></div></header>
+<main>
+<h1>Model + hardware ideal profile</h1>
+<h2>Checkpoint analysis</h2>
+<p>Read headers from Hugging Face or open saved metadata. Weights stay on the source machine. <a href="docs/kernel-profiling.md">CLI guide</a></p>
+<form id="offline">
+<label>Checkpoint<select id="checkpoint">
+<option value="qwen4_35b_a3b">Qwen4 XeBit4</option>
+<option value="speculative">Qwen4 + DFlash-2</option>
+<option value="llama3_8b">Llama 3 8B</option>
+<option value="inkling2_mini">Inkling 2 Mini</option>
+<option value="muse_glimmer_30b">Muse Glimmer</option>
+<option value="deepseek_v4.1_flash">DeepSeek V4.1 Flash</option>
+</select></label>
+<label>Hardware<select id="device"></select></label>
+<label>Hardware rates<select id="rates"><option>Catalog peaks</option><option value="lab">B70 lab estimates</option></select></label>
+<label>Execution<select id="execution"><option value="ideal">Logical model</option><option value="arcane">Arcane Qwen4</option></select></label>
+<label>Prompt tokens<input id="context" type="number" min="1" value="4096" required></label>
+<label>Output tokens<input id="generated" type="number" min="1" max="8192" value="128" required></label>
+<label>Requests<input id="requests" type="number" min="1" max="256" value="1" required></label>
+<label>Accepted per 7 drafts<input id="prefix" type="number" min="0" max="7" value="3" disabled></label>
+<button id="collect">Profile checkpoint</button>
+<label>Replay metadata or report<input type="file" id="replay" accept=".json"></label>
+</form>
+<div id="catalog-picker" hidden><label>Replay a reference<select id="catalog"><option value="">Choose a saved workload</option></select></label></div>
+<p role="status" id="offline-status"></p>
+<section id="offline-output" hidden>
+<h2 id="offline-title"></h2>
+<dl id="stats"></dl>
+<div class="scroll"><table><thead><tr><th>Stage</th><th>Calls</th><th>Stage ms</th><th>Read GB</th><th>Limiting resource</th></tr></thead><tbody id="stages"></tbody></table></div>
+<p id="advice"></p><ul id="limits"></ul>
+<button id="export">Save offline report</button>
+<button id="probe">Test hardware assumptions</button>
+<p id="probe-status" role="status"></p>
+<div id="probe-output" hidden>
+<h3>Change in time</h3>
+<p>Each row changes one setting. Positive values mean slower execution.</p>
+<div class="scroll"><table><thead><tr><th>Setting</th><th>Baseline</th><th>Trial</th><th>First token</th><th>Decode</th><th>End to end</th></tr></thead><tbody id="trials"></tbody></table></div>
+<button id="export-probes">Save sensitivity report</button>
+</div>
+</section>
+<h2>Catalog estimate</h2>
+<p>Estimate work and hardware limits from a catalog model. Use measured traces to compare the estimate with actual performance.</p>
+<form id="plan">
+<label>Model <select id="model" required></select></label>
+<label>Hardware <select id="hardware" required></select></label>
+<label>Devices <input id="count" type="number" min="1" max="64" value="1" required></label>
+<label>Weight format <input id="quant" value="XeBit4" required></label>
+<label>Runtime <select id="runtime"><option value="arcane">Arcane</option><option value="auto">Auto</option><option value="llama_cpp">llama.cpp</option><option value="vllm">vLLM</option><option value="sglang">SGLang</option><option value="mlx">MLX</option></select></label>
+<label>Parallelism <select id="strategy"><option value="auto">Auto</option><option value="tensor">Tensor</option><option value="pipeline">Pipeline</option><option value="expert">Expert</option><option value="data">Data</option></select></label>
+<label>Prompt tokens <input id="prompt" type="number" min="1" value="4096" required></label>
+<label>Output tokens <input id="output" type="number" min="1" value="128" required></label>
+<label>Batch size <input id="batch" type="number" min="1" value="1" required></label>
+<label>Speculative method <select id="spec"><option value="">None</option><option value="mtp">MTP</option><option value="dflash2">DFlash-2</option><option value="dspark">DSpark</option><option value="eagle3">EAGLE3</option><option value="ngram">N-gram</option></select></label>
+<label>Draft tokens <input id="draft" type="number" min="1" max="16" value="7" placeholder="Method default" disabled></label>
+<label>First-token acceptance <input id="accept" type="number" min="0.05" max="1" step="0.01" placeholder="Method default" disabled></label>
+<button id="run" type="submit" disabled>Profile selected model</button>
+</form>
+<p id="status" role="status">Loading model catalog…</p>
+<section id="results" hidden>
+<h2 id="title"></h2><p id="confidence"></p>
+<dl id="summary"></dl>
+<h3>Per-device theoretical pass budgets</h3>
+<div class="scroll"><table><thead><tr><th>Device</th><th>Weight reads GB</th><th>KV reads GB</th><th>Memory floor ms</th><th>Compute floor ms</th><th>Prefill compute floor ms</th><th>Binding</th></tr></thead><tbody id="devices"></tbody></table></div>
+<h3>Detailed logical operation graph</h3>
+<p id="details"></p><div class="scroll"><table><thead><tr><th>Phase / stage</th><th>Instances</th><th>Logical GB</th><th>GFLOPs</th><th>Fixed-stage floor ms</th></tr></thead><tbody id="operations"></tbody></table></div>
+<h3>Assumptions and limits</h3><ul id="warnings"></ul><button id="save" type="button">Download model profile JSON</button>
+</section>
+</main>
+<script type="module">
+import {createEngine} from './dist/mlbottleneck-engine.mjs';
+import {profileIdealModel} from './model-ideal-profile.mjs';
+const el=id=>document.getElementById(id);
+let snapshot=null;
+try{const response=await fetch('./dist/localmaxxing-snapshot.json');if(response.ok)snapshot=await response.json();}catch{}
+const engine=createEngine(snapshot?{snapshot}:{});
+function options(target,entries,key,label,selected){for(const entry of entries){const option=document.createElement('option');option.value=entry[key];option.textContent=entry[label];if(option.value===selected)option.selected=true;target.append(option);}}
+options(el('model'),engine.listModels(),'key','label','qwen4_35b_a3b');
+options(el('hardware'),engine.listHardware(),'key','name','Intel Arc Pro B70');
+options(el('device'),engine.listHardware(),'key','name','Intel Arc Pro B70');
+const fmt=(x,d=2)=>typeof x==='number'&&Number.isFinite(x)?x.toLocaleString(undefined,{maximumFractionDigits:d}):'Unknown';
+const metric=(label,value)=>{const div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;div.append(dt,dd);el('summary').append(div);};
+function row(target,values){const tr=document.createElement('tr');for(const v of values){const td=document.createElement('td');td.textContent=String(v??'Unknown');tr.append(td);}el(target).append(tr);}
+let current=null;
+let offlineReport,probeWorker;
+function checkpointFields(){
+  const b70=el('device').value==='Intel Arc Pro B70';
+  const qwen=['speculative','qwen4_35b_a3b'].includes(el('checkpoint').value);
+  el('prefix').disabled=el('checkpoint').value!=='speculative';
+  el('rates').disabled=!b70;
+  el('execution').disabled=!b70||!qwen;
+  if(!b70)el('rates').selectedIndex=0;
+  if(!b70||!qwen)el('execution').selectedIndex=0;
+}
+el('checkpoint').onchange=el('device').onchange=checkpointFields;
+checkpointFields();
+function stopProbe(){
+  probeWorker?.terminate();
+  probeWorker=null;
+  el('probe-status').textContent='';
+  el('probe').textContent='Test hardware assumptions';
+}
+function analyze(input){
+  stopProbe();
+  el('probe-output').hidden=true;
+  el('export-probes').onclick=null;
+  el('offline-output').hidden=true;
+  el('offline-status').textContent='Checking metadata and scheduling operations...';
+  el('collect').disabled=el('replay').disabled=el('catalog').disabled=true;
+  const worker=new Worker('./model-worker.mjs',{type:'module'});
+  function finish(error){
+    worker.terminate();
+    el('collect').disabled=el('replay').disabled=el('catalog').disabled=false;
+    el('offline-status').textContent=error||'';
+    el('replay').value='';
+    el('catalog').value='';
+  }
+  worker.onerror=e=>finish(e.message||'Could not load the profiler.');
+  worker.onmessage=({data})=>{
+    finish(data.error);
+    if(data.error)return;
+    offlineReport=data.report;
+    const r=offlineReport;
+    el('offline-output').hidden=false;
+    for(const id of ['stats','stages','limits'])el(id).replaceChildren();
+    el('offline-title').textContent=(input.reference||r.inventory.model)+' / '+r.input.device.template+' / '+r.status;
+    el('probe').hidden=r.status!=='conditional';
+    function stat(label,value){
+      const box=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+      dt.textContent=label;dd.textContent=value;box.append(dt,dd);el('stats').append(box);
+    }
+    stat('Target tensors',r.inventory.entries.length);
+    stat('Hardware rates',input.board||(r.input.device.lab?.schema?'B70 lab':input.file?'Saved profile':'Catalog peaks'));
+    if(input.catalogId)stat('Prompt / output',r.input.workload.promptTokens+' / '+r.input.workload.outputTokens);
+    if(r.memory?.arcane)stat('Arcane context',fmt(r.input.workload.effectiveContext));
+    if(r.memory)stat('Peak per GPU',fmt(r.memory.peak/2**30)+' GiB');
+    if(r.memory?.hostPeak)stat('Host allocation',fmt(r.memory.hostPeak/2**30)+' GiB');
+    if(r.prefill)stat('Modeled prefill',fmt(r.prefill.scheduledTokS)+' tok/s');
+    if(r.decode)stat('Modeled decode range',fmt(r.decode.scheduledTokS)+' to '+fmt(r.decode.ceilingTokS)+' tok/s');
+    if(r.decode)stat('Per request',fmt(r.perUserTokS)+' tok/s');
+    if(r.ttftMs)stat('First token',fmt(r.ttftMs)+' ms');
+    if(r.total)stat('End to end',fmt(r.endToEndMs)+' ms');
+    for(const g of r.operations??[])row('stages',[g.group,g.instances,fmt(g.us/1000),fmt(g.readBytes/1e9),g.resource]);
+    const best=r.opportunities?.find(o=>o.savedUs>0);
+    const name=best?.policy.id==='combine'?'group reads and fuse intermediates':best?.policy.id;
+    el('advice').textContent=r.reason??(best?'The model saves '+fmt(best.savedUs/1000)+' ms per batch if you '+name+' compared with materializing every stage.':r.next);
+    for(const warning of r.warnings){const li=document.createElement('li');li.textContent=warning;el('limits').append(li);}
+  };
+  worker.postMessage(input);
+}
+el('replay').onchange=()=>{if(el('replay').files.length)analyze({file:el('replay').files[0]});};
+fetch('./data/ideal-profiles/index.json').then(r=>r.json()).then(index=>{
+  if(index.schema!=='mlbottleneck.ideal-catalog.v1')return;
+  for(const p of index.profiles){
+    const board=index.boards[p.board].name;
+    el('catalog').add(new Option(p.name+' / '+p.gpuCount+' x '+board,p.profileId));
+  }
+  el('catalog').onchange=()=>{
+    const p=index.profiles.find(p=>p.profileId===el('catalog').value);
+    if(p)analyze({catalogId:p.profileId,reference:p.name,board:index.boards[p.board].name});
+  };
+  el('catalog-picker').hidden=!index.profiles.length;
+}).catch(()=>{}); // Standalone deployments can omit the reference data.
+el('offline').onsubmit=e=>{
+  e.preventDefault();
+  const spec=el('checkpoint').value==='speculative';
+  const runtime=el('execution').value;
+  const promptTokens=el('context').valueAsNumber,outputTokens=el('generated').valueAsNumber;
+  const capacity=Math.max(8192,promptTokens+outputTokens+(spec?7:0));
+  analyze({model:spec?'qwen4_35b_a3b':el('checkpoint').value,spec,
+    lab:el('rates').value==='lab',device:{template:el('device').value},workload:{promptTokens,outputTokens,runtime,
+      ...(runtime==='arcane'?{context:capacity,slotLimit:el('requests').valueAsNumber>1?capacity:null}:{}),
+      batch:el('requests').valueAsNumber,accepted:[spec?el('prefix').valueAsNumber:0]}});
+};
+function saveReport(report,name){
+  const url=URL.createObjectURL(new Blob([JSON.stringify(report)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+el('export').onclick=()=>saveReport(offlineReport,'offline-report.json');
+el('probe').onclick=()=>{
+  if(probeWorker){stopProbe();return;}
+  el('probe-output').hidden=true;
+  el('probe-status').textContent='Recalculating schedules with one change per trial...';
+  el('probe').textContent='Cancel';
+  const worker=probeWorker=new Worker('./model-worker.mjs',{type:'module'});
+  worker.onerror=e=>{stopProbe();el('probe-status').textContent=e.message||'Could not run trials.';};
+  worker.onmessage=({data})=>{
+    if(probeWorker!==worker)return;
+    stopProbe();
+    if(data.error){el('probe-status').textContent=data.error;return;}
+    const labels={bandwidth:'Memory bandwidth',matrix:'Matrix compute',vector:'Vector compute',launchUs:'Stage delay',
+      cache:'Cache',vram:'GPU memory',hostGBps:'Host transfer',hostBandwidth:'Host memory',hostLinkUs:'Host transfer delay',linkUs:'Link delay'};
+    const pct=n=>n==null?'N/A':(n>0?'+':'')+fmt(n,3)+'%';
+    el('trials').replaceChildren();
+    for(const t of data.sensitivity.trials){
+      const rate=n=>t.unit==='bytes'?fmt(n/2**20)+' MiB':fmt(n,3)+' '+t.unit;
+      row('trials',[labels[t.field]??t.field,rate(t.from),rate(t.value),pct(t.deltaPct.ttft),pct(t.deltaPct.decode),
+        t.status==='conditional'?pct(t.deltaPct.endToEnd):t.status]);
+    }
+    el('export-probes').onclick=()=>saveReport(data.sensitivity,'sensitivity.json');
+    el('probe-output').hidden=false;
+  };
+  worker.postMessage({sensitivity:offlineReport.input});
+};
+function updateDraftFields(){
+  el('draft').disabled=el('accept').disabled=!el('spec').value;
+}
+el('spec').addEventListener('change',updateDraftFields);
+updateDraftFields();
+el('run').disabled=false;el('status').textContent='Choose a model and hardware; no native profiling or downloads.';
+el('plan').addEventListener('submit',event=>{
+  event.preventDefault();current=null;el('results').hidden=true;
+  try{
+    const request={model:el('model').value,hardware:{template:el('hardware').value,count:Number(el('count').value)},quantization:el('quant').value,runtime:el('runtime').value,strategy:el('strategy').value,promptTokens:Number(el('prompt').value),outputTokens:Number(el('output').value),batchSize:Number(el('batch').value)};
+    if(el('spec').value){
+      request.speculation={method:el('spec').value};
+      if(el('draft').value!=='')request.speculation.tokens=el('draft').valueAsNumber;
+      if(el('accept').value!=='')request.speculation.acceptance=el('accept').valueAsNumber;
+    }
+    current=profileIdealModel(request,engine);
+    const p=current.planner;
+    el('title').textContent=current.request.model+' · '+current.strategy;
+    el('confidence').textContent='Forecast confidence: '+(p.confidence||'unknown')+' · Fits selected devices: '+(current.fits?'yes':'no');
+    for(const id of ['summary','devices','operations','warnings'])el(id).replaceChildren();
+    metric('Expected aggregate decode',fmt(p.expectedAggregateDecodeTokS)+' tok/s');metric('Tuning target',fmt(p.tuningAggregateDecodeTokS)+' tok/s');metric('Physics ceiling',fmt(p.physicalAggregateDecodeTokS)+' tok/s');
+    metric('Expected prefill',fmt(p.expectedPrefillTokS)+' tok/s');metric('Compute-only prefill ceiling',fmt(p.prefillComputeOnlyCeilingTokS)+' tok/s');
+    metric('Expected→tuning gap',fmt(p.expectedToTuningGapMsPerToken,3)+' ms/aggregate token');
+    if(current.speculativeBudget){const s=current.speculativeBudget;metric('Modeled accepted tokens/step',fmt(s.modeledAcceptedTokensPerStep,3));metric('Fixed-yield verification ceiling',fmt(s.sameYieldVerifyOnlyCeilingTokS)+' tok/s');metric('Fixed-yield, routed weights + draft traffic',fmt(s.sameTrafficRouteAwareCeilingTokS)+' tok/s');}
+    for(const x of current.deviceBudgets)row('devices',[x.device,fmt(x.activeWeightReadGB,4),fmt(x.kvReadGB,4),fmt(x.targetPassMemoryFloorMs,3),fmt(x.targetPassComputeFloorMs,3),fmt(x.prefillComputeOnlyFloorMs,3),x.binding]);
+    const detail=current.detailedShapeGraph;el('details').textContent=detail?'Fixed logical shape graph (not measured native kernels). Decode: '+fmt(detail.decode?.graph?.conditionalSpeedCeilingTokS)+' tok/s; prefill: '+fmt(detail.prefill?.graph?.conditionalSpeedCeilingTokS)+' tok/s.':'Detailed shape graph not verified for this model/topology. The architecture and device physics budgets above remain available.';
+    for(const phase of ['decode','prefill'])for(const g of detail?.[phase]?.operationGroups??[])row('operations',[phase+' · '+g.group,g.instances,fmt(g.bytes/1e9,4),fmt(g.flops/1e9,4),fmt(g.fixedStageFloorUs/1000,3)]);
+    const warnings=[...current.warnings,...(current.speculativeBudget?[current.speculativeBudget.note]:[]),...(detail?.decode?.warnings??[]),...(detail?.prefill?.warnings??[])];
+    for(const warning of new Set(warnings)){const li=document.createElement('li');li.textContent=warning;el('warnings').append(li);}
+    el('results').hidden=false;el('status').textContent='Architecture/hardware estimate generated locally.';
+  }catch(error){el('status').textContent=error.message;}
+});
+el('save').addEventListener('click',()=>{if(!current)return;const url=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='model-ideal-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+</script>
+</body>
+</html>

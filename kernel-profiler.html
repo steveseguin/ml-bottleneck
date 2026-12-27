@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kernel profiling | ML Bottleneck</title>
+<link rel="icon" href="icon.svg">
+<style>
+:root{color-scheme:light dark;font-family:system-ui,sans-serif;line-height:1.5}
+body{margin:0;background:Canvas;color:CanvasText}header{background:#09142d;color:white;padding:1rem}
+header a{color:white}main,header div{max-width:76rem;margin:auto;padding-inline:1rem}
+main{padding-block:1.5rem}h1{line-height:1.1;margin:.5rem 0}a{color:LinkText}
+section{margin:1.3rem 0;border:1px solid GrayText;border-radius:.5rem;padding:1rem}
+input,button,select{font:inherit}label{font-weight:600;display:block;margin:.8rem 0 .3rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(128,128,128,.12);padding:.8rem}
+#summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.8rem}
+#summary div{border:1px solid GrayText;border-radius:.35rem;padding:.7rem}#summary dt{font-size:.88rem}#summary dd{font-size:1.4rem;font-weight:650;margin:0}
+.scroll{overflow:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{text-align:right;padding:.55rem;border-bottom:1px solid GrayText;white-space:nowrap;vertical-align:top}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:16rem;overflow-wrap:anywhere}td small{display:block;color:GrayText}
+.error{color:#c52d37}#warnings li{margin:.4rem 0}
+</style>
+</head>
+<body>
+<header><div><a href="./">ML Bottleneck</a> &middot; <a href="profiler.html">Hardware profiler</a></div></header>
+<main>
+<h1>Actual kernel profiling</h1>
+<p>Start without a live model run: <a href="model-ideal.html">Model + hardware ideal profile</a>.</p>
+<p>Capture real device work independently of the inference engine, compare with the model forecast, and find the operations worth measuring next. Your trace and report remain on your machine.</p>
+<section>
+<h2>1. Capture on the GPU host</h2>
+<p>From the repository checkout on a machine with unitrace and an existing model launcher:</p>
+<pre>node scripts/profile-kernels.mjs capture --manifest workload.json --out capture-01 -- PROGRAM ARG...</pre>
+<p><a href="https://github.com/steveseguin/ml-bottleneck/blob/main/docs/kernel-profiling.md">Manifest, capture and calibration instructions</a>. This page cannot start a native GPU profiler from the browser.</p>
+<label for="report">Open a local kernel-profile.json report</label>
+<input id="report" type="file" accept=".json,application/json">
+<p id="status" role="status">No report loaded.</p>
+</section>
+<section id="results" hidden>
+<h2 id="model"></h2>
+<dl id="summary"></dl>
+<div id="graph" hidden><h3>Conditional dependency graph</h3><dl id="graph-summary"></dl><p id="coverage"></p><ul id="graph-warnings"></ul><div class="scroll"><table><thead><tr><th>Operation group</th><th>Measured dependency-path saving ms</th><th>Summed node gap ms</th></tr></thead><tbody id="graph-rows"></tbody></table></div></div>
+<h3>Candidate operations</h3>
+<label for="sort">Rank by</label>
+<select id="sort"><option value="hypothetical2xSavedUs">Hypothetical 2× savings</option><option value="knownFloorScenarioSavedUs">Provided physical/counter floor</option><option value="exclusiveUs">Exclusive GPU time</option><option value="totalDeviceUs">Summed GPU time (may overlap)</option></select>
+<p>Exclusive time avoids double counting overlapped operations. Unknown bounds are shown as unknown, not zero.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Operation / reported shape</th><th scope="col">Calls</th><th scope="col">Median µs</th><th scope="col">Summed ms</th><th scope="col">Exclusive ms</th><th scope="col">2× scenario saved ms</th><th scope="col">Bound scenario saved ms</th><th scope="col">Query calls</th><th scope="col">Query bytes/call range</th><th scope="col">Bound status</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="count"></p>
+<h3>Measurement limits</h3><ul id="warnings"></ul>
+</section>
+</main>
+<script type="module">
+import {KERNEL_PROFILE_SCHEMA} from './kernel-profile.mjs';
+const el=id=>document.getElementById(id);
+let report=null, generation=0;
+const fmt=(n,d=2)=>typeof n==='number'&&Number.isFinite(n)?n.toLocaleString(undefined,{maximumFractionDigits:d}):'Unknown';
+const ms=n=>typeof n==='number'?fmt(n/1000,3):'Unknown';
+function summary(label,value,target='summary'){const div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;div.append(dt,dd);el(target).append(div);}
+function renderRows(){
+    const key=el('sort').value;
+    const rows=[...report.operations].sort((a,b)=>(typeof b[key]==='number'?b[key]:-1)-(typeof a[key]==='number'?a[key]:-1));
+    el('rows').replaceChildren();
+    for(const r of rows.slice(0,200)){
+        const tr=document.createElement('tr');
+        for(const value of [r.name,fmt(r.calls,0),fmt(r.p50Us,3),ms(r.totalDeviceUs),ms(r.exclusiveUs),ms(r.hypothetical2xSavedUs),ms(r.knownFloorScenarioSavedUs),fmt(r.queryMatchedCalls,0),typeof r.queryBytesPerCallMin==='number'?fmt(r.queryBytesPerCallMin,0)+'–'+fmt(r.queryBytesPerCallMax,0):'Unknown',r.boundStatus]){
+            const td=document.createElement('td');td.textContent=value??'Unknown';tr.append(td);
+        }
+        const detail=document.createElement('small');detail.textContent=r.key;tr.firstChild.append(detail);
+        el('rows').append(tr);
+    }
+    el('count').textContent=`Showing ${Math.min(rows.length,200)} of ${rows.length} operations; full results in the original JSON.`;
+}
+el('sort').addEventListener('change',()=>{if(report)renderRows();});
+el('report').addEventListener('change',async()=>{
+    const file=el('report').files[0], ours=++generation;
+    report=null;el('results').hidden=true;el('status').classList.remove('error');
+    if(!file){el('status').textContent='No report loaded.';return;}
+    try{
+        if(file.size>100*1024*1024)throw new Error('Report exceeds the 100 MB viewer limit. Inspect it with the CLI.');
+        const r=JSON.parse(await file.text());
+        if(ours!==generation)return;
+        if(r?.schema!==KERNEL_PROFILE_SCHEMA||!Array.isArray(r.operations)||!r.modelForecast||!r.warnings||r.operations.some(x=>!x||typeof x.name!=='string'))throw new Error('Not an MLBottleneck kernel profile report.');
+        report=r;el('model').textContent=`${r.modelForecast.config?.model||'Model'} · ${r.phase||'unknown phase'} · ${r.buildId||'build not specified'}`;
+        el('summary').replaceChildren();el('warnings').replaceChildren();
+        summary('GPU device span',ms(r.deviceSpanUs)+' ms');summary('GPU busy union',ms(r.deviceBusyUs)+' ms');
+        summary('Overlapping distinct operations',ms(r.overlappingGroupsUs)+' ms');summary('Unprofiled observed aggregate',fmt(r.measured?.aggregateTokS)+' tok/s');
+        const f=r.modelForecast;
+        summary(r.phase==='prefill'?'Planner prefill':'Planner expected aggregate decode',fmt(r.phase==='prefill'?f.modeledPrefillTokS:f.expectedAggregateDecodeTokS)+' tok/s');
+        if(r.phase==='decode'){summary('Planner tuning ceiling',fmt(f.tuningAggregateDecodeTokS)+' tok/s');summary('Planner physical ceiling',fmt(f.physicalAggregateDecodeTokS)+' tok/s');}
+        summary('Profile-informed bound scenario',fmt(r.measured?.profileInformationalKnownFloorScenarioTokS)+' tok/s');
+        summary('Supplied bound coverage',typeof r.boundCoverage==='number'?fmt(r.boundCoverage*100)+'% of GPU busy time':'Unknown');
+        for(const warning of r.warnings){const li=document.createElement('li');li.textContent=String(warning);el('warnings').append(li);}
+        const g=r.dependencyGraph;el('graph').hidden=!g;
+        if(g){
+            el('graph-summary').replaceChildren();el('graph-warnings').replaceChildren();el('graph-rows').replaceChildren();
+            summary('Graph dependency floor',ms(g.graphCriticalPathUs)+' ms','graph-summary');
+            summary('Shared resource capacity floor',ms(g.resourceFloorUs)+' ms','graph-summary');
+            summary('Conditional idealized time lower bound',ms(g.idealizedLowerTimeUs)+' ms','graph-summary');
+            summary('Exclusive modeled schedule',ms(g.exclusiveModeledScheduleUs)+' ms','graph-summary');
+            summary('Conditional graph speed ceiling',fmt(g.conditionalSpeedCeilingTokS)+' tok/s','graph-summary');
+            summary('Exclusive schedule speed',fmt(g.exclusiveModeledScheduleTokS)+' tok/s','graph-summary');
+            el('coverage').textContent=g.traceCoverage?.exactCallCoverage&&g.traceCoverage?.identityMatched?'Declared GPU launches and trace identities matched; dependencies and cost assumptions are still conditional.':'Graph/trace coverage or source identity incomplete. No whole-model rate is inferred.';
+            for(const warning of g.warnings??[]){const li=document.createElement('li');li.textContent=String(warning);el('graph-warnings').append(li);}
+            for(const row of g.measuredGraph?.rankedGroups??[]){const tr=document.createElement('tr');for(const value of [row.group,ms(row.criticalPathSavedUs),ms(row.summedNodeGapUs)]){const td=document.createElement('td');td.textContent=value;tr.append(td);}el('graph-rows').append(tr);}
+        }
+        renderRows();el('results').hidden=false;el('status').textContent='Report loaded locally.';
+    }catch(error){if(ours!==generation)return;el('status').classList.add('error');el('status').textContent=error.message;el('results').hidden=true;}
+});
+</script>
+</body>
+</html>

@@ -14,6 +14,39 @@ The planner's physics engine — decode and prefill rooflines, memory fit, paral
 
 Benchmark evidence is optional: `dist/localmaxxing-snapshot.json` carries the gold rows the site calibrates against. Without it the engine still predicts from physics and reports `confidence: "uncalibrated"`.
 
+## Offline profiling
+
+Use the optional ESM profiler in Node 22 or a secure browser context. Save the report as JSON to keep the metadata and effective settings for offline replay.
+
+```js
+import { createEngine } from '@mlbottleneck/engine';
+import { readCheckpoint, profileOffline } from '@mlbottleneck/engine/profiler';
+
+const target = await readCheckpoint('qwen4_35b_a3b');
+const engine = createEngine();
+const report = await profileOffline(engine, { target, workload: { promptTokens: 4096 } });
+const replay = await profileOffline(engine, report.input);
+console.log(replay.status, replay.decode, replay.warnings);
+```
+
+To replay a [pinned reference](https://github.com/steveseguin/ml-bottleneck/tree/main/data/ideal-profiles), import `profileFromCatalog` from the profiler. Pass the catalog's `index.json`, a profile ID and a function that reads JSON relative to that directory. The catalog is distributed separately from the SDK.
+
+```js
+import { createEngine } from '@mlbottleneck/engine';
+import { profileFromCatalog } from '@mlbottleneck/engine/profiler';
+import { readFile } from 'node:fs/promises';
+
+const read = async path => JSON.parse(await readFile('data/ideal-profiles/' + path, 'utf8'));
+const index = await read('index.json');
+const reference = index.profiles.find(p => p.case === 'three');
+const result = await profileFromCatalog(createEngine(), index, reference.profileId, read);
+console.log(result.decode.scheduledTokS);
+```
+
+To use the B70 lab measurements, import `b70LabProfile` and `sensitivityOffline` from the profiler. Set `device: b70LabProfile(engine)` in the request. For single-card Qwen4, set `workload.runtime` to `'arcane'` for the Arcane memory layout. Call `await sensitivityOffline(engine, report.input)` to compare the effect of individual hardware assumptions.
+
+For stage-by-stage analysis pass `{ onStep: ({ step, graph, timeline }) => {} }` as the third argument. The report retains representative graphs and a compact sequence. The time bounds apply to the specified scenarios and candidate schedules. See the [profiling guide](https://github.com/steveseguin/ml-bottleneck/blob/main/docs/kernel-profiling.md) for the assumptions and CLI.
+
 ## 60-second example
 
 ```html

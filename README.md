@@ -38,6 +38,8 @@ In [Explain](https://mlbottleneck.com/#explain), paste llama.cpp, Ollama or vLLM
 
 In [Community runs](https://mlbottleneck.com/#community), filter by model and hardware or choose **Use my plan**. The timing chart estimates where decode time goes. **What to test first** shows the potential gain from halving one stage's time.
 
+Open the [offline model profiler](model-ideal.html) to estimate a schedule from checkpoint headers without downloading weights. The [profiling guide](docs/kernel-profiling.md) covers offline replay and device traces.
+
 Open the KV and storage comparisons to check context limits, GPU transfers and the cost of reading from RAM or disk. For Qwen4 and Flash Next, choose the lookup precision or check a local PLE file under checkpoint settings. The browser reads only its header.
 
 In **Models**, sort by **Synthetic score** to compare models at your selected precision and context. Higher tok/TB means fewer bytes read per generated token. To test a new quant, use **Compare weight formats on this hardware** and enter its effective bits per weight.
