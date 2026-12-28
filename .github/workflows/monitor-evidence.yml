@@ -29,7 +29,18 @@ jobs:
           path: lab-feed
           persist-credentials: false
           sparse-checkout-cone-mode: false
-          sparse-checkout: /data/inference-results/
+          sparse-checkout: |
+            /data/inference-results/
+            /data/ideal-profiles/
+      - name: Check shared profile sources
+        run: |
+          sdk=$(git rev-parse HEAD:data/ideal-profiles)
+          lab=$(git -C lab-feed rev-parse HEAD:data/ideal-profiles)
+          echo "Ideal profile trees · SDK $sdk · B70 lab $lab" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$sdk" != "$lab" ]; then
+            echo "::warning::Shared profiles differ. Review the changes before syncing."
+            diff -qr data/ideal-profiles lab-feed/data/ideal-profiles >> "$GITHUB_STEP_SUMMARY" || test "$?" = 1
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 22
