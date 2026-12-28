@@ -1,6 +1,6 @@
 {
   "source": "retailer-pages",
-  "checkedAt": "2026-12-27T17:25:15.157Z",
+  "checkedAt": "2026-12-28T21:33:35.774Z",
   "rows": [
     {
       "template": "AMD Radeon AI PRO R9700",
@@ -160,9 +160,9 @@
       "offers": [
         {
           "store": "Vuugo",
-          "url": "https://www.vuugo.com/product/asus-tuf-gaming-tuf-rtx5080-o16g-gaming/",
-          "title": "ASUS TUF Gaming GeForce RTX 5080 16GB GDDR7 OC Edition Video Card - 16GB 256-bit GDDR7 - 2730 MHz OC Mode Core Clock - PCI Express 5.0 - 2x HDMI 2.1b - 3x DisplayPort 2.1b - TUF Graphics Card Holder (TUF-RTX5080-O16G-GAMING)",
-          "amount": 2988.99
+          "url": "https://www.vuugo.com/product/asus-prime-geforce-prime-rtx5080-16g/",
+          "title": "ASUS PRIME GeForce RTX 5080 16GB GDDR7 Video Card - 16GB 256-bit GDDR7 - 2640 MHz OC Mode Core Clock - PCI Express 5.0 - HDMI 2.1b - 3x DisplayPort 2.1b (PRIME-RTX5080-16G)",
+          "amount": 2948.99
         }
       ]
     },
@@ -223,7 +223,7 @@
           "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60307279",
           "title": "Gigabyte Radeon RX 9060 XT GAMING OC ICE 16GB Video Card",
           "amount": 1109,
-          "stock": "5"
+          "stock": "4"
         },
         {
           "store": "Memory Express",
@@ -411,28 +411,15 @@
       ]
     },
     {
-      "template": "RX 9060 XT",
-      "currency": "USD",
-      "memoryGB": 16,
-      "offers": [
-        {
-          "store": "Central Computers",
-          "url": "https://www.centralcomputer.com/asus-prime-rx9060xt-o16g-amd-radeon-rx-9060-xt-prime-oc-16gb-graphics-card-pcie-5-0-3x-displayport-2-1-1x-hdmi-2-1-8-pin-power-connectors.html",
-          "title": "ASUS PRIME-RX9060XT-O16G AMD Radeon RX 9060 XT Prime OC 16GB Graphics Card PCIe 5.0 3x DisplayPort 2.1 1x HDMI 2.1 8-pin Power Connectors",
-          "amount": 819.99
-        }
-      ]
-    },
-    {
       "template": "RX 9070 XT",
       "currency": "USD",
       "memoryGB": 16,
       "offers": [
         {
           "store": "Central Computers",
-          "url": "https://www.centralcomputer.com/asrock-rx9070xt-sl-16g-amd-radeon-rx-9070-xt-steel-legend-16gb-graphics-card-pcie-5-0-3x-displayport-2-1-1x-hdmi-2-1.html",
-          "title": "ASRock RX9070XT SL 16G AMD Radeon RX 9070 XT Steel Legend 16GB Graphics Card PCIe 5.0 3x DisplayPort 2.1 1x HDMI 2.1 16-pin Power Connectors",
-          "amount": 1049.99
+          "url": "https://www.centralcomputer.com/asus-prime-rx9070xt-o16g-prime-gaming-radeon-rx-9070-xt-oc-edition-16gb-gddr6-gaming-graphics-card-pcie-5-0-hdmi-dp-2-1.html",
+          "title": "ASUS PRIME-RX9070XT-O16G Prime Gaming Radeon RX 9070 XT OC Edition 16GB GDDR6 Gaming Graphics Card PCIe 5.0 HDMI/DP 2.1 2.5-slot design axial-tech fans dual ball fan bearings dual BIOS GPU Guard",
+          "amount": 1079.99
         }
       ]
     }
