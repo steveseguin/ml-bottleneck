@@ -41,6 +41,10 @@ export interface ModelArchitecture {
   headDim?: number;
   globalHeadDim?: number;
   globalNumKVHeads?: number;
+  kvLoraRank?: number;
+  qkRopeHeadDim?: number;
+  qkNopeHeadDim?: number;
+  vHeadDim?: number;
   intermediateSize?: number;
   vocabSize?: number;
   isMoE?: boolean;

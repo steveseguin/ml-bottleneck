@@ -172,7 +172,7 @@ function compareForecast(snapshot,runs) {
     const key=setupKey(snapshot),seen=new Set();
     const points=[];
     for (const run of runs) {
-        if (!validBenchmark(run) || run.source==='B70 lab' || seen.has(run.id) ||
+        if (!qualifiedSetup(snapshot.setup) || !validBenchmark(run) || run.source==='B70 lab' || seen.has(run.id) ||
             Date.parse(run.time)<Date.parse(snapshot.time) || setupKey(run)!==key) continue;
         seen.add(run.id);
         points.push({id:run.id,time:run.time,decodeTokS:run.decodeTokS,build:run.build,

@@ -57,9 +57,9 @@
 	<script src="data/lab-evidence.js?v=fa5bb4de7d6a"></script>
 	<script src="engine.js?v=e84db52f640c"></script>
     <script src="data/exchange-rates.js"></script>
-    <script src="sdk/benchmarks.js?v=d6a9eb5da272"></script>
+    <script src="sdk/benchmarks.js?v=78b24cc5caa3"></script>
 	<script src="data/model-blueprints.js?v=33222c96ebbb"></script>
-    <script src="sdk/experiments.js?v=011f7d5a9814"></script>
+    <script src="sdk/experiments.js?v=d2862e8c589d"></script>
     <script src="sdk/explore.js?v=83050829eeb8"></script>
     <script src="sdk/api.js?v=1de73faa0c26"></script>
     <!-- Structured Data for Google -->
@@ -9218,7 +9218,10 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 return (n>1?n+'x ':'')+name;
             }).join(' + ');
             const label = Object.hasOwn(MODEL_PRESETS,s.model) ? getModelPresetLabel(s.model) : s.model.split('/').pop();
-            return [label, names, s.quantization, FRAMEWORK_PROFILES[s.runtime]?.label || s.runtime, s.task,
+            const geometry=s.attentionGeometry?.latent;
+            const attention=!qualifiedSetup(s) ? 'Legacy · geometry unknown' :
+                geometry ? 'MLA '+geometry.join('/') : '';
+            return [label, names, attention, s.quantization, FRAMEWORK_PROFILES[s.runtime]?.label || s.runtime, s.task,
                 s.prompt+' in / '+s.output+' out', s.users+' user'+(s.users===1?'':'s'),
                 s.kv==='none'?'FP16 KV':s.kv, s.strategy, s.transfer, s.draft?.[0] && (s.draft[0]+' K'+s.draft[1])].filter(Boolean).join(' · ');
         }
@@ -9275,7 +9278,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         // Rebuild only setups whose saved blueprint and device specs still match.
         function savedRunTrial(run) {
             const s=run.setup, model=runModelKey(s.model), hardware=s.hardware.map(d=>d[0]);
-            if (!Object.hasOwn(MODEL_PRESETS,model) || hardware.length>64 ||
+            if (!qualifiedSetup(s) || !Object.hasOwn(MODEL_PRESETS,model) || hardware.length>64 ||
                 !hardware.every(key=>Object.hasOwn(DEVICE_TEMPLATES,key))) return null;
             try {
                 if (run.source==='B70 lab') {
@@ -9486,7 +9489,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 const matches=runs.filter(r=>setupKey(r)===key);
                 const setup=matches[0]?.setup;
                 const firstTrial=setup && savedRunTrial(matches[0]);
-                chart.innerHTML=matches.length>1 ? runChart(matches) : '';
+                chart.innerHTML=matches.length>1 && qualifiedSetup(setup) ? runChart(matches) : '';
                 if (setup && matches.length===1 && (matches[0].notes.includes('Target uses a llama.cpp proxy.') ||
                     firstTrial?.savedProxy)) {
                     chart.innerHTML='<p class="bench-caption">'+escapeHtml(setup.runtime)+' run · The saved target used llama.cpp.</p>';

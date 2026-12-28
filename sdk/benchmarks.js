@@ -82,6 +82,33 @@ function benchmarkGitHub(value) {
     return link.origin + link.pathname;
 }
 
+// Match the effective dimensions used by calculateKVCacheBytes and both
+// attention phases. Never fill holes in an archived setup from today's preset.
+function benchmarkAttention(config) {
+    const mla=config.attentionMechanism==='mla', mix=getAttentionLayerMix(config);
+    const sparse=config.sparseAttention;
+    if (!mla && mix?.source==='dense' && !sparse && !config.globalHeadDim && !config.globalNumKVHeads) return {};
+    const rank=Number(config.kvLoraRank);
+    return {attentionGeometry:{
+        latent:mla && rank>0 ? [rank,Number(config.qkRopeHeadDim ?? 64),
+            Number(config.qkNopeHeadDim)||128,Number(config.vHeadDim)||128] : null,
+        layers:mix ? [mix.fullLayers,mix.windowLayers,mix.linearLayers] : null,
+        global:mix?.fullLayers ? [Number(config.globalHeadDim)||getHeadDim(config),
+            Number(config.globalNumKVHeads)||getKVHeads(config)] : null,
+        sparse:sparse ? [sparse.budget,sparse.groupSize,sparse.heads,sparse.headDim] : null
+    }};
+}
+
+function qualifiedSetup(setup) {
+    const mechanism=setup?.architecture?.[9];
+    if (!Array.isArray(setup?.architecture)) return false;
+    const g=setup.attentionGeometry;
+    if (!g) return !['mla','sliding_window','hybrid_linear','hybrid_ssm','state_space'].includes(mechanism);
+    const tuple=(values,n)=>values===null || (Array.isArray(values) && values.length===n &&
+        values.every(v=>Number.isFinite(v) && v>=0));
+    return tuple(g.latent,4) && tuple(g.layers,3) && tuple(g.global,2) && tuple(g.sparse,4);
+}
+
 function benchmarkSetup(config,devices,measurement = {}) {
     const spec = getSpeculationPlan(config);
     const modelId = id => typeof id === 'string' && /^[\w.-]+\/[\w.-]+$/.test(id) ? id : '';
@@ -95,6 +122,7 @@ function benchmarkSetup(config,devices,measurement = {}) {
             config.numKVHeads,config.headDim,config.activeExperts,config.numExperts,config.attentionMechanism,
             config.fullAttentionLayers,config.slidingWindow,config.executedLoop,config.baseActiveParamsB,
             config.lookupParamsB,config.slidingWindowLayers,config.linearAttentionLayers],
+        ...benchmarkAttention(config),
         execution: [config.decodeBytesPerPassGB,config.residentWeightsGB,config.decodeOverheadMs],
         ...(config.seqLength>config.promptTokens+config.outputTokens ? {reservedTokens:config.seqLength} : {}),
         ...(config.architectureType!==inferArchitectureType({...config,architectureType:null}) ?
@@ -182,6 +210,7 @@ function setupKey(run) {
 function summarizeBenchmarks(runs) {
     if (!Array.isArray(runs) || !runs.length || !runs.every(validBenchmark))
         throw Error('Choose one or more valid benchmark results.');
+    if (!runs.every(run=>qualifiedSetup(run.setup))) throw Error('Legacy setup has incomplete attention geometry.');
     const key = setupKey(runs[0]);
     if (runs.some(run=>setupKey(run)!==key) || new Set(runs.map(r=>r.id)).size!==runs.length)
         throw Error('Choose distinct runs from a single setup.');
@@ -272,7 +301,7 @@ async function updateBenchmarkChannel(accessToken, change, fetcher = globalThis.
 function selectBenchmark(record) {
     // Snapshot only the fields the user reviews. Discard integration-specific metadata.
     const fields = 'id time decodeTokS targetTokS expectedTokS physicalTokS targetPercent prefillTokS ttftMs peakGB build notes github suggestion technique source';
-    const setupFields = 'model hardware architecture execution reservedTokens architectureType quantization kv prompt output users runtime strategy transfer lookup ple offload optimization draft task';
+    const setupFields = 'model hardware architecture attentionGeometry execution reservedTokens architectureType quantization kv prompt output users runtime strategy transfer lookup ple offload optimization draft task';
     const pick = (object, keys) => Object.fromEntries(keys.split(' ').map(k => [k, object?.[k]]));
     const run = JSON.parse(JSON.stringify({ ...pick(record,fields), setup:pick(record?.setup,setupFields) }));
     if (!validBenchmark(run)) throw Error('Choose one valid benchmark.');
@@ -320,7 +349,7 @@ function calibrateSetup(setup, forecast, { runs=[], channels=[] }={}) {
     const seen=new Set();
     function matching(rows) {
         return rows.filter(r=>{
-            if (!validBenchmark(r) || r.source==='B70 lab' || seen.has(r.id) || setupKey(r)!==key ||
+            if (!qualifiedSetup(setup) || !validBenchmark(r) || r.source==='B70 lab' || seen.has(r.id) || setupKey(r)!==key ||
                 r.decodeTokS>Math.min(forecast.physicalTokS,r.physicalTokS)) return false;
             seen.add(r.id);
             return true;
@@ -350,7 +379,7 @@ function calibrateSetup(setup, forecast, { runs=[], channels=[] }={}) {
 function optimizationHistory(runs) {
     const groups=new Map(), ids=new Set(), changes=[];
     for (const run of runs) {
-        if (!validBenchmark(run) || ids.has(run.id) || run.source==='B70 lab' || run.decodeTokS>run.physicalTokS) continue;
+        if (!validBenchmark(run) || !qualifiedSetup(run.setup) || ids.has(run.id) || run.source==='B70 lab' || run.decodeTokS>run.physicalTokS) continue;
         ids.add(run.id);
         const key=setupKey(run);
         if (!groups.has(key)) groups.set(key,[]);
@@ -396,7 +425,7 @@ const EXPERIMENTS={
 };
 
 function nextExperiment(config, devices, run, metrics, history=[]) {
-    const candidates=history.filter(r=>validBenchmark(r) && r.id!==run.id && setupKey(r)===setupKey(run) &&
+    const candidates=history.filter(r=>qualifiedSetup(run.setup) && validBenchmark(r) && r.id!==run.id && setupKey(r)===setupKey(run) &&
         r.decodeTokS<=run.physicalTokS && r.decodeTokS<=r.physicalTokS && r.source!=='B70 lab');
     const previousBestTokS=candidates.length ? Math.max(...candidates.map(r=>r.decodeTokS)) : null;
     const base={previousBestTokS, remainingTokS: Math.max(0,run.targetTokS-run.decodeTokS),
@@ -550,7 +579,8 @@ function compareBenchmarks(before,after) {
     }
     if (before.build!==after.build) changes.push('build');
     if ((before.technique||'')!==(after.technique||'')) changes.push('technique');
-    const comparable=changes.length<=1 && !['hardware','task','model','architecture','architectureType','prompt',
+    const comparable=qualifiedSetup(before.setup) && qualifiedSetup(after.setup) &&
+        changes.length<=1 && !['attentionGeometry','hardware','task','model','architecture','architectureType','prompt',
         'users','output','reservedTokens','execution'].includes(changes[0]) &&
         [before,after].every(r=>r.decodeTokS<=r.physicalTokS && r.source!=='B70 lab');
     return {comparable,changes,measuredPercent:100*(after.decodeTokS/before.decodeTokS-1),
