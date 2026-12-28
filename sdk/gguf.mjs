@@ -7,7 +7,8 @@ const blocks = {
     14:['Q6_K',256,210], 15:['Q8_K',256,292], 16:['IQ2_XXS',256,66], 17:['IQ2_XS',256,74],
     18:['IQ3_XXS',256,98], 19:['IQ1_S',256,50], 20:['IQ4_NL',32,18], 21:['IQ3_S',256,110],
     22:['IQ2_S',256,82], 23:['IQ4_XS',256,136],24:['I8',1,1],25:['I16',1,2],
-    26:['I32',1,4],27:['I64',1,8],28:['F64',1,8],30:['BF16',1,2]
+    26:['I32',1,4],27:['I64',1,8],28:['F64',1,8],30:['BF16',1,2],
+    39:['MXFP4',32,17] // ggml block_mxfp4: one scale + 16 packed bytes
 };
 const types=['Uint8','Int8','Uint16','Int16','Uint32','Int32','Float32','Uint8',null,null,'BigUint64','BigInt64','Float64'];
 function requireField(test,msg){if(!test)throw new Error('GGUF: '+msg);}
@@ -43,7 +44,7 @@ export async function readGGUF(model,shards,read){
         }
         requireField(await value(4)===0x46554747&&[2,3].includes(await value(4)),'invalid magic or version');
         const count=await value(10),fields=await value(10);
-        requireField(count>0&&count<=1000000&&fields<100000,'invalid counts');
+        requireField(count<=1000000&&fields<100000,'invalid counts');
         const kv=Object.create(null);
         for(let i=0;i<fields;i++){
             const key=await value(8);
@@ -55,7 +56,12 @@ export async function readGGUF(model,shards,read){
             }
         }
         const split=kv['split.no']??0;
-        requireField((kv['split.count']??1)===shards.length&&split>=0&&split<shards.length&&!splits.has(split),'invalid split');
+        // Some merged Qwen GGUFs retain split.no=0 and split.count=0.
+        // Only accept that sentinel for a complete, single-file directory.
+        const merged=kv['split.count']===0&&kv['split.no']===0&&kv['split.tensors.count']===count;
+        requireField((merged?1:kv['split.count']??1)===shards.length&&Number.isInteger(split)&&split>=0&&split<shards.length&&!splits.has(split),'invalid split');
+        // llama.cpp --no-tensor-first stores the tokenizer in a standalone first shard.
+        requireField(count>0||(split===0&&shards.length>1&&kv['split.tensors.count']>0&&kv['general.architecture']),'empty shard');
         splits.add(split);
         expected??=kv['split.tensors.count'];
         requireField(kv['split.tensors.count']==null||expected===kv['split.tensors.count'],'different tensor totals');

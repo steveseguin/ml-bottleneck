@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkpoint explorer · ML Bottleneck</title>
+<meta name="description" content="Compare GGUF tensor sizes, active weight traffic, KV memory and modeled decode speed. Browse coding model inventories and measured Intel B70 results.">
+<style>
+@font-face{font-family:Inter;src:url("fonts/inter-latin.woff2") format("woff2");font-display:swap}
+:root{color-scheme:light dark;--bg:#f5f7fc;--paper:#fff;--ink:#152139;--muted:#53617a;--line:#d8dfee;--blue:#244edb;--tint:#eaf0ff;--green:#106445}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1625;--paper:#182133;--ink:#f0f5ff;--muted:#acbad1;--line:#32405a;--blue:#98b5ff;--tint:#243760;--green:#79deba}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1250px;padding:24px clamp(14px,3vw,42px) 56px;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,sans-serif}
+a{color:var(--blue);text-underline-offset:3px}
+nav,.controls,.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{border-bottom:1px solid var(--line);padding-bottom:17px;font-weight:650}
+nav a:first-child{text-decoration:none;font-size:18px;letter-spacing:-.6px}
+h1,h2{line-height:1.14;letter-spacing:-.04em}
+h1{font-size:clamp(32px,5vw,46px);margin:32px 0 10px}
+h2{font-size:25px;margin:36px 0 8px}
+p{max-width:86ch;margin:8px 0 20px;color:var(--muted)}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}
+#stats div,section{border:1px solid var(--line);border-radius:15px;background:var(--paper)}
+#stats div{padding:13px 18px;color:var(--muted)}
+#stats b{display:block;color:var(--ink);font-size:25px;letter-spacing:-1px}
+.controls,.foot{padding:16px}
+label{font-size:12px;font-weight:600;flex:1;min-width:140px}
+label:first-child{flex:1.7}
+input,select,button{font:inherit;font-size:14px;font-weight:450;background:var(--paper);color:var(--ink);border-radius:8px;border:1px solid var(--line);padding:10px}
+input,select{display:block;margin-top:5px;width:100%;height:42px}
+button{cursor:pointer;padding:8px 15px;color:var(--blue)}
+button:disabled{opacity:.45;cursor:default}
+button:enabled:hover{background:var(--tint)}
+.scroll{overflow:auto;border-radius:inherit}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+th,td{padding:12px 15px;border-bottom:1px solid var(--line)}
+th{background:var(--bg);color:var(--muted);font-size:12px;font-weight:600}
+th:first-child,td:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+#models td:first-child{min-width:205px;max-width:300px;white-space:normal;overflow-wrap:anywhere}
+td a{font-weight:600}
+small{display:block;font-size:12px;color:var(--muted)}
+.verified{color:var(--green);font-weight:600}
+#scope{margin:0 16px 12px;font-size:13px}
+.foot{color:var(--muted)}
+@media(max-width:680px){#stats{grid-template-columns:1fr 1fr}#stats div{padding:10px;font-size:12px}.controls label{min-width:calc(50% - 8px)}.controls label:first-child{min-width:100%}td,th{padding:10px}#models td:first-child{min-width:168px}nav{font-size:12px}}
+@media(max-width:680px){
+ h1{margin-top:18px}#stats{margin:14px 0;gap:6px}#stats div{padding:6px 10px}#stats b{font-size:19px}
+ .controls{padding:12px;gap:8px}.controls label{min-width:calc(50% - 6px)}
+ #models,#models tbody{display:block;width:100%}
+ #models thead{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+ #models tr{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;padding:14px;white-space:normal;border-top:1px solid var(--line)}
+ #models td{padding:0;border:0;min-width:0;overflow-wrap:anywhere;text-align:left}
+ #models td:first-child{max-width:none;min-width:0}
+ #models td:nth-child(even){text-align:right}
+ #models td:nth-child(n+3)::before{display:block;content:attr(data-field);font-size:12px;color:var(--muted)}
+ #models.files td:first-child{grid-column:1 / -1}#models.files td:nth-child(2){text-align:left}#models.files td:nth-child(3){text-align:right}
+ #models tbody tr:nth-child(even){background:var(--bg)}
+ .foot{border-top:1px solid var(--line)}
+}
+#models.files td:nth-child(2){white-space:normal;overflow-wrap:anywhere;max-width:410px}
+</style>
+</head>
+<body>
+<nav><a href="./">← ML Bottleneck</a><a href="#lab">Measured B70 runs ↓</a></nav>
+<main>
+<h1>Checkpoint explorer</h1>
+<p>See what fits on one device, how much of each checkpoint a token reads and how fast it might decode. Choose a format to open the full planner.</p>
+<div id="stats"></div>
+<section aria-label="Model explorer">
+<div class="controls">
+<label>Search repositories<input id="q" type="search" placeholder="Qwen, Muse, Gemma…" autocomplete="off"></label>
+<label>Coverage<select id="filter">
+<option value="gguf">Verified GGUFs</option><option value="files">GGUF file sizes</option><option value="plan">Planner presets</option><option value="trend">Trending code</option>
+<option value="community">Community models</option><option value="headers">Safetensors headers</option><option value="all">All sources</option></select></label>
+<label>Device<select id="device"><option>Intel Arc Pro B70</option><option>RTX 4090</option><option>RTX 5090</option><option>RX 7900 XTX</option><option>Mac M4 Max (128)</option><option>H100</option></select></label>
+<label>Total context<select id="context"><option value="32768">32K</option><option value="65536">64K</option><option value="131072">128K</option></select></label>
+</div>
+<p id="scope">Estimated with llama.cpp, FP16 KV, one sequence and 128 output tokens. Weight sizes exclude file padding, runtime buffers and separate vision or draft files. GB uses decimal units.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Checkpoint comparisons">
+<table id="models"><thead><tr><th>Model / source</th><th>Format / plan</th><th>Weights · GB</th><th>Active · GB/tok</th><th>KV · GB</th><th>Est. tok/s</th></tr></thead><tbody></tbody></table>
+</div>
+<div class="foot"><span id="count" role="status">Loading inventories…</span><div><button id="prev" disabled>Previous</button> <button id="next" disabled>Next</button></div></div>
+</section>
+<p>Verified GGUF sizes come from complete tensor directories at a pinned revision. Active bytes estimate the selected experts plus shared layers and output. Planner presets without a verified format use a generic weight estimate. A Hub count alone supplies no speed estimate. Trending ranks come from Hugging Face’s code and coding tags and a search for coder. Lists overlap.</p>
+<a href="data/checkpoints/catalog.json">Download inventory</a> · <a href="data/checkpoints/files.json">GGUF sizes</a> · <a href="https://github.com/steveseguin/ml-bottleneck/tree/main/data/checkpoints">Method and limitations</a>
+<h2 id="lab">DeepSeek on six Arc Pro B70s</h2>
+<p>Measured medians from three runs per mode with profiling off. DeepSeek V4.1 Flash 1214, UD-IQ2_XXS + MXFP8, FP16 KV, DSpark Q8_0 spec5, 2,048 prompt tokens and 32 generated tokens. Decode covers the last 31 tokens. Builds and settings vary. These replays do not calibrate the estimates above.</p>
+<section class="scroll" tabindex="0" aria-label="Measured lab runs">
+<table id="runs"><thead><tr><th>Lab replay</th><th>Build</th><th>Balanced · first</th><th>tok/s</th><th>Lossless · first</th><th>tok/s</th></tr></thead><tbody></tbody></table>
+</section>
+<p><a href="data/checkpoints/ep6.json">Download run records</a> · <a href="https://github.com/steveseguin/b70-optimization-lab/tree/main/data/inference-results">Lab reports</a></p>
+</main>
+<script type="module" src="checkpoints.mjs"></script>
+</body>
+</html>

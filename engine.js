@@ -130,10 +130,12 @@ function getQuantFormat(label, modelConfig = null) {
     const profiles = modelConfig?.quantProfiles || [];
     const name = text.toLowerCase();
     const exact = profiles.find(profile => profile.label.toLowerCase() === name ||
-        name.replace(/(?:-mtp)?(?:-\d+-of-\d+)?\.gguf$/, '').endsWith('-' + profile.label.toLowerCase()));
+        (profile.inventoryHash ? profile.filenames.some(f => f.toLowerCase() === name) :
+            name.replace(/(?:-mtp)?(?:-\d+-of-\d+)?\.gguf$/, '').endsWith('-' + profile.label.toLowerCase())));
     if (exact) return exact;
     const format = QUANT_FORMATS.find(format => format.pattern.test(text));
-    return profiles.find(profile => profile.label === format?.label) || format || null;
+    // A family alias (e.g. another Q4 variant) is not a checkpoint identifier.
+    return profiles.find(profile => !profile.inventoryHash && profile.label === format?.label) || format || null;
 }
 
 function getAvailableQuantFormats(modelConfig) {
@@ -5452,6 +5454,18 @@ function registerModelBlueprints(rows) {
     }
 }
 
+// The generated catalog adds exact formats only to the matching preset.
+// Retain curated ordering, source-specific overrides and other checkpoints.
+function registerCheckpointProfiles(rows) {
+    for (const {key, profile} of rows) {
+        const model = MODEL_PRESETS[key];
+        const profiles = model.quantProfiles ||= [];
+        const existing = profiles.find(item => item.label === profile.label);
+        if (existing) Object.assign(existing, profile);
+        else profiles.push(profile);
+    }
+}
+
 // Accept a model page, file link or Hub ID. Never fetch a user-supplied URL.
 // File links identify a format. Architecture comes from the catalog or main.
 function parseHubReference(value) {
@@ -5477,6 +5491,10 @@ async function loadHuggingFaceModel(value, fetcher = globalThis.fetch) {
         const profiles = model.quantProfiles.filter(f => belongs(f.sourceUrl || model.quantSourceUrl));
         const stem = file.toLowerCase().replace(/(?:-\d+-of-\d+)?\.gguf$/, '').replace(/ptq1_0-mtp$/, 'ptq1_0');
         const matches = profiles.filter(f => {
+            if (f.inventoryHash) {
+                const pin = String(value).match(/\/(?:blob|resolve)\/([0-9a-f]{40})\//i);
+                return (!pin || f.sourceUrl.includes('/'+pin[1]+'/')) && f.filenames.includes(file);
+            }
             const label = f.label.toLowerCase().replace(/^gsq-rco /, '');
             return stem === label || stem.endsWith('-' + label);
         });
@@ -5512,7 +5530,9 @@ async function loadHuggingFaceModel(value, fetcher = globalThis.fetch) {
     }
     const model = await resolve(id, true);
     const fileFormat = /\.gguf$/i.test(file) ? getQuantFormat(file, model) : null;
-    return { id, model, quantization: fileFormat && isQuantSupportedForModel(fileFormat, model) ? fileFormat.label : null };
+    // Only a matching checkpoint repository may select its verified format.
+    const collision = model.quantProfiles?.some(f => f.inventoryHash && f.label === fileFormat?.label);
+    return { id, model, quantization: !collision && fileFormat && isQuantSupportedForModel(fileFormat, model) ? fileFormat.label : null };
 }
 
 function hardwareFromProfile(profile) {
@@ -6058,7 +6078,7 @@ function getModelWeightLayout(modelConfig, dtypeSize, devicesArray = []) {
     const bytes = getStoredBytesPerParam(modelConfig, dtypeSize);
     const lookupParamsB = Math.max(0, Math.min(modelConfig.totalParamsB, Number(modelConfig.lookupParamsB) || 0));
     const format = getQuantFormat(modelConfig.quantFormat, modelConfig);
-    const profile = (modelConfig.quantProfiles || []).find(item => item.label === format?.label && item.family === modelConfig.quantizationType);
+    const profile = format?.family === modelConfig.quantizationType && modelConfig.quantProfiles?.includes(format) ? format : null;
     const lookupGB = modelConfig.ple && modelConfig.pleFormat
         ? modelConfig.ple.rows * pleRowBytes(modelConfig.ple.width, modelConfig.pleFormat) / 1e9
         : profile ? profile.lookupGB : lookupParamsB * Math.max(bytes, (Number(modelConfig.lookupMinBits) || 0) / 8);

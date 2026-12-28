@@ -53,12 +53,12 @@
     <meta name="sdk-version" content="0.14.0">
     <!-- Chart.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js" integrity="sha384-4mFQWIqZrcfYZkFPEgIoT//zTEU64gEoH2tGV72Koyhoa9Fxz43YgroFUGj4/RAx" crossorigin="anonymous"></script>
-	<script src="data/localmaxxing-snapshot.js?v=20261205193704"></script>
+	<script src="data/localmaxxing-snapshot.js?v=20261228035603"></script>
 	<script src="data/lab-evidence.js?v=fa5bb4de7d6a"></script>
-	<script src="engine.js?v=abf413696479"></script>
+	<script src="engine.js?v=e84db52f640c"></script>
     <script src="data/exchange-rates.js"></script>
     <script src="sdk/benchmarks.js?v=d6a9eb5da272"></script>
-	<script src="data/model-blueprints.js?v=f556fa44959c"></script>
+	<script src="data/model-blueprints.js?v=33222c96ebbb"></script>
     <script src="sdk/experiments.js?v=011f7d5a9814"></script>
     <script src="sdk/explore.js?v=83050829eeb8"></script>
     <script src="sdk/api.js?v=1de73faa0c26"></script>
@@ -4562,7 +4562,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
         <div class="home-hero">
             <div class="home-intro">
                 <h1>How fast will a model run on <span>your hardware?</span></h1>
-                <p>Predict speed, memory use and bottlenecks before downloading the weights.</p>
+                <p>Predict speed, memory use and bottlenecks before downloading the weights. <a href="checkpoints.html">Compare checkpoint sizes</a></p>
                 <form class="hub-quick" id="hubQuick">
                     <div class="inline-tools"><label for="hubQuickId">Hugging Face model</label><a href="#models" data-workspace-link="models">Browse models</a></div>
                     <div class="hf-import-row">
@@ -4650,7 +4650,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 <div><h2 class="planner-input-title">Choose a model</h2><p>Start with a model and weight precision.</p></div>
             </div>
             <div id="modelConfigContent">
-                <div class="inline-tools"><label for="modelPreset">Model</label><a href="#models" data-workspace-link="models">Browse models</a></div>
+                <div class="inline-tools"><label for="modelPreset">Model</label><a href="checkpoints.html">Checkpoint data</a><a href="#models" data-workspace-link="models">Browse models</a></div>
                     <select id="modelPreset" data-tip="Choose a blueprint to fill in the model dimensions. Select Custom to enter your own." class="input">
                         <option value="">Custom</option>
                         <optgroup label="Llama">
@@ -12213,7 +12213,8 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 if (quantization) {
                     format.value = quantization;
                     document.getElementById('quantizationType').value = getQuantFormat(quantization, parsed).family;
-                } else if (!isQuantSupportedForModel(getQuantFormat(format.value, parsed), parsed)) format.value = '';
+                } else if (/\.gguf(?:$|[?#])/i.test(value) ||
+                    !isQuantSupportedForModel(getQuantFormat(format.value, parsed), parsed)) format.value = '';
                 status.className = 'import-status is-success';
                 status.textContent = 'Loaded ' + parsed.totalParamsB.toFixed(1) + 'B parameters · ' + parsed.numLayers + ' layers · ' + parsed.hfId;
                 updateSystemAnalysis();
@@ -13196,6 +13197,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
             if (help) help.textContent = !config.quantFormat ? 'Choose a format or enter the effective width, such as 4.65 bpw.'
                 : !known || !isQuantSupportedForModel(known, config) || known.family !== config.quantizationType
                     ? 'No matching format for this model. Using the precision family average.'
+                    : known.inventoryHash ? `GGUF header · ${known.bitsPerWeight} bits per core weight. Tensor sizes verified. Speed is estimated.`
                     : `${known.bitsPerWeight} bits per weight${config.lookupParamsB ? ' for the core' : ''}.${/^XeBit/.test(known.label) ? ' Requires a compatible Xe2 engine.' : ''}`;
             const quantSelect = document.getElementById('checkpointQuant');
             if (quantSelect) {
@@ -13213,7 +13215,7 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                 : loop ? (config.uniqueLayers + ' stored layers, ' + config.numLayers + ' passes. Separate KV per pass.')
                 : 'Weights are shared. Each pass adds work and KV state.';
             const mixed = getMixedReads(config);
-            if (mixed?.experts && help) help.textContent = 'Per token, ' + (mixed.activeExperts / 1e9).toFixed(2) + ' GB routed + ' +
+            if (mixed?.experts && help) help.textContent = (known.inventoryHash ? help.textContent + ' ' : '') + 'Per token, ' + (mixed.activeExperts / 1e9).toFixed(2) + ' GB routed + ' +
                 ((mixed.shared + mixed.output) / 1e9).toFixed(2) + ' GB shared and output.';
             if (!Number.isFinite(layout.totalGB) || layout.totalGB <= 0) { container.hidden = true; return; }
             container.hidden = false;
@@ -13994,6 +13996,7 @@ DeepSeek V3.2	Official eval	DeepSeek official	TerminalBench 2	Terminal tasks	HF 
 	    Object.entries(modelCategories).forEach(([category, modelKeys]) => {
 	        appendModelGroup(category, modelKeys, true);
 	    });
+	    appendModelGroup('Coding models', Object.keys(MODEL_PRESETS).filter(key => MODEL_PRESETS[key].revision && /coder|codellama|mellum/i.test(key)));
 	    appendModelGroup('From model configs', Object.keys(MODEL_PRESETS).filter(key => MODEL_PRESETS[key].revision));
 
 	    // Add any remaining models not in categories

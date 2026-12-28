@@ -1,9 +1,9 @@
 window.LOCALMAXXING_SNAPSHOT = Object.freeze({
-  "generatedAt": "2026-12-05T19:37:04.622Z",
+  "generatedAt": "2026-12-28T03:56:03.260Z",
   "calibrationGeneratedAt": "2026-08-24T08:06:11.828Z",
   "source": "https://www.localmaxxing.com",
   "stats": {
-    "models": 1499,
+    "models": 1629,
     "benchmarkRunsScanned": 5616,
     "goldCases": 320
   },
@@ -17,9 +17,9 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "activeParamsB": null,
       "isMoE": false,
       "modality": "text-generation",
-      "benchmarkCount": 624,
+      "benchmarkCount": 651,
       "bestTokS": 217.91,
-      "medianTokS": 40.054643,
+      "medianTokS": 41.13,
       "baseHfId": "Qwen/Qwen3.8-27B",
       "format": "GGUF",
       "presetKey": "qwen3.8_27b"
@@ -33,28 +33,12 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "activeParamsB": 6,
       "isMoE": true,
       "modality": "image-text-to-text",
-      "benchmarkCount": 547,
+      "benchmarkCount": 558,
       "bestTokS": 1195.2,
-      "medianTokS": 56.5,
+      "medianTokS": 56.6,
       "baseHfId": null,
       "format": "Safetensors",
       "presetKey": "qwen3.8_flash_next"
-    },
-    {
-      "hfId": "unsloth/Qwen3.6-35B-A3B-GGUF",
-      "name": "Qwen3.6-35B-A3B-GGUF",
-      "organization": "unsloth",
-      "family": "Qwen",
-      "paramsB": 35,
-      "activeParamsB": 3,
-      "isMoE": true,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 312,
-      "bestTokS": 465.4,
-      "medianTokS": 105.325,
-      "baseHfId": "Qwen/Qwen3.6-35B-A3B",
-      "format": "GGUF",
-      "presetKey": "qwen3.6_35b_a3b"
     },
     {
       "hfId": "thinkingmachines/Inkling-2-Mini",
@@ -65,12 +49,60 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "activeParamsB": 5.4,
       "isMoE": true,
       "modality": "image-text-to-text",
-      "benchmarkCount": 310,
-      "bestTokS": 2209.7,
-      "medianTokS": 203.55,
-      "baseHfId": null,
+      "benchmarkCount": 454,
+      "bestTokS": 673,
+      "medianTokS": 191.64999999999998,
+      "baseHfId": "thinkingmachines/Inkling-2-Mini-Base",
       "format": "Safetensors",
       "presetKey": "inkling2_mini"
+    },
+    {
+      "hfId": "unsloth/Qwen3.6-35B-A3B-GGUF",
+      "name": "Qwen3.6-35B-A3B-GGUF",
+      "organization": "unsloth",
+      "family": "Qwen",
+      "paramsB": 35,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 339,
+      "bestTokS": 465.4,
+      "medianTokS": 107.23,
+      "baseHfId": "Qwen/Qwen3.6-35B-A3B",
+      "format": "GGUF",
+      "presetKey": "qwen3.6_35b_a3b"
+    },
+    {
+      "hfId": "Qwen/Qwen3.8-27B",
+      "name": "Qwen3.8-27B",
+      "organization": "Qwen",
+      "family": "Qwen",
+      "paramsB": 27.8,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 323,
+      "bestTokS": 1314,
+      "medianTokS": 64.728,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": "qwen3.8_27b"
+    },
+    {
+      "hfId": "Qwen/Qwen4-35B-A3B",
+      "name": "Qwen4-35B-A3B",
+      "organization": "Qwen",
+      "family": "Qwen",
+      "paramsB": 56.823261843,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 270,
+      "bestTokS": 1367.3,
+      "medianTokS": 298.65,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": "qwen4_35b_a3b"
     },
     {
       "hfId": "Qwen/Qwen3.6-35B-A3B",
@@ -87,22 +119,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": null,
       "format": "Safetensors",
       "presetKey": "qwen3.6_35b_a3b"
-    },
-    {
-      "hfId": "Qwen/Qwen3.8-27B",
-      "name": "Qwen3.8-27B",
-      "organization": "Qwen",
-      "family": "Qwen",
-      "paramsB": 27.8,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 259,
-      "bestTokS": 1314,
-      "medianTokS": 63.2,
-      "baseHfId": null,
-      "format": "Safetensors",
-      "presetKey": "qwen3.8_27b"
     },
     {
       "hfId": "Jackrong/Qwen3.8-27B-MTP-GGUF",
@@ -145,9 +161,9 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "activeParamsB": 13,
       "isMoE": true,
       "modality": "text-generation",
-      "benchmarkCount": 190,
+      "benchmarkCount": 193,
       "bestTokS": 404.473815,
-      "medianTokS": 16.35,
+      "medianTokS": 16.5,
       "baseHfId": null,
       "format": "Safetensors",
       "presetKey": "deepseek_v4_flash"
@@ -169,6 +185,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.8_27b"
     },
     {
+      "hfId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "name": "DeepSeek-V4.1-Flash-1017",
+      "organization": "deepseek-ai",
+      "family": "Deepseek",
+      "paramsB": 763,
+      "activeParamsB": 16,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 169,
+      "bestTokS": 760.12,
+      "medianTokS": 271.5,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": "deepseek_v4.1_flash"
+    },
+    {
       "hfId": "unsloth/Qwen3.6-27B-MTP-GGUF",
       "name": "Qwen3.6-27B-MTP-GGUF",
       "organization": "unsloth",
@@ -183,22 +215,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "Qwen/Qwen3.6-27B",
       "format": "GGUF",
       "presetKey": "qwen3.6_27b"
-    },
-    {
-      "hfId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
-      "name": "DeepSeek-V4.1-Flash-1017",
-      "organization": "deepseek-ai",
-      "family": "Deepseek",
-      "paramsB": 763,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 157,
-      "bestTokS": 760.12,
-      "medianTokS": 266.7,
-      "baseHfId": null,
-      "format": "Safetensors",
-      "presetKey": null
     },
     {
       "hfId": "MIRALABS/Ornith-1.5-35B-A3B-W4A16-SYM",
@@ -225,12 +241,28 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "activeParamsB": null,
       "isMoE": false,
       "modality": "image-text-to-text",
-      "benchmarkCount": 134,
+      "benchmarkCount": 136,
       "bestTokS": 3846,
-      "medianTokS": 129.55,
+      "medianTokS": 127.8,
       "baseHfId": "Qwen/Qwen3.5-9B-Base",
       "format": "Safetensors",
       "presetKey": "qwen3.5_9b"
+    },
+    {
+      "hfId": "google/gemma-4-26B-A4B-it",
+      "name": "gemma-4-26B-A4B-it",
+      "organization": "google",
+      "family": "Gemma",
+      "paramsB": 26,
+      "activeParamsB": 4,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 134,
+      "bestTokS": 12011.8,
+      "medianTokS": 164.5,
+      "baseHfId": "google/gemma-4-26B-A4B",
+      "format": "Safetensors",
+      "presetKey": "gemma4_26b_a4b"
     },
     {
       "hfId": "ornith-ai/Ornith-1.5-35B-A3B-GGUF",
@@ -249,6 +281,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "ornith_1.5_35b_a3b"
     },
     {
+      "hfId": "openai/gpt-oss-20b",
+      "name": "gpt-oss-20b",
+      "organization": "openai",
+      "family": "Gpt",
+      "paramsB": 21,
+      "activeParamsB": 3.6,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 128,
+      "bestTokS": 5220.2,
+      "medianTokS": 173.15,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": "gpt_oss_20b"
+    },
+    {
       "hfId": "Qwen/Qwen3.6-35B-A3B-FP8",
       "name": "Qwen3.6-35B-A3B-FP8",
       "organization": "Qwen",
@@ -265,20 +313,52 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.6_35b_a3b"
     },
     {
-      "hfId": "openai/gpt-oss-20b",
-      "name": "gpt-oss-20b",
-      "organization": "openai",
-      "family": "Gpt",
-      "paramsB": 21,
-      "activeParamsB": 3.6,
+      "hfId": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "name": "Qwen3.8-Flash-Next-GGUF",
+      "organization": "unsloth",
+      "family": "Qwen",
+      "paramsB": 180,
+      "activeParamsB": 6,
       "isMoE": true,
-      "modality": "text-generation",
-      "benchmarkCount": 116,
-      "bestTokS": 5220.2,
-      "medianTokS": 174.64499999999998,
-      "baseHfId": null,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 124,
+      "bestTokS": 142,
+      "medianTokS": 81.785,
+      "baseHfId": "Qwen/Qwen3.8-Flash-Next",
+      "format": "GGUF",
+      "presetKey": "qwen3.8_flash_next"
+    },
+    {
+      "hfId": "google/gemma-4-31B-it",
+      "name": "gemma-4-31B-it",
+      "organization": "google",
+      "family": "Gemma",
+      "paramsB": 33,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 121,
+      "bestTokS": 559.2,
+      "medianTokS": 61,
+      "baseHfId": "google/gemma-4-31B",
       "format": "Safetensors",
-      "presetKey": "gpt_oss_20b"
+      "presetKey": "gemma4_31b"
+    },
+    {
+      "hfId": "unsloth/Qwen4-35B-A3B-GGUF",
+      "name": "Qwen4-35B-A3B-GGUF",
+      "organization": "unsloth",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 117,
+      "bestTokS": 343,
+      "medianTokS": 135.83,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "GGUF",
+      "presetKey": "qwen4_35b_a3b"
     },
     {
       "hfId": "ornith-ai/Ornith-1.5-9B",
@@ -313,6 +393,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.5_122b_a10b"
     },
     {
+      "hfId": "zai-org/GLM-5.3-Flash",
+      "name": "GLM-5.3-Flash",
+      "organization": "zai-org",
+      "family": "",
+      "paramsB": 321.323,
+      "activeParamsB": 18,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 111,
+      "bestTokS": 1493.62,
+      "medianTokS": 28.37,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": "glm5.3_flash"
+    },
+    {
       "hfId": "ibm-granite/granite-4.2-30b-GGUF",
       "name": "granite-4.2-30b-GGUF",
       "organization": "ibm-granite",
@@ -326,22 +422,38 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 29.63,
       "baseHfId": "ibm-granite/granite-4.2-30b",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "ibm-granite/granite-4.2-30b"
     },
     {
-      "hfId": "google/gemma-4-26B-A4B-it",
-      "name": "gemma-4-26B-A4B-it",
-      "organization": "google",
+      "hfId": "unsloth/Qwen3.6-27B-GGUF",
+      "name": "Qwen3.6-27B-GGUF",
+      "organization": "unsloth",
+      "family": "Qwen",
+      "paramsB": 28,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 109,
+      "bestTokS": 210.75,
+      "medianTokS": 32.250073,
+      "baseHfId": "Qwen/Qwen3.6-27B",
+      "format": "GGUF",
+      "presetKey": "qwen3.6_27b"
+    },
+    {
+      "hfId": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "name": "gemma-4-26B-A4B-it-GGUF",
+      "organization": "unsloth",
       "family": "Gemma",
-      "paramsB": 26,
+      "paramsB": 27,
       "activeParamsB": 4,
       "isMoE": true,
       "modality": "image-text-to-text",
-      "benchmarkCount": 104,
-      "bestTokS": 12011.8,
-      "medianTokS": 132.945,
-      "baseHfId": "google/gemma-4-26B-A4B",
-      "format": "Safetensors",
+      "benchmarkCount": 103,
+      "bestTokS": 407,
+      "medianTokS": 90.98312252660529,
+      "baseHfId": "google/gemma-4-26B-A4B-it",
+      "format": "GGUF",
       "presetKey": "gemma4_26b_a4b"
     },
     {
@@ -359,54 +471,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
       "format": "GGUF",
       "presetKey": "nemotron3.5_lightning_30b_a3b"
-    },
-    {
-      "hfId": "zai-org/GLM-5.3-Flash",
-      "name": "GLM-5.3-Flash",
-      "organization": "zai-org",
-      "family": "",
-      "paramsB": 321.323,
-      "activeParamsB": 18,
-      "isMoE": true,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 101,
-      "bestTokS": 1493.62,
-      "medianTokS": 32.9,
-      "baseHfId": null,
-      "format": "Safetensors",
-      "presetKey": "glm5.3_flash"
-    },
-    {
-      "hfId": "unsloth/Qwen3.8-Flash-Next-GGUF",
-      "name": "Qwen3.8-Flash-Next-GGUF",
-      "organization": "unsloth",
-      "family": "Qwen",
-      "paramsB": 180,
-      "activeParamsB": 6,
-      "isMoE": true,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 95,
-      "bestTokS": 142,
-      "medianTokS": 62.3,
-      "baseHfId": "Qwen/Qwen3.8-Flash-Next",
-      "format": "GGUF",
-      "presetKey": "qwen3.8_flash_next"
-    },
-    {
-      "hfId": "unsloth/gemma-4-26B-A4B-it-GGUF",
-      "name": "gemma-4-26B-A4B-it-GGUF",
-      "organization": "unsloth",
-      "family": "Gemma",
-      "paramsB": 27,
-      "activeParamsB": 4,
-      "isMoE": true,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 94,
-      "bestTokS": 407,
-      "medianTokS": 91.10118545046281,
-      "baseHfId": "google/gemma-4-26B-A4B-it",
-      "format": "GGUF",
-      "presetKey": "gemma4_26b_a4b"
     },
     {
       "hfId": "RedHatAI/Qwen3.8-27B-INT4",
@@ -473,6 +537,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.8_27b"
     },
     {
+      "hfId": "google/gemma-4-12B-it",
+      "name": "gemma-4-12B-it",
+      "organization": "google",
+      "family": "Gemma",
+      "paramsB": 12,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "any-to-any",
+      "benchmarkCount": 88,
+      "bestTokS": 1283.5,
+      "medianTokS": 78.95,
+      "baseHfId": "google/gemma-4-12B",
+      "format": "Safetensors",
+      "presetKey": "gemma4_12b"
+    },
+    {
       "hfId": "shisa-ai/Ornith-1.5-35B-A3B-MTP-FP8",
       "name": "Ornith-1.5-35B-A3B-MTP-FP8",
       "organization": "shisa-ai",
@@ -489,54 +569,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "ornith_1.5_35b_a3b"
     },
     {
-      "hfId": "Qwen/Qwen3.8-27B-FP8",
-      "name": "Qwen3.8-27B-FP8",
-      "organization": "Qwen",
-      "family": "Qwen",
-      "paramsB": 28,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 83,
-      "bestTokS": 4537.6,
-      "medianTokS": 101.388515,
-      "baseHfId": "Qwen/Qwen3.8-27B",
-      "format": "Safetensors",
-      "presetKey": "qwen3.8_27b"
-    },
-    {
-      "hfId": "google/gemma-4-31B-it",
-      "name": "gemma-4-31B-it",
-      "organization": "google",
-      "family": "Gemma",
-      "paramsB": 33,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 82,
-      "bestTokS": 559.2,
-      "medianTokS": 64.75,
-      "baseHfId": "google/gemma-4-31B",
-      "format": "Safetensors",
-      "presetKey": "gemma4_31b"
-    },
-    {
-      "hfId": "unsloth/Qwen3.6-27B-GGUF",
-      "name": "Qwen3.6-27B-GGUF",
-      "organization": "unsloth",
-      "family": "Qwen",
-      "paramsB": 28,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 82,
-      "bestTokS": 150.0733108123318,
-      "medianTokS": 24.822536,
-      "baseHfId": "Qwen/Qwen3.6-27B",
-      "format": "GGUF",
-      "presetKey": "qwen3.6_27b"
-    },
-    {
       "hfId": "openai/gpt-oss-120b",
       "name": "gpt-oss-120b",
       "organization": "openai",
@@ -545,12 +577,28 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "activeParamsB": 5.1,
       "isMoE": true,
       "modality": "text-generation",
-      "benchmarkCount": 79,
+      "benchmarkCount": 85,
       "bestTokS": 2802.9,
-      "medianTokS": 128.783,
+      "medianTokS": 116.5,
       "baseHfId": null,
       "format": "Safetensors",
       "presetKey": "gpt_oss_120b"
+    },
+    {
+      "hfId": "Qwen/Qwen3.8-27B-FP8",
+      "name": "Qwen3.8-27B-FP8",
+      "organization": "Qwen",
+      "family": "Qwen",
+      "paramsB": 28,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 81,
+      "bestTokS": 4537.6,
+      "medianTokS": 100.4,
+      "baseHfId": "Qwen/Qwen3.8-27B",
+      "format": "Safetensors",
+      "presetKey": "qwen3.8_27b"
     },
     {
       "hfId": "webAI-Official/TwIL-8B",
@@ -566,23 +614,39 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 55.150000000000006,
       "baseHfId": "ibm-granite/granite-4.2-8b",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "ibm-granite/granite-4.2-8b"
     },
     {
-      "hfId": "google/gemma-4-12B-it",
-      "name": "gemma-4-12B-it",
-      "organization": "google",
+      "hfId": "unsloth/Inkling-2-Mini-GGUF",
+      "name": "Inkling-2-Mini-GGUF",
+      "organization": "unsloth",
+      "family": "",
+      "paramsB": 26,
+      "activeParamsB": 5.4,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 76,
+      "bestTokS": 268.6,
+      "medianTokS": 58.5,
+      "baseHfId": "thinkingmachines/Inkling-2-Mini",
+      "format": "GGUF",
+      "presetKey": "inkling2_mini"
+    },
+    {
+      "hfId": "unsloth/gemma-4-31B-it-GGUF",
+      "name": "gemma-4-31B-it-GGUF",
+      "organization": "unsloth",
       "family": "Gemma",
-      "paramsB": 12,
+      "paramsB": 31,
       "activeParamsB": null,
       "isMoE": false,
-      "modality": "any-to-any",
-      "benchmarkCount": 75,
-      "bestTokS": 1283.5,
-      "medianTokS": 68.7,
-      "baseHfId": "google/gemma-4-12B",
-      "format": "Safetensors",
-      "presetKey": "gemma4_12b"
+      "modality": "image-text-to-text",
+      "benchmarkCount": 72,
+      "bestTokS": 156.38,
+      "medianTokS": 33.4,
+      "baseHfId": "google/gemma-4-31B-it",
+      "format": "GGUF",
+      "presetKey": "gemma4_31b"
     },
     {
       "hfId": "kaitchup/LFM3-1.7B-GSQ-GGUF",
@@ -617,6 +681,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "nemotron3.5_lightning_30b_a3b"
     },
     {
+      "hfId": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+      "name": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+      "organization": "nvidia",
+      "family": "",
+      "paramsB": 30,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 70,
+      "bestTokS": 7172.4,
+      "medianTokS": 126.35,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": "nemotron3.5_lightning_30b_a3b"
+    },
+    {
       "hfId": "Qwen/Qwen3.5-4B",
       "name": "Qwen3.5-4B",
       "organization": "Qwen",
@@ -631,6 +711,38 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "Qwen/Qwen3.5-4B-Base",
       "format": "Safetensors",
       "presetKey": "qwen3.5_4b"
+    },
+    {
+      "hfId": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
+      "name": "Qwen3.8-27B-GSQ-RCO-GGUF",
+      "organization": "ISTA-DASLab",
+      "family": "Qwen",
+      "paramsB": 28,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 70,
+      "bestTokS": 152.1,
+      "medianTokS": 37.863063,
+      "baseHfId": "Qwen/Qwen3.8-27B",
+      "format": "GGUF",
+      "presetKey": "qwen3.8_27b"
+    },
+    {
+      "hfId": "google/gemma-4-E4B-it",
+      "name": "gemma-4-E4B-it",
+      "organization": "google",
+      "family": "Gemma",
+      "paramsB": 8,
+      "activeParamsB": 4.5,
+      "isMoE": false,
+      "modality": "any-to-any",
+      "benchmarkCount": 68,
+      "bestTokS": 3174,
+      "medianTokS": 76.6,
+      "baseHfId": "google/gemma-4-E4B",
+      "format": "Safetensors",
+      "presetKey": "gemma4_e4b"
     },
     {
       "hfId": "QuantTrio/GLM-5.2-Int4-Int8Mix",
@@ -649,6 +761,38 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "glm5_2"
     },
     {
+      "hfId": "meta-models/Muse-Glimmer-1.5-30B",
+      "name": "Muse-Glimmer-1.5-30B",
+      "organization": "meta-models",
+      "family": "",
+      "paramsB": 30,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 68,
+      "bestTokS": 1027.1,
+      "medianTokS": 224.60000000000002,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": "meta-models/Muse-Glimmer-1.5-30B"
+    },
+    {
+      "hfId": "RadixArk/Qwen4-35B-A3B-NVFP4",
+      "name": "Qwen4-35B-A3B-NVFP4",
+      "organization": "RadixArk",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 67,
+      "bestTokS": 561.27,
+      "medianTokS": 295.7,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "Safetensors",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
       "hfId": "LiquidAI/LFM2.5-8B-A1B",
       "name": "LFM2.5-8B-A1B",
       "organization": "LiquidAI",
@@ -663,22 +807,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "LiquidAI/LFM2.5-8B-A1B-Base",
       "format": "Safetensors",
       "presetKey": "lfm2.5_8b_a1b"
-    },
-    {
-      "hfId": "unsloth/Inkling-2-Mini-GGUF",
-      "name": "Inkling-2-Mini-GGUF",
-      "organization": "unsloth",
-      "family": "",
-      "paramsB": 26,
-      "activeParamsB": 5.4,
-      "isMoE": true,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 61,
-      "bestTokS": 266.6,
-      "medianTokS": 61.2,
-      "baseHfId": "thinkingmachines/Inkling-2-Mini",
-      "format": "GGUF",
-      "presetKey": "inkling2_mini"
     },
     {
       "hfId": "Lasimeri/MiniMax-M2.7-int4-AutoRound",
@@ -713,6 +841,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "nemotron3.5_lightning_30b_a3b"
     },
     {
+      "hfId": "meta-llama/Llama-3.2-3B-Instruct",
+      "name": "Llama-3.2-3B-Instruct",
+      "organization": "meta-llama",
+      "family": "Llama",
+      "paramsB": 3,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 58,
+      "bestTokS": 516.9,
+      "medianTokS": 87.8545,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": "llama3.2_3b"
+    },
+    {
       "hfId": "lmstudio-community/OpenReasoning-Nemotron-7B-GGUF",
       "name": "OpenReasoning-Nemotron-7B-GGUF",
       "organization": "lmstudio-community",
@@ -727,6 +871,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "nvidia/OpenReasoning-Nemotron-7B",
       "format": "GGUF",
       "presetKey": "qwen2.5_7b"
+    },
+    {
+      "hfId": "Qwen/Qwen3-8B",
+      "name": "Qwen3-8B",
+      "organization": "Qwen",
+      "family": "Qwen",
+      "paramsB": 8,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 56,
+      "bestTokS": 227.1,
+      "medianTokS": 58.35,
+      "baseHfId": "Qwen/Qwen3-8B-Base",
+      "format": "Safetensors",
+      "presetKey": "qwen3_8b"
     },
     {
       "hfId": "Qwen/Qwen3.6-27B-FP8",
@@ -745,20 +905,20 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.6_27b"
     },
     {
-      "hfId": "Qwen/Qwen3-8B",
-      "name": "Qwen3-8B",
-      "organization": "Qwen",
+      "hfId": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "name": "Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "organization": "ISTA-DASLab",
       "family": "Qwen",
-      "paramsB": 8,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "text-generation",
-      "benchmarkCount": 55,
-      "bestTokS": 227.1,
-      "medianTokS": 56.89,
-      "baseHfId": "Qwen/Qwen3-8B-Base",
-      "format": "Safetensors",
-      "presetKey": "qwen3_8b"
+      "paramsB": 180,
+      "activeParamsB": 6,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 56,
+      "bestTokS": 473,
+      "medianTokS": 107.4,
+      "baseHfId": "Qwen/Qwen3.8-Flash-Next",
+      "format": "GGUF",
+      "presetKey": "qwen3.8_flash_next"
     },
     {
       "hfId": "ornith-ai/Ornith-1.5-9B-GGUF",
@@ -777,22 +937,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "ornith_1.5_9b"
     },
     {
-      "hfId": "google/gemma-4-E4B-it",
-      "name": "gemma-4-E4B-it",
-      "organization": "google",
-      "family": "Gemma",
-      "paramsB": 8,
-      "activeParamsB": 4.5,
-      "isMoE": false,
-      "modality": "any-to-any",
-      "benchmarkCount": 53,
-      "bestTokS": 3174,
-      "medianTokS": 71.73301,
-      "baseHfId": "google/gemma-4-E4B",
-      "format": "Safetensors",
-      "presetKey": "gemma4_e4b"
-    },
-    {
       "hfId": "unsloth/gemma-4-E4B-it-GGUF",
       "name": "gemma-4-E4B-it-GGUF",
       "organization": "unsloth",
@@ -807,22 +951,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "google/gemma-4-E4B-it",
       "format": "GGUF",
       "presetKey": "gemma4_e4b"
-    },
-    {
-      "hfId": "meta-llama/Llama-3.2-3B-Instruct",
-      "name": "Llama-3.2-3B-Instruct",
-      "organization": "meta-llama",
-      "family": "Llama",
-      "paramsB": 3,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "text-generation",
-      "benchmarkCount": 50,
-      "bestTokS": 489.17,
-      "medianTokS": 75.94,
-      "baseHfId": null,
-      "format": "Safetensors",
-      "presetKey": "llama3.2_3b"
     },
     {
       "hfId": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF",
@@ -857,6 +985,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.6_35b_a3b"
     },
     {
+      "hfId": "LiquidAI/LFM2.5-1.2B-Instruct-GGUF",
+      "name": "LFM2.5-1.2B-Instruct-GGUF",
+      "organization": "LiquidAI",
+      "family": "Llama",
+      "paramsB": 1,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 49,
+      "bestTokS": 1152.2,
+      "medianTokS": 250.9,
+      "baseHfId": "LiquidAI/LFM2.5-1.2B-Instruct",
+      "format": "GGUF",
+      "presetKey": "lfm2.5_1.2b"
+    },
+    {
       "hfId": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
       "name": "Llama-4-Scout-17B-16E-Instruct",
       "organization": "meta-llama",
@@ -889,20 +1033,36 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "muse_glimmer_30b"
     },
     {
-      "hfId": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
-      "name": "Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
-      "organization": "ISTA-DASLab",
+      "hfId": "StillDeadcode/qwen3.8-next-flash-fp8-iq4r-moe",
+      "name": "qwen3.8-next-flash-fp8-iq4r-moe",
+      "organization": "StillDeadcode",
       "family": "Qwen",
       "paramsB": 180,
       "activeParamsB": 6,
       "isMoE": true,
       "modality": "image-text-to-text",
-      "benchmarkCount": 48,
-      "bestTokS": 473,
-      "medianTokS": 113.405,
+      "benchmarkCount": 49,
+      "bestTokS": 992.8697001807154,
+      "medianTokS": 387.4189850121986,
       "baseHfId": "Qwen/Qwen3.8-Flash-Next",
-      "format": "GGUF",
+      "format": "",
       "presetKey": "qwen3.8_flash_next"
+    },
+    {
+      "hfId": "StillDeadcode/qwen3.8-next-flash-uncensored-iqr-v4",
+      "name": "qwen3.8-next-flash-uncensored-iqr-v4",
+      "organization": "StillDeadcode",
+      "family": "Qwen",
+      "paramsB": 180,
+      "activeParamsB": null,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 48,
+      "bestTokS": 1330.073196035718,
+      "medianTokS": 660.0228894266526,
+      "baseHfId": "orcarouter/Qwen3.8-Flash-Next-Uncensored",
+      "format": "",
+      "presetKey": null
     },
     {
       "hfId": "unsloth/gemma-4-26B-A4B-it-qat-GGUF",
@@ -935,22 +1095,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": null,
       "format": "Safetensors",
       "presetKey": "laguna_s_2.1"
-    },
-    {
-      "hfId": "LiquidAI/LFM2.5-1.2B-Instruct-GGUF",
-      "name": "LFM2.5-1.2B-Instruct-GGUF",
-      "organization": "LiquidAI",
-      "family": "Llama",
-      "paramsB": 1,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "text-generation",
-      "benchmarkCount": 47,
-      "bestTokS": 709.5,
-      "medianTokS": 249.8,
-      "baseHfId": "LiquidAI/LFM2.5-1.2B-Instruct",
-      "format": "GGUF",
-      "presetKey": "lfm2.5_1.2b"
     },
     {
       "hfId": "unsloth/Phi-4-mini-reasoning-GGUF",
@@ -1001,12 +1145,44 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "glm5.3_flash"
     },
     {
+      "hfId": "nokeepai/Inkling-2-Mini-Prime",
+      "name": "Inkling-2-Mini-Prime",
+      "organization": "nokeepai",
+      "family": "Opt",
+      "paramsB": 26,
+      "activeParamsB": 5.4,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 45,
+      "bestTokS": 683.8,
+      "medianTokS": 301.1,
+      "baseHfId": "thinkingmachines/Inkling-2-Mini",
+      "format": "Safetensors",
+      "presetKey": "inkling2_mini"
+    },
+    {
+      "hfId": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "name": "NemoChonk-Nano-95B-A7B-Preview",
+      "organization": "mistralai",
+      "family": "Mistral",
+      "paramsB": 95,
+      "activeParamsB": 7,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 45,
+      "bestTokS": 457.9,
+      "medianTokS": 120.3,
+      "baseHfId": null,
+      "format": "",
+      "presetKey": null
+    },
+    {
       "hfId": "unsloth/Qwen3.6-27B",
       "name": "Qwen3.6-27B",
       "organization": "unsloth",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 45,
@@ -1014,7 +1190,23 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 27.45,
       "baseHfId": "Qwen/Qwen3.6-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.6_27b"
+      "presetKey": "unsloth/Qwen3.6-27B"
+    },
+    {
+      "hfId": "dbirks/Qwen3.8-27B-W4A16-AutoRound",
+      "name": "Qwen3.8-27B-W4A16-AutoRound",
+      "organization": "dbirks",
+      "family": "Qwen",
+      "paramsB": 28,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 45,
+      "bestTokS": 1295.2,
+      "medianTokS": 182.4,
+      "baseHfId": "Qwen/Qwen3.8-27B",
+      "format": "Safetensors",
+      "presetKey": "qwen3.8_27b"
     },
     {
       "hfId": "ornith-ai/Ornith-1.0-9B",
@@ -1081,22 +1273,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "gemma3_12b"
     },
     {
-      "hfId": "unsloth/gemma-4-31B-it-GGUF",
-      "name": "gemma-4-31B-it-GGUF",
-      "organization": "unsloth",
-      "family": "Gemma",
-      "paramsB": 31,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 41,
-      "bestTokS": 51.68,
-      "medianTokS": 16.5,
-      "baseHfId": "google/gemma-4-31B-it",
-      "format": "GGUF",
-      "presetKey": "gemma4_31b"
-    },
-    {
       "hfId": "Nanbeige/Nanbeige4.3-33B",
       "name": "Nanbeige4.3-33B",
       "organization": "Nanbeige",
@@ -1110,7 +1286,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 35,
       "baseHfId": "Nanbeige/Nanbeige4.3-33B-Base",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Nanbeige/Nanbeige4.3-33B"
     },
     {
       "hfId": "MiniMaxAI/MiniMax-M2.7",
@@ -1209,22 +1385,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "ornith_1_35b_a3b"
     },
     {
-      "hfId": "Qwen/Qwen4-35B-A3B",
-      "name": "Qwen4-35B-A3B",
-      "organization": "Qwen",
-      "family": "Qwen",
-      "paramsB": 57,
-      "activeParamsB": 3,
-      "isMoE": true,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 38,
-      "bestTokS": 593.8,
-      "medianTokS": 226.935,
-      "baseHfId": null,
-      "format": "Safetensors",
-      "presetKey": null
-    },
-    {
       "hfId": "XiaomiMiMo/MiMo-V2.6-Flash-RL",
       "name": "MiMo-V2.6-Flash-RL",
       "organization": "XiaomiMiMo",
@@ -1241,22 +1401,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": null
     },
     {
-      "hfId": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
-      "name": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
-      "organization": "nvidia",
-      "family": "",
-      "paramsB": 30,
-      "activeParamsB": 3,
-      "isMoE": true,
-      "modality": "text-generation",
-      "benchmarkCount": 37,
-      "bestTokS": 7172.4,
-      "medianTokS": 105.7,
-      "baseHfId": null,
-      "format": "Safetensors",
-      "presetKey": "nemotron3.5_lightning_30b_a3b"
-    },
-    {
       "hfId": "GestaltLabs/Ornstein3.6-27B-MTP-NSC-ACE-SABER-GGUF",
       "name": "Ornstein3.6-27B-MTP-NSC-ACE-SABER-GGUF",
       "organization": "GestaltLabs",
@@ -1271,22 +1415,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "GestaltLabs/Ornstein3.6-27B-MTP-NSC-ACE-SABER",
       "format": "GGUF",
       "presetKey": "qwen3.6_27b"
-    },
-    {
-      "hfId": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
-      "name": "Qwen3.8-27B-GSQ-RCO-GGUF",
-      "organization": "ISTA-DASLab",
-      "family": "Qwen",
-      "paramsB": 28,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "text-generation",
-      "benchmarkCount": 37,
-      "bestTokS": 56.09,
-      "medianTokS": 33.663754,
-      "baseHfId": "Qwen/Qwen3.8-27B",
-      "format": "GGUF",
-      "presetKey": "qwen3.8_27b"
     },
     {
       "hfId": "stepfun-ai/Step-3.5-Flash",
@@ -1334,7 +1462,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 65.04,
       "baseHfId": "OpenGVLab/InternVL3-8B-Instruct",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "OpenGVLab/InternVL3-8B"
     },
     {
       "hfId": "google/gemma-4-E2B-it",
@@ -1465,20 +1593,20 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "llama3.3_70b"
     },
     {
-      "hfId": "unsloth/Qwen4-35B-A3B-GGUF",
-      "name": "Qwen4-35B-A3B-GGUF",
-      "organization": "unsloth",
+      "hfId": "nvidia/Qwen3.8-Flash-Next-NVFP4",
+      "name": "Qwen3.8-Flash-Next-NVFP4",
+      "organization": "nvidia",
       "family": "Qwen",
-      "paramsB": 57,
-      "activeParamsB": 3,
+      "paramsB": 180,
+      "activeParamsB": 6,
       "isMoE": true,
       "modality": "image-text-to-text",
       "benchmarkCount": 32,
-      "bestTokS": 298.2,
-      "medianTokS": 151.425,
-      "baseHfId": "Qwen/Qwen4-35B-A3B",
-      "format": "GGUF",
-      "presetKey": null
+      "bestTokS": 325.37,
+      "medianTokS": 130.265,
+      "baseHfId": "Qwen/Qwen3.8-Flash-Next",
+      "format": "Safetensors",
+      "presetKey": "qwen3.8_flash_next"
     },
     {
       "hfId": "AtomicChat/Ripple-65B-Preview-GGUF",
@@ -1593,22 +1721,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.6_35b_a3b"
     },
     {
-      "hfId": "nvidia/Qwen3.8-Flash-Next-NVFP4",
-      "name": "Qwen3.8-Flash-Next-NVFP4",
-      "organization": "nvidia",
-      "family": "Qwen",
-      "paramsB": 180,
-      "activeParamsB": 6,
-      "isMoE": true,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 31,
-      "bestTokS": 325.37,
-      "medianTokS": 132.7,
-      "baseHfId": "Qwen/Qwen3.8-Flash-Next",
-      "format": "Safetensors",
-      "presetKey": "qwen3.8_flash_next"
-    },
-    {
       "hfId": "deepseek-ai/DeepSeek-V4.1-Flash",
       "name": "DeepSeek-V4.1-Flash",
       "organization": "deepseek-ai",
@@ -1641,6 +1753,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.6_27b"
     },
     {
+      "hfId": "SergiioB/Qwen4-35B-A3B-XeBit4.9",
+      "name": "Qwen4-35B-A3B-XeBit4.9",
+      "organization": "SergiioB",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 30,
+      "bestTokS": 267.4,
+      "medianTokS": 183.2,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "Safetensors",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
       "hfId": "empero-ai/Qwythos-9B-v2-GGUF",
       "name": "Qwythos-9B-v2-GGUF",
       "organization": "empero-ai",
@@ -1670,7 +1798,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 46.265,
       "baseHfId": "Qwen/Qwen2.5-Coder-3B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "WeiboAI/VibeThinker-3B"
     },
     {
       "hfId": "0xSero/GLM-5.3-569B-W4A16",
@@ -1702,7 +1830,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 84.5,
       "baseHfId": "Qwen/Qwen3-4B-Base",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-4B"
     },
     {
       "hfId": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
@@ -1718,7 +1846,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 80.46,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": "qwen3_30b_a3b"
+      "presetKey": "Qwen/Qwen3-Coder-30B-A3B-Instruct"
     },
     {
       "hfId": "nvidia/AceReason-Nemotron-1.1-7B",
@@ -1751,6 +1879,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": null,
       "format": "Safetensors",
       "presetKey": "deepseek_r1_distill_8b"
+    },
+    {
+      "hfId": "unsloth/gemma-4-12b-it-GGUF",
+      "name": "gemma-4-12b-it-GGUF",
+      "organization": "unsloth",
+      "family": "Gemma",
+      "paramsB": 12,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 28,
+      "bestTokS": 252.6,
+      "medianTokS": 55.57,
+      "baseHfId": "google/gemma-4-12B-it",
+      "format": "GGUF",
+      "presetKey": "gemma4_12b"
     },
     {
       "hfId": "zai-org/GLM-4.6V",
@@ -1833,20 +1977,20 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": null
     },
     {
-      "hfId": "unsloth/gemma-4-12b-it-GGUF",
-      "name": "gemma-4-12b-it-GGUF",
-      "organization": "unsloth",
-      "family": "Gemma",
-      "paramsB": 12,
-      "activeParamsB": null,
-      "isMoE": false,
+      "hfId": "Morrowmake/Inkling-2-Mini-FITQ-4.70bpw-Morrowmake",
+      "name": "Inkling-2-Mini-FITQ-4.70bpw-Morrowmake",
+      "organization": "Morrowmake",
+      "family": "Opt",
+      "paramsB": 26,
+      "activeParamsB": 5.4,
+      "isMoE": true,
       "modality": "image-text-to-text",
       "benchmarkCount": 27,
-      "bestTokS": 147.7,
-      "medianTokS": 52.97,
-      "baseHfId": "google/gemma-4-12B-it",
-      "format": "GGUF",
-      "presetKey": "gemma4_12b"
+      "bestTokS": 255000000,
+      "medianTokS": 85000499.79,
+      "baseHfId": "thinkingmachines/Inkling-2-Mini",
+      "format": "",
+      "presetKey": "inkling2_mini"
     },
     {
       "hfId": "LiquidAI/LFM2.5-230M",
@@ -1897,6 +2041,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3_30b_a3b"
     },
     {
+      "hfId": "unsloth/Qwen3-Coder-Next-GGUF",
+      "name": "Qwen3-Coder-Next-GGUF",
+      "organization": "unsloth",
+      "family": "Qwen",
+      "paramsB": 80,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 27,
+      "bestTokS": 212.01,
+      "medianTokS": 165.63,
+      "baseHfId": "Qwen/Qwen3-Coder-Next",
+      "format": "GGUF",
+      "presetKey": "qwen3_coder_next"
+    },
+    {
       "hfId": "Qwen/Qwen3.5-35B-A3B",
       "name": "Qwen3.5-35B-A3B",
       "organization": "Qwen",
@@ -1911,22 +2071,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "Qwen/Qwen3.5-35B-A3B-Base",
       "format": "Safetensors",
       "presetKey": "qwen3.5_35b_a3b"
-    },
-    {
-      "hfId": "RadixArk/Qwen4-35B-A3B-NVFP4",
-      "name": "Qwen4-35B-A3B-NVFP4",
-      "organization": "RadixArk",
-      "family": "Qwen",
-      "paramsB": 57,
-      "activeParamsB": 3,
-      "isMoE": true,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 27,
-      "bestTokS": 561.27,
-      "medianTokS": 280.6,
-      "baseHfId": "Qwen/Qwen4-35B-A3B",
-      "format": "Safetensors",
-      "presetKey": null
     },
     {
       "hfId": "Jackrong/Qwopus3.5-27B-v3",
@@ -2025,6 +2169,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.5_4b"
     },
     {
+      "hfId": "Morrowmake/Qwen4-35B-A3B-FITQ-5.00bpw-Morrowmake",
+      "name": "Qwen4-35B-A3B-FITQ-5.00bpw-Morrowmake",
+      "organization": "Morrowmake",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 26,
+      "bestTokS": 981.5,
+      "medianTokS": 318.27,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
       "hfId": "arcee-ai/Trinity-Mini",
       "name": "Trinity-Mini",
       "organization": "arcee-ai",
@@ -2078,7 +2238,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "Frosty40",
       "family": "Qwen",
       "paramsB": 35,
-      "activeParamsB": null,
+      "activeParamsB": 2.94518784,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 25,
@@ -2086,7 +2246,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 101.07,
       "baseHfId": "nex-agi/Nex-N2-mini",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "nex-agi/Nex-N2-mini"
     },
     {
       "hfId": "Frosty40/SIQ-1-35B-B70-Turbo-GGUF",
@@ -2102,7 +2262,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 106.53,
       "baseHfId": "AlexWortega/SIQ-1-35B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "AlexWortega/SIQ-1-35B"
     },
     {
       "hfId": "OpenGVLab/InternVL3-14B",
@@ -2118,7 +2278,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 32.71,
       "baseHfId": "OpenGVLab/InternVL3-14B-Instruct",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "OpenGVLab/InternVL3-14B-Instruct"
     },
     {
       "hfId": "LiquidAI/LFM2-8B-A1B",
@@ -2167,6 +2327,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "LiquidAI/LFM3-1.7B",
       "format": "GGUF",
       "presetKey": "lfm3_1.7b"
+    },
+    {
+      "hfId": "bartowski/Llama-3.2-3B-Instruct-GGUF",
+      "name": "Llama-3.2-3B-Instruct-GGUF",
+      "organization": "bartowski",
+      "family": "Llama",
+      "paramsB": 3,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 24,
+      "bestTokS": 516.3,
+      "medianTokS": 106.6,
+      "baseHfId": "meta-llama/Llama-3.2-3B-Instruct",
+      "format": "GGUF",
+      "presetKey": "llama3.2_3b"
     },
     {
       "hfId": "0bserverx/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF",
@@ -2222,7 +2398,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "ukisai",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 24,
@@ -2230,7 +2406,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 33.55,
       "baseHfId": "ukisai/Swift-1.5-Qwen3.8-27b",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "ukisai/Swift-1.5-Qwen3.8-27b"
     },
     {
       "hfId": "ConwayResearch/Underdog-Saluki-27B-1.0",
@@ -2247,6 +2423,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "Qwen/Qwen3.8-27B",
       "format": "GGUF",
       "presetKey": "qwen3.8_27b"
+    },
+    {
+      "hfId": "LiquidAI/LFM2.5-1.2B-Instruct",
+      "name": "LFM2.5-1.2B-Instruct",
+      "organization": "LiquidAI",
+      "family": "",
+      "paramsB": 1.17,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 23,
+      "bestTokS": 23099,
+      "medianTokS": 436.7,
+      "baseHfId": "LiquidAI/LFM2.5-1.2B-Base",
+      "format": "Safetensors",
+      "presetKey": "lfm2.5_1.2b"
     },
     {
       "hfId": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16",
@@ -2270,7 +2462,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "ornith-ai",
       "family": "Qwen",
       "paramsB": 125,
-      "activeParamsB": null,
+      "activeParamsB": 9.006219264,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 23,
@@ -2278,23 +2470,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 30.4,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
-    },
-    {
-      "hfId": "dbirks/Qwen3.8-27B-W4A16-AutoRound",
-      "name": "Qwen3.8-27B-W4A16-AutoRound",
-      "organization": "dbirks",
-      "family": "Qwen",
-      "paramsB": 28,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 23,
-      "bestTokS": 1295.2,
-      "medianTokS": 192.6,
-      "baseHfId": "Qwen/Qwen3.8-27B",
-      "format": "Safetensors",
-      "presetKey": "qwen3.8_27b"
+      "presetKey": "ornith-ai/Ornith-1.5-122B"
     },
     {
       "hfId": "RekaAI/reka-flash-3",
@@ -2310,7 +2486,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 23.1,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "RekaAI/reka-flash-3"
     },
     {
       "hfId": "bartowski/DeepSeek-R1-Distill-Qwen-14B-GGUF",
@@ -2359,22 +2535,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "LiquidAI/LFM2.5-8B-A1B",
       "format": "GGUF",
       "presetKey": "lfm2.5_8b_a1b"
-    },
-    {
-      "hfId": "bartowski/Llama-3.2-3B-Instruct-GGUF",
-      "name": "Llama-3.2-3B-Instruct-GGUF",
-      "organization": "bartowski",
-      "family": "Llama",
-      "paramsB": 3,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "text-generation",
-      "benchmarkCount": 22,
-      "bestTokS": 259,
-      "medianTokS": 106.1,
-      "baseHfId": "meta-llama/Llama-3.2-3B-Instruct",
-      "format": "GGUF",
-      "presetKey": "llama3.2_3b"
     },
     {
       "hfId": "nvidia/NVIDIA-Nemotron-Nano-9B-v2",
@@ -2457,6 +2617,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.8_27b"
     },
     {
+      "hfId": "jakeatx/qwen3.8-27b-Swift1.5-Uncensored-ATX-AI4",
+      "name": "qwen3.8-27b-Swift1.5-Uncensored-ATX-AI4",
+      "organization": "jakeatx",
+      "family": "Qwen",
+      "paramsB": 28,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 22,
+      "bestTokS": 156.9,
+      "medianTokS": 105.94999999999999,
+      "baseHfId": "d0xin/Swift-1.5-Qwen3.8-27B-Uncensored-BF16",
+      "format": "GGUF",
+      "presetKey": null
+    },
+    {
       "hfId": "zai-org/GLM-4.7-Flash",
       "name": "GLM-4.7-Flash",
       "organization": "zai-org",
@@ -2502,7 +2678,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 34.77,
       "baseHfId": "Qwen/Qwen3-14B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-14B"
     },
     {
       "hfId": "Qwen/Qwen3.5-122B-A10B-GPTQ-Int4",
@@ -2537,6 +2713,38 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.8_27b"
     },
     {
+      "hfId": "jakeatx/Qwen4-35B-A3B-ATX-24GB-4.6bpw-GGUF",
+      "name": "Qwen4-35B-A3B-ATX-24GB-4.6bpw-GGUF",
+      "organization": "jakeatx",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 21,
+      "bestTokS": 358.3,
+      "medianTokS": 298.5,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "GGUF",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
+      "hfId": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "name": "microsoft_Phi-4-mini-instruct-GGUF",
+      "organization": "bartowski",
+      "family": "Phi",
+      "paramsB": 4,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 20,
+      "bestTokS": 393,
+      "medianTokS": 117.5,
+      "baseHfId": "microsoft/Phi-4-mini-instruct",
+      "format": "GGUF",
+      "presetKey": "microsoft/Phi-4-mini-instruct"
+    },
+    {
       "hfId": "Qwen/Qwen3-14B",
       "name": "Qwen3-14B",
       "organization": "Qwen",
@@ -2550,7 +2758,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 33.735,
       "baseHfId": "Qwen/Qwen3-14B-Base",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-14B"
     },
     {
       "hfId": "Qwen/Qwen3-30B-A3B-Instruct-2507-FP8",
@@ -2582,7 +2790,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 366.45,
       "baseHfId": "Qwen/Qwen3-32B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-32B"
     },
     {
       "hfId": "Qwen/Qwen3.5-35B-A3B-FP8",
@@ -2622,7 +2830,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "unsloth",
       "family": "Qwen",
       "paramsB": 36,
-      "activeParamsB": 3,
+      "activeParamsB": 2.94518784,
       "isMoE": true,
       "modality": "image-text-to-text",
       "benchmarkCount": 20,
@@ -2630,23 +2838,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 57.56,
       "baseHfId": "Qwen/Qwen3.6-35B-A3B",
       "format": "Safetensors",
-      "presetKey": "qwen3.6_35b_a3b"
-    },
-    {
-      "hfId": "Qwen/Qwen4-35B-A3B-FP8",
-      "name": "Qwen4-35B-A3B-FP8",
-      "organization": "Qwen",
-      "family": "Qwen",
-      "paramsB": 57,
-      "activeParamsB": 3,
-      "isMoE": true,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 20,
-      "bestTokS": 347.5,
-      "medianTokS": 253.75,
-      "baseHfId": "Qwen/Qwen4-35B-A3B",
-      "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "unsloth/Qwen3.6-35B-A3B"
     },
     {
       "hfId": "prism-ml/Ternary-Bonsai-2-27B-gguf",
@@ -2678,7 +2870,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 29.295,
       "baseHfId": "Qwen/WebWorld-14B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Qwen/WebWorld-14B"
     },
     {
       "hfId": "kai-os/Carnice-9b-GGUF",
@@ -2686,7 +2878,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "kai-os",
       "family": "Qwen",
       "paramsB": 9,
-      "activeParamsB": null,
+      "activeParamsB": 7.935623168,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 19,
@@ -2694,7 +2886,39 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 51.71,
       "baseHfId": "kai-os/Carnice-9b",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "kai-os/Carnice-9b"
+    },
+    {
+      "hfId": "unsloth/GLM-5.3-Flash-GGUF",
+      "name": "GLM-5.3-Flash-GGUF",
+      "organization": "unsloth",
+      "family": "",
+      "paramsB": 321,
+      "activeParamsB": 18,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 19,
+      "bestTokS": 85.3,
+      "medianTokS": 16.6095,
+      "baseHfId": "zai-org/GLM-5.3-Flash",
+      "format": "GGUF",
+      "presetKey": "glm5.3_flash"
+    },
+    {
+      "hfId": "ggml-org/gpt-oss-20b-GGUF",
+      "name": "gpt-oss-20b-GGUF",
+      "organization": "ggml-org",
+      "family": "Gpt",
+      "paramsB": 22,
+      "activeParamsB": 3.6,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 19,
+      "bestTokS": 199.6,
+      "medianTokS": 79.4,
+      "baseHfId": "openai/gpt-oss-20b",
+      "format": "GGUF",
+      "presetKey": "gpt_oss_20b"
     },
     {
       "hfId": "bartowski/nvidia_Nemotron-Cascade-2-30B-A3B-GGUF",
@@ -2702,15 +2926,15 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "bartowski",
       "family": "",
       "paramsB": 30,
-      "activeParamsB": null,
-      "isMoE": false,
+      "activeParamsB": 3.580073408,
+      "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 19,
       "bestTokS": 197.3,
       "medianTokS": 150.62,
       "baseHfId": "nvidia/Nemotron-Cascade-2-30B-A3B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "nvidia/Nemotron-Cascade-2-30B-A3B"
     },
     {
       "hfId": "Frosty40/Qwen-AgentWorld-35B-A3B-B70-Turbo-GGUF",
@@ -2726,7 +2950,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 90.31,
       "baseHfId": "Qwen/Qwen-AgentWorld-35B-A3B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen-AgentWorld-35B-A3B"
     },
     {
       "hfId": "unsloth/Qwen-AgentWorld-35B-A3B-GGUF",
@@ -2734,15 +2958,15 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "unsloth",
       "family": "Qwen",
       "paramsB": 35,
-      "activeParamsB": null,
-      "isMoE": false,
+      "activeParamsB": 2.94518784,
+      "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 19,
       "bestTokS": 81.55,
       "medianTokS": 69.79,
       "baseHfId": "Qwen/Qwen-AgentWorld-35B-A3B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen-AgentWorld-35B-A3B"
     },
     {
       "hfId": "Qwen/Qwen3.5-27B",
@@ -2761,6 +2985,38 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.5_27b"
     },
     {
+      "hfId": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+      "name": "Qwen4-35B-A3B-GSQ-RCO-GGUF",
+      "organization": "ISTA-DASLab",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 19,
+      "bestTokS": 330.45,
+      "medianTokS": 95.8,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "GGUF",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
+      "hfId": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "name": "DeepSeek-V4.1-Flash-1214",
+      "organization": "deepseek-ai",
+      "family": "Deepseek",
+      "paramsB": 763,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 18,
+      "bestTokS": 668.48,
+      "medianTokS": 82.7,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": null
+    },
+    {
       "hfId": "unsloth/flint-GGUF",
       "name": "flint-GGUF",
       "organization": "unsloth",
@@ -2777,28 +3033,12 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": null
     },
     {
-      "hfId": "ggml-org/gpt-oss-20b-GGUF",
-      "name": "gpt-oss-20b-GGUF",
-      "organization": "ggml-org",
-      "family": "Gpt",
-      "paramsB": 22,
-      "activeParamsB": 3.6,
-      "isMoE": true,
-      "modality": "text-generation",
-      "benchmarkCount": 18,
-      "bestTokS": 199.6,
-      "medianTokS": 79.4,
-      "baseHfId": "openai/gpt-oss-20b",
-      "format": "GGUF",
-      "presetKey": "gpt_oss_20b"
-    },
-    {
       "hfId": "sakamakismile/Huihui-Qwen3.8-27B-abliterated-NVFP4",
       "name": "Huihui-Qwen3.8-27B-abliterated-NVFP4",
       "organization": "sakamakismile",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 18,
@@ -2806,23 +3046,39 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 145.07,
       "baseHfId": "huihui-ai/Huihui-Qwen3.8-27B-abliterated",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "huihui-ai/Huihui-Qwen3.8-27B-abliterated"
     },
     {
-      "hfId": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
-      "name": "microsoft_Phi-4-mini-instruct-GGUF",
+      "hfId": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+      "name": "Inkling-2-Mini-GSQ-RCO-GGUF",
+      "organization": "ISTA-DASLab",
+      "family": "",
+      "paramsB": 26,
+      "activeParamsB": 5.4,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 18,
+      "bestTokS": 225.3,
+      "medianTokS": 92.19999999999999,
+      "baseHfId": "thinkingmachines/Inkling-2-Mini",
+      "format": "GGUF",
+      "presetKey": "inkling2_mini"
+    },
+    {
+      "hfId": "bartowski/Llama-3.2-1B-Instruct-GGUF",
+      "name": "Llama-3.2-1B-Instruct-GGUF",
       "organization": "bartowski",
-      "family": "Phi",
-      "paramsB": 4,
+      "family": "Llama",
+      "paramsB": 1,
       "activeParamsB": null,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 18,
-      "bestTokS": 208.9,
-      "medianTokS": 107.02417044493286,
-      "baseHfId": "microsoft/Phi-4-mini-instruct",
+      "bestTokS": 1094.7,
+      "medianTokS": 352.70000000000005,
+      "baseHfId": "meta-llama/Llama-3.2-1B-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "llama3.2_1b"
     },
     {
       "hfId": "Nanbeige/Nanbeige4.3-33B-FP8",
@@ -2838,7 +3094,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 48.295,
       "baseHfId": "Nanbeige/Nanbeige4.3-33B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Nanbeige/Nanbeige4.3-33B"
     },
     {
       "hfId": "nvidia/Nemotron-Cascade-14B-Thinking",
@@ -2852,6 +3108,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "benchmarkCount": 18,
       "bestTokS": 51.93,
       "medianTokS": 34.155,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": "nvidia/Nemotron-Cascade-14B-Thinking"
+    },
+    {
+      "hfId": "CohereLabs/North-Mini-Code-1.0",
+      "name": "North-Mini-Code-1.0",
+      "organization": "CohereLabs",
+      "family": "Cohere",
+      "paramsB": 30,
+      "activeParamsB": null,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 18,
+      "bestTokS": 258.4,
+      "medianTokS": 99.9,
       "baseHfId": null,
       "format": "Safetensors",
       "presetKey": null
@@ -2894,7 +3166,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "InternScience",
       "family": "",
       "paramsB": 35,
-      "activeParamsB": null,
+      "activeParamsB": 2.94518784,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 17,
@@ -2902,7 +3174,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 74.6,
       "baseHfId": "InternScience/Agents-A1",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "InternScience/Agents-A1"
     },
     {
       "hfId": "cyankiwi/GLM-4.5-Air-AWQ-4bit",
@@ -2910,7 +3182,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "cyankiwi",
       "family": "",
       "paramsB": 110,
-      "activeParamsB": null,
+      "activeParamsB": 17.040703232,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 17,
@@ -2918,7 +3190,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 540.872,
       "baseHfId": "zai-org/GLM-4.5-Air",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "zai-org/GLM-4.5-Air"
     },
     {
       "hfId": "unsloth/GLM-4.7-Flash-GGUF",
@@ -2950,7 +3222,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 16.44,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "zai-org/GLM-Z1-32B-0414"
     },
     {
       "hfId": "huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF",
@@ -2969,6 +3241,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.8_27b"
     },
     {
+      "hfId": "meta-llama/Llama-3.2-1B-Instruct",
+      "name": "Llama-3.2-1B-Instruct",
+      "organization": "meta-llama",
+      "family": "Llama",
+      "paramsB": 1,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 17,
+      "bestTokS": 1086.6,
+      "medianTokS": 383.8,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": "llama3.2_1b"
+    },
+    {
       "hfId": "MJPansa/MiniMax-M2.7-REAP-172B-A10B-AutoRound-W4A16",
       "name": "MiniMax-M2.7-REAP-172B-A10B-AutoRound-W4A16",
       "organization": "MJPansa",
@@ -2985,20 +3273,20 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "minimax_m2.7"
     },
     {
-      "hfId": "CohereLabs/North-Mini-Code-1.0",
-      "name": "North-Mini-Code-1.0",
-      "organization": "CohereLabs",
-      "family": "Cohere",
+      "hfId": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+      "name": "Muse-Glimmer-1.5-30B-GGUF",
+      "organization": "meta-models",
+      "family": "",
       "paramsB": 30,
       "activeParamsB": null,
-      "isMoE": true,
-      "modality": "text-generation",
+      "isMoE": false,
+      "modality": "image-text-to-text",
       "benchmarkCount": 17,
-      "bestTokS": 258.4,
-      "medianTokS": 101.6,
-      "baseHfId": null,
-      "format": "Safetensors",
-      "presetKey": null
+      "bestTokS": 930.6,
+      "medianTokS": 87.8,
+      "baseHfId": "meta-models/Muse-Glimmer-1.5-30B",
+      "format": "GGUF",
+      "presetKey": "meta-models/Muse-Glimmer-1.5-30B"
     },
     {
       "hfId": "allenai/Olmo-3-32B-Think",
@@ -3014,7 +3302,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 16.37,
       "baseHfId": "allenai/Olmo-3-32B-Think-DPO",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/Olmo-3-32B-Think-DPO"
     },
     {
       "hfId": "microsoft/Phi-4-mini-reasoning",
@@ -3031,6 +3319,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": null,
       "format": "Safetensors",
       "presetKey": "phi4_mini_3.8b"
+    },
+    {
+      "hfId": "unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF",
+      "name": "Qwen3-30B-A3B-Instruct-2507-GGUF",
+      "organization": "unsloth",
+      "family": "Qwen",
+      "paramsB": 31,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 17,
+      "bestTokS": 291.3,
+      "medianTokS": 110.3,
+      "baseHfId": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "format": "GGUF",
+      "presetKey": "qwen3_30b_a3b"
     },
     {
       "hfId": "unsloth/Qwen3.5-35B-A3B-GGUF",
@@ -3062,7 +3366,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 53.71,
       "baseHfId": "Bahushruth/Qwen3.6-35B-A3B-abliterated-v4",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Bahushruth/Qwen3.6-35B-A3B-abliterated-v4"
     },
     {
       "hfId": "unsloth/Qwen3.8-27B-NVFP4",
@@ -3086,7 +3390,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "migtissera",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 17,
@@ -3094,7 +3398,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 18.72,
       "baseHfId": "Qwen/Qwen3.6-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.6_27b"
+      "presetKey": "migtissera/Tess-4-27B"
     },
     {
       "hfId": "badtheorylabs/BTL-4-Compact",
@@ -3102,7 +3406,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "badtheorylabs",
       "family": "Llama",
       "paramsB": 35,
-      "activeParamsB": null,
+      "activeParamsB": 2.94518784,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 16,
@@ -3110,7 +3414,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 104.3338235,
       "baseHfId": "badtheorylabs/BTL-4",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "badtheorylabs/BTL-4"
     },
     {
       "hfId": "bartowski/DeepSeek-R1-Distill-Qwen-32B-GGUF",
@@ -3127,6 +3431,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
       "format": "GGUF",
       "presetKey": "deepseek_r1_distill_32b"
+    },
+    {
+      "hfId": "nvidia/Gemma-4-26B-A4B-NVFP4",
+      "name": "Gemma-4-26B-A4B-NVFP4",
+      "organization": "nvidia",
+      "family": "Gemma",
+      "paramsB": 27,
+      "activeParamsB": 4,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 16,
+      "bestTokS": 1048,
+      "medianTokS": 314.55,
+      "baseHfId": "google/gemma-4-26B-A4B-it",
+      "format": "Safetensors",
+      "presetKey": "gemma4_26b_a4b"
     },
     {
       "hfId": "canada-quant/GLM-5.2-W4A16-MTP",
@@ -3158,7 +3478,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 172.39999999999998,
       "baseHfId": "ibm-granite/granite-4.2-3b",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ibm-granite/granite-4.2-3b"
     },
     {
       "hfId": "ibm-granite/granite-4.2-8b-nvfp4",
@@ -3174,7 +3494,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 104.94999999999999,
       "baseHfId": "ibm-granite/granite-4.2-8b",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ibm-granite/granite-4.2-8b"
     },
     {
       "hfId": "inclusionAI/Ling-3.0-tiny",
@@ -3193,20 +3513,20 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": null
     },
     {
-      "hfId": "bartowski/Llama-3.2-1B-Instruct-GGUF",
-      "name": "Llama-3.2-1B-Instruct-GGUF",
-      "organization": "bartowski",
-      "family": "Llama",
-      "paramsB": 1,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "text-generation",
+      "hfId": "strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata",
+      "name": "NemoChonk-Nano-95B-A7B-Preview-Strata",
+      "organization": "strata-engine",
+      "family": "Mistral",
+      "paramsB": 95,
+      "activeParamsB": 7,
+      "isMoE": true,
+      "modality": "image-text-to-text",
       "benchmarkCount": 16,
-      "bestTokS": 638,
-      "medianTokS": 347.70000000000005,
-      "baseHfId": "meta-llama/Llama-3.2-1B-Instruct",
-      "format": "GGUF",
-      "presetKey": "llama3.2_1b"
+      "bestTokS": 123.7223014281226,
+      "medianTokS": 95.2330424265248,
+      "baseHfId": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "format": "",
+      "presetKey": null
     },
     {
       "hfId": "nvidia/Nemotron-Cascade-2-30B-A3B",
@@ -3222,7 +3542,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 155.29500000000002,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "nvidia/Nemotron-Cascade-2-30B-A3B"
     },
     {
       "hfId": "cyankiwi/NVIDIA-Nemotron-Nano-12B-v2-AWQ-4bit",
@@ -3239,22 +3559,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "nvidia/NVIDIA-Nemotron-Nano-12B-v2",
       "format": "Safetensors",
       "presetKey": "nemotron_nano_12b_v2"
-    },
-    {
-      "hfId": "unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF",
-      "name": "Qwen3-30B-A3B-Instruct-2507-GGUF",
-      "organization": "unsloth",
-      "family": "Qwen",
-      "paramsB": 31,
-      "activeParamsB": 3,
-      "isMoE": true,
-      "modality": "text-generation",
-      "benchmarkCount": 16,
-      "bestTokS": 228.6,
-      "medianTokS": 110.25,
-      "baseHfId": "Qwen/Qwen3-30B-A3B-Instruct-2507",
-      "format": "GGUF",
-      "presetKey": "qwen3_30b_a3b"
     },
     {
       "hfId": "Qwen/Qwen3-8B-AWQ",
@@ -3337,6 +3641,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.8_flash_next"
     },
     {
+      "hfId": "bartowski/THUDM_GLM-4-9B-0414-GGUF",
+      "name": "THUDM_GLM-4-9B-0414-GGUF",
+      "organization": "bartowski",
+      "family": "",
+      "paramsB": 9,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 16,
+      "bestTokS": 179.8,
+      "medianTokS": 54.85,
+      "baseHfId": "zai-org/GLM-4-9B-0414",
+      "format": "GGUF",
+      "presetKey": "zai-org/GLM-4-9B-0414"
+    },
+    {
       "hfId": "yuxinlu1/gemma-4-12B-agentic-fable5-composer2.5-v2-3.5x-tau2-GGUF",
       "name": "gemma-4-12B-agentic-fable5-composer2.5-v2-3.5x-tau2-GGUF",
       "organization": "yuxinlu1",
@@ -3353,20 +3673,20 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "gemma4_12b"
     },
     {
-      "hfId": "nvidia/Gemma-4-26B-A4B-NVFP4",
-      "name": "Gemma-4-26B-A4B-NVFP4",
-      "organization": "nvidia",
-      "family": "Gemma",
-      "paramsB": 27,
-      "activeParamsB": 4,
-      "isMoE": true,
+      "hfId": "bartowski/Mistral-7B-Instruct-v0.3-GGUF",
+      "name": "Mistral-7B-Instruct-v0.3-GGUF",
+      "organization": "bartowski",
+      "family": "Mistral",
+      "paramsB": 7,
+      "activeParamsB": null,
+      "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 15,
-      "bestTokS": 1048,
-      "medianTokS": 401.6,
-      "baseHfId": "google/gemma-4-26B-A4B-it",
-      "format": "Safetensors",
-      "presetKey": "gemma4_26b_a4b"
+      "bestTokS": 266.6,
+      "medianTokS": 77.8,
+      "baseHfId": null,
+      "format": "GGUF",
+      "presetKey": null
     },
     {
       "hfId": "meta-models/Muse-Glimmer-30B-GGUF",
@@ -3390,7 +3710,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "Frosty40",
       "family": "Qwen",
       "paramsB": 31,
-      "activeParamsB": null,
+      "activeParamsB": 3.353032704,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 15,
@@ -3398,7 +3718,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 77.15,
       "baseHfId": "osunlp/QUEST-30B-RL",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "osunlp/QUEST-30B-RL"
     },
     {
       "hfId": "Qwen/Qwen2.5-32B-Instruct-AWQ",
@@ -3422,7 +3742,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "unsloth",
       "family": "Qwen",
       "paramsB": 30,
-      "activeParamsB": 3,
+      "activeParamsB": 3.353032704,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 15,
@@ -3430,7 +3750,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 88.5,
       "baseHfId": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
       "format": "GGUF",
-      "presetKey": "qwen3_30b_a3b"
+      "presetKey": "Qwen/Qwen3-Coder-30B-A3B-Instruct"
     },
     {
       "hfId": "Qwen/Qwen3.5-0.8B",
@@ -3449,22 +3769,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.5_0.8b"
     },
     {
-      "hfId": "bartowski/THUDM_GLM-4-9B-0414-GGUF",
-      "name": "THUDM_GLM-4-9B-0414-GGUF",
-      "organization": "bartowski",
-      "family": "",
-      "paramsB": 9,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "text-generation",
-      "benchmarkCount": 15,
-      "bestTokS": 93.9,
-      "medianTokS": 54.6,
-      "baseHfId": "zai-org/GLM-4-9B-0414",
-      "format": "GGUF",
-      "presetKey": null
-    },
-    {
       "hfId": "DhruvalLabs/WebWorld-8B-GGUF",
       "name": "WebWorld-8B-GGUF",
       "organization": "DhruvalLabs",
@@ -3478,7 +3782,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 51.37,
       "baseHfId": "Qwen/WebWorld-8B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Qwen/WebWorld-8B"
     },
     {
       "hfId": "InternScience/Agents-A1-4B-Q4_K_M-GGUF",
@@ -3486,7 +3790,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "InternScience",
       "family": "",
       "paramsB": 5,
-      "activeParamsB": null,
+      "activeParamsB": 4.20478976,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 14,
@@ -3494,7 +3798,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 72.295,
       "baseHfId": "InternScience/Agents-A1-4B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "InternScience/Agents-A1-4B"
     },
     {
       "hfId": "Sohailhosseini/Fara1.5-27B-AWQ-W4A16",
@@ -3502,7 +3806,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "Sohailhosseini",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 14,
@@ -3510,7 +3814,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 47.3,
       "baseHfId": "microsoft/Fara1.5-27B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "microsoft/Fara1.5-27B"
     },
     {
       "hfId": "LeaderboardModel1/Fara1.5-4B-AutoRound-W4A16-RTN",
@@ -3518,7 +3822,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "LeaderboardModel1",
       "family": "Qwen",
       "paramsB": 4,
-      "activeParamsB": null,
+      "activeParamsB": 4.20478976,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 14,
@@ -3526,7 +3830,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 179.3,
       "baseHfId": "microsoft/Fara1.5-4B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "microsoft/Fara1.5-4B"
     },
     {
       "hfId": "AngelSlim/Hy4-flash-GGUF",
@@ -3558,7 +3862,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 16.1,
       "baseHfId": "OpenGVLab/InternVL3-38B-Instruct",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "OpenGVLab/InternVL3-38B"
     },
     {
       "hfId": "poolside/Laguna-S-2.1-INT4",
@@ -3590,7 +3894,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 51.35,
       "baseHfId": "JetBrains/Mellum2-12B-A2.5B-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "JetBrains/Mellum2-12B-A2.5B-Instruct"
     },
     {
       "hfId": "RedHatAI/NVIDIA-Nemotron-Nano-9B-v2-quantized.w4a16",
@@ -3670,7 +3974,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 179.15,
       "baseHfId": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
       "format": "Safetensors",
-      "presetKey": "qwen3_30b_a3b"
+      "presetKey": "Qwen/Qwen3-Coder-30B-A3B-Instruct"
     },
     {
       "hfId": "zerodigest/Qwen3.8-27B-Cold-Fusion-GAIN-V1.1-YMQ-GGUF",
@@ -3678,7 +3982,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "zerodigest",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 14,
@@ -3686,7 +3990,23 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 29.1083325,
       "baseHfId": "DavidAU/Qwen3.8-27B-Cold-Fusion-GAIN-V1.1",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "DavidAU/Qwen3.8-27B-Cold-Fusion-GAIN-V1.1"
+    },
+    {
+      "hfId": "Qwen/Qwen4-35B-A3B-FP8",
+      "name": "Qwen4-35B-A3B-FP8",
+      "organization": "Qwen",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 14,
+      "bestTokS": 330,
+      "medianTokS": 232.25,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "Safetensors",
+      "presetKey": "qwen4_35b_a3b"
     },
     {
       "hfId": "migtissera/Tess-4-27B-NVFP4",
@@ -3694,7 +4014,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "migtissera",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 14,
@@ -3702,7 +4022,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 42.05,
       "baseHfId": "migtissera/Tess-4-27B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "migtissera/Tess-4-27B"
     },
     {
       "hfId": "unsloth/gemma-4-E2B-it-GGUF",
@@ -3737,22 +4057,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "gpt_oss_20b"
     },
     {
-      "hfId": "bartowski/Mistral-7B-Instruct-v0.3-GGUF",
-      "name": "Mistral-7B-Instruct-v0.3-GGUF",
-      "organization": "bartowski",
-      "family": "Mistral",
-      "paramsB": 7,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "text-generation",
-      "benchmarkCount": 13,
-      "bestTokS": 137.2,
-      "medianTokS": 77.2,
-      "baseHfId": null,
-      "format": "GGUF",
-      "presetKey": null
-    },
-    {
       "hfId": "mistralai/Mistral-Medium-3.5-128B",
       "name": "Mistral-Medium-3.5-128B",
       "organization": "mistralai",
@@ -3769,6 +4073,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "mistral_medium_3.5_128b"
     },
     {
+      "hfId": "unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+      "name": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+      "organization": "unsloth",
+      "family": "",
+      "paramsB": 32,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 13,
+      "bestTokS": 301.9,
+      "medianTokS": 72.169452,
+      "baseHfId": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+      "format": "GGUF",
+      "presetKey": "nemotron3.5_lightning_30b_a3b"
+    },
+    {
       "hfId": "lmstudio-community/OpenReasoning-Nemotron-32B-GGUF",
       "name": "OpenReasoning-Nemotron-32B-GGUF",
       "organization": "lmstudio-community",
@@ -3782,7 +4102,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 16.11,
       "baseHfId": "nvidia/OpenReasoning-Nemotron-32B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "nvidia/OpenReasoning-Nemotron-32B"
     },
     {
       "hfId": "bartowski/Ornith-1.5-35B-A3B-GGUF",
@@ -3806,7 +4126,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "Qwen",
       "family": "Qwen",
       "paramsB": 35,
-      "activeParamsB": 3,
+      "activeParamsB": 2.94518784,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 13,
@@ -3814,7 +4134,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 121.5,
       "baseHfId": "Qwen/Qwen3.5-35B-A3B-Base",
       "format": "Safetensors",
-      "presetKey": "qwen3.5_35b_a3b"
+      "presetKey": "Qwen/Qwen-AgentWorld-35B-A3B"
     },
     {
       "hfId": "Qwen/Qwen2.5-Coder-14B-Instruct",
@@ -3830,7 +4150,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 35,
       "baseHfId": "Qwen/Qwen2.5-Coder-14B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen2.5-Coder-14B-Instruct"
     },
     {
       "hfId": "AEON-7/Qwen3.6-27B-AEON-Ultimate-Uncensored-Multimodal-NVFP4-MTP-XS",
@@ -3838,7 +4158,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "AEON-7",
       "family": "Qwen",
       "paramsB": 17,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 13,
@@ -3846,7 +4166,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 34.98,
       "baseHfId": "AEON-7/Qwen3.6-27B-AEON-Ultimate-Uncensored-BF16",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "AEON-7/Qwen3.6-27B-AEON-Ultimate-Uncensored-BF16"
     },
     {
       "hfId": "josefprusa/ThinkingCap-Qwen3.6-27B-int4-AutoRound-v1",
@@ -3870,7 +4190,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "InternScience",
       "family": "Qwen",
       "paramsB": 35,
-      "activeParamsB": null,
+      "activeParamsB": 2.94518784,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 12,
@@ -3878,7 +4198,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 76.715,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "InternScience/Agents-A1"
     },
     {
       "hfId": "ibm-granite/granite-4.0-h-micro",
@@ -3894,7 +4214,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 41.9255,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ibm-granite/granite-4.0-h-micro"
     },
     {
       "hfId": "apolloparty/LFM2-350M-NVFP4A16",
@@ -3911,22 +4231,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "LiquidAI/LFM2-350M",
       "format": "Safetensors",
       "presetKey": "lfm2_350m"
-    },
-    {
-      "hfId": "LiquidAI/LFM2.5-1.2B-Instruct",
-      "name": "LFM2.5-1.2B-Instruct",
-      "organization": "LiquidAI",
-      "family": "",
-      "paramsB": 1.17,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "text-generation",
-      "benchmarkCount": 12,
-      "bestTokS": 23099,
-      "medianTokS": 324.1,
-      "baseHfId": "LiquidAI/LFM2.5-1.2B-Base",
-      "format": "Safetensors",
-      "presetKey": "lfm2.5_1.2b"
     },
     {
       "hfId": "unsloth/Muse-Glimmer-30B-GGUF",
@@ -3958,7 +4262,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 69.59,
       "baseHfId": "Nanbeige/Nanbeige4.3-33B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Nanbeige/Nanbeige4.3-33B"
     },
     {
       "hfId": "cyankiwi/Nemotron-Cascade-2-30B-A3B-AWQ-4bit",
@@ -3974,23 +4278,55 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 150.6,
       "baseHfId": "nvidia/Nemotron-Cascade-2-30B-A3B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "nvidia/Nemotron-Cascade-2-30B-A3B"
     },
     {
-      "hfId": "unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+      "hfId": "bartowski/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
       "name": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
-      "organization": "unsloth",
+      "organization": "bartowski",
       "family": "",
       "paramsB": 32,
       "activeParamsB": 3,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 12,
-      "bestTokS": 83.7,
-      "medianTokS": 64.93472600000001,
+      "bestTokS": 311.2,
+      "medianTokS": 84.25,
       "baseHfId": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
       "format": "GGUF",
       "presetKey": "nemotron3.5_lightning_30b_a3b"
+    },
+    {
+      "hfId": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "name": "Qwen3-30B-A3B-Instruct-2507",
+      "organization": "Qwen",
+      "family": "Qwen",
+      "paramsB": 31,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 12,
+      "bestTokS": 295.6,
+      "medianTokS": 97.995,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": "qwen3_30b_a3b"
+    },
+    {
+      "hfId": "Qwen/Qwen3-8B-GGUF",
+      "name": "Qwen3-8B-GGUF",
+      "organization": "Qwen",
+      "family": "Qwen",
+      "paramsB": 8,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 12,
+      "bestTokS": 124.4,
+      "medianTokS": 60.715,
+      "baseHfId": "Qwen/Qwen3-8B",
+      "format": "GGUF",
+      "presetKey": "qwen3_8b"
     },
     {
       "hfId": "unsloth/Qwen3.5-27B-GGUF",
@@ -4014,7 +4350,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "DavidAU",
       "family": "Qwen",
       "paramsB": 9,
-      "activeParamsB": null,
+      "activeParamsB": 7.935623168,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 12,
@@ -4022,7 +4358,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 42.910605000000004,
       "baseHfId": "trohrbaugh/Qwen3.5-9B-heretic-v2",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "trohrbaugh/Qwen3.5-9B-heretic-v2"
     },
     {
       "hfId": "amd/Qwen3.8-27B-Quark-AWQ-MXFP4",
@@ -4039,6 +4375,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "Qwen/Qwen3.8-27B",
       "format": "Safetensors",
       "presetKey": "qwen3.8_27b"
+    },
+    {
+      "hfId": "strata-engine/Qwen4-35B-A3B-Strata",
+      "name": "Qwen4-35B-A3B-Strata",
+      "organization": "strata-engine",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 12,
+      "bestTokS": 199.3769470404984,
+      "medianTokS": 171.1946518209076,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "GGUF",
+      "presetKey": "qwen4_35b_a3b"
     },
     {
       "hfId": "Jackrong/Qwopus3.6-27B-v2-MTP-GGUF",
@@ -4070,7 +4422,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 139.51999999999998,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "migtissera/Tess-4-35B-A3B"
     },
     {
       "hfId": "migtissera/Tess-4-9B",
@@ -4150,7 +4502,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 19.71,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "zai-org/GLM-Z1-Rumination-32B-0414"
     },
     {
       "hfId": "unsloth/Hy-MT2-7B-GGUF",
@@ -4198,7 +4550,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 62.24,
       "baseHfId": "OpenGVLab/InternVL3-8B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "OpenGVLab/InternVL3-8B"
     },
     {
       "hfId": "LiquidAI/LFM2.5-2.6B-GGUF",
@@ -4230,23 +4582,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 54.6,
       "baseHfId": "nvidia/Nemotron-Cascade-8B",
       "format": "GGUF",
-      "presetKey": null
-    },
-    {
-      "hfId": "Qwen/Qwen3-8B-GGUF",
-      "name": "Qwen3-8B-GGUF",
-      "organization": "Qwen",
-      "family": "Qwen",
-      "paramsB": 8,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "text-generation",
-      "benchmarkCount": 11,
-      "bestTokS": 124.4,
-      "medianTokS": 59.6,
-      "baseHfId": "Qwen/Qwen3-8B",
-      "format": "GGUF",
-      "presetKey": "qwen3_8b"
+      "presetKey": "nvidia/Nemotron-Cascade-8B"
     },
     {
       "hfId": "Qwen/Qwen3.5-2B",
@@ -4286,7 +4622,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "llmfan46",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 11,
@@ -4294,7 +4630,23 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 26.13,
       "baseHfId": "llmfan46/Qwen3.6-27B-uncensored-heretic-v2-Native-MTP-Preserved",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "llmfan46/Qwen3.6-27B-uncensored-heretic-v2-Native-MTP-Preserved"
+    },
+    {
+      "hfId": "nvidia/Qwen3.8-Flash-Next-FP4-Local",
+      "name": "Qwen3.8-Flash-Next-FP4-Local",
+      "organization": "nvidia",
+      "family": "Qwen",
+      "paramsB": 180,
+      "activeParamsB": 6,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 11,
+      "bestTokS": 384,
+      "medianTokS": 114.8,
+      "baseHfId": "Qwen/Qwen3.8-Flash-Next",
+      "format": "Safetensors",
+      "presetKey": "qwen3.8_flash_next"
     },
     {
       "hfId": "Jackrong/Qwopus3.5-27B-v3-GGUF",
@@ -4473,6 +4825,38 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": null
     },
     {
+      "hfId": "bartowski/Inkling-2-Mini-GGUF",
+      "name": "Inkling-2-Mini-GGUF",
+      "organization": "bartowski",
+      "family": "",
+      "paramsB": 26,
+      "activeParamsB": 5.4,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 10,
+      "bestTokS": 148.3,
+      "medianTokS": 66.2,
+      "baseHfId": "thinkingmachines/Inkling-2-Mini",
+      "format": "GGUF",
+      "presetKey": "inkling2_mini"
+    },
+    {
+      "hfId": "mlx-community/Inkling-2-Mini-oQ4e-mtp",
+      "name": "Inkling-2-Mini-oQ4e-mtp",
+      "organization": "mlx-community",
+      "family": "",
+      "paramsB": 26,
+      "activeParamsB": 5.4,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 10,
+      "bestTokS": 266.82,
+      "medianTokS": 151.45999999999998,
+      "baseHfId": "thinkingmachines/Inkling-2-Mini",
+      "format": "Safetensors",
+      "presetKey": "inkling2_mini"
+    },
+    {
       "hfId": "RedHatAI/Llama-3.2-3B-Instruct-FP8-dynamic",
       "name": "Llama-3.2-3B-Instruct-FP8-dynamic",
       "organization": "RedHatAI",
@@ -4505,6 +4889,38 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "ministral_3_3b"
     },
     {
+      "hfId": "mistralai/Mistral-7B-Instruct-v0.3",
+      "name": "Mistral-7B-Instruct-v0.3",
+      "organization": "mistralai",
+      "family": "Mistral",
+      "paramsB": 7,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 10,
+      "bestTokS": 284.9,
+      "medianTokS": 104.5,
+      "baseHfId": "mistralai/Mistral-7B-v0.3",
+      "format": "Safetensors",
+      "presetKey": "mistral_7b"
+    },
+    {
+      "hfId": "V3sr/NemoChonk-Nano-95B-A7B-chonk-GGUF",
+      "name": "NemoChonk-Nano-95B-A7B-chonk-GGUF",
+      "organization": "V3sr",
+      "family": "Mistral",
+      "paramsB": 95,
+      "activeParamsB": 7,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 10,
+      "bestTokS": 36.30623879018233,
+      "medianTokS": 30.164178214024567,
+      "baseHfId": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "format": "GGUF",
+      "presetKey": null
+    },
+    {
       "hfId": "nvidia/Phi-4-reasoning-plus-NVFP4",
       "name": "Phi-4-reasoning-plus-NVFP4",
       "organization": "nvidia",
@@ -4519,6 +4935,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "microsoft/Phi-4-reasoning-plus",
       "format": "Safetensors",
       "presetKey": "phi4_14b"
+    },
+    {
+      "hfId": "bartowski/Qwen_Qwen3.5-2B-GGUF",
+      "name": "Qwen_Qwen3.5-2B-GGUF",
+      "organization": "bartowski",
+      "family": "Qwen",
+      "paramsB": 2,
+      "activeParamsB": 1.881825088,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 10,
+      "bestTokS": 284.7,
+      "medianTokS": 151.3,
+      "baseHfId": "Qwen/Qwen3.5-2B",
+      "format": "GGUF",
+      "presetKey": "qwen3.5_2b"
     },
     {
       "hfId": "Qwen/Qwen2.5-14B-Instruct",
@@ -4550,7 +4982,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 84.55,
       "baseHfId": "Qwen/Qwen3-14B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-14B"
     },
     {
       "hfId": "RedHatAI/Qwen3.5-4B-quantized.w4a16",
@@ -4630,7 +5062,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 154.4081354954812,
       "baseHfId": "tvall43/Qwen3.6-35B-A3B-heretic",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "tvall43/Qwen3.6-35B-A3B-heretic"
     },
     {
       "hfId": "nvidia/Qwen3.8-27B-NVFP4",
@@ -4663,22 +5095,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "Qwen/Qwen3.8-27B",
       "format": "Safetensors",
       "presetKey": "qwen3.8_27b"
-    },
-    {
-      "hfId": "nvidia/Qwen3.8-Flash-Next-FP4-Local",
-      "name": "Qwen3.8-Flash-Next-FP4-Local",
-      "organization": "nvidia",
-      "family": "Qwen",
-      "paramsB": 180,
-      "activeParamsB": 6,
-      "isMoE": true,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 10,
-      "bestTokS": 384,
-      "medianTokS": 116.69999999999999,
-      "baseHfId": "Qwen/Qwen3.8-Flash-Next",
-      "format": "Safetensors",
-      "presetKey": "qwen3.8_flash_next"
     },
     {
       "hfId": "samuelcardillo/Qwopus-MoE-35B-A3B",
@@ -4726,7 +5142,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 13.53,
       "baseHfId": "ByteDance-Seed/Seed-OSS-36B-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "ByteDance-Seed/Seed-OSS-36B-Instruct"
     },
     {
       "hfId": "google/gemma-4-12B-it-qat-q4_0-gguf",
@@ -4745,12 +5161,28 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "gemma4_12b"
     },
     {
+      "hfId": "zai-org/GLM-4-9B-0414",
+      "name": "GLM-4-9B-0414",
+      "organization": "zai-org",
+      "family": "",
+      "paramsB": 9,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 9,
+      "bestTokS": 193.4,
+      "medianTokS": 59.8,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": "zai-org/GLM-4-9B-0414"
+    },
+    {
       "hfId": "zai-org/GLM-4.5-Air",
       "name": "GLM-4.5-Air",
       "organization": "zai-org",
       "family": "",
       "paramsB": 110,
-      "activeParamsB": null,
+      "activeParamsB": 17.040703232,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 9,
@@ -4758,23 +5190,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 103.01,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
-    },
-    {
-      "hfId": "unsloth/GLM-5.3-Flash-GGUF",
-      "name": "GLM-5.3-Flash-GGUF",
-      "organization": "unsloth",
-      "family": "",
-      "paramsB": 321,
-      "activeParamsB": 18,
-      "isMoE": true,
-      "modality": "text-generation",
-      "benchmarkCount": 9,
-      "bestTokS": 42.13,
-      "medianTokS": 15.8,
-      "baseHfId": "zai-org/GLM-5.3-Flash",
-      "format": "GGUF",
-      "presetKey": "glm5.3_flash"
+      "presetKey": "zai-org/GLM-4.5-Air"
     },
     {
       "hfId": "tencent/Hunyuan-MT-7B",
@@ -4791,22 +5207,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": null,
       "format": "Safetensors",
       "presetKey": null
-    },
-    {
-      "hfId": "mlx-community/Inkling-2-Mini-oQ4e-mtp",
-      "name": "Inkling-2-Mini-oQ4e-mtp",
-      "organization": "mlx-community",
-      "family": "",
-      "paramsB": 26,
-      "activeParamsB": 5.4,
-      "isMoE": true,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 9,
-      "bestTokS": 207.59,
-      "medianTokS": 146.01,
-      "baseHfId": "thinkingmachines/Inkling-2-Mini",
-      "format": "Safetensors",
-      "presetKey": "inkling2_mini"
     },
     {
       "hfId": "poolside/Laguna-S-2.1-NVFP4",
@@ -4862,7 +5262,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "nex-agi",
       "family": "Qwen",
       "paramsB": 35,
-      "activeParamsB": null,
+      "activeParamsB": 2.94518784,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 9,
@@ -4870,7 +5270,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 104.46,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "nex-agi/Nex-N2-mini"
     },
     {
       "hfId": "RedHatAI/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-FP8",
@@ -4889,20 +5289,20 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "nemotron3.5_lightning_30b_a3b"
     },
     {
-      "hfId": "bartowski/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
-      "name": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
-      "organization": "bartowski",
-      "family": "",
-      "paramsB": 32,
-      "activeParamsB": 3,
+      "hfId": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4",
+      "name": "NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4",
+      "organization": "nvidia",
+      "family": "Opt",
+      "paramsB": 124,
+      "activeParamsB": 12,
       "isMoE": true,
-      "modality": "text-generation",
+      "modality": "image-text-to-text",
       "benchmarkCount": 9,
-      "bestTokS": 239.9,
-      "medianTokS": 76.5,
-      "baseHfId": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
-      "format": "GGUF",
-      "presetKey": "nemotron3.5_lightning_30b_a3b"
+      "bestTokS": 309.86,
+      "medianTokS": 126.3,
+      "baseHfId": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16",
+      "format": "Safetensors",
+      "presetKey": null
     },
     {
       "hfId": "Frosty40/Ornith-1.0-35B-GGUF-NVFP4",
@@ -4921,12 +5321,28 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "ornith_1_35b_a3b"
     },
     {
+      "hfId": "microsoft/Phi-4-mini-instruct",
+      "name": "Phi-4-mini-instruct",
+      "organization": "microsoft",
+      "family": "Phi",
+      "paramsB": 4,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 9,
+      "bestTokS": 381.2,
+      "medianTokS": 125,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": "microsoft/Phi-4-mini-instruct"
+    },
+    {
       "hfId": "unsloth/Qwen3.5-27B",
       "name": "Qwen3.5-27B",
       "organization": "unsloth",
       "family": "Qwen",
       "paramsB": 27,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 9,
@@ -4934,7 +5350,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 29,
       "baseHfId": "Qwen/Qwen3.5-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.5_27b"
+      "presetKey": "unsloth/Qwen3.5-27B"
     },
     {
       "hfId": "AtomicChat/Qwen3.8-Flash-Next-GGUF",
@@ -4990,7 +5406,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "InternScience",
       "family": "Qwen",
       "paramsB": 5,
-      "activeParamsB": null,
+      "activeParamsB": 4.20478976,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 8,
@@ -4998,7 +5414,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 119.6,
       "baseHfId": "InternScience/Agents-A1-4B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "InternScience/Agents-A1-4B"
     },
     {
       "hfId": "Apexintelligence-AI/Apex-35B-V1.0",
@@ -5014,7 +5430,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 129,
       "baseHfId": "Qwen/Qwen3.6-35B-A3B",
       "format": "Safetensors",
-      "presetKey": "qwen3.6_35b_a3b"
+      "presetKey": "Apexintelligence-AI/Apex-35B-V1.0"
     },
     {
       "hfId": "HuggingFaceBio/Carbon-X",
@@ -5030,7 +5446,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 50.05,
       "baseHfId": "Qwen/Qwen3-14B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-14B"
     },
     {
       "hfId": "Blackfrost-AI/CYBER-FROST-3.8-BF16",
@@ -5054,7 +5470,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "ISTA-DASLab",
       "family": "Deepseek",
       "paramsB": 763,
-      "activeParamsB": null,
+      "activeParamsB": 16,
       "isMoE": true,
       "modality": "image-text-to-text",
       "benchmarkCount": 8,
@@ -5062,7 +5478,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 39.45,
       "baseHfId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "deepseek_v4.1_flash"
     },
     {
       "hfId": "ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF",
@@ -5070,7 +5486,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "ISTA-DASLab",
       "family": "Deepseek",
       "paramsB": 763,
-      "activeParamsB": null,
+      "activeParamsB": 16,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 8,
@@ -5078,7 +5494,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 45.69,
       "baseHfId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "deepseek_v4.1_flash"
     },
     {
       "hfId": "LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct",
@@ -5102,7 +5518,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "prithivMLmods",
       "family": "Qwen",
       "paramsB": 4,
-      "activeParamsB": null,
+      "activeParamsB": 4.20478976,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 8,
@@ -5110,7 +5526,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 119.65,
       "baseHfId": "microsoft/Fara1.5-4B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "microsoft/Fara1.5-4B"
     },
     {
       "hfId": "RedHatAI/gemma-3-12b-it-FP8-dynamic",
@@ -5190,7 +5606,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 40.2,
       "baseHfId": "ibm-granite/granite-4.2-30b",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ibm-granite/granite-4.2-30b"
     },
     {
       "hfId": "ibm-granite/granite-4.2-3b-fp8",
@@ -5206,7 +5622,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 167.64999999999998,
       "baseHfId": "ibm-granite/granite-4.2-3b",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ibm-granite/granite-4.2-3b"
     },
     {
       "hfId": "ibm-granite/granite-4.2-8b-fp8",
@@ -5222,7 +5638,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 85.19999999999999,
       "baseHfId": "ibm-granite/granite-4.2-8b",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ibm-granite/granite-4.2-8b"
     },
     {
       "hfId": "moonshotai/Kimi-Dev-72B",
@@ -5246,7 +5662,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "bartowski",
       "family": "",
       "paramsB": 35,
-      "activeParamsB": null,
+      "activeParamsB": 2.94518784,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 8,
@@ -5254,7 +5670,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 41.5562865,
       "baseHfId": "Kwaipilot/KAT-Coder-V2.5-Dev",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Kwaipilot/KAT-Coder-V2.5-Dev"
     },
     {
       "hfId": "unsloth/LFM2-8B-A1B-GGUF",
@@ -5337,20 +5753,36 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "minimax_m2.5"
     },
     {
+      "hfId": "Xylolabs/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF",
+      "name": "NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF",
+      "organization": "Xylolabs",
+      "family": "Llama",
+      "paramsB": 95,
+      "activeParamsB": 7,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 8,
+      "bestTokS": 42.63790274252664,
+      "medianTokS": 35.51997730986005,
+      "baseHfId": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "format": "GGUF",
+      "presetKey": null
+    },
+    {
       "hfId": "lmstudio-community/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-GGUF",
       "name": "Nemotron-3-Nano-Omni-30B-A3B-Reasoning-GGUF",
       "organization": "lmstudio-community",
       "family": "",
       "paramsB": 30,
-      "activeParamsB": null,
-      "isMoE": false,
+      "activeParamsB": 5.017768278,
+      "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 8,
       "bestTokS": 437.2,
       "medianTokS": 115.851644,
       "baseHfId": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16"
     },
     {
       "hfId": "nvidia/Nemotron-Orchestrator-8B",
@@ -5406,7 +5838,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "DJLougen",
       "family": "Qwen",
       "paramsB": 27,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 8,
@@ -5414,7 +5846,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 12.6607,
       "baseHfId": "unsloth/Qwen3.5-27B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "unsloth/Qwen3.5-27B"
     },
     {
       "hfId": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
@@ -5430,7 +5862,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 267.990554,
       "baseHfId": "Qwen/Qwen2.5-1.5B-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen2.5-1.5B-Instruct"
     },
     {
       "hfId": "Qwen/Qwen3-0.6B-FP8",
@@ -5478,7 +5910,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 53.2,
       "baseHfId": "Qwen/Qwen3-14B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-14B"
     },
     {
       "hfId": "Qwen/Qwen3-235B-A22B-Instruct-2507",
@@ -5494,7 +5926,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 20.6,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-235B-A22B-Instruct-2507"
     },
     {
       "hfId": "Qwen/Qwen3-30B-A3B",
@@ -5550,7 +5982,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "AEON-7",
       "family": "Qwen",
       "paramsB": 27,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 8,
@@ -5558,7 +5990,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 90.1,
       "baseHfId": "AEON-7/Qwen3.6-27B-AEON-Ultimate-Uncensored-BF16",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "AEON-7/Qwen3.6-27B-AEON-Ultimate-Uncensored-BF16"
     },
     {
       "hfId": "GestaltLabs/Qwen3.6-35B-A3B-NSC-ACE-SABER-GGUF-MTP",
@@ -5641,6 +6073,54 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.8_flash_next"
     },
     {
+      "hfId": "Feyd89/Qwen3.8-Flash-Next-GSQ-RCO-capy-flash",
+      "name": "Qwen3.8-Flash-Next-GSQ-RCO-capy-flash",
+      "organization": "Feyd89",
+      "family": "Qwen",
+      "paramsB": 180,
+      "activeParamsB": null,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 8,
+      "bestTokS": 304,
+      "medianTokS": 231.6,
+      "baseHfId": "nvidia/Qwen3.8-Flash-Next-NVFP4",
+      "format": "",
+      "presetKey": null
+    },
+    {
+      "hfId": "BlivionIaG/Qwen4-35B-A3B-HI2-4bpw",
+      "name": "Qwen4-35B-A3B-HI2-4bpw",
+      "organization": "BlivionIaG",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 8,
+      "bestTokS": 215.1,
+      "medianTokS": 151.3,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "Safetensors",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
+      "hfId": "SergiioB/Qwen4-35B-A3B-XeBit4",
+      "name": "Qwen4-35B-A3B-XeBit4",
+      "organization": "SergiioB",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 8,
+      "bestTokS": 305.942457560617,
+      "medianTokS": 229.37716388434973,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "Safetensors",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
       "hfId": "Jackrong/Qwopus3.6-35B-A3B-v1-MTP-GGUF",
       "name": "Qwopus3.6-35B-A3B-v1-MTP-GGUF",
       "organization": "Jackrong",
@@ -5654,7 +6134,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 92.825,
       "baseHfId": "unsloth/Qwen3.6-35B-A3B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "unsloth/Qwen3.6-35B-A3B"
     },
     {
       "hfId": "ModelCloud/Ripple-65B-Preview-GPTQ-W4A16-v2",
@@ -5710,7 +6190,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "migtissera",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 8,
@@ -5718,7 +6198,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 114.65,
       "baseHfId": "Qwen/Qwen3.8-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.8_27b"
+      "presetKey": "migtissera/Tess-4.5-27B"
     },
     {
       "hfId": "bartowski/UI-TARS-7B-DPO-GGUF",
@@ -5769,6 +6249,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "deepseek_v4_flash"
     },
     {
+      "hfId": "Amazon-FMR/Ergo-bf16",
+      "name": "Ergo-bf16",
+      "organization": "Amazon-FMR",
+      "family": "",
+      "paramsB": 1106,
+      "activeParamsB": null,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 7,
+      "bestTokS": 48.4,
+      "medianTokS": 30.6,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": null
+    },
+    {
       "hfId": "unsloth/gemma-4-31B-it-qat-GGUF",
       "name": "gemma-4-31B-it-qat-GGUF",
       "organization": "unsloth",
@@ -5783,6 +6279,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "google/gemma-4-31B-it-qat-q4_0-unquantized",
       "format": "GGUF",
       "presetKey": "gemma4_31b"
+    },
+    {
+      "hfId": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
+      "name": "GLM-5.3-Flash-Maya-GGUF",
+      "organization": "peasantsmith",
+      "family": "",
+      "paramsB": 321,
+      "activeParamsB": 18,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 7,
+      "bestTokS": 48.5,
+      "medianTokS": 14.07123010583654,
+      "baseHfId": "zai-org/GLM-5.3-Flash",
+      "format": "GGUF",
+      "presetKey": "glm5.3_flash"
     },
     {
       "hfId": "bekoozkan/godot-gemma-4-e4b-it-GGUF",
@@ -5830,7 +6342,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 57.06,
       "baseHfId": "ibm-granite/granite-4.2-8b",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "ibm-granite/granite-4.2-8b"
     },
     {
       "hfId": "sakamakismile/Huihui-Qwen3.6-27B-abliterated-NVFP4-MTP",
@@ -5838,7 +6350,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "sakamakismile",
       "family": "Qwen",
       "paramsB": 27,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 7,
@@ -5846,7 +6358,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 97.5,
       "baseHfId": "huihui-ai/Huihui-Qwen3.6-27B-abliterated",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "huihui-ai/Huihui-Qwen3.6-27B-abliterated"
     },
     {
       "hfId": "tencent/Hy-MT2-7B",
@@ -5865,22 +6377,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": null
     },
     {
-      "hfId": "bartowski/Inkling-2-Mini-GGUF",
-      "name": "Inkling-2-Mini-GGUF",
-      "organization": "bartowski",
-      "family": "",
-      "paramsB": 26,
-      "activeParamsB": 5.4,
-      "isMoE": true,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 7,
-      "bestTokS": 75.2,
-      "medianTokS": 58.8,
-      "baseHfId": "thinkingmachines/Inkling-2-Mini",
-      "format": "GGUF",
-      "presetKey": "inkling2_mini"
-    },
-    {
       "hfId": "moonshotai/Kimi-Linear-48B-A3B-Instruct",
       "name": "Kimi-Linear-48B-A3B-Instruct",
       "organization": "moonshotai",
@@ -5893,38 +6389,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "bestTokS": 280.8010094899972,
       "medianTokS": 233.051,
       "baseHfId": null,
-      "format": "Safetensors",
-      "presetKey": null
-    },
-    {
-      "hfId": "meta-llama/Llama-3.2-1B-Instruct",
-      "name": "Llama-3.2-1B-Instruct",
-      "organization": "meta-llama",
-      "family": "Llama",
-      "paramsB": 1,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "text-generation",
-      "benchmarkCount": 7,
-      "bestTokS": 448.11,
-      "medianTokS": 184.02,
-      "baseHfId": null,
-      "format": "Safetensors",
-      "presetKey": "llama3.2_1b"
-    },
-    {
-      "hfId": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4",
-      "name": "NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4",
-      "organization": "nvidia",
-      "family": "Opt",
-      "paramsB": 124,
-      "activeParamsB": 12,
-      "isMoE": true,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 7,
-      "bestTokS": 309.86,
-      "medianTokS": 195.8,
-      "baseHfId": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16",
       "format": "Safetensors",
       "presetKey": null
     },
@@ -5945,12 +6409,28 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.5_0.8b"
     },
     {
+      "hfId": "unsloth/Qwen3.5-4B-GGUF",
+      "name": "Qwen3.5-4B-GGUF",
+      "organization": "unsloth",
+      "family": "Qwen",
+      "paramsB": 4,
+      "activeParamsB": 4.205751296,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 7,
+      "bestTokS": 171,
+      "medianTokS": 78.63,
+      "baseHfId": "Qwen/Qwen3.5-4B",
+      "format": "GGUF",
+      "presetKey": "qwen3.5_4b"
+    },
+    {
       "hfId": "unsloth/Qwen3.5-9B",
       "name": "Qwen3.5-9B",
       "organization": "unsloth",
       "family": "Qwen",
       "paramsB": 9,
-      "activeParamsB": null,
+      "activeParamsB": 7.935623168,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 7,
@@ -5958,7 +6438,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 37.5825,
       "baseHfId": "Qwen/Qwen3.5-9B",
       "format": "Safetensors",
-      "presetKey": "qwen3.5_9b"
+      "presetKey": "unsloth/Qwen3.5-9B"
     },
     {
       "hfId": "unsloth/Qwen3.5-9B-MTP-GGUF",
@@ -6041,6 +6521,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.8_27b"
     },
     {
+      "hfId": "Feyd89/Qwen3.8-Flash-Next-NVFP4-capy-flash",
+      "name": "Qwen3.8-Flash-Next-NVFP4-capy-flash",
+      "organization": "Feyd89",
+      "family": "Qwen",
+      "paramsB": 180,
+      "activeParamsB": null,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 7,
+      "bestTokS": 195.8,
+      "medianTokS": 175.1,
+      "baseHfId": "nvidia/Qwen3.8-Flash-Next-NVFP4",
+      "format": "",
+      "presetKey": null
+    },
+    {
       "hfId": "Jackrong/Qwopus3.8-27B-Flash-GGUF",
       "name": "Qwopus3.8-27B-Flash-GGUF",
       "organization": "Jackrong",
@@ -6118,7 +6614,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 77.48,
       "baseHfId": "0xSero/Gemma-4-19B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "0xSero/Gemma-4-19B"
     },
     {
       "hfId": "jgebbeken/gemma-4-coder-gguf",
@@ -6167,6 +6663,38 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "tencent/Hy-MT2-7B",
       "format": "Safetensors",
       "presetKey": null
+    },
+    {
+      "hfId": "perplexity-ai/hydra-1-flash",
+      "name": "hydra-1-flash",
+      "organization": "perplexity-ai",
+      "family": "",
+      "paramsB": 321,
+      "activeParamsB": 18,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 6,
+      "bestTokS": 16.7,
+      "medianTokS": 12.85,
+      "baseHfId": "zai-org/GLM-5.3-Flash",
+      "format": "Safetensors",
+      "presetKey": "glm5.3_flash"
+    },
+    {
+      "hfId": "ciruai/Inkling-2-Mini-CIRU-512K-1M-NVFP4-KV",
+      "name": "Inkling-2-Mini-CIRU-512K-1M-NVFP4-KV",
+      "organization": "ciruai",
+      "family": "Opt",
+      "paramsB": 26,
+      "activeParamsB": 5.4,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 6,
+      "bestTokS": 403,
+      "medianTokS": 327.6,
+      "baseHfId": "thinkingmachines/Inkling-2-Mini",
+      "format": "Safetensors",
+      "presetKey": "inkling2_mini"
     },
     {
       "hfId": "fbaldassarri/internlm_internlm3-8b-instruct-autoround-int8-gs128-sym",
@@ -6294,7 +6822,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 21.82,
       "baseHfId": "Qwen/Qwen2.5-32B",
       "format": "Safetensors",
-      "presetKey": "qwen2.5_32b"
+      "presetKey": "nvidia/OpenReasoning-Nemotron-32B"
     },
     {
       "hfId": "nvidia/Phi-4-reasoning-plus-FP8",
@@ -6313,22 +6841,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "phi4_14b"
     },
     {
-      "hfId": "bartowski/Qwen_Qwen3.5-2B-GGUF",
-      "name": "Qwen_Qwen3.5-2B-GGUF",
-      "organization": "bartowski",
-      "family": "Qwen",
-      "paramsB": 2,
-      "activeParamsB": 1.881825088,
-      "isMoE": false,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 6,
-      "bestTokS": 284.7,
-      "medianTokS": 204.0022745,
-      "baseHfId": "Qwen/Qwen3.5-2B",
-      "format": "GGUF",
-      "presetKey": "qwen3.5_2b"
-    },
-    {
       "hfId": "Qwen/Qwen2.5-0.5B-Instruct",
       "name": "Qwen2.5-0.5B-Instruct",
       "organization": "Qwen",
@@ -6342,7 +6854,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 263.4372925,
       "baseHfId": "Qwen/Qwen2.5-0.5B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen2.5-0.5B-Instruct"
     },
     {
       "hfId": "Qwen/Qwen2.5-7B-Instruct",
@@ -6374,7 +6886,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 112.5,
       "baseHfId": "Qwen/Qwen2.5-Coder-7B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen2.5-Coder-7B-Instruct"
     },
     {
       "hfId": "Qwen/Qwen3-8B-FP8",
@@ -6398,31 +6910,15 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "1337Hero",
       "family": "Qwen",
       "paramsB": 30,
-      "activeParamsB": null,
-      "isMoE": false,
+      "activeParamsB": 3.353032704,
+      "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 6,
       "bestTokS": 127.153,
       "medianTokS": 85.17949999999999,
       "baseHfId": "unsloth/Qwen3-Coder-30B-A3B-Instruct",
       "format": "Safetensors",
-      "presetKey": null
-    },
-    {
-      "hfId": "unsloth/Qwen3.5-4B-GGUF",
-      "name": "Qwen3.5-4B-GGUF",
-      "organization": "unsloth",
-      "family": "Qwen",
-      "paramsB": 4,
-      "activeParamsB": 4.205751296,
-      "isMoE": false,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 6,
-      "bestTokS": 171,
-      "medianTokS": 74.365,
-      "baseHfId": "Qwen/Qwen3.5-4B",
-      "format": "GGUF",
-      "presetKey": "qwen3.5_4b"
+      "presetKey": "unsloth/Qwen3-Coder-30B-A3B-Instruct"
     },
     {
       "hfId": "cyankiwi/Qwen3.6-27B-AWQ-BF16-INT4",
@@ -6553,36 +7049,36 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.8_flash_next"
     },
     {
-      "hfId": "Feyd89/Qwen3.8-Flash-Next-GSQ-RCO-capy-flash",
-      "name": "Qwen3.8-Flash-Next-GSQ-RCO-capy-flash",
-      "organization": "Feyd89",
+      "hfId": "Mia-AiLab/Qwen4-35B-A3B-EXL3-16GB",
+      "name": "Qwen4-35B-A3B-EXL3-16GB",
+      "organization": "Mia-AiLab",
       "family": "Qwen",
-      "paramsB": 180,
-      "activeParamsB": null,
+      "paramsB": 57,
+      "activeParamsB": 3,
       "isMoE": true,
-      "modality": "text-generation",
+      "modality": "image-text-to-text",
       "benchmarkCount": 6,
-      "bestTokS": 234.3,
-      "medianTokS": 178.35,
-      "baseHfId": "nvidia/Qwen3.8-Flash-Next-NVFP4",
-      "format": "",
-      "presetKey": null
+      "bestTokS": 180.7,
+      "medianTokS": 162.14999999999998,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "Safetensors",
+      "presetKey": "qwen4_35b_a3b"
     },
     {
-      "hfId": "Feyd89/Qwen3.8-Flash-Next-NVFP4-capy-flash",
-      "name": "Qwen3.8-Flash-Next-NVFP4-capy-flash",
-      "organization": "Feyd89",
+      "hfId": "abhinand/Qwen4-35B-A3B-RedShift-6bpw",
+      "name": "Qwen4-35B-A3B-RedShift-6bpw",
+      "organization": "abhinand",
       "family": "Qwen",
-      "paramsB": 180,
-      "activeParamsB": null,
+      "paramsB": 57,
+      "activeParamsB": 3,
       "isMoE": true,
-      "modality": "text-generation",
+      "modality": "image-text-to-text",
       "benchmarkCount": 6,
-      "bestTokS": 177.7,
-      "medianTokS": 172.89999999999998,
-      "baseHfId": "nvidia/Qwen3.8-Flash-Next-NVFP4",
-      "format": "",
-      "presetKey": null
+      "bestTokS": 224.2,
+      "medianTokS": 163.45,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "Safetensors",
+      "presetKey": "qwen4_35b_a3b"
     },
     {
       "hfId": "samuelcardillo/Qwopus-MoE-35B-A3B-GGUF",
@@ -6614,7 +7110,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 35.35,
       "baseHfId": "Jackrong/Qwopus3.6-35B-A3B-v1",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Jackrong/Qwopus3.6-35B-A3B-v1"
     },
     {
       "hfId": "RWKV/RWKV7-Goose-World3-2.9B-HF",
@@ -6638,7 +7134,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "InternScience",
       "family": "Qwen",
       "paramsB": 36,
-      "activeParamsB": null,
+      "activeParamsB": 2.94518784,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 6,
@@ -6646,7 +7142,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 223.5,
       "baseHfId": "InternScience/Sage-A1.5",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "InternScience/Sage-A1.5"
     },
     {
       "hfId": "HuggingFaceTB/SmolLM2-135M-Instruct",
@@ -6662,6 +7158,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 407.7955475,
       "baseHfId": "HuggingFaceTB/SmolLM2-135M",
       "format": "Safetensors",
+      "presetKey": "HuggingFaceTB/SmolLM2-135M-Instruct"
+    },
+    {
+      "hfId": "Avadyne/VB-1-1.3B-A0.17B",
+      "name": "VB-1-1.3B-A0.17B",
+      "organization": "Avadyne",
+      "family": "",
+      "paramsB": 1,
+      "activeParamsB": 0.17,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 6,
+      "bestTokS": 33519.5,
+      "medianTokS": 10627.35,
+      "baseHfId": null,
+      "format": "",
       "presetKey": null
     },
     {
@@ -6670,7 +7182,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "bartowski",
       "family": "",
       "paramsB": 35,
-      "activeParamsB": null,
+      "activeParamsB": 2.94518784,
       "isMoE": true,
       "modality": "image-text-to-text",
       "benchmarkCount": 5,
@@ -6678,7 +7190,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 48.448303,
       "baseHfId": "badtheorylabs/BTL-4",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "badtheorylabs/BTL-4"
     },
     {
       "hfId": "nvidia/DeepSeek-V4.1-Flash-1017-NVFP4",
@@ -6686,15 +7198,15 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "nvidia",
       "family": "Deepseek",
       "paramsB": 763,
-      "activeParamsB": null,
-      "isMoE": false,
+      "activeParamsB": 16,
+      "isMoE": true,
       "modality": "image-text-to-text",
       "benchmarkCount": 5,
       "bestTokS": 400.26,
       "medianTokS": 325.14,
       "baseHfId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "deepseek_v4.1_flash"
     },
     {
       "hfId": "ggml-org/gemma-4-12B-it-GGUF",
@@ -6807,6 +7319,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "tencent/Hy3",
       "format": "GGUF",
       "presetKey": null
+    },
+    {
+      "hfId": "AtomicChat/Inkling-2-Mini-Uncensored-GGUF",
+      "name": "Inkling-2-Mini-Uncensored-GGUF",
+      "organization": "AtomicChat",
+      "family": "Llama",
+      "paramsB": 26,
+      "activeParamsB": 5.4,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 5,
+      "bestTokS": 165.6,
+      "medianTokS": 125.9,
+      "baseHfId": "thinkingmachines/Inkling-2-Mini",
+      "format": "GGUF",
+      "presetKey": "inkling2_mini"
     },
     {
       "hfId": "unsloth/Kimi-K2.6-GGUF",
@@ -6950,6 +7478,38 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 70.41986902964717,
       "baseHfId": "Nanbeige/Nanbeige4.3-33B",
       "format": "Safetensors",
+      "presetKey": "Nanbeige/Nanbeige4.3-33B"
+    },
+    {
+      "hfId": "synthetic0x/NemoChonk-Nano-95B-A7B-Heretic",
+      "name": "NemoChonk-Nano-95B-A7B-Heretic",
+      "organization": "synthetic0x",
+      "family": "Mistral",
+      "paramsB": 95,
+      "activeParamsB": 7,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 5,
+      "bestTokS": 736.4,
+      "medianTokS": 541.7,
+      "baseHfId": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "format": "",
+      "presetKey": null
+    },
+    {
+      "hfId": "Feyd89/NemoChonk-Nano-95B-A7B-Preview-capy-flash",
+      "name": "NemoChonk-Nano-95B-A7B-Preview-capy-flash",
+      "organization": "Feyd89",
+      "family": "Mistral",
+      "paramsB": 95,
+      "activeParamsB": 7,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 5,
+      "bestTokS": 421.2,
+      "medianTokS": 179.3,
+      "baseHfId": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "format": "",
       "presetKey": null
     },
     {
@@ -6966,7 +7526,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 90.644,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16"
     },
     {
       "hfId": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-NVFP4",
@@ -7014,7 +7574,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 22.756,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-32B"
     },
     {
       "hfId": "Qwen/Qwen3-Coder-Next-FP8",
@@ -7046,7 +7606,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 49.9,
       "baseHfId": "Qwen/Qwen3-VL-8B-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-VL-8B-Instruct"
     },
     {
       "hfId": "0xSero/Qwen3.5-122B-A10B-REAP-20",
@@ -7078,7 +7638,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 5.5,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3.5-397B-A17B"
     },
     {
       "hfId": "AaryanK/Qwen3.6-27B-GGUF",
@@ -7150,7 +7710,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "empero-ai",
       "family": "Qwen",
       "paramsB": 10,
-      "activeParamsB": null,
+      "activeParamsB": 7.935623168,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 5,
@@ -7158,7 +7718,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 60.4,
       "baseHfId": "empero-ai/Qwen3.8-9B-Distill",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "empero-ai/Qwen3.8-9B-Distill"
     },
     {
       "hfId": "cafonez/Qwen3.8-Flash-Next-HC-Q8",
@@ -7193,6 +7753,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.8_flash_next"
     },
     {
+      "hfId": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
+      "name": "Qwen4-35B-A3B-Uncensored-GGUF",
+      "organization": "AtomicChat",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 5,
+      "bestTokS": 222.6,
+      "medianTokS": 142.95,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "GGUF",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
       "hfId": "Jackrong/Qwopus3.8-27B-Flash",
       "name": "Qwopus3.8-27B-Flash",
       "organization": "Jackrong",
@@ -7222,7 +7798,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 1102.14,
       "baseHfId": "HuggingFaceTB/SmolLM2-135M-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolLM2-135M-Instruct"
     },
     {
       "hfId": "HuggingFaceTB/SmolLM2-360M-Instruct",
@@ -7238,7 +7814,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 208.035631,
       "baseHfId": "HuggingFaceTB/SmolLM2-360M",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolLM2-360M-Instruct"
     },
     {
       "hfId": "XHToken/Spark-X2.5-4B",
@@ -7270,6 +7846,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 30.8,
       "baseHfId": null,
       "format": "Safetensors",
+      "presetKey": null
+    },
+    {
+      "hfId": "ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF",
+      "name": "Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF",
+      "organization": "ukisai",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 5,
+      "bestTokS": 189.9061358263686,
+      "medianTokS": 179.5,
+      "baseHfId": "ukisai/Swift-Qwen4-35B-A3B",
+      "format": "GGUF",
       "presetKey": null
     },
     {
@@ -7318,7 +7910,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 31.68,
       "baseHfId": "baichuan-inc/Baichuan-M3-235B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "baichuan-inc/Baichuan-M3-235B"
     },
     {
       "hfId": "kai-os/Carnice-9b",
@@ -7326,7 +7918,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "kai-os",
       "family": "Qwen",
       "paramsB": 9,
-      "activeParamsB": null,
+      "activeParamsB": 7.935623168,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 4,
@@ -7334,7 +7926,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 36.6612,
       "baseHfId": "Qwen/Qwen3.5-9B",
       "format": "Safetensors",
-      "presetKey": "qwen3.5_9b"
+      "presetKey": "kai-os/Carnice-9b"
     },
     {
       "hfId": "samuelcardillo/Carnice-MoE-35B-A3B",
@@ -7366,7 +7958,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 50.05,
       "baseHfId": "Qwen/Qwen3-VL-8B-Instruct",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-VL-8B-Instruct"
     },
     {
       "hfId": "lmstudio-community/DeepSeek-R1-0528-Qwen3-8B-GGUF",
@@ -7382,7 +7974,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 103.69999999999999,
       "baseHfId": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B"
     },
     {
       "hfId": "RedHatAI/DeepSeek-R1-Distill-Qwen-14B-FP8-dynamic",
@@ -7470,7 +8062,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "Jackrong",
       "family": "Deepseek",
       "paramsB": 9,
-      "activeParamsB": null,
+      "activeParamsB": 7.935623168,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 4,
@@ -7478,7 +8070,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 81.65,
       "baseHfId": "unsloth/Qwen3.5-9B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "unsloth/Qwen3.5-9B"
     },
     {
       "hfId": "google/gemma-3n-E4B-it",
@@ -7558,7 +8150,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 55.015,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Jackrong/Gemopus-4-26B-A4B-it"
     },
     {
       "hfId": "madeby561/GLM-5.2-MXFP8-NVFP4-NF3-Hybrid",
@@ -7654,7 +8246,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 16.435,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ibm-granite/granite-4.1-30b"
     },
     {
       "hfId": "unsloth/granite-4.1-8b-GGUF",
@@ -7686,7 +8278,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 37,
       "baseHfId": "ibm-granite/granite-4.2-30b",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ibm-granite/granite-4.2-30b"
     },
     {
       "hfId": "ibm-granite/granite-4.2-8b",
@@ -7702,7 +8294,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 46.4,
       "baseHfId": "ibm-granite/granite-4.1-8b-base",
       "format": "Safetensors",
-      "presetKey": "granite4.1_8b"
+      "presetKey": "ibm-granite/granite-4.2-8b"
     },
     {
       "hfId": "guitaripod/groot-19b-a3b-uncensored-nvfp4",
@@ -7718,7 +8310,23 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 317.8,
       "baseHfId": "GrootTeam/Groot-19B-A3B-261023",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "GrootTeam/Groot-19B-A3B-261023"
+    },
+    {
+      "hfId": "Feyd89/Inkling-2-Mini-NVFP4-capy-flash",
+      "name": "Inkling-2-Mini-NVFP4-capy-flash",
+      "organization": "Feyd89",
+      "family": "",
+      "paramsB": 26,
+      "activeParamsB": 5.4,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 4,
+      "bestTokS": 541.5,
+      "medianTokS": 373.70000000000005,
+      "baseHfId": "thinkingmachines/Inkling-2-Mini",
+      "format": "",
+      "presetKey": "inkling2_mini"
     },
     {
       "hfId": "brandonbeiler/InternVL3-38B-FP8-Dynamic",
@@ -7734,7 +8342,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 35.2,
       "baseHfId": "OpenGVLab/InternVL3-38B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "OpenGVLab/InternVL3-38B"
     },
     {
       "hfId": "Kwaipilot/KAT-Coder-V2.5-Dev",
@@ -7742,7 +8350,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "Kwaipilot",
       "family": "Qwen",
       "paramsB": 35,
-      "activeParamsB": null,
+      "activeParamsB": 2.94518784,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 4,
@@ -7750,7 +8358,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 75.017,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Kwaipilot/KAT-Coder-V2.5-Dev"
     },
     {
       "hfId": "Abiray/Laguna-S-2.1-IQ4_XS-Q4_K_M-GGUF",
@@ -7798,14 +8406,14 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 427.6,
       "baseHfId": "LiquidAI/LFM3-VL-2B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "LiquidAI/LFM3-VL-2B"
     },
     {
       "hfId": "openbmb/MiniCPM5-2B",
       "name": "MiniCPM5-2B",
       "organization": "openbmb",
       "family": "Llama",
-      "paramsB": 3,
+      "paramsB": 2.51675648,
       "activeParamsB": null,
       "isMoE": false,
       "modality": "text-generation",
@@ -7814,7 +8422,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 66.78999999999999,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "minicpm5_2b"
     },
     {
       "hfId": "MiniMaxAI/MiniMax-M3",
@@ -7833,6 +8441,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "minimax_m3"
     },
     {
+      "hfId": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+      "name": "Muse-Glimmer-1.5-30B-NVFP4",
+      "organization": "meta-models",
+      "family": "Opt",
+      "paramsB": 30,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 4,
+      "bestTokS": 203.5,
+      "medianTokS": 174.85,
+      "baseHfId": "meta-models/Muse-Glimmer-1.5-30B",
+      "format": "Safetensors",
+      "presetKey": "meta-models/Muse-Glimmer-1.5-30B"
+    },
+    {
       "hfId": "primitive-ai/Nanbeige4.3-33B-FP8",
       "name": "Nanbeige4.3-33B-FP8",
       "organization": "primitive-ai",
@@ -7846,7 +8470,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 33.9,
       "baseHfId": "Nanbeige/Nanbeige4.3-33B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Nanbeige/Nanbeige4.3-33B"
     },
     {
       "hfId": "unsloth/Nemotron-3-Nano-30B-A3B-GGUF",
@@ -7878,7 +8502,23 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 377.20000000000005,
       "baseHfId": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16"
+    },
+    {
+      "hfId": "nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
+      "name": "Nemotron-Labs-Cascade-3-30B-A3B",
+      "organization": "nvidia",
+      "family": "",
+      "paramsB": 32,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 4,
+      "bestTokS": 278,
+      "medianTokS": 246.54999999999998,
+      "baseHfId": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-Base-BF16",
+      "format": "Safetensors",
+      "presetKey": "nemotron3_nano_30b_a3b"
     },
     {
       "hfId": "nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF",
@@ -7990,7 +8630,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 71.07485,
       "baseHfId": "unsloth/Qwen3.6-35B-A3B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "unsloth/Qwen3.6-35B-A3B"
     },
     {
       "hfId": "Qwen/Qwen2-0.5B-Instruct-GGUF",
@@ -8006,7 +8646,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 604.98,
       "baseHfId": "Qwen/Qwen2-0.5B-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen2-0.5B-Instruct"
     },
     {
       "hfId": "Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF",
@@ -8022,7 +8662,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 451.955,
       "baseHfId": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen2.5-Coder-0.5B-Instruct"
     },
     {
       "hfId": "unsloth/Qwen2.5-VL-7B-Instruct-GGUF",
@@ -8054,7 +8694,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 46.05,
       "baseHfId": "SamsungSAILMontreal/Qwen3-235B-A22B-Instruct-2507-REAP",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "SamsungSAILMontreal/Qwen3-235B-A22B-Instruct-2507-REAP"
     },
     {
       "hfId": "Qwen/Qwen3-235B-A22B-Thinking-2507",
@@ -8070,23 +8710,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 15.785,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
-    },
-    {
-      "hfId": "Qwen/Qwen3-30B-A3B-Instruct-2507",
-      "name": "Qwen3-30B-A3B-Instruct-2507",
-      "organization": "Qwen",
-      "family": "Qwen",
-      "paramsB": 31,
-      "activeParamsB": 3,
-      "isMoE": true,
-      "modality": "text-generation",
-      "benchmarkCount": 4,
-      "bestTokS": 100.49,
-      "medianTokS": 72.45,
-      "baseHfId": null,
-      "format": "Safetensors",
-      "presetKey": "qwen3_30b_a3b"
+      "presetKey": "Qwen/Qwen3-235B-A22B-Thinking-2507"
     },
     {
       "hfId": "unsloth/Qwen3-30B-A3B-Thinking-2507-GGUF",
@@ -8118,7 +8742,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 113.95,
       "baseHfId": "Qwen/Qwen3-4B-Instruct-2507",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-4B-Instruct-2507"
     },
     {
       "hfId": "lmstudio-community/Qwen3-4B-Thinking-2507-GGUF",
@@ -8134,7 +8758,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 117.15,
       "baseHfId": "Qwen/Qwen3-4B-Thinking-2507",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-4B-Thinking-2507"
     },
     {
       "hfId": "cyankiwi/Qwen3.5-122B-A10B-AWQ-4bit",
@@ -8182,7 +8806,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 54.254999999999995,
       "baseHfId": "Qwen/Qwen3.5-397B-A17B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3.5-397B-A17B"
     },
     {
       "hfId": "AtomicChat/Qwen3.5-4B-GGUF",
@@ -8206,7 +8830,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "AEON-7",
       "family": "Qwen",
       "paramsB": 27,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 4,
@@ -8214,7 +8838,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 62.25,
       "baseHfId": "AEON-7/Qwen3.6-27B-AEON-Ultimate-Uncensored-BF16",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "AEON-7/Qwen3.6-27B-AEON-Ultimate-Uncensored-BF16"
     },
     {
       "hfId": "hermeticvm/Qwen3.6-35B-A3B-heretic-MTP-IQ4_XS-GGUF",
@@ -8230,7 +8854,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 63.3,
       "baseHfId": "llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved"
     },
     {
       "hfId": "ggml-org/Qwen3.8-27B-GGUF",
@@ -8263,6 +8887,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "Qwen/Qwen3.8-27B",
       "format": "Safetensors",
       "presetKey": "qwen3.8_27b"
+    },
+    {
+      "hfId": "Feyd89/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer",
+      "name": "Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer",
+      "organization": "Feyd89",
+      "family": "Qwen",
+      "paramsB": 28,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 4,
+      "bestTokS": 1274.1,
+      "medianTokS": 732.7,
+      "baseHfId": "QUASAR-QAT/Qwen3.8-27B-QUASAR-NVFP4",
+      "format": "",
+      "presetKey": null
     },
     {
       "hfId": "YTan2000/Qwen3.8-27B-TQ",
@@ -8302,7 +8942,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "Jackrong",
       "family": "Qwen",
       "paramsB": 9,
-      "activeParamsB": null,
+      "activeParamsB": 7.935623168,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 4,
@@ -8310,7 +8950,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 82.28999999999999,
       "baseHfId": "unsloth/Qwen3.5-9B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "unsloth/Qwen3.5-9B"
     },
     {
       "hfId": "ricursiveAI/Ripple-65B-Preview",
@@ -8334,7 +8974,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "InternScience",
       "family": "Qwen",
       "paramsB": 36,
-      "activeParamsB": null,
+      "activeParamsB": 2.94518784,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 4,
@@ -8342,7 +8982,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 253.1,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "InternScience/Sage-A1.5"
     },
     {
       "hfId": "AngelSlim/Seed-OSS-36B-Instruct-FP8-Static",
@@ -8374,7 +9014,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 821.05,
       "baseHfId": "HuggingFaceTB/SmolLM-135M-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolLM-135M-Instruct"
     },
     {
       "hfId": "bartowski/SmolLM2-1.7B-Instruct-GGUF",
@@ -8390,7 +9030,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 334.95,
       "baseHfId": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolLM2-1.7B-Instruct"
     },
     {
       "hfId": "HuggingFaceTB/SmolLM2-360M-Instruct-GGUF",
@@ -8406,7 +9046,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 625.95,
       "baseHfId": "HuggingFaceTB/SmolLM2-360M-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolLM2-360M-Instruct"
     },
     {
       "hfId": "XHToken/Spark-X2.5-1.7B",
@@ -8454,7 +9094,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 51.849999999999994,
       "baseHfId": "stepfun-ai/Step3-VL-10B-Base",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "stepfun-ai/Step3-VL-10B-Base"
     },
     {
       "hfId": "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
@@ -8478,7 +9118,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "rovangju",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 4,
@@ -8486,7 +9126,23 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 71.62788074490237,
       "baseHfId": "ukisai/Swift-Qwen3.8-27b",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ukisai/Swift-Qwen3.8-27b"
+    },
+    {
+      "hfId": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+      "name": "Ternary-Bonsai-2.5-27B-GGUF",
+      "organization": "prism-ml",
+      "family": "Qwen",
+      "paramsB": 26.895998464,
+      "activeParamsB": 25.624600064,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 4,
+      "bestTokS": 83.2,
+      "medianTokS": 57.99042720071975,
+      "baseHfId": "Qwen/Qwen3.8-27B",
+      "format": "GGUF",
+      "presetKey": "ternary_bonsai_2.5_27b"
     },
     {
       "hfId": "prism-ml/Ternary-Bonsai-27B-gguf",
@@ -8510,7 +9166,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "lflare",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 4,
@@ -8518,7 +9174,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 54.75,
       "baseHfId": "migtissera/Tess-4-27B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "migtissera/Tess-4-27B"
     },
     {
       "hfId": "vwdubb/Tess-4.5-27B-FP8",
@@ -8526,7 +9182,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "vwdubb",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 4,
@@ -8534,7 +9190,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 62.6,
       "baseHfId": "migtissera/Tess-4.5-27B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "migtissera/Tess-4.5-27B"
     },
     {
       "hfId": "TheBloke/TinyLlama-1.1B-Chat-v0.3-GGUF",
@@ -8550,7 +9206,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 741.515,
       "baseHfId": "TinyLlama/TinyLlama-1.1B-Chat-v0.3",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "TinyLlama/TinyLlama-1.1B-Chat-v0.3"
     },
     {
       "hfId": "TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF",
@@ -8566,7 +9222,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 567.8199999999999,
       "baseHfId": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
     },
     {
       "hfId": "agentica-org/DeepCoder-14B-Preview",
@@ -8590,15 +9246,15 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "unsloth",
       "family": "Deepseek",
       "paramsB": 763,
-      "activeParamsB": null,
-      "isMoE": false,
+      "activeParamsB": 16,
+      "isMoE": true,
       "modality": "image-text-to-text",
       "benchmarkCount": 3,
       "bestTokS": 17.9,
       "medianTokS": 16.6,
       "baseHfId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "deepseek_v4.1_flash"
     },
     {
       "hfId": "LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct-GGUF",
@@ -8846,7 +9502,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "zai-org",
       "family": "",
       "paramsB": 358,
-      "activeParamsB": null,
+      "activeParamsB": 39.172228416,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 3,
@@ -8854,7 +9510,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 3.2,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "zai-org/GLM-4.7"
     },
     {
       "hfId": "lmstudio-community/GLM-4.7-Flash-GGUF",
@@ -8887,22 +9543,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "zai-org/GLM-5.2",
       "format": "GGUF",
       "presetKey": "glm5_2"
-    },
-    {
-      "hfId": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
-      "name": "GLM-5.3-Flash-Maya-GGUF",
-      "organization": "peasantsmith",
-      "family": "",
-      "paramsB": 321,
-      "activeParamsB": 18,
-      "isMoE": true,
-      "modality": "text-generation",
-      "benchmarkCount": 3,
-      "bestTokS": 48.5,
-      "medianTokS": 21.4,
-      "baseHfId": "zai-org/GLM-5.3-Flash",
-      "format": "GGUF",
-      "presetKey": "glm5.3_flash"
     },
     {
       "hfId": "bartowski/google_gemma-3-27b-it-GGUF",
@@ -8969,22 +9609,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "inkling2_mini"
     },
     {
-      "hfId": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
-      "name": "Inkling-2-Mini-GSQ-RCO-GGUF",
-      "organization": "ISTA-DASLab",
-      "family": "",
-      "paramsB": 26,
-      "activeParamsB": 5.4,
-      "isMoE": true,
-      "modality": "text-generation",
-      "benchmarkCount": 3,
-      "bestTokS": 94.9,
-      "medianTokS": 58.1,
-      "baseHfId": "thinkingmachines/Inkling-2-Mini",
-      "format": "GGUF",
-      "presetKey": "inkling2_mini"
-    },
-    {
       "hfId": "LiquidAI/LFM2-8B-A1B-GGUF",
       "name": "LFM2-8B-A1B-GGUF",
       "organization": "LiquidAI",
@@ -9030,7 +9654,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 51.8,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "JetBrains/Mellum2-12B-A2.5B-Instruct"
     },
     {
       "hfId": "lukealonso/MiMo-V2.5-NVFP4",
@@ -9078,7 +9702,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 38.39,
       "baseHfId": "mistralai/Mistral-Small-24B-Instruct-2501",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "mistralai/Mistral-Small-24B-Instruct-2501"
     },
     {
       "hfId": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
@@ -9094,7 +9718,23 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 39.42,
       "baseHfId": "mistralai/Mistral-Small-3.1-24B-Base-2503",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "mistralai/Mistral-Small-3.2-24B-Instruct-2506"
+    },
+    {
+      "hfId": "Feyd89/Muse-Glimmer-1.5-30B-NVFP4-capy-flash",
+      "name": "Muse-Glimmer-1.5-30B-NVFP4-capy-flash",
+      "organization": "Feyd89",
+      "family": "Opt",
+      "paramsB": 30,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 3,
+      "bestTokS": 629.8,
+      "medianTokS": 575.7,
+      "baseHfId": "meta-models/Muse-Glimmer-1.5-30B",
+      "format": "",
+      "presetKey": "meta-models/Muse-Glimmer-1.5-30B"
     },
     {
       "hfId": "RedHatAI/Muse-Glimmer-30B-FP8-block",
@@ -9134,7 +9774,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "abenzerps",
       "family": "Qwen",
       "paramsB": 35,
-      "activeParamsB": null,
+      "activeParamsB": 2.94518784,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 3,
@@ -9142,7 +9782,23 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 35.210734,
       "baseHfId": "nex-agi/Nex-N2.5-mini",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "nex-agi/Nex-N2.5-mini"
+    },
+    {
+      "hfId": "bartowski/NousResearch_Arete-27B-GGUF",
+      "name": "NousResearch_Arete-27B-GGUF",
+      "organization": "bartowski",
+      "family": "",
+      "paramsB": 28,
+      "activeParamsB": 25.62195456,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 3,
+      "bestTokS": 42.3769013213632,
+      "medianTokS": 42.32990419690645,
+      "baseHfId": "NousResearch/Arete-27B",
+      "format": "GGUF",
+      "presetKey": "NousResearch/Arete-27B"
     },
     {
       "hfId": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
@@ -9182,15 +9838,15 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "unsloth",
       "family": "",
       "paramsB": 33,
-      "activeParamsB": null,
-      "isMoE": false,
+      "activeParamsB": 5.017768278,
+      "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 3,
       "bestTokS": 59.9667,
       "medianTokS": 58.5132,
       "baseHfId": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16"
     },
     {
       "hfId": "unsloth/NVIDIA-Nemotron-3-Super-120B-A12B-GGUF",
@@ -9222,6 +9878,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 14.91,
       "baseHfId": "allenai/olmOCR-2-7B-1025",
       "format": "GGUF",
+      "presetKey": "allenai/olmOCR-2-7B-1025"
+    },
+    {
+      "hfId": "WhiteMoonsoil-OmegaLab/omega-1b-5b-lookup-head-w8a8",
+      "name": "omega-1b-5b-lookup-head-w8a8",
+      "organization": "WhiteMoonsoil-OmegaLab",
+      "family": "",
+      "paramsB": 1,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 3,
+      "bestTokS": 1994.6,
+      "medianTokS": 955.9,
+      "baseHfId": null,
+      "format": "",
       "presetKey": null
     },
     {
@@ -9286,7 +9958,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 27.22,
       "baseHfId": "Qwen/Qwen2.5-Coder-32B-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen2.5-Coder-32B-Instruct"
     },
     {
       "hfId": "lmstudio-community/Qwen3-30B-A3B-Instruct-2507-GGUF",
@@ -9334,7 +10006,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 89.837,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-VL-8B-Instruct"
     },
     {
       "hfId": "unsloth/Qwen3.5-122B-A10B",
@@ -9486,7 +10158,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "TeichAI",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 3,
@@ -9494,7 +10166,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 41.2,
       "baseHfId": "TeichAI/Qwen3.8-27B-Fable-Distill",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "TeichAI/Qwen3.8-27B-Fable-Distill"
     },
     {
       "hfId": "bartowski/Qwen3.8-27B-GGUF",
@@ -9625,20 +10297,20 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.8_flash_next"
     },
     {
-      "hfId": "SergiioB/Qwen4-35B-A3B-XeBit4",
-      "name": "Qwen4-35B-A3B-XeBit4",
-      "organization": "SergiioB",
+      "hfId": "Feyd89/Qwen4-35B-A3B-NVFP4-capy-flash",
+      "name": "Qwen4-35B-A3B-NVFP4-capy-flash",
+      "organization": "Feyd89",
       "family": "Qwen",
       "paramsB": 57,
       "activeParamsB": 3,
       "isMoE": true,
-      "modality": "text-generation",
+      "modality": "image-text-to-text",
       "benchmarkCount": 3,
-      "bestTokS": 253.0925386811014,
-      "medianTokS": 231.9475210915608,
+      "bestTokS": 985.9,
+      "medianTokS": 806.5,
       "baseHfId": "Qwen/Qwen4-35B-A3B",
-      "format": "Safetensors",
-      "presetKey": null
+      "format": "",
+      "presetKey": "qwen4_35b_a3b"
     },
     {
       "hfId": "ukisai/Swift-1.5-Qwen3.8-27B-GGUF",
@@ -9646,7 +10318,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "ukisai",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 3,
@@ -9654,7 +10326,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 59.6,
       "baseHfId": "ukisai/Swift-1.5-Qwen3.8-27b",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "ukisai/Swift-1.5-Qwen3.8-27b"
     },
     {
       "hfId": "ukisai/Swift-1.5-Qwen3.8-27b-W4A16-AWQ",
@@ -9662,7 +10334,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "ukisai",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 3,
@@ -9670,7 +10342,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 94.3,
       "baseHfId": "ukisai/Swift-1.5-Qwen3.8-27b",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ukisai/Swift-1.5-Qwen3.8-27b"
     },
     {
       "hfId": "ukisai/Swift-Qwen3.8-27b-BF16-AMD",
@@ -9689,20 +10361,20 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.8_27b"
     },
     {
-      "hfId": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
-      "name": "Ternary-Bonsai-2.5-27B-GGUF",
-      "organization": "prism-ml",
+      "hfId": "inclusionAI/Agent-Venus-35BA3B",
+      "name": "Agent-Venus-35BA3B",
+      "organization": "inclusionAI",
       "family": "Qwen",
-      "paramsB": 28,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "text-generation",
-      "benchmarkCount": 3,
-      "bestTokS": 64.9,
-      "medianTokS": 51.08085440143949,
-      "baseHfId": "Qwen/Qwen3.8-27B",
-      "format": "GGUF",
-      "presetKey": "qwen3.8_27b"
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 2,
+      "bestTokS": 384,
+      "medianTokS": 336.05,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "Safetensors",
+      "presetKey": "qwen4_35b_a3b"
     },
     {
       "hfId": "InternScience/Agents-A1-4B",
@@ -9710,7 +10382,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "InternScience",
       "family": "Qwen",
       "paramsB": 5,
-      "activeParamsB": null,
+      "activeParamsB": 4.20478976,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 2,
@@ -9718,7 +10390,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 86.9,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "InternScience/Agents-A1-4B"
     },
     {
       "hfId": "badtheorylabs/BTL-3-Compact",
@@ -9742,7 +10414,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "kai-os",
       "family": "Qwen",
       "paramsB": 27,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 2,
@@ -9750,7 +10422,23 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 12.453,
       "baseHfId": "Qwen/Qwen3.5-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.5_27b"
+      "presetKey": "kai-os/Carnice-27b"
+    },
+    {
+      "hfId": "chimingw/Cyber-Frost-35B-GPTQ-MIX48-FP8PLE",
+      "name": "Cyber-Frost-35B-GPTQ-MIX48-FP8PLE",
+      "organization": "chimingw",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 2,
+      "bestTokS": 513.3,
+      "medianTokS": 404.15,
+      "baseHfId": "Blackfrost-AI/Cyber-Frost-35B",
+      "format": "Safetensors",
+      "presetKey": null
     },
     {
       "hfId": "AtomicChat/DeepSeek-V4-Flash-0731-GGUF",
@@ -9814,7 +10502,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 23.714,
       "baseHfId": "mistralai/Mistral-Small-3.1-24B-Base-2503",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "mistralai/Mistral-Small-3.1-24B-Base-2503"
     },
     {
       "hfId": "RedHatAI/diffusiongemma-26B-A4B-it-FP8-dynamic",
@@ -9838,7 +10526,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "prithivMLmods",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 2,
@@ -9846,7 +10534,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 34.5,
       "baseHfId": "microsoft/Fara1.5-27B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "microsoft/Fara1.5-27B"
     },
     {
       "hfId": "microsoft/Fara1.5-4B",
@@ -9854,7 +10542,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "microsoft",
       "family": "Qwen",
       "paramsB": 4,
-      "activeParamsB": 4.205751296,
+      "activeParamsB": 4.20478976,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 2,
@@ -9862,7 +10550,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 86.9,
       "baseHfId": "Qwen/Qwen3.5-4B",
       "format": "Safetensors",
-      "presetKey": "qwen3.5_4b"
+      "presetKey": "microsoft/Fara1.5-4B"
     },
     {
       "hfId": "google/gemma-3-4b-it",
@@ -10078,7 +10766,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "0xSero",
       "family": "Gpt",
       "paramsB": 185,
-      "activeParamsB": null,
+      "activeParamsB": 33.595797504,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 2,
@@ -10086,7 +10774,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 32.95,
       "baseHfId": "0xSero/GLM-4.7-185B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "0xSero/GLM-4.7-185B"
     },
     {
       "hfId": "0xSero/GLM-4.7-218B-W4A16",
@@ -10094,7 +10782,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "0xSero",
       "family": "",
       "paramsB": 358,
-      "activeParamsB": null,
+      "activeParamsB": 39.172228416,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 2,
@@ -10102,7 +10790,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 33.349999999999994,
       "baseHfId": "zai-org/GLM-4.7",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "zai-org/GLM-4.7"
     },
     {
       "hfId": "QuantTrio/GLM-4.7-Flash-AWQ",
@@ -10174,7 +10862,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "Ruler97",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 2,
@@ -10182,7 +10870,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 4.041446,
       "baseHfId": "Ruler97/Godoter-27B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Ruler97/Godoter-27B"
     },
     {
       "hfId": "unsloth/gpt-oss-120b-GGUF",
@@ -10230,7 +10918,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 59.030604499999995,
       "baseHfId": "ibm-granite/granite-4.0-1b-base",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ibm-granite/granite-4.0-1b-base"
     },
     {
       "hfId": "ibm-granite/granite-4.2-3b",
@@ -10246,7 +10934,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 101.8,
       "baseHfId": "ibm-granite/granite-4.1-3b-base",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ibm-granite/granite-4.2-3b"
     },
     {
       "hfId": "GrootTeam/Groot-19B-A3B-261023-NVFP4",
@@ -10278,7 +10966,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 42.37,
       "baseHfId": "kai-os/Grug-12B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "kai-os/Grug-12B"
     },
     {
       "hfId": "h2oai/h2o-danube3-500m-chat",
@@ -10294,7 +10982,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 134.00387,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "h2oai/h2o-danube3-500m-chat"
     },
     {
       "hfId": "ailexleon/Huihui-Qwen3.8-27B-abliterated-mlx-8Bit",
@@ -10302,7 +10990,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "ailexleon",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 2,
@@ -10310,7 +10998,39 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 30.2,
       "baseHfId": "huihui-ai/Huihui-Qwen3.8-27B-abliterated",
       "format": "Safetensors",
+      "presetKey": "huihui-ai/Huihui-Qwen3.8-27B-abliterated"
+    },
+    {
+      "hfId": "tencent/Hy4.1-flash",
+      "name": "Hy4.1-flash",
+      "organization": "tencent",
+      "family": "",
+      "paramsB": 220,
+      "activeParamsB": null,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 2,
+      "bestTokS": 50.2,
+      "medianTokS": 50.1,
+      "baseHfId": null,
+      "format": "Safetensors",
       "presetKey": null
+    },
+    {
+      "hfId": "ggml-org/Inkling-2-Mini-GGUF",
+      "name": "Inkling-2-Mini-GGUF",
+      "organization": "ggml-org",
+      "family": "",
+      "paramsB": 26,
+      "activeParamsB": 5.4,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 2,
+      "bestTokS": 54.0727140046585,
+      "medianTokS": 41.12135700232925,
+      "baseHfId": "thinkingmachines/Inkling-2-Mini",
+      "format": "GGUF",
+      "presetKey": "inkling2_mini"
     },
     {
       "hfId": "Youssofal/Inkling-2-Mini-MTPLX-Optimized-Speed",
@@ -10326,22 +11046,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 162.88,
       "baseHfId": "thinkingmachines/Inkling-2-Mini",
       "format": "Safetensors",
-      "presetKey": "inkling2_mini"
-    },
-    {
-      "hfId": "AtomicChat/Inkling-2-Mini-Uncensored-GGUF",
-      "name": "Inkling-2-Mini-Uncensored-GGUF",
-      "organization": "AtomicChat",
-      "family": "Llama",
-      "paramsB": 26,
-      "activeParamsB": 5.4,
-      "isMoE": true,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 2,
-      "bestTokS": 126.2,
-      "medianTokS": 126.05000000000001,
-      "baseHfId": "thinkingmachines/Inkling-2-Mini",
-      "format": "GGUF",
       "presetKey": "inkling2_mini"
     },
     {
@@ -10422,7 +11126,23 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 92.099399,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "LiquidAI/LFM2-700M"
+    },
+    {
+      "hfId": "LiquidAI/LFM3-1.7B",
+      "name": "LFM3-1.7B",
+      "organization": "LiquidAI",
+      "family": "",
+      "paramsB": 1.728801536,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 2,
+      "bestTokS": 116.6,
+      "medianTokS": 116.6,
+      "baseHfId": "LiquidAI/LFM3-1.7B-Base",
+      "format": "Safetensors",
+      "presetKey": "lfm3_1.7b"
     },
     {
       "hfId": "vaultpls/LFM3-1.7B-Looped",
@@ -10470,7 +11190,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 114.35,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "alpindale/Llama-3.2-3B-Instruct"
     },
     {
       "hfId": "RedHatAI/Llama-3.3-70B-Instruct-FP8-dynamic",
@@ -10518,6 +11238,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 188.895,
       "baseHfId": "JetBrains/Mellum2-12B-A2.5B-Thinking",
       "format": "GGUF",
+      "presetKey": "JetBrains/Mellum2-12B-A2.5B-Thinking"
+    },
+    {
+      "hfId": "openbmb/MiniCPM5-15B-A2.5B",
+      "name": "MiniCPM5-15B-A2.5B",
+      "organization": "openbmb",
+      "family": "",
+      "paramsB": 15,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 2,
+      "bestTokS": 173.5,
+      "medianTokS": 173.45,
+      "baseHfId": null,
+      "format": "Safetensors",
       "presetKey": null
     },
     {
@@ -10662,7 +11398,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 22.598371738277194,
       "baseHfId": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "mistralai/Mistral-Small-3.2-24B-Instruct-2506"
     },
     {
       "hfId": "bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF",
@@ -10750,7 +11486,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "TokenRhythm",
       "family": "Llama",
       "paramsB": 10,
-      "activeParamsB": null,
+      "activeParamsB": 7.935623168,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 2,
@@ -10758,7 +11494,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 64.655,
       "baseHfId": "TokenRhythm/NeoHorse-1-9B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "TokenRhythm/NeoHorse-1-9B"
     },
     {
       "hfId": "NousResearch/NousCoder-14B",
@@ -10774,7 +11510,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 37,
       "baseHfId": "Qwen/Qwen3-14B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-14B"
     },
     {
       "hfId": "lmstudio-community/NVIDIA-Nemotron-3-Nano-4B-GGUF",
@@ -10838,7 +11574,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 78.687855,
       "baseHfId": "allenai/OLMo-2-0425-1B-RLVR1",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/OLMo-2-0425-1B-RLVR1"
     },
     {
       "hfId": "fraserprice/Ornith-1.0-397B-W4A16-AutoRound-DFlash",
@@ -10846,7 +11582,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "fraserprice",
       "family": "Qwen",
       "paramsB": 397,
-      "activeParamsB": null,
+      "activeParamsB": 16.32894976,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 2,
@@ -10854,7 +11590,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 223.8468613050489,
       "baseHfId": "ornith-ai/Ornith-1.0-397B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ornith-ai/Ornith-1.0-397B"
     },
     {
       "hfId": "DJLougen/Ornstein3.6-35B-A3B-GGUF",
@@ -10905,12 +11641,60 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen2.5_7b"
     },
     {
+      "hfId": "mlx-community/Qwen3-4B-bf16",
+      "name": "Qwen3-4B-bf16",
+      "organization": "mlx-community",
+      "family": "Qwen",
+      "paramsB": 4,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 2,
+      "bestTokS": 491.47,
+      "medianTokS": 337.20000000000005,
+      "baseHfId": "Qwen/Qwen3-4B",
+      "format": "Safetensors",
+      "presetKey": "Qwen/Qwen3-4B"
+    },
+    {
+      "hfId": "Qwen/Qwen3-4B-GGUF",
+      "name": "Qwen3-4B-GGUF",
+      "organization": "Qwen",
+      "family": "Qwen",
+      "paramsB": 4,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 2,
+      "bestTokS": 163.9,
+      "medianTokS": 152.5780706468496,
+      "baseHfId": "Qwen/Qwen3-4B",
+      "format": "GGUF",
+      "presetKey": "Qwen/Qwen3-4B"
+    },
+    {
+      "hfId": "Qwen/Qwen3-4B-Instruct-2507",
+      "name": "Qwen3-4B-Instruct-2507",
+      "organization": "Qwen",
+      "family": "Qwen",
+      "paramsB": 4,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 2,
+      "bestTokS": 516.9,
+      "medianTokS": 295,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": "Qwen/Qwen3-4B-Instruct-2507"
+    },
+    {
       "hfId": "mlx-community/Qwen3-Coder-30B-A3B-Instruct-4bit",
       "name": "Qwen3-Coder-30B-A3B-Instruct-4bit",
       "organization": "mlx-community",
       "family": "Qwen",
       "paramsB": 30,
-      "activeParamsB": 3,
+      "activeParamsB": 3.353032704,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 2,
@@ -10918,7 +11702,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 120.86949999999999,
       "baseHfId": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
       "format": "Safetensors",
-      "presetKey": "qwen3_30b_a3b"
+      "presetKey": "Qwen/Qwen3-Coder-30B-A3B-Instruct"
     },
     {
       "hfId": "AIDXteam/Qwen3-Coder-30B-A3B-Instruct-AWQ",
@@ -10934,7 +11718,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 287.65,
       "baseHfId": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
       "format": "Safetensors",
-      "presetKey": "qwen3_30b_a3b"
+      "presetKey": "Qwen/Qwen3-Coder-30B-A3B-Instruct"
     },
     {
       "hfId": "lmstudio-community/Qwen3-Coder-30B-A3B-Instruct-GGUF",
@@ -10942,7 +11726,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "lmstudio-community",
       "family": "Qwen",
       "paramsB": 30,
-      "activeParamsB": 3,
+      "activeParamsB": 3.353032704,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 2,
@@ -10950,7 +11734,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 154.95,
       "baseHfId": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
       "format": "GGUF",
-      "presetKey": "qwen3_30b_a3b"
+      "presetKey": "Qwen/Qwen3-Coder-30B-A3B-Instruct"
     },
     {
       "hfId": "Qwen/Qwen3-Next-80B-A3B-Instruct-FP8",
@@ -11225,9 +12009,9 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.6_27b"
     },
     {
-      "hfId": "jcbtc/Qwen3.6-27b-ROCmFP4-CIRU-CHAOS-SPEED",
+      "hfId": "ciruai/Qwen3.6-27b-ROCmFP4-CIRU-CHAOS-SPEED",
       "name": "Qwen3.6-27b-ROCmFP4-CIRU-CHAOS-SPEED",
-      "organization": "jcbtc",
+      "organization": "ciruai",
       "family": "Qwen",
       "paramsB": 27,
       "activeParamsB": null,
@@ -11302,7 +12086,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 222.88,
       "baseHfId": "darioooooo0o/Qwen3.6-35B-A3B-TinyKV",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "darioooooo0o/Qwen3.6-35B-A3B-TinyKV"
     },
     {
       "hfId": "Lottolabs/Qwen3.6-35B-A3B-TT-Mixed-BFP4-BFP8-P150",
@@ -11494,7 +12278,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 38.410376,
       "baseHfId": "empero-ai/Qwen3.8-35B-A3B-Distill",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "empero-ai/Qwen3.8-35B-A3B-Distill"
     },
     {
       "hfId": "empero-ai/Qwen3.8-9B-Distill",
@@ -11502,7 +12286,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "empero-ai",
       "family": "Qwen",
       "paramsB": 10,
-      "activeParamsB": null,
+      "activeParamsB": 7.935623168,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 2,
@@ -11510,7 +12294,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 29.960100500000003,
       "baseHfId": "Qwen/Qwen3.5-9B",
       "format": "Safetensors",
-      "presetKey": "qwen3.5_9b"
+      "presetKey": "empero-ai/Qwen3.8-9B-Distill"
     },
     {
       "hfId": "Lucebox/Qwen3.8-Flash-Next-GGUF",
@@ -11524,6 +12308,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "benchmarkCount": 2,
       "bestTokS": 56.05066464505377,
       "medianTokS": 52.36976804988822,
+      "baseHfId": "Qwen/Qwen3.8-Flash-Next",
+      "format": "GGUF",
+      "presetKey": "qwen3.8_flash_next"
+    },
+    {
+      "hfId": "Synchopate/Qwen3.8-Flash-Next-MaxQ-32GB-GGUF",
+      "name": "Qwen3.8-Flash-Next-MaxQ-32GB-GGUF",
+      "organization": "Synchopate",
+      "family": "Qwen",
+      "paramsB": 180,
+      "activeParamsB": 6,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 2,
+      "bestTokS": 35.9,
+      "medianTokS": 35.9,
       "baseHfId": "Qwen/Qwen3.8-Flash-Next",
       "format": "GGUF",
       "presetKey": "qwen3.8_flash_next"
@@ -11590,7 +12390,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 66.81,
       "baseHfId": "Qwen/Qwen3-4B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-4B"
     },
     {
       "hfId": "ggml-org/Qwen4-35B-A3B-GGUF",
@@ -11606,6 +12406,86 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 122.55,
       "baseHfId": "Qwen/Qwen4-35B-A3B",
       "format": "GGUF",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
+      "hfId": "chimingw/Qwen4-35B-A3B-GPTQ-MIX48-FP8PLE",
+      "name": "Qwen4-35B-A3B-GPTQ-MIX48-FP8PLE",
+      "organization": "chimingw",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 2,
+      "bestTokS": 537.9,
+      "medianTokS": 392.79999999999995,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "Safetensors",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
+      "hfId": "OBLITERATUS/Qwen4-35B-A3B-OBLITERATED",
+      "name": "Qwen4-35B-A3B-OBLITERATED",
+      "organization": "OBLITERATUS",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 2,
+      "bestTokS": 626.6,
+      "medianTokS": 570.45,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "GGUF",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
+      "hfId": "nokeepai/Qwen4-35B-A3B-Unbound",
+      "name": "Qwen4-35B-A3B-Unbound",
+      "organization": "nokeepai",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 2,
+      "bestTokS": 520.7,
+      "medianTokS": 436.70000000000005,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "Safetensors",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
+      "hfId": "OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF",
+      "name": "Qwen4-35B-A3B-Uncensored-GGUF",
+      "organization": "OpenUncensored",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 2,
+      "bestTokS": 135.7,
+      "medianTokS": 127.6,
+      "baseHfId": "OpenUncensored/Qwen4-35B-A3B-Uncensored",
+      "format": "GGUF",
+      "presetKey": null
+    },
+    {
+      "hfId": "chimingw/Qwen4-35B-A3B-Uncensored-GPTQ-MIX48-FP8PLE",
+      "name": "Qwen4-35B-A3B-Uncensored-GPTQ-MIX48-FP8PLE",
+      "organization": "chimingw",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 2,
+      "bestTokS": 561.4,
+      "medianTokS": 411.29999999999995,
+      "baseHfId": "OpenUncensored/Qwen4-35B-A3B-Uncensored",
+      "format": "Safetensors",
       "presetKey": null
     },
     {
@@ -11614,7 +12494,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "Jackrong",
       "family": "Qwen",
       "paramsB": 27,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 2,
@@ -11622,7 +12502,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 41.105,
       "baseHfId": "Jackrong/Qwopus3.6-27B-v2",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Jackrong/Qwopus3.6-27B-v2"
     },
     {
       "hfId": "Jackrong/Qwopus3.6-27B-v1-preview",
@@ -11654,7 +12534,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 50.6,
       "baseHfId": "RekaAI/reka-flash-3",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "RekaAI/reka-flash-3"
     },
     {
       "hfId": "darioooooo0o/Spark-X2.6-4B-CED",
@@ -11721,6 +12601,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "gemma4_26b_a4b"
     },
     {
+      "hfId": "ukisai/Swift-Qwen4-35B-A3B",
+      "name": "Swift-Qwen4-35B-A3B",
+      "organization": "ukisai",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 2,
+      "bestTokS": 446.2,
+      "medianTokS": 418.75,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "Safetensors",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
       "hfId": "sudoingx/Ternary-Bonsai-2-27B-PTQ1_0-MTP-GGUF",
       "name": "Ternary-Bonsai-2-27B-PTQ1_0-MTP-GGUF",
       "organization": "sudoingx",
@@ -11766,7 +12662,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 150.95,
       "baseHfId": "thomsonreuters/Thomson-1.0-Small",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "thomsonreuters/Thomson-1.0-Small"
     },
     {
       "hfId": "afrideva/Tinystories-gpt-0.1-3m-GGUF",
@@ -11822,13 +12718,29 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "InternScience",
       "family": "",
       "paramsB": 5,
-      "activeParamsB": null,
+      "activeParamsB": 4.20478976,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 1,
       "bestTokS": 139.2,
       "medianTokS": 139.2,
       "baseHfId": "InternScience/Agents-A1-4B",
+      "format": "GGUF",
+      "presetKey": "InternScience/Agents-A1-4B"
+    },
+    {
+      "hfId": "AtomicChat/Aion-1.0-Instruct-2.3B-GGUF",
+      "name": "Aion-1.0-Instruct-2.3B-GGUF",
+      "organization": "AtomicChat",
+      "family": "Llama",
+      "paramsB": 2,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 1,
+      "bestTokS": 183.2183457622116,
+      "medianTokS": 183.2183457622116,
+      "baseHfId": "microsoft/Aion-1.0-Instruct-2.3B",
       "format": "GGUF",
       "presetKey": null
     },
@@ -11849,6 +12761,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.5_2b"
     },
     {
+      "hfId": "bartowski/allenai_DR-Tulu2-4B-GGUF",
+      "name": "allenai_DR-Tulu2-4B-GGUF",
+      "organization": "bartowski",
+      "family": "",
+      "paramsB": 4,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 1,
+      "bestTokS": 112.5603980611004,
+      "medianTokS": 112.5603980611004,
+      "baseHfId": "allenai/DR-Tulu2-4B",
+      "format": "GGUF",
+      "presetKey": null
+    },
+    {
       "hfId": "bartowski/Apexintelligence-AI_Apex-35B-V1.0-GGUF",
       "name": "Apexintelligence-AI_Apex-35B-V1.0-GGUF",
       "organization": "bartowski",
@@ -11862,7 +12790,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 45.916,
       "baseHfId": "Apexintelligence-AI/Apex-35B-V1.0",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Apexintelligence-AI/Apex-35B-V1.0"
     },
     {
       "hfId": "CompendiumLabs/bge-base-en-v1.5-gguf",
@@ -11942,7 +12870,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 556.75,
       "baseHfId": "prism-ml/Bonsai-1.7B-unpacked",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "prism-ml/Bonsai-1.7B-unpacked"
     },
     {
       "hfId": "lmstudio-community/Bonsai-27B-GGUF",
@@ -11950,7 +12878,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "lmstudio-community",
       "family": "Qwen",
       "paramsB": 27,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 1,
@@ -11958,7 +12886,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 88.61,
       "baseHfId": "prism-ml/Bonsai-27B-unpacked",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "prism-ml/Bonsai-27B-unpacked"
     },
     {
       "hfId": "prism-ml/Bonsai-27B-mlx-1bit",
@@ -11982,7 +12910,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "TurbulenceDeterministe",
       "family": "Qwen",
       "paramsB": 9,
-      "activeParamsB": null,
+      "activeParamsB": 7.935623168,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 1,
@@ -11990,7 +12918,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 114.26,
       "baseHfId": "kai-os/Carnice-9b",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "kai-os/Carnice-9b"
     },
     {
       "hfId": "caveman-so/caveling-2-mini-GGUF",
@@ -12046,7 +12974,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "RadixArk",
       "family": "Llama",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 1,
@@ -12054,7 +12982,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 32.22304521006638,
       "baseHfId": "RadixArk/DaisyRose-27B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "RadixArk/DaisyRose-27B"
     },
     {
       "hfId": "RedHatAI/DeepSeek-Coder-V2-Lite-Instruct-FP8",
@@ -12190,15 +13118,15 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "mrfakename",
       "family": "Deepseek",
       "paramsB": 763,
-      "activeParamsB": null,
-      "isMoE": false,
+      "activeParamsB": 16,
+      "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 1,
       "bestTokS": 364,
       "medianTokS": 364,
       "baseHfId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "deepseek_v4.1_flash"
     },
     {
       "hfId": "peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF",
@@ -12206,7 +13134,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "peasantsmith",
       "family": "Deepseek",
       "paramsB": 763,
-      "activeParamsB": null,
+      "activeParamsB": 16,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 1,
@@ -12214,7 +13142,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 93.3,
       "baseHfId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "deepseek_v4.1_flash"
     },
     {
       "hfId": "ddalcu/DeepSeek-V4.1-Flash-1017-MLX-Serve-iQ-MLX-3.0bpw",
@@ -12222,7 +13150,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "ddalcu",
       "family": "Deepseek",
       "paramsB": 763,
-      "activeParamsB": null,
+      "activeParamsB": 16,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 1,
@@ -12230,6 +13158,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 76.18,
       "baseHfId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
       "format": "Safetensors",
+      "presetKey": "deepseek_v4.1_flash"
+    },
+    {
+      "hfId": "unsloth/DeepSeek-V4.1-Flash-1214-GGUF",
+      "name": "DeepSeek-V4.1-Flash-1214-GGUF",
+      "organization": "unsloth",
+      "family": "Deepseek",
+      "paramsB": 763,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 1,
+      "bestTokS": 15.7,
+      "medianTokS": 15.7,
+      "baseHfId": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "format": "GGUF",
       "presetKey": null
     },
     {
@@ -12278,7 +13222,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 39.44,
       "baseHfId": "mistralai/Mistral-Small-3.1-24B-Instruct-2503",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "mistralai/Mistral-Small-3.1-24B-Instruct-2503"
     },
     {
       "hfId": "google/diffusiongemma-26B-A4B-it",
@@ -12342,7 +13286,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 632.97,
       "baseHfId": "Qwen/Qwen2.5-0.5B-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen2.5-0.5B-Instruct"
     },
     {
       "hfId": "tiiuae/Falcon-H1-Tiny-Coder-90M",
@@ -12390,7 +13334,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 19.9,
       "baseHfId": "tiiuae/Falcon3-7B-Base",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "tiiuae/Falcon3-7B-Base"
     },
     {
       "hfId": "bartowski/FINAL-Bench_Darwin-36B-Opus-GGUF",
@@ -12398,13 +13342,29 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "bartowski",
       "family": "Qwen",
       "paramsB": 36,
-      "activeParamsB": null,
+      "activeParamsB": 2.94518784,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 1,
       "bestTokS": 109.19,
       "medianTokS": 109.19,
       "baseHfId": "FINAL-Bench/Darwin-36B-Opus",
+      "format": "GGUF",
+      "presetKey": "FINAL-Bench/Darwin-36B-Opus"
+    },
+    {
+      "hfId": "RecursiveSI/flint-int4-gguf",
+      "name": "flint-int4-gguf",
+      "organization": "RecursiveSI",
+      "family": "",
+      "paramsB": null,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 1,
+      "bestTokS": 116.597686350856,
+      "medianTokS": 116.597686350856,
+      "baseHfId": null,
       "format": "GGUF",
       "presetKey": null
     },
@@ -12601,6 +13561,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "gemma4_31b"
     },
     {
+      "hfId": "esatapedico/Gemma-4-31B-IT-NVFP4-GGUF",
+      "name": "Gemma-4-31B-IT-NVFP4-GGUF",
+      "organization": "esatapedico",
+      "family": "Llama",
+      "paramsB": 33,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 1,
+      "bestTokS": 138.3,
+      "medianTokS": 138.3,
+      "baseHfId": "nvidia/Gemma-4-31B-IT-NVFP4",
+      "format": "GGUF",
+      "presetKey": "gemma4_31b"
+    },
+    {
       "hfId": "jdfelo/gemma-4-31B-v2-MLX-4bit",
       "name": "gemma-4-31B-v2-MLX-4bit",
       "organization": "jdfelo",
@@ -12615,6 +13591,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": null,
       "format": "Safetensors",
       "presetKey": "gemma4_31b"
+    },
+    {
+      "hfId": "ggml-org/gemma-4-E2B-it-GGUF",
+      "name": "gemma-4-E2B-it-GGUF",
+      "organization": "ggml-org",
+      "family": "Gemma",
+      "paramsB": 5,
+      "activeParamsB": 2.3,
+      "isMoE": false,
+      "modality": "any-to-any",
+      "benchmarkCount": 1,
+      "bestTokS": 106.8795425764531,
+      "medianTokS": 106.8795425764531,
+      "baseHfId": "google/gemma-4-E2B-it",
+      "format": "GGUF",
+      "presetKey": "gemma4_e2b"
     },
     {
       "hfId": "lmstudio-community/gemma-4-E2B-it-GGUF",
@@ -13078,6 +14070,38 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 609.74,
       "baseHfId": "ibm-granite/granite-4.0-350m",
       "format": "GGUF",
+      "presetKey": "ibm-granite/granite-4.0-350m"
+    },
+    {
+      "hfId": "ibm-granite/granite-4.0-h-small-GGUF",
+      "name": "granite-4.0-h-small-GGUF",
+      "organization": "ibm-granite",
+      "family": "",
+      "paramsB": 32,
+      "activeParamsB": null,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 1,
+      "bestTokS": 75.73973959744661,
+      "medianTokS": 75.73973959744661,
+      "baseHfId": "ibm-granite/granite-4.0-h-small",
+      "format": "GGUF",
+      "presetKey": null
+    },
+    {
+      "hfId": "ibm-granite/granite-4.0-h-tiny-GGUF",
+      "name": "granite-4.0-h-tiny-GGUF",
+      "organization": "ibm-granite",
+      "family": "Llama",
+      "paramsB": 7,
+      "activeParamsB": null,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 1,
+      "bestTokS": 224.8835024319513,
+      "medianTokS": 224.8835024319513,
+      "baseHfId": "ibm-granite/granite-4.0-h-tiny",
+      "format": "GGUF",
       "presetKey": null
     },
     {
@@ -13097,6 +14121,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": null
     },
     {
+      "hfId": "ibm-granite/granite-4.2-3b-GGUF",
+      "name": "granite-4.2-3b-GGUF",
+      "organization": "ibm-granite",
+      "family": "",
+      "paramsB": 3,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 1,
+      "bestTokS": 79.4014234820202,
+      "medianTokS": 79.4014234820202,
+      "baseHfId": "ibm-granite/granite-4.2-3b",
+      "format": "GGUF",
+      "presetKey": "ibm-granite/granite-4.2-3b"
+    },
+    {
       "hfId": "ggml-org/granite-docling-258M-GGUF",
       "name": "granite-docling-258M-GGUF",
       "organization": "ggml-org",
@@ -13110,7 +14150,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 743.85,
       "baseHfId": "ibm-granite/granite-docling-258M",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "ibm-granite/granite-docling-258M"
     },
     {
       "hfId": "mradermacher/Hare-1.1B-base-0.5v-GGUF",
@@ -13222,7 +14262,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 179.56,
       "baseHfId": "huihui-ai/Huihui-Qwen3.5-35B-A3B-Claude-4.6-Opus-abliterated",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "huihui-ai/Huihui-Qwen3.5-35B-A3B-Claude-4.6-Opus-abliterated"
     },
     {
       "hfId": "huihui-ai/Huihui-Qwen3.6-27B-abliterated-MTP-GGUF",
@@ -13289,22 +14329,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "inkling2_mini"
     },
     {
-      "hfId": "ggml-org/Inkling-2-Mini-GGUF",
-      "name": "Inkling-2-Mini-GGUF",
-      "organization": "ggml-org",
-      "family": "",
-      "paramsB": 26,
-      "activeParamsB": 5.4,
-      "isMoE": true,
-      "modality": "image-text-to-text",
-      "benchmarkCount": 1,
-      "bestTokS": 28.17,
-      "medianTokS": 28.17,
-      "baseHfId": "thinkingmachines/Inkling-2-Mini",
-      "format": "GGUF",
-      "presetKey": "inkling2_mini"
-    },
-    {
       "hfId": "JoaoZaokk/Inkling-2-Mini-Heretic-GGUF",
       "name": "Inkling-2-Mini-Heretic-GGUF",
       "organization": "JoaoZaokk",
@@ -13321,20 +14345,20 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "inkling2_mini"
     },
     {
-      "hfId": "Feyd89/Inkling-2-Mini-NVFP4-capy-flash",
-      "name": "Inkling-2-Mini-NVFP4-capy-flash",
-      "organization": "Feyd89",
-      "family": "",
-      "paramsB": 26,
-      "activeParamsB": 5.4,
+      "hfId": "thinkingmachines/Inkling-2-Small",
+      "name": "Inkling-2-Small",
+      "organization": "thinkingmachines",
+      "family": "Opt",
+      "paramsB": 594,
+      "activeParamsB": null,
       "isMoE": true,
-      "modality": "text-generation",
+      "modality": "image-text-to-text",
       "benchmarkCount": 1,
-      "bestTokS": 287.6,
-      "medianTokS": 287.6,
-      "baseHfId": "thinkingmachines/Inkling-2-Mini",
-      "format": "",
-      "presetKey": "inkling2_mini"
+      "bestTokS": 22.7,
+      "medianTokS": 22.7,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": null
     },
     {
       "hfId": "unsloth/Inkling-Small-GGUF",
@@ -13374,7 +14398,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "Ar4ikov",
       "family": "Qwen",
       "paramsB": 35,
-      "activeParamsB": null,
+      "activeParamsB": 2.94518784,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 1,
@@ -13382,7 +14406,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 201.2,
       "baseHfId": "Kwaipilot/KAT-Coder-V2.5-Dev",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Kwaipilot/KAT-Coder-V2.5-Dev"
     },
     {
       "hfId": "drowzeys/keys-DeepSeekV4Flash-Vision-EXP-ablit",
@@ -13510,7 +14534,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 161,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "LiquidAI/LFM2-24B-A2B"
     },
     {
       "hfId": "LiquidAI/LFM2-24B-A2B-GGUF",
@@ -13526,7 +14550,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 393.2,
       "baseHfId": "LiquidAI/LFM2-24B-A2B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "LiquidAI/LFM2-24B-A2B"
     },
     {
       "hfId": "lmstudio-community/LFM2.5-1.2B-Instruct-GGUF",
@@ -13591,6 +14615,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "LiquidAI/LFM2.5-2.6B",
       "format": "Safetensors",
       "presetKey": "lfm2.5_2.6b"
+    },
+    {
+      "hfId": "LiquidAI/LFM2.5-230M-GGUF",
+      "name": "LFM2.5-230M-GGUF",
+      "organization": "LiquidAI",
+      "family": "Llama",
+      "paramsB": 0.23,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 1,
+      "bestTokS": 789.1856113642729,
+      "medianTokS": 789.1856113642729,
+      "baseHfId": "LiquidAI/LFM2.5-230M",
+      "format": "GGUF",
+      "presetKey": "lfm2.5_230m"
     },
     {
       "hfId": "weareapexcreators/LFM2.5-230M-LocalAI",
@@ -13798,7 +14838,39 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 156.5,
       "baseHfId": "LocalAI-io/LocalAI-functioncall-qwen2.5-7b-v0.5",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "LocalAI-io/LocalAI-functioncall-qwen2.5-7b-v0.5"
+    },
+    {
+      "hfId": "LoyalAI/loyal-6gb",
+      "name": "loyal-6gb",
+      "organization": "LoyalAI",
+      "family": "Qwen",
+      "paramsB": 28,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 1,
+      "bestTokS": 28.2,
+      "medianTokS": 28.2,
+      "baseHfId": "Qwen/Qwen3.8-27B",
+      "format": "GGUF",
+      "presetKey": "qwen3.8_27b"
+    },
+    {
+      "hfId": "Lucebox/LuceQwen4-35B-Fast-GGUF",
+      "name": "LuceQwen4-35B-Fast-GGUF",
+      "organization": "Lucebox",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 1,
+      "bestTokS": 174,
+      "medianTokS": 174,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "GGUF",
+      "presetKey": "qwen4_35b_a3b"
     },
     {
       "hfId": "JetBrains/Mellum2-12B-A2.5B-Thinking-GGUF-Q8_0",
@@ -13814,7 +14886,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 86.22,
       "baseHfId": "JetBrains/Mellum2-12B-A2.5B-Thinking",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "JetBrains/Mellum2-12B-A2.5B-Thinking"
     },
     {
       "hfId": "JetBrains/Mellum2.1-12B-A2.5B-Thinking-GGUF",
@@ -13830,7 +14902,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 130.8328695139719,
       "baseHfId": "JetBrains/Mellum2.1-12B-A2.5B-Thinking",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "JetBrains/Mellum2.1-12B-A2.5B-Thinking"
     },
     {
       "hfId": "bartowski/MiMo-V2.5-GGUF",
@@ -13845,6 +14917,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "bestTokS": 16.08,
       "medianTokS": 16.08,
       "baseHfId": "XiaomiMiMo/MiMo-V2.5",
+      "format": "GGUF",
+      "presetKey": null
+    },
+    {
+      "hfId": "openbmb/MiniCPM5-15B-A2.5B-GGUF",
+      "name": "MiniCPM5-15B-A2.5B-GGUF",
+      "organization": "openbmb",
+      "family": "",
+      "paramsB": 15,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 1,
+      "bestTokS": 182.9495327544045,
+      "medianTokS": 182.9495327544045,
+      "baseHfId": null,
       "format": "GGUF",
       "presetKey": null
     },
@@ -13894,7 +14982,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 300.29,
       "baseHfId": "openbmb/MiniCPM5-2B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "minicpm5_2b"
     },
     {
       "hfId": "lukealonso/MiniMax-M2.5-NVFP4",
@@ -13990,7 +15078,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 89.4,
       "baseHfId": "mistralai/Ministral-3-14B-Reasoning-2512",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "mistralai/Ministral-3-14B-Reasoning-2512"
     },
     {
       "hfId": "mistralai/Ministral-3-3B-Instruct-2512-GGUF",
@@ -14025,6 +15113,38 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "ministral_3_3b"
     },
     {
+      "hfId": "mistralai/Ministral-3-3B-Reasoning-2512-GGUF",
+      "name": "Ministral-3-3B-Reasoning-2512-GGUF",
+      "organization": "mistralai",
+      "family": "Mistral",
+      "paramsB": 3,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 1,
+      "bestTokS": 78.90124425642517,
+      "medianTokS": 78.90124425642517,
+      "baseHfId": "mistralai/Ministral-3-3B-Reasoning-2512",
+      "format": "GGUF",
+      "presetKey": "ministral_3_3b"
+    },
+    {
+      "hfId": "mistralai/Ministral-3-8B-Instruct-2512-GGUF",
+      "name": "Ministral-3-8B-Instruct-2512-GGUF",
+      "organization": "mistralai",
+      "family": "Mistral",
+      "paramsB": 9,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 1,
+      "bestTokS": 85.98646692366225,
+      "medianTokS": 85.98646692366225,
+      "baseHfId": "mistralai/Ministral-3-8B-Instruct-2512",
+      "format": "GGUF",
+      "presetKey": null
+    },
+    {
       "hfId": "mistralai/Mistral-Nemo-Instruct-2407",
       "name": "Mistral-Nemo-Instruct-2407",
       "organization": "mistralai",
@@ -14038,7 +15158,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 41.1,
       "baseHfId": "mistralai/Mistral-Nemo-Base-2407",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "mistralai/Mistral-Nemo-Instruct-2407"
     },
     {
       "hfId": "bartowski/Mistral-Nemo-Instruct-2407-GGUF",
@@ -14054,7 +15174,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 76.2,
       "baseHfId": "mistralai/Mistral-Nemo-Instruct-2407",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "mistralai/Mistral-Nemo-Instruct-2407"
     },
     {
       "hfId": "bartowski/mistralai_Mistral-Small-3.2-24B-Instruct-2506-GGUF",
@@ -14070,7 +15190,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 21.75,
       "baseHfId": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "mistralai/Mistral-Small-3.2-24B-Instruct-2506"
     },
     {
       "hfId": "bartowski/moonshotai_Kimi-K2.5-GGUF",
@@ -14105,18 +15225,66 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": null
     },
     {
-      "hfId": "bartowski/NousResearch_Arete-27B-GGUF",
-      "name": "NousResearch_Arete-27B-GGUF",
-      "organization": "bartowski",
+      "hfId": "unsloth/Muse-Glimmer-1.5-30B-GGUF",
+      "name": "Muse-Glimmer-1.5-30B-GGUF",
+      "organization": "unsloth",
       "family": "",
-      "paramsB": 28,
+      "paramsB": 30,
       "activeParamsB": null,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 1,
-      "bestTokS": 30.96484739158088,
-      "medianTokS": 30.96484739158088,
-      "baseHfId": "NousResearch/Arete-27B",
+      "bestTokS": 85.5,
+      "medianTokS": 85.5,
+      "baseHfId": "meta-models/Muse-Glimmer-1.5-30B",
+      "format": "GGUF",
+      "presetKey": "meta-models/Muse-Glimmer-1.5-30B"
+    },
+    {
+      "hfId": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF",
+      "name": "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF",
+      "organization": "ISTA-DASLab",
+      "family": "",
+      "paramsB": 30,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 1,
+      "bestTokS": 92.5,
+      "medianTokS": 92.5,
+      "baseHfId": "meta-models/Muse-Glimmer-1.5-30B",
+      "format": "GGUF",
+      "presetKey": "meta-models/Muse-Glimmer-1.5-30B"
+    },
+    {
+      "hfId": "Nanbeige/Nanbeige4.3-3B-GGUF",
+      "name": "Nanbeige4.3-3B-GGUF",
+      "organization": "Nanbeige",
+      "family": "Llama",
+      "paramsB": 4,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 1,
+      "bestTokS": 56.54970827149764,
+      "medianTokS": 56.54970827149764,
+      "baseHfId": "Nanbeige/Nanbeige4.3-3B",
+      "format": "GGUF",
+      "presetKey": null
+    },
+    {
+      "hfId": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+      "name": "NemoChonk-Nano-95B-A7B-Preview-GGUF",
+      "organization": "ggml-org",
+      "family": "Mistral",
+      "paramsB": 95,
+      "activeParamsB": 7,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 1,
+      "bestTokS": 27.3,
+      "medianTokS": 27.3,
+      "baseHfId": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
       "format": "GGUF",
       "presetKey": null
     },
@@ -14166,6 +15334,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 29.04,
       "baseHfId": "nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-BF16",
       "format": "Safetensors",
+      "presetKey": null
+    },
+    {
+      "hfId": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB",
+      "name": "NVIDIA-Nemotron-3.5-Bolt-E2B-2GB",
+      "organization": "nvidia",
+      "family": "",
+      "paramsB": 5,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 1,
+      "bestTokS": 171.323810542996,
+      "medianTokS": 171.323810542996,
+      "baseHfId": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16",
+      "format": "GGUF",
       "presetKey": null
     },
     {
@@ -14238,7 +15422,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "Pilcothink",
       "family": "Qwen",
       "paramsB": 397,
-      "activeParamsB": null,
+      "activeParamsB": 16.32894976,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 1,
@@ -14246,7 +15430,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 116.2914361721721,
       "baseHfId": "ornith-ai/Ornith-1.0-397B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ornith-ai/Ornith-1.0-397B"
     },
     {
       "hfId": "mlx-community/Ornith-1.0-9B-4bit",
@@ -14409,6 +15593,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": null
     },
     {
+      "hfId": "bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF",
+      "name": "Qwen_Qwen3-4B-Instruct-2507-GGUF",
+      "organization": "bartowski",
+      "family": "Qwen",
+      "paramsB": 4,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 1,
+      "bestTokS": 112.3782747199523,
+      "medianTokS": 112.3782747199523,
+      "baseHfId": "Qwen/Qwen3-4B-Instruct-2507",
+      "format": "GGUF",
+      "presetKey": "Qwen/Qwen3-4B-Instruct-2507"
+    },
+    {
       "hfId": "bartowski/Qwen_Qwen3.5-0.8B-GGUF",
       "name": "Qwen_Qwen3.5-0.8B-GGUF",
       "organization": "bartowski",
@@ -14446,7 +15646,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "heterodoxin",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.6229376,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 1,
@@ -14454,7 +15654,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 4.4,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "heterodoxin/qwen-3.8-27b-abliterated"
     },
     {
       "hfId": "TheRains/Qwen2.5-14B-Instruct-Q4_K_M-GGUF",
@@ -14502,7 +15702,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 3.12,
       "baseHfId": "Qwen/Qwen2.5-7B",
       "format": "Safetensors",
-      "presetKey": "qwen2.5_7b"
+      "presetKey": "Qwen/Qwen2.5-Coder-7B"
     },
     {
       "hfId": "Kondara/Qwen2.5-Coder-7B-Instruct-Q4_K_M-GGUF",
@@ -14518,7 +15718,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 145.6,
       "baseHfId": "Qwen/Qwen2.5-Coder-7B-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen2.5-Coder-7B-Instruct"
     },
     {
       "hfId": "itlwas/Qwen2.5-Coder-7B-Q4_K_M-GGUF",
@@ -14534,7 +15734,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 156.15,
       "baseHfId": "Qwen/Qwen2.5-Coder-7B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen2.5-Coder-7B"
     },
     {
       "hfId": "hotdogs/qwen27b-abliterated-Fable-MTP",
@@ -14542,7 +15742,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "hotdogs",
       "family": "Qwen",
       "paramsB": 27,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 1,
@@ -14550,7 +15750,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 26.23,
       "baseHfId": "huihui-ai/Huihui-Qwen3.6-27B-abliterated",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "huihui-ai/Huihui-Qwen3.6-27B-abliterated"
     },
     {
       "hfId": "iromu/Qwen3-0.6B-tools-GGUF",
@@ -14566,7 +15766,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 543.32,
       "baseHfId": "iromu/Qwen3-0.6B-tools",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "iromu/Qwen3-0.6B-tools"
     },
     {
       "hfId": "nvidia/Qwen3-14B-FP8",
@@ -14582,7 +15782,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 90.76,
       "baseHfId": "Qwen/Qwen3-14B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-14B"
     },
     {
       "hfId": "Qwen/Qwen3-14B-GGUF",
@@ -14598,7 +15798,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 65.3,
       "baseHfId": "Qwen/Qwen3-14B",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-14B"
     },
     {
       "hfId": "ijohn07/Qwen3-14B-Uncensored-Q4_K_M-GGUF",
@@ -14614,7 +15814,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 84.65,
       "baseHfId": "nicoboss/Qwen3-14B-Uncensored",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "nicoboss/Qwen3-14B-Uncensored"
     },
     {
       "hfId": "cyberjuju/Qwen3-30B-A3B-Instruct-2507-AWQ-4bit-Q4_K_M-GGUF",
@@ -14633,20 +15833,20 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": null
     },
     {
-      "hfId": "Qwen/Qwen3-4B-GGUF",
-      "name": "Qwen3-4B-GGUF",
-      "organization": "Qwen",
+      "hfId": "mlx-community/Qwen3-4B-Instruct-2507-bf16",
+      "name": "Qwen3-4B-Instruct-2507-bf16",
+      "organization": "mlx-community",
       "family": "Qwen",
       "paramsB": 4,
       "activeParamsB": null,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 1,
-      "bestTokS": 163.9,
-      "medianTokS": 163.9,
-      "baseHfId": "Qwen/Qwen3-4B",
-      "format": "GGUF",
-      "presetKey": null
+      "bestTokS": 140.24,
+      "medianTokS": 140.24,
+      "baseHfId": "Qwen/Qwen3-4B-Instruct-2507",
+      "format": "Safetensors",
+      "presetKey": "Qwen/Qwen3-4B-Instruct-2507"
     },
     {
       "hfId": "Aldaris/Qwen3-8B-Q4_K_M-GGUF",
@@ -14670,7 +15870,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "unsloth",
       "family": "Qwen",
       "paramsB": null,
-      "activeParamsB": 3,
+      "activeParamsB": 3.874929408,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 1,
@@ -14678,7 +15878,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 57.14,
       "baseHfId": "Qwen/Qwen3-Coder-Next",
       "format": "Safetensors",
-      "presetKey": "qwen3_coder_next"
+      "presetKey": "unsloth/Qwen3-Coder-Next"
     },
     {
       "hfId": "mlx-community/Qwen3-Coder-Next-4bit",
@@ -14758,7 +15958,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 27.92,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-VL-2B-Instruct"
     },
     {
       "hfId": "Qwen/Qwen3-VL-30B-A3B-Instruct-GGUF",
@@ -15350,7 +16550,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 104.124,
       "baseHfId": "Qwen/Qwen3.6-35B-A3B",
       "format": "Safetensors",
-      "presetKey": "qwen3.6_35b_a3b"
+      "presetKey": "hesamation/Qwen3.6-35B-A3B-Claude-4.6-Opus-Reasoning-Distilled"
     },
     {
       "hfId": "hesamation/Qwen3.6-35B-A3B-Claude-4.6-Opus-Reasoning-Distilled-GGUF",
@@ -15366,7 +16566,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 55.65,
       "baseHfId": "hesamation/Qwen3.6-35B-A3B-Claude-4.6-Opus-Reasoning-Distilled",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "hesamation/Qwen3.6-35B-A3B-Claude-4.6-Opus-Reasoning-Distilled"
     },
     {
       "hfId": "lmstudio-community/Qwen3.6-35B-A3B-GGUF",
@@ -15542,7 +16742,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 25.4,
       "baseHfId": "llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved"
     },
     {
       "hfId": "sroecker/Qwen3.6-35B-REAP-Pruned-ratio-0.5-NVFP4",
@@ -15550,15 +16750,15 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "sroecker",
       "family": "Qwen",
       "paramsB": 12,
-      "activeParamsB": null,
-      "isMoE": false,
+      "activeParamsB": 2.93470208,
+      "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 1,
       "bestTokS": 133.27,
       "medianTokS": 133.27,
       "baseHfId": "RangerX/Qwen3.6-35B-REAP-Pruned-ratio-0.5",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "RangerX/Qwen3.6-35B-REAP-Pruned-ratio-0.5"
     },
     {
       "hfId": "DavidAU/Qwen3.6-40B-Claude-4.6-Opus-Deckard-Heretic-Uncensored-Thinking-NEO-CODE-Di-IMatrix-MAX-GGUF",
@@ -15566,7 +16766,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "DavidAU",
       "family": "Qwen",
       "paramsB": 40,
-      "activeParamsB": null,
+      "activeParamsB": 37.79723264,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 1,
@@ -15574,7 +16774,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 8.19,
       "baseHfId": "DavidAU/Qwen3.6-40B-Claude-4.6-Opus-Deckard-Heretic-Uncensored-Thinking",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "DavidAU/Qwen3.6-40B-Claude-4.6-Opus-Deckard-Heretic-Uncensored-Thinking"
     },
     {
       "hfId": "Ma7ee7/Qwen3.8_4B_Distilled_GGUF",
@@ -15590,7 +16790,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 215.62,
       "baseHfId": "Ma7ee7/Qwen3.8_4B_Distilled",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Ma7ee7/Qwen3.8_4B_Distilled"
     },
     {
       "hfId": "unsloth/Qwen3.8-27B",
@@ -15630,7 +16830,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "Blackfrost-AI",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 1,
@@ -15638,7 +16838,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 17.3,
       "baseHfId": "Blackfrost-AI/Qwen3.8-27B-ABLITERATED-BF16",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Blackfrost-AI/Qwen3.8-27B-ABLITERATED-BF16"
     },
     {
       "hfId": "mudler/Qwen3.8-27B-APEX-GGUF",
@@ -15801,22 +17001,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.8_27b"
     },
     {
-      "hfId": "Feyd89/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer",
-      "name": "Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer",
-      "organization": "Feyd89",
-      "family": "Qwen",
-      "paramsB": 28,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "text-generation",
-      "benchmarkCount": 1,
-      "bestTokS": 340,
-      "medianTokS": 340,
-      "baseHfId": "QUASAR-QAT/Qwen3.8-27B-QUASAR-NVFP4",
-      "format": "",
-      "presetKey": null
-    },
-    {
       "hfId": "kingjones777/Qwen3.8-27B-ROCmFP4-STRIX-MTP-GGUF",
       "name": "Qwen3.8-27B-ROCmFP4-STRIX-MTP-GGUF",
       "organization": "kingjones777",
@@ -15854,7 +17038,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "Luis23333",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 1,
@@ -15862,7 +17046,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 43.4,
       "baseHfId": "redashes/Qwen3.8-27B-BF16-SSMFIX",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "redashes/Qwen3.8-27B-BF16-SSMFIX"
     },
     {
       "hfId": "DavidAU/Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP-GGUF",
@@ -15870,7 +17054,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "DavidAU",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 1,
@@ -15878,7 +17062,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 42.4,
       "baseHfId": "DavidAU/Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NM-DAU",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "DavidAU/Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NM-DAU"
     },
     {
       "hfId": "noon-at-cgn/Qwen3.8-27B-Uncensored-W4A16-AutoRound",
@@ -15902,7 +17086,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "atakhadivi",
       "family": "Qwen",
       "paramsB": 2,
-      "activeParamsB": null,
+      "activeParamsB": 1.881276416,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 1,
@@ -15910,7 +17094,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 333.17,
       "baseHfId": "empero-ai/Qwen3.8-2B-Distill",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "empero-ai/Qwen3.8-2B-Distill"
     },
     {
       "hfId": "empero-ai/Qwen3.8-4B-Distill-GGUF",
@@ -15918,7 +17102,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "empero-ai",
       "family": "Qwen",
       "paramsB": 4,
-      "activeParamsB": null,
+      "activeParamsB": 4.20478976,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 1,
@@ -15926,7 +17110,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 97.14,
       "baseHfId": "empero-ai/Qwen3.8-4B-Distill",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "empero-ai/Qwen3.8-4B-Distill"
     },
     {
       "hfId": "yachen4ever/Qwen3.8-4B-Distill-Heretic-Abliterated-GGUF",
@@ -15934,7 +17118,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "yachen4ever",
       "family": "Qwen",
       "paramsB": 4,
-      "activeParamsB": null,
+      "activeParamsB": 4.20478976,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 1,
@@ -15942,7 +17126,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 186.45,
       "baseHfId": "insraq/Qwen3.5-4B-EmperoAI-Qwen3.8-Distill-Heretic-Abliterated",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "insraq/Qwen3.5-4B-EmperoAI-Qwen3.8-Distill-Heretic-Abliterated"
     },
     {
       "hfId": "ge525/Qwen3.8-9B-Distill-uncensored-heretic-Q4_K_M-GGUF",
@@ -15950,7 +17134,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "ge525",
       "family": "Qwen",
       "paramsB": 10,
-      "activeParamsB": null,
+      "activeParamsB": 7.935623168,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 1,
@@ -15958,7 +17142,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 127.51,
       "baseHfId": "petruhonk/Qwen3.8-9B-Distill-uncensored-heretic",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "petruhonk/Qwen3.8-9B-Distill-uncensored-heretic"
     },
     {
       "hfId": "grant-ai/Qwen3.8-Flash-Next-Abliterated-MLX-4bit",
@@ -16041,19 +17225,19 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": null
     },
     {
-      "hfId": "StillDeadcode/qwen3.8-next-flash-fp8-iq4r-moe",
-      "name": "qwen3.8-next-flash-fp8-iq4r-moe",
-      "organization": "StillDeadcode",
+      "hfId": "RedHatAI/Qwen3.8-Flash-Next-NVFP4",
+      "name": "Qwen3.8-Flash-Next-NVFP4",
+      "organization": "RedHatAI",
       "family": "Qwen",
       "paramsB": 180,
       "activeParamsB": 6,
       "isMoE": true,
       "modality": "image-text-to-text",
       "benchmarkCount": 1,
-      "bestTokS": 174.7,
-      "medianTokS": 174.7,
+      "bestTokS": 28.6,
+      "medianTokS": 28.6,
       "baseHfId": "Qwen/Qwen3.8-Flash-Next",
-      "format": "",
+      "format": "Safetensors",
       "presetKey": "qwen3.8_flash_next"
     },
     {
@@ -16070,6 +17254,86 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 94.306,
       "baseHfId": "Qwen/Qwen4-35B-A3B",
       "format": "GGUF",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
+      "hfId": "Avesed/Qwen4-35B-A3B-INT8-W8A8",
+      "name": "Qwen4-35B-A3B-INT8-W8A8",
+      "organization": "Avesed",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 1,
+      "bestTokS": 120.2400329973684,
+      "medianTokS": 120.2400329973684,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "Safetensors",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
+      "hfId": "esatapedico/Qwen4-35B-A3B-NVFP4-MTP-GGUF",
+      "name": "Qwen4-35B-A3B-NVFP4-MTP-GGUF",
+      "organization": "esatapedico",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 1,
+      "bestTokS": 309.1,
+      "medianTokS": 309.1,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "GGUF",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
+      "hfId": "PersonneAdmin/Qwen4-35B-A3B-OBLITERATED-GGUF",
+      "name": "Qwen4-35B-A3B-OBLITERATED-GGUF",
+      "organization": "PersonneAdmin",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 1,
+      "bestTokS": 457,
+      "medianTokS": 457,
+      "baseHfId": "OBLITERATUS/Qwen4-35B-A3B-OBLITERATED",
+      "format": "GGUF",
+      "presetKey": null
+    },
+    {
+      "hfId": "mlx-community/Qwen4-35B-A3B-oQ4e-mtp",
+      "name": "Qwen4-35B-A3B-oQ4e-mtp",
+      "organization": "mlx-community",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 1,
+      "bestTokS": 454.97,
+      "medianTokS": 454.97,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "Safetensors",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
+      "hfId": "Qwara/Qwen4-35B-A3B-Unsloth-abliterated-GGUF",
+      "name": "Qwen4-35B-A3B-Unsloth-abliterated-GGUF",
+      "organization": "Qwara",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 1,
+      "bestTokS": 93.58938696351834,
+      "medianTokS": 93.58938696351834,
+      "baseHfId": "unsloth/Qwen4-35B-A3B-GGUF",
+      "format": "GGUF",
       "presetKey": null
     },
     {
@@ -16078,7 +17342,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "Jackrong",
       "family": "Qwen",
       "paramsB": 9,
-      "activeParamsB": null,
+      "activeParamsB": 7.935623168,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 1,
@@ -16086,7 +17350,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 31.193,
       "baseHfId": "Jackrong/Qwopus3.5-9B-v3.5",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Jackrong/Qwopus3.5-9B-v3.5"
     },
     {
       "hfId": "Jackrong/Qwopus3.5-9B-Coder-MTP-GGUF",
@@ -16094,7 +17358,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "Jackrong",
       "family": "Qwen",
       "paramsB": 9,
-      "activeParamsB": null,
+      "activeParamsB": 7.935623168,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 1,
@@ -16102,7 +17366,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 53.79006,
       "baseHfId": "Jackrong/Qwopus3.5-9B-v3.5",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Jackrong/Qwopus3.5-9B-v3.5"
     },
     {
       "hfId": "XReyRobert/Qwopus3.6-27B-v2-GPTQ-Pro-v1",
@@ -16110,7 +17374,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "XReyRobert",
       "family": "Qwen",
       "paramsB": 27,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 1,
@@ -16118,7 +17382,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 43.156,
       "baseHfId": "Jackrong/Qwopus3.6-27B-v2",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Jackrong/Qwopus3.6-27B-v2"
     },
     {
       "hfId": "empero-ai/Qwythos-9B-Claude-Mythos-5-1M",
@@ -16135,6 +17399,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "Qwen/Qwen3.5-9B",
       "format": "Safetensors",
       "presetKey": "qwen3.5_9b"
+    },
+    {
+      "hfId": "KRAFTON/Raon-1-nano-gguf",
+      "name": "Raon-1-nano-gguf",
+      "organization": "KRAFTON",
+      "family": "Llama",
+      "paramsB": 4,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 1,
+      "bestTokS": 179.9570741688771,
+      "medianTokS": 179.9570741688771,
+      "baseHfId": "KRAFTON/Raon-1-nano",
+      "format": "GGUF",
+      "presetKey": null
     },
     {
       "hfId": "EssentialAI/rnj-1-instruct-GGUF",
@@ -16169,6 +17449,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": null
     },
     {
+      "hfId": "bartowski/Sage-Evolve-35B-GGUF",
+      "name": "Sage-Evolve-35B-GGUF",
+      "organization": "bartowski",
+      "family": "Internlm",
+      "paramsB": 36,
+      "activeParamsB": null,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 1,
+      "bestTokS": 121.1429212922717,
+      "medianTokS": 121.1429212922717,
+      "baseHfId": "internlm/Sage-Evolve-35B",
+      "format": "GGUF",
+      "presetKey": null
+    },
+    {
       "hfId": "entrick/Security-SLM-Gemma-4-E2B-it-GGUF",
       "name": "Security-SLM-Gemma-4-E2B-it-GGUF",
       "organization": "entrick",
@@ -16183,6 +17479,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "unsloth/gemma-4-E2B-it-unsloth-bnb-4bit",
       "format": "GGUF",
       "presetKey": "gemma4_e2b"
+    },
+    {
+      "hfId": "sensenova/SenseNova-Loop-9B-GGUF",
+      "name": "SenseNova-Loop-9B-GGUF",
+      "organization": "sensenova",
+      "family": "",
+      "paramsB": 10,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 1,
+      "bestTokS": 44.81401919196512,
+      "medianTokS": 44.81401919196512,
+      "baseHfId": "sensenova/SenseNova-Loop-9B",
+      "format": "GGUF",
+      "presetKey": null
     },
     {
       "hfId": "KBLab/sentence-bert-swedish-cased",
@@ -16230,7 +17542,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 772.23,
       "baseHfId": "HuggingFaceTB/SmolLM2-135M-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolLM2-135M-Instruct"
     },
     {
       "hfId": "dcostenco/smollm2-360m-aac-watch",
@@ -16246,7 +17558,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 613.76,
       "baseHfId": "HuggingFaceTB/SmolLM2-360M-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolLM2-360M-Instruct"
     },
     {
       "hfId": "QuantFactory/SmolLM2-360M-GGUF",
@@ -16278,7 +17590,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 605.29,
       "baseHfId": "HuggingFaceTB/SmolLM2-360M-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolLM2-360M-Instruct"
     },
     {
       "hfId": "ggml-org/SmolVLM-256M-Instruct-GGUF",
@@ -16294,7 +17606,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 789.06,
       "baseHfId": "HuggingFaceTB/SmolVLM-256M-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolVLM-256M-Instruct"
     },
     {
       "hfId": "ggml-org/SmolVLM-500M-Instruct-GGUF",
@@ -16310,7 +17622,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 596.55,
       "baseHfId": "HuggingFaceTB/SmolVLM-500M-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolVLM-500M-Instruct"
     },
     {
       "hfId": "ggml-org/SmolVLM2-2.2B-Instruct-GGUF",
@@ -16342,7 +17654,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 598.3,
       "baseHfId": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct"
     },
     {
       "hfId": "SpeakoFlow/speakoflow-mini",
@@ -16406,7 +17718,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 16.24,
       "baseHfId": "Qwen/Qwen2.5-Coder-32B-Instruct",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen2.5-Coder-32B-Instruct"
     },
     {
       "hfId": "jegreene/Swift-1.5-Qwen3.8-27B-heretic-GSQ-RCO-GGUF",
@@ -16414,7 +17726,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "jegreene",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 1,
@@ -16422,7 +17734,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 97.2,
       "baseHfId": "ukisai/Swift-1.5-Qwen3.8-27b",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "ukisai/Swift-1.5-Qwen3.8-27b"
     },
     {
       "hfId": "ukisai/Swift-Qwen3.8-27B-GGUF",
@@ -16430,7 +17742,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "ukisai",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 1,
@@ -16438,7 +17750,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 57.2,
       "baseHfId": "ukisai/Swift-Qwen3.8-27b",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "ukisai/Swift-Qwen3.8-27b"
     },
     {
       "hfId": "prism-ml/Ternary-Bonsai-1.7B-gguf",
@@ -16454,7 +17766,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 322.9,
       "baseHfId": "prism-ml/Ternary-Bonsai-1.7B-unpacked",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "prism-ml/Ternary-Bonsai-1.7B-unpacked"
     },
     {
       "hfId": "fraserprice/Ternary-Bonsai-2-27B-DFlash2-vllm",
@@ -16518,7 +17830,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 141.4,
       "baseHfId": "prism-ml/Ternary-Bonsai-8B-unpacked",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "prism-ml/Ternary-Bonsai-8B-unpacked"
     },
     {
       "hfId": "prism-ml/Ternary-Bonsai-8B-mlx-2bit",
@@ -16534,7 +17846,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 135,
       "baseHfId": "prism-ml/Ternary-Bonsai-8B-unpacked",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "prism-ml/Ternary-Bonsai-8B-unpacked"
     },
     {
       "hfId": "rarad/test-gguf",
@@ -16585,6 +17897,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "nemotron3.5_lightning_30b_a3b"
     },
     {
+      "hfId": "bartowski/Tiiny_OpenFrogNano-4B-GGUF",
+      "name": "Tiiny_OpenFrogNano-4B-GGUF",
+      "organization": "bartowski",
+      "family": "Qwen",
+      "paramsB": 4,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 1,
+      "bestTokS": 66.96988816486926,
+      "medianTokS": 66.96988816486926,
+      "baseHfId": "Tiiny/OpenFrogNano-4B",
+      "format": "GGUF",
+      "presetKey": "Tiiny/OpenFrogNano-4B"
+    },
+    {
       "hfId": "shibatch/tiny1m",
       "name": "tiny1m",
       "organization": "shibatch",
@@ -16614,7 +17942,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 474.7,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
     },
     {
       "hfId": "M4-ai/TinyMistral-248M-v2-Instruct-GGUF",
@@ -16630,7 +17958,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 516.55,
       "baseHfId": "Locutusque/TinyMistral-248M-v2-Instruct",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "Locutusque/TinyMistral-248M-v2-Instruct"
     },
     {
       "hfId": "roneneldan/TinyStories-33M",
@@ -16694,7 +18022,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 1667.58,
       "baseHfId": null,
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "KBlueLeaf/TIPO-100M"
     },
     {
       "hfId": "ggml-org/ultravox-v0_5-llama-3_2-1b-GGUF",
@@ -16790,7 +18118,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 715.59,
       "baseHfId": null,
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "pnnbao-ump/VieNeu-TTS-0.3B"
     },
     {
       "hfId": "pnnbao-ump/VieNeu-TTS-v2",
@@ -16806,7 +18134,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": 790.22,
       "baseHfId": null,
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "pnnbao-ump/VieNeu-TTS-v2"
     },
     {
       "hfId": "pnnbao-ump/VieNeu-TTS-v2-Turbo-GGUF",
@@ -16825,12 +18153,44 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": null
     },
     {
+      "hfId": "jcartu/WARMIND-1214-BVT31-DUO-v3.5-TP2-FLARE-gb202",
+      "name": "WARMIND-1214-BVT31-DUO-v3.5-TP2-FLARE-gb202",
+      "organization": "jcartu",
+      "family": "Deepseek",
+      "paramsB": 763,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 1,
+      "bestTokS": 221,
+      "medianTokS": 221,
+      "baseHfId": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "format": "Safetensors",
+      "presetKey": null
+    },
+    {
+      "hfId": "microsoft/Aion-1.0-Instruct-2.3B",
+      "name": "Aion-1.0-Instruct-2.3B",
+      "organization": "microsoft",
+      "family": "",
+      "paramsB": 2,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": null
+    },
+    {
       "hfId": "NousResearch/Arete-27B",
       "name": "Arete-27B",
       "organization": "NousResearch",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -16838,7 +18198,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.8-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.8_27b"
+      "presetKey": "NousResearch/Arete-27B"
     },
     {
       "hfId": "baichuan-inc/Baichuan-M3-235B",
@@ -16854,7 +18214,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3-235B-A22B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "baichuan-inc/Baichuan-M3-235B"
     },
     {
       "hfId": "BAAI/bge-small-en-v1.5",
@@ -16889,6 +18249,54 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": null
     },
     {
+      "hfId": "Aleph-Alpha/Bienenelfe-Mini",
+      "name": "Bienenelfe-Mini",
+      "organization": "Aleph-Alpha",
+      "family": "",
+      "paramsB": 12,
+      "activeParamsB": null,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": null
+    },
+    {
+      "hfId": "Me-Daniel/Bienenelfe-Mini-GGUF",
+      "name": "Bienenelfe-Mini-GGUF",
+      "organization": "Me-Daniel",
+      "family": "Llama",
+      "paramsB": 12,
+      "activeParamsB": null,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "Aleph-Alpha/Bienenelfe-Mini",
+      "format": "GGUF",
+      "presetKey": null
+    },
+    {
+      "hfId": "Aleph-Alpha/Bienenelfe-Mini-GGUF",
+      "name": "Bienenelfe-Mini-GGUF",
+      "organization": "Aleph-Alpha",
+      "family": "Llama",
+      "paramsB": 12,
+      "activeParamsB": null,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "Aleph-Alpha/Bienenelfe-Mini",
+      "format": "GGUF",
+      "presetKey": null
+    },
+    {
       "hfId": "microsoft/bitnet-b1.58-2B-4T-bf16",
       "name": "bitnet-b1.58-2B-4T-bf16",
       "organization": "microsoft",
@@ -16918,7 +18326,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "prism-ml/Bonsai-1.7B-unpacked"
     },
     {
       "hfId": "prism-ml/Bonsai-27B-unpacked",
@@ -16926,7 +18334,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "prism-ml",
       "family": "Qwen",
       "paramsB": 27,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -16934,7 +18342,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "prism-ml/Bonsai-27B-unpacked"
     },
     {
       "hfId": "badtheorylabs/BTL-4",
@@ -16942,7 +18350,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "badtheorylabs",
       "family": "Qwen",
       "paramsB": 35,
-      "activeParamsB": null,
+      "activeParamsB": 2.94518784,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -16950,7 +18358,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "badtheorylabs/BTL-4"
     },
     {
       "hfId": "kai-os/Carnice-27b-GGUF",
@@ -16958,7 +18366,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "kai-os",
       "family": "Qwen",
       "paramsB": 27,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -16966,7 +18374,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "kai-os/Carnice-27b",
       "format": "GGUF",
-      "presetKey": null
+      "presetKey": "kai-os/Carnice-27b"
     },
     {
       "hfId": "caveman-so/caveling-2-mini",
@@ -17065,12 +18473,28 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.8_flash_next"
     },
     {
+      "hfId": "Blackfrost-AI/Cyber-Frost-35B",
+      "name": "Cyber-Frost-35B",
+      "organization": "Blackfrost-AI",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "Safetensors",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
       "hfId": "RadixArk/DaisyRose-27B",
       "name": "DaisyRose-27B",
       "organization": "RadixArk",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 0,
@@ -17078,7 +18502,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.8-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.8_27b"
+      "presetKey": "RadixArk/DaisyRose-27B"
     },
     {
       "hfId": "FINAL-Bench/Darwin-36B-Opus",
@@ -17086,7 +18510,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "FINAL-Bench",
       "family": "Qwen",
       "paramsB": 35,
-      "activeParamsB": 3,
+      "activeParamsB": 2.94518784,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -17094,7 +18518,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.6-35B-A3B",
       "format": "Safetensors",
-      "presetKey": "qwen3.6_35b_a3b"
+      "presetKey": "FINAL-Bench/Darwin-36B-Opus"
     },
     {
       "hfId": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
@@ -17110,7 +18534,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B"
     },
     {
       "hfId": "teamblobfish/DeepSeek-V4-Flash-GGUF",
@@ -17166,15 +18590,15 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "local-inference-lab",
       "family": "Deepseek",
       "paramsB": 763,
-      "activeParamsB": null,
-      "isMoE": false,
+      "activeParamsB": 16,
+      "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
       "bestTokS": null,
       "medianTokS": null,
       "baseHfId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "deepseek_v4.1_flash"
     },
     {
       "hfId": "nvidia/DeepSeek-V4.1-Flash-NVFP4",
@@ -17257,6 +18681,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": null
     },
     {
+      "hfId": "allenai/DR-Tulu2-4B",
+      "name": "DR-Tulu2-4B",
+      "organization": "allenai",
+      "family": "Qwen",
+      "paramsB": 4,
+      "activeParamsB": 4.205751296,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "Qwen/Qwen3.5-4B",
+      "format": "Safetensors",
+      "presetKey": "qwen3.5_4b"
+    },
+    {
       "hfId": "google/embeddinggemma-2",
       "name": "embeddinggemma-2",
       "organization": "google",
@@ -17302,7 +18742,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "tiiuae/Falcon3-7B-Base"
     },
     {
       "hfId": "microsoft/Fara1.5-27B",
@@ -17310,7 +18750,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "microsoft",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 0,
@@ -17318,7 +18758,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.5-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.5_27b"
+      "presetKey": "microsoft/Fara1.5-27B"
     },
     {
       "hfId": "microsoft/Fara1.5-9B",
@@ -17590,7 +19030,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "google/gemma-4-26B-A4B-it",
       "format": "Safetensors",
-      "presetKey": "gemma4_26b_a4b"
+      "presetKey": "0xSero/Gemma-4-19B"
     },
     {
       "hfId": "google/gemma-4-26B-A4B",
@@ -17894,23 +19334,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
-    },
-    {
-      "hfId": "zai-org/GLM-4-9B-0414",
-      "name": "GLM-4-9B-0414",
-      "organization": "zai-org",
-      "family": "",
-      "paramsB": 9,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "text-generation",
-      "benchmarkCount": 0,
-      "bestTokS": null,
-      "medianTokS": null,
-      "baseHfId": null,
-      "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "zai-org/GLM-4-32B-0414"
     },
     {
       "hfId": "zai-org/glm-4-9b-chat",
@@ -17934,7 +19358,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "zai-org",
       "family": "",
       "paramsB": 110,
-      "activeParamsB": null,
+      "activeParamsB": 17.040703232,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -17942,7 +19366,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "zai-org/GLM-4.5-Air-Base"
     },
     {
       "hfId": "zai-org/GLM-4.6V-Flash",
@@ -17966,7 +19390,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "0xSero",
       "family": "",
       "paramsB": 185,
-      "activeParamsB": null,
+      "activeParamsB": 33.595797504,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -17974,7 +19398,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "0xSero/GLM-4.7-185B"
     },
     {
       "hfId": "zai-org/GLM-5",
@@ -18473,12 +19897,28 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": null
     },
     {
+      "hfId": "zai-org/GLM-5.4",
+      "name": "GLM-5.4",
+      "organization": "zai-org",
+      "family": "",
+      "paramsB": 754,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": null
+    },
+    {
       "hfId": "Ruler97/Godoter-27B",
       "name": "Godoter-27B",
       "organization": "Ruler97",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -18486,7 +19926,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "unsloth/Qwen3.6-27B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Ruler97/Godoter-27B"
     },
     {
       "hfId": "openai/gpt-oss-safeguard-120b",
@@ -18534,7 +19974,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ibm-granite/granite-4.0-1b-base"
     },
     {
       "hfId": "ibm-granite/granite-4.0-350m",
@@ -18550,7 +19990,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "ibm-granite/granite-4.0-350m-base",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ibm-granite/granite-4.0-350m"
     },
     {
       "hfId": "ibm-granite/granite-4.0-350m-base",
@@ -18558,6 +19998,38 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "ibm-granite",
       "family": "",
       "paramsB": 0.35,
+      "activeParamsB": null,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": "ibm-granite/granite-4.0-350m-base"
+    },
+    {
+      "hfId": "ibm-granite/granite-4.0-h-small",
+      "name": "granite-4.0-h-small",
+      "organization": "ibm-granite",
+      "family": "",
+      "paramsB": 32,
+      "activeParamsB": null,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": null
+    },
+    {
+      "hfId": "ibm-granite/granite-4.0-h-tiny",
+      "name": "granite-4.0-h-tiny",
+      "organization": "ibm-granite",
+      "family": "",
+      "paramsB": 7,
       "activeParamsB": null,
       "isMoE": true,
       "modality": "text-generation",
@@ -18582,7 +20054,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ibm-granite/granite-4.1-30b-base"
     },
     {
       "hfId": "ibm-granite/granite-4.1-3b-base",
@@ -18598,7 +20070,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ibm-granite/granite-4.1-3b-base"
     },
     {
       "hfId": "ibm-granite/granite-4.1-8b",
@@ -18646,7 +20118,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "ibm-granite/granite-4.1-30b-base",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ibm-granite/granite-4.2-30b"
     },
     {
       "hfId": "ibm-granite/granite-docling-258M",
@@ -18662,7 +20134,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ibm-granite/granite-docling-258M"
     },
     {
       "hfId": "GrootTeam/Groot-19B-A3B-261023",
@@ -18678,7 +20150,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "GrootTeam/Groot-19B-A3B-261023"
     },
     {
       "hfId": "kai-os/Grug-12B",
@@ -18694,7 +20166,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "google/gemma-4-12B-it",
       "format": "Safetensors",
-      "presetKey": "gemma4_12b"
+      "presetKey": "kai-os/Grug-12B"
     },
     {
       "hfId": "calculatortamer/harrier-oss-v1-0.6b",
@@ -18726,7 +20198,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "meta-llama/Llama-3.1-70B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "NousResearch/Hermes-4-70B"
     },
     {
       "hfId": "cyankiwi/Hermes-4-70B-AWQ-4bit",
@@ -18742,7 +20214,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "NousResearch/Hermes-4-70B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "NousResearch/Hermes-4-70B"
     },
     {
       "hfId": "schuttdev/hipfire-qwen3.6-27b",
@@ -18790,7 +20262,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Jackrong/Qwen3.5-35B-A3B-Claude-4.6-Opus-Reasoning-Distilled",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "huihui-ai/Huihui-Qwen3.5-35B-A3B-Claude-4.6-Opus-abliterated"
     },
     {
       "hfId": "huihui-ai/Huihui-Qwen3.6-27B-abliterated",
@@ -18798,7 +20270,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "huihui-ai",
       "family": "Qwen",
       "paramsB": 27,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 0,
@@ -18806,7 +20278,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.6-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.6_27b"
+      "presetKey": "huihui-ai/Huihui-Qwen3.6-27B-abliterated"
     },
     {
       "hfId": "huihui-ai/Huihui-Qwen3.8-27B-abliterated",
@@ -18814,7 +20286,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "huihui-ai",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 0,
@@ -18822,7 +20294,39 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.8-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.8_27b"
+      "presetKey": "huihui-ai/Huihui-Qwen3.8-27B-abliterated"
+    },
+    {
+      "hfId": "huihui-ai/Huihui-Qwen4-35B-A3B-abliterated",
+      "name": "Huihui-Qwen4-35B-A3B-abliterated",
+      "organization": "huihui-ai",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "Safetensors",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
+      "hfId": "huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF",
+      "name": "Huihui-Qwen4-35B-A3B-abliterated-GGUF",
+      "organization": "huihui-ai",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "GGUF",
+      "presetKey": "qwen4_35b_a3b"
     },
     {
       "hfId": "huihui-ai/Huihui-Qwythos-9B-Claude-Mythos-5-1M-abliterated",
@@ -18937,6 +20441,38 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "inkling2_mini"
     },
     {
+      "hfId": "thinkingmachines/Inkling-2-Mini-Base",
+      "name": "Inkling-2-Mini-Base",
+      "organization": "thinkingmachines",
+      "family": "Opt",
+      "paramsB": 26,
+      "activeParamsB": null,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": null
+    },
+    {
+      "hfId": "peasantsmith/Inkling-2-Mini-exl3-4.0bpw",
+      "name": "Inkling-2-Mini-exl3-4.0bpw",
+      "organization": "peasantsmith",
+      "family": "Llama",
+      "paramsB": 26,
+      "activeParamsB": 5.4,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "thinkingmachines/Inkling-2-Mini",
+      "format": "Safetensors",
+      "presetKey": "inkling2_mini"
+    },
+    {
       "hfId": "nathaninline/Inkling-2-Mini-NVFP4-Basalt",
       "name": "Inkling-2-Mini-NVFP4-Basalt",
       "organization": "nathaninline",
@@ -19014,7 +20550,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "PrimeIntellect/INTELLECT-2"
     },
     {
       "hfId": "PrimeIntellect/INTELLECT-3",
@@ -19022,7 +20558,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "PrimeIntellect",
       "family": "",
       "paramsB": 110,
-      "activeParamsB": null,
+      "activeParamsB": 17.040703232,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -19030,7 +20566,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "zai-org/GLM-4.5-Air-Base",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "zai-org/GLM-4.5-Air-Base"
     },
     {
       "hfId": "PrimeIntellect/INTELLECT-3-FP8",
@@ -19038,7 +20574,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "PrimeIntellect",
       "family": "",
       "paramsB": 110,
-      "activeParamsB": null,
+      "activeParamsB": 17.040703232,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -19046,7 +20582,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "zai-org/GLM-4.5-Air-Base",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "zai-org/GLM-4.5-Air-Base"
     },
     {
       "hfId": "PrimeIntellect/INTELLECT-3.1",
@@ -19054,7 +20590,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "PrimeIntellect",
       "family": "",
       "paramsB": 110,
-      "activeParamsB": null,
+      "activeParamsB": 17.040703232,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -19062,7 +20598,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "zai-org/GLM-4.5-Air-Base",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "zai-org/GLM-4.5-Air-Base"
     },
     {
       "hfId": "internlm/internlm3-8b-instruct",
@@ -19206,7 +20742,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "OpenGVLab/InternVL3-14B-Pretrained",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "OpenGVLab/InternVL3-14B-Instruct"
     },
     {
       "hfId": "OpenGVLab/InternVL3-14B-Pretrained",
@@ -19222,7 +20758,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "OpenGVLab/InternViT-300M-448px-V2_5",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "OpenGVLab/InternVL3-14B-Pretrained"
     },
     {
       "hfId": "OpenGVLab/InternVL3-38B-Instruct",
@@ -19238,7 +20774,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "OpenGVLab/InternVL3-38B-Pretrained",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "OpenGVLab/InternVL3-38B-Instruct"
     },
     {
       "hfId": "OpenGVLab/InternVL3-38B-Pretrained",
@@ -19254,7 +20790,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "OpenGVLab/InternViT-6B-448px-V2_5",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "OpenGVLab/InternVL3-38B-Pretrained"
     },
     {
       "hfId": "OpenGVLab/InternVL3-8B-Instruct",
@@ -19270,7 +20806,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "OpenGVLab/InternVL3-8B-Pretrained",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "OpenGVLab/InternVL3-8B-Instruct"
     },
     {
       "hfId": "OpenGVLab/InternVL3-8B-Pretrained",
@@ -19286,7 +20822,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "OpenGVLab/InternViT-300M-448px-V2_5",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "OpenGVLab/InternVL3-8B-Pretrained"
     },
     {
       "hfId": "IFM/K2-Horizon-MoVA-36B-A4B",
@@ -19390,6 +20926,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "moonshotai",
       "family": "",
       "paramsB": 2800,
+      "activeParamsB": 104,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": "kimi_k3"
+    },
+    {
+      "hfId": "moonshotai/Kimi-K3.1-Pro",
+      "name": "Kimi-K3.1-Pro",
+      "organization": "moonshotai",
+      "family": "",
+      "paramsB": 2780,
       "activeParamsB": 104,
       "isMoE": true,
       "modality": "image-text-to-text",
@@ -19721,22 +21273,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "lfm2.5_2.6b"
     },
     {
-      "hfId": "LiquidAI/LFM3-1.7B",
-      "name": "LFM3-1.7B",
-      "organization": "LiquidAI",
-      "family": "",
-      "paramsB": 1.728801536,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "text-generation",
-      "benchmarkCount": 0,
-      "bestTokS": null,
-      "medianTokS": null,
-      "baseHfId": "LiquidAI/LFM3-1.7B-Base",
-      "format": "Safetensors",
-      "presetKey": "lfm3_1.7b"
-    },
-    {
       "hfId": "LiquidAI/LFM3-1.7B-Base",
       "name": "LFM3-1.7B-Base",
       "organization": "LiquidAI",
@@ -19782,7 +21318,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "LiquidAI/LFM3-1.7B-Base",
       "format": "Safetensors",
-      "presetKey": "lfm3_1.7b"
+      "presetKey": "LiquidAI/LFM3-VL-2B"
     },
     {
       "hfId": "datalab-to/lift",
@@ -19790,7 +21326,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "datalab-to",
       "family": "Qwen",
       "paramsB": 10,
-      "activeParamsB": null,
+      "activeParamsB": 7.935623168,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 0,
@@ -19798,7 +21334,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "datalab-to/lift"
     },
     {
       "hfId": "paradigma-inc/limite-1b-base",
@@ -20009,6 +21545,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": null
     },
     {
+      "hfId": "inclusionAI/Ling-3.3-flash",
+      "name": "Ling-3.3-flash",
+      "organization": "inclusionAI",
+      "family": "",
+      "paramsB": 564,
+      "activeParamsB": null,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": null
+    },
+    {
       "hfId": "meta-llama/Llama-3.1-70B",
       "name": "Llama-3.1-70B",
       "organization": "meta-llama",
@@ -20029,7 +21581,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "name": "Llama-3.1-70B-Instruct",
       "organization": "meta-llama",
       "family": "Llama",
-      "paramsB": 70,
+      "paramsB": 71,
       "activeParamsB": null,
       "isMoE": false,
       "modality": "text-generation",
@@ -20118,7 +21670,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "unsloth/Qwen2.5-7B-Instruct-unsloth-bnb-4bit",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "LocalAI-io/LocalAI-functioncall-qwen2.5-7b-v0.5"
     },
     {
       "hfId": "JetBrains/Mellum2-12B-A2.5B-Base",
@@ -20134,7 +21686,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "JetBrains/Mellum2-12B-A2.5B-Base"
     },
     {
       "hfId": "JetBrains/Mellum2-12B-A2.5B-Thinking",
@@ -20150,7 +21702,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "JetBrains/Mellum2-12B-A2.5B-Thinking"
     },
     {
       "hfId": "JetBrains/Mellum2.1-12B-A2.5B-Thinking",
@@ -20166,6 +21718,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "JetBrains/Mellum2-12B-A2.5B-Base",
       "format": "Safetensors",
+      "presetKey": "JetBrains/Mellum2.1-12B-A2.5B-Thinking"
+    },
+    {
+      "hfId": "bartowski/Meta-Llama-3.1-70B-Instruct-GGUF",
+      "name": "Meta-Llama-3.1-70B-Instruct-GGUF",
+      "organization": "bartowski",
+      "family": "Llama",
+      "paramsB": 71,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "meta-llama/Llama-3.1-70B-Instruct",
+      "format": "GGUF",
       "presetKey": null
     },
     {
@@ -20278,7 +21846,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "mistralai/Ministral-3-14B-Base-2512"
     },
     {
       "hfId": "mistralai/Ministral-3-14B-Instruct-2512",
@@ -20294,7 +21862,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "mistralai/Ministral-3-14B-Base-2512",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "mistralai/Ministral-3-14B-Base-2512"
     },
     {
       "hfId": "mistralai/Ministral-3-14B-Reasoning-2512",
@@ -20310,7 +21878,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "mistralai/Ministral-3-14B-Base-2512",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "mistralai/Ministral-3-14B-Reasoning-2512"
     },
     {
       "hfId": "mistralai/Ministral-3-3B-Base-2512",
@@ -20342,7 +21910,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "mistralai/Ministral-3-8B-Base-2512"
     },
     {
       "hfId": "mistralai/Ministral-3-8B-Instruct-2512",
@@ -20358,7 +21926,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "mistralai/Ministral-3-8B-Base-2512",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "mistralai/Ministral-3-8B-Base-2512"
     },
     {
       "hfId": "mistralai/Ministral-3-8B-Reasoning-2512",
@@ -20374,6 +21942,70 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "mistralai/Ministral-3-8B-Base-2512",
       "format": "Safetensors",
+      "presetKey": "mistralai/Ministral-3-8B-Base-2512"
+    },
+    {
+      "hfId": "jesdga/Mistral-5-Nano-Basalt",
+      "name": "Mistral-5-Nano-Basalt",
+      "organization": "jesdga",
+      "family": "Mistral",
+      "paramsB": 95,
+      "activeParamsB": 7,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "format": "",
+      "presetKey": null
+    },
+    {
+      "hfId": "mistralai/Mistral-7B-v0.3",
+      "name": "Mistral-7B-v0.3",
+      "organization": "mistralai",
+      "family": "Mistral",
+      "paramsB": 7,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": "mistral_7b"
+    },
+    {
+      "hfId": "mistralai/Mistral-Large-4-1T-A52B",
+      "name": "Mistral-Large-4-1T-A52B",
+      "organization": "mistralai",
+      "family": "Llama",
+      "paramsB": 1000,
+      "activeParamsB": 52,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": null,
+      "format": "",
+      "presetKey": null
+    },
+    {
+      "hfId": "mistralai/Mistral-Large-4-1T-A52B-NVFP4",
+      "name": "Mistral-Large-4-1T-A52B-NVFP4",
+      "organization": "mistralai",
+      "family": "Llama",
+      "paramsB": 1000,
+      "activeParamsB": 52,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "mistralai/Mistral-Large-4-1T-A52B",
+      "format": "",
       "presetKey": null
     },
     {
@@ -20390,7 +22022,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "mistralai/Mistral-Nemo-Base-2407"
     },
     {
       "hfId": "mistralai/Mistral-Small-24B-Base-2501",
@@ -20406,7 +22038,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "mistralai/Mistral-Small-24B-Base-2501"
     },
     {
       "hfId": "mistralai/Mistral-Small-24B-Instruct-2501",
@@ -20422,7 +22054,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "mistralai/Mistral-Small-24B-Base-2501",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "mistralai/Mistral-Small-24B-Instruct-2501"
     },
     {
       "hfId": "mistralai/Mistral-Small-3.1-24B-Base-2503",
@@ -20438,7 +22070,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "mistralai/Mistral-Small-3.1-24B-Base-2503"
     },
     {
       "hfId": "mistralai/Mistral-Small-3.1-24B-Instruct-2503",
@@ -20454,7 +22086,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "mistralai/Mistral-Small-3.1-24B-Base-2503",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "mistralai/Mistral-Small-3.1-24B-Instruct-2503"
     },
     {
       "hfId": "mistralai/Mistral-Small-4-119B-2603",
@@ -20519,6 +22151,54 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": "cross-encoder/ms-marco-MiniLM-L12-v2",
       "format": "Safetensors",
       "presetKey": null
+    },
+    {
+      "hfId": "abdulaziz-almalki/Muse-Glimmer-1.5-30B-FP8",
+      "name": "Muse-Glimmer-1.5-30B-FP8",
+      "organization": "abdulaziz-almalki",
+      "family": "",
+      "paramsB": 30,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "meta-models/Muse-Glimmer-1.5-30B",
+      "format": "Safetensors",
+      "presetKey": "meta-models/Muse-Glimmer-1.5-30B"
+    },
+    {
+      "hfId": "ggml-org/Muse-Glimmer-1.5-30B-GGUF",
+      "name": "Muse-Glimmer-1.5-30B-GGUF",
+      "organization": "ggml-org",
+      "family": "",
+      "paramsB": 30,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "meta-models/Muse-Glimmer-1.5-30B",
+      "format": "GGUF",
+      "presetKey": "meta-models/Muse-Glimmer-1.5-30B"
+    },
+    {
+      "hfId": "AtomicChat/Muse-Glimmer-1.5-30B-GGUF",
+      "name": "Muse-Glimmer-1.5-30B-GGUF",
+      "organization": "AtomicChat",
+      "family": "Llama",
+      "paramsB": 30,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "meta-models/Muse-Glimmer-1.5-30B",
+      "format": "GGUF",
+      "presetKey": "meta-models/Muse-Glimmer-1.5-30B"
     },
     {
       "hfId": "RedHatAI/Muse-Glimmer-30B",
@@ -20630,6 +22310,38 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
+      "presetKey": "Nanbeige/Nanbeige4.3-33B-Base"
+    },
+    {
+      "hfId": "Nanbeige/Nanbeige4.3-3B",
+      "name": "Nanbeige4.3-3B",
+      "organization": "Nanbeige",
+      "family": "",
+      "paramsB": 4,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "Nanbeige/Nanbeige4.2-3B",
+      "format": "Safetensors",
+      "presetKey": null
+    },
+    {
+      "hfId": "mistralai/NemoChonk-Flash-422B-A24B-Preview",
+      "name": "NemoChonk-Flash-422B-A24B-Preview",
+      "organization": "mistralai",
+      "family": "Mistral",
+      "paramsB": 422,
+      "activeParamsB": 24,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": null,
+      "format": "",
       "presetKey": null
     },
     {
@@ -20646,7 +22358,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16"
     },
     {
       "hfId": "nvidia/Nemotron-Cascade-8B",
@@ -20662,7 +22374,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "nvidia/Nemotron-Cascade-8B"
     },
     {
       "hfId": "TokenRhythm/NeoHorse-1-9B",
@@ -20670,7 +22382,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "TokenRhythm",
       "family": "Qwen",
       "paramsB": 10,
-      "activeParamsB": null,
+      "activeParamsB": 7.935623168,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -20678,7 +22390,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.5-9B",
       "format": "Safetensors",
-      "presetKey": "qwen3.5_9b"
+      "presetKey": "TokenRhythm/NeoHorse-1-9B"
     },
     {
       "hfId": "nex-agi/Nex-N2.5-mini",
@@ -20686,7 +22398,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "nex-agi",
       "family": "Qwen",
       "paramsB": 35,
-      "activeParamsB": null,
+      "activeParamsB": 2.94518784,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -20694,7 +22406,23 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "nex-agi/Nex-N2.5-mini"
+    },
+    {
+      "hfId": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-Base-BF16",
+      "name": "NVIDIA-Nemotron-3-Nano-30B-A3B-Base-BF16",
+      "organization": "nvidia",
+      "family": "",
+      "paramsB": 32,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": "nemotron3_nano_30b_a3b"
     },
     {
       "hfId": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16",
@@ -20761,6 +22489,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": null
     },
     {
+      "hfId": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16",
+      "name": "NVIDIA-Nemotron-3.5-Bolt-E2B-BF16",
+      "organization": "nvidia",
+      "family": "Gemma",
+      "paramsB": 5,
+      "activeParamsB": 2.3,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "google/gemma-4-E2B-it",
+      "format": "Safetensors",
+      "presetKey": "gemma4_e2b"
+    },
+    {
       "hfId": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
       "name": "NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
       "organization": "nvidia",
@@ -20793,6 +22537,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "nemotron3_nano_30b_a3b"
     },
     {
+      "hfId": "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF",
+      "name": "NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF",
+      "organization": "nvidia",
+      "family": "Llama",
+      "paramsB": 4,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": null,
+      "format": "GGUF",
+      "presetKey": null
+    },
+    {
       "hfId": "nvidia/NVIDIA-Nemotron-Nano-12B-v2-Base",
       "name": "NVIDIA-Nemotron-Nano-12B-v2-Base",
       "organization": "nvidia",
@@ -20822,7 +22582,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/OLMo-2-0425-1B"
     },
     {
       "hfId": "allenai/OLMo-2-0425-1B-DPO",
@@ -20854,7 +22614,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "allenai/OLMo-2-0425-1B-DPO",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/OLMo-2-0425-1B-RLVR1"
     },
     {
       "hfId": "allenai/OLMo-2-0425-1B-SFT",
@@ -20870,7 +22630,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "allenai/OLMo-2-0425-1B",
       "format": "",
-      "presetKey": null
+      "presetKey": "allenai/OLMo-2-0425-1B"
     },
     {
       "hfId": "allenai/Olmo-3-1025-7B",
@@ -20886,7 +22646,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/Olmo-3-1025-7B"
     },
     {
       "hfId": "allenai/Olmo-3-1125-32B",
@@ -20902,7 +22662,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/Olmo-3-1125-32B"
     },
     {
       "hfId": "allenai/Olmo-3-32B-Think-DPO",
@@ -20918,7 +22678,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "allenai/Olmo-3-32B-Think-SFT",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/Olmo-3-32B-Think-DPO"
     },
     {
       "hfId": "allenai/Olmo-3-32B-Think-SFT",
@@ -20934,7 +22694,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "allenai/Olmo-3-1125-32B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/Olmo-3-32B-Think-SFT"
     },
     {
       "hfId": "allenai/Olmo-3-7B-Instruct",
@@ -20950,7 +22710,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "allenai/Olmo-3-7B-Instruct-DPO",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/Olmo-3-7B-Instruct-DPO"
     },
     {
       "hfId": "allenai/Olmo-3-7B-Instruct-DPO",
@@ -20966,7 +22726,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "allenai/Olmo-3-7B-Instruct-SFT",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/Olmo-3-7B-Instruct-DPO"
     },
     {
       "hfId": "allenai/Olmo-3-7B-Instruct-SFT",
@@ -20982,7 +22742,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "allenai/Olmo-3-1025-7B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/Olmo-3-7B-Instruct-SFT"
     },
     {
       "hfId": "allenai/Olmo-3-7B-Think",
@@ -20998,7 +22758,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "allenai/Olmo-3-7B-Think-DPO",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/Olmo-3-7B-Think-DPO"
     },
     {
       "hfId": "allenai/Olmo-3-7B-Think-DPO",
@@ -21014,7 +22774,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "allenai/Olmo-3-7B-Think-SFT",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/Olmo-3-7B-Think-DPO"
     },
     {
       "hfId": "allenai/Olmo-3-7B-Think-SFT",
@@ -21030,7 +22790,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "allenai/Olmo-3-1025-7B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/Olmo-3-7B-Think-SFT"
     },
     {
       "hfId": "allenai/Olmo-3.1-32B-Instruct",
@@ -21046,7 +22806,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "allenai/Olmo-3.1-32B-Instruct-DPO",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/Olmo-3.1-32B-Instruct-DPO"
     },
     {
       "hfId": "allenai/Olmo-3.1-32B-Instruct-DPO",
@@ -21062,7 +22822,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "allenai/Olmo-3.1-32B-Instruct-SFT",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/Olmo-3.1-32B-Instruct-DPO"
     },
     {
       "hfId": "allenai/Olmo-3.1-32B-Instruct-SFT",
@@ -21078,7 +22838,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "allenai/Olmo-3-1125-32B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/Olmo-3.1-32B-Instruct-SFT"
     },
     {
       "hfId": "allenai/Olmo-3.1-32B-Think",
@@ -21094,7 +22854,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "allenai/Olmo-3-32B-Think-DPO",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/Olmo-3-32B-Think-DPO"
     },
     {
       "hfId": "allenai/Olmo-3.1-7B-RL-Zero-Code",
@@ -21110,7 +22870,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "allenai/Olmo-3-1025-7B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/Olmo-3-1025-7B"
     },
     {
       "hfId": "allenai/Olmo-3.1-7B-RL-Zero-Math",
@@ -21126,7 +22886,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "allenai/Olmo-3-1025-7B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/Olmo-3-1025-7B"
     },
     {
       "hfId": "allenai/olmOCR-2-7B-1025",
@@ -21142,7 +22902,23 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen2.5-VL-7B-Instruct",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "allenai/olmOCR-2-7B-1025"
+    },
+    {
+      "hfId": "Tiiny/OpenFrogNano-4B",
+      "name": "OpenFrogNano-4B",
+      "organization": "Tiiny",
+      "family": "Qwen",
+      "paramsB": 4,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "Qwen/Qwen3.5-4B",
+      "format": "Safetensors",
+      "presetKey": "Tiiny/OpenFrogNano-4B"
     },
     {
       "hfId": "nvidia/OpenReasoning-Nemotron-7B",
@@ -21182,7 +22958,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "ornith-ai",
       "family": "Qwen",
       "paramsB": 397,
-      "activeParamsB": null,
+      "activeParamsB": 16.32894976,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -21190,7 +22966,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ornith-ai/Ornith-1.0-397B"
     },
     {
       "hfId": "shisa-ai/Ornith-1.5-35B-A3B-MTP",
@@ -21230,7 +23006,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "GestaltLabs",
       "family": "Qwen",
       "paramsB": 27,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 0,
@@ -21238,7 +23014,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "unsloth/Qwen3.6-27B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "unsloth/Qwen3.6-27B"
     },
     {
       "hfId": "GestaltLabs/Ornstein-Hermes-3.6-27b",
@@ -21273,22 +23049,6 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.6_27b"
     },
     {
-      "hfId": "microsoft/Phi-4-mini-instruct",
-      "name": "Phi-4-mini-instruct",
-      "organization": "microsoft",
-      "family": "Phi",
-      "paramsB": 4,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "text-generation",
-      "benchmarkCount": 0,
-      "bestTokS": null,
-      "medianTokS": null,
-      "baseHfId": null,
-      "format": "Safetensors",
-      "presetKey": null
-    },
-    {
       "hfId": "perplexity-ai/PII-Tracer",
       "name": "PII-Tracer",
       "organization": "perplexity-ai",
@@ -21310,7 +23070,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "osunlp",
       "family": "Qwen",
       "paramsB": 31,
-      "activeParamsB": null,
+      "activeParamsB": 3.353032704,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -21318,7 +23078,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "osunlp/QUEST-30B-RL"
     },
     {
       "hfId": "bartowski/Qwen_Qwen3.6-27B-GGUF",
@@ -21350,7 +23110,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen2-0.5B"
     },
     {
       "hfId": "Qwen/Qwen2-0.5B-Instruct",
@@ -21366,7 +23126,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen2-0.5B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen2-0.5B-Instruct"
     },
     {
       "hfId": "Qwen/Qwen2-VL-7B",
@@ -21414,7 +23174,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen2.5-0.5B"
     },
     {
       "hfId": "Qwen/Qwen2.5-1.5B",
@@ -21430,7 +23190,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen2.5-1.5B"
     },
     {
       "hfId": "Qwen/Qwen2.5-1.5B-Instruct",
@@ -21446,7 +23206,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen2.5-1.5B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen2.5-1.5B-Instruct"
     },
     {
       "hfId": "Qwen/Qwen2.5-14B",
@@ -21574,7 +23334,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen2.5-0.5B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen2.5-Coder-0.5B"
     },
     {
       "hfId": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
@@ -21590,7 +23350,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen2.5-Coder-0.5B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen2.5-Coder-0.5B-Instruct"
     },
     {
       "hfId": "Qwen/Qwen2.5-Coder-14B",
@@ -21606,7 +23366,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen2.5-14B",
       "format": "Safetensors",
-      "presetKey": "qwen2.5_14b"
+      "presetKey": "Qwen/Qwen2.5-Coder-14B"
     },
     {
       "hfId": "Qwen/Qwen2.5-Coder-32B",
@@ -21622,7 +23382,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen2.5-32B",
       "format": "Safetensors",
-      "presetKey": "qwen2.5_32b"
+      "presetKey": "Qwen/Qwen2.5-Coder-32B"
     },
     {
       "hfId": "Qwen/Qwen2.5-Coder-32B-Instruct",
@@ -21638,7 +23398,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen2.5-Coder-32B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen2.5-Coder-32B-Instruct"
     },
     {
       "hfId": "Qwen/Qwen2.5-Coder-3B",
@@ -21654,7 +23414,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen2.5-3B",
       "format": "Safetensors",
-      "presetKey": "qwen2.5_3b"
+      "presetKey": "Qwen/Qwen2.5-Coder-3B"
     },
     {
       "hfId": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
@@ -21670,7 +23430,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen2.5-Coder-7B-Instruct",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen2.5-Coder-7B-Instruct"
     },
     {
       "hfId": "Qwen/Qwen2.5-VL-7B-Instruct",
@@ -21718,7 +23478,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3-0.6B",
       "format": "Safetensors",
-      "presetKey": "qwen3_0.6b"
+      "presetKey": "iromu/Qwen3-0.6B-tools"
     },
     {
       "hfId": "Qwen/Qwen3-1.7B-Base",
@@ -21750,7 +23510,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-14B-Base"
     },
     {
       "hfId": "nicoboss/Qwen3-14B-Uncensored",
@@ -21766,7 +23526,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3-14B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "nicoboss/Qwen3-14B-Uncensored"
     },
     {
       "hfId": "Qwen/Qwen3-235B-A22B",
@@ -21782,7 +23542,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-235B-A22B"
     },
     {
       "hfId": "SamsungSAILMontreal/Qwen3-235B-A22B-Instruct-2507-REAP",
@@ -21798,7 +23558,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3-235B-A22B-Instruct-2507",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "SamsungSAILMontreal/Qwen3-235B-A22B-Instruct-2507-REAP"
     },
     {
       "hfId": "Qwen/Qwen3-30B-A3B-Base",
@@ -21862,23 +23622,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
-    },
-    {
-      "hfId": "Qwen/Qwen3-4B-Instruct-2507",
-      "name": "Qwen3-4B-Instruct-2507",
-      "organization": "Qwen",
-      "family": "Qwen",
-      "paramsB": 4,
-      "activeParamsB": null,
-      "isMoE": false,
-      "modality": "text-generation",
-      "benchmarkCount": 0,
-      "bestTokS": null,
-      "medianTokS": null,
-      "baseHfId": null,
-      "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-4B-Base"
     },
     {
       "hfId": "Qwen/Qwen3-4B-Thinking-2507",
@@ -21894,7 +23638,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3-4B-Thinking-2507"
     },
     {
       "hfId": "Qwen/Qwen3-8B-Base",
@@ -21918,7 +23662,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "unsloth",
       "family": "Qwen",
       "paramsB": 30,
-      "activeParamsB": 3,
+      "activeParamsB": 3.353032704,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -21926,23 +23670,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
       "format": "Safetensors",
-      "presetKey": "qwen3_30b_a3b"
-    },
-    {
-      "hfId": "unsloth/Qwen3-Coder-Next-GGUF",
-      "name": "Qwen3-Coder-Next-GGUF",
-      "organization": "unsloth",
-      "family": "Qwen",
-      "paramsB": 80,
-      "activeParamsB": 3,
-      "isMoE": true,
-      "modality": "text-generation",
-      "benchmarkCount": 0,
-      "bestTokS": null,
-      "medianTokS": null,
-      "baseHfId": "Qwen/Qwen3-Coder-Next",
-      "format": "GGUF",
-      "presetKey": "qwen3_coder_next"
+      "presetKey": "unsloth/Qwen3-Coder-30B-A3B-Instruct"
     },
     {
       "hfId": "Qwen/Qwen3-Next-80B-A3B-Instruct",
@@ -21975,6 +23703,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "baseHfId": null,
       "format": "Safetensors",
       "presetKey": null
+    },
+    {
+      "hfId": "z-lab/Qwen3.5-122B-A10B-DFlash",
+      "name": "Qwen3.5-122B-A10B-DFlash",
+      "organization": "z-lab",
+      "family": "Qwen",
+      "paramsB": 125,
+      "activeParamsB": 10,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "Qwen/Qwen3.5-122B-A10B",
+      "format": "Safetensors",
+      "presetKey": "qwen3.5_122b_a10b"
     },
     {
       "hfId": "Qwen/Qwen3.5-27B-GPTQ-Int4",
@@ -22038,7 +23782,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.5-35B-A3B",
       "format": "Safetensors",
-      "presetKey": "qwen3.5_35b_a3b"
+      "presetKey": "Jackrong/Qwen3.5-35B-A3B-Claude-4.6-Opus-Reasoning-Distilled"
     },
     {
       "hfId": "Qwen/Qwen3.5-35B-A3B-GPTQ-Int4",
@@ -22070,7 +23814,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.5-397B-A17B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3.5-397B-A17B"
     },
     {
       "hfId": "Qwen/Qwen3.5-397B-A17B-GPTQ-Int4",
@@ -22086,7 +23830,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.5-397B-A17B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3.5-397B-A17B"
     },
     {
       "hfId": "nvidia/Qwen3.5-397B-A17B-NVFP4",
@@ -22102,7 +23846,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.5-397B-A17B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3.5-397B-A17B"
     },
     {
       "hfId": "nvidia/Qwen3.5-397B-A17B-NVFP4-V2",
@@ -22118,7 +23862,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.5-397B-A17B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Qwen/Qwen3.5-397B-A17B"
     },
     {
       "hfId": "Qwen/Qwen3.5-4B-Base",
@@ -22142,7 +23886,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "insraq",
       "family": "Qwen",
       "paramsB": 4,
-      "activeParamsB": null,
+      "activeParamsB": 4.20478976,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -22150,7 +23894,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "empero-ai/Qwen3.8-4B-Distill",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "insraq/Qwen3.5-4B-EmperoAI-Qwen3.8-Distill-Heretic-Abliterated"
     },
     {
       "hfId": "Qwen/Qwen3.5-9B-Base",
@@ -22174,7 +23918,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "trohrbaugh",
       "family": "Qwen",
       "paramsB": 9,
-      "activeParamsB": null,
+      "activeParamsB": 7.935623168,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 0,
@@ -22182,7 +23926,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.5-9B-Base",
       "format": "Safetensors",
-      "presetKey": "qwen3.5_9b"
+      "presetKey": "trohrbaugh/Qwen3.5-9B-heretic-v2"
     },
     {
       "hfId": "GestaltLabs/Qwen3.5-9B-NSC-ACE-SABER-GGUF",
@@ -22238,7 +23982,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "AEON-7",
       "family": "Qwen",
       "paramsB": 27,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -22246,7 +23990,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.6-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.6_27b"
+      "presetKey": "AEON-7/Qwen3.6-27B-AEON-Ultimate-Uncensored-BF16"
     },
     {
       "hfId": "RedHatAI/Qwen3.6-27B-FP8",
@@ -22286,7 +24030,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "llmfan46",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 0,
@@ -22294,7 +24038,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.6-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.6_27b"
+      "presetKey": "llmfan46/Qwen3.6-27B-uncensored-heretic-v2-Native-MTP-Preserved"
     },
     {
       "hfId": "RedHatAI/Qwen3.6-35B-A3B",
@@ -22310,7 +24054,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "RedHatAI/Qwen3.6-35B-A3B"
     },
     {
       "hfId": "Bahushruth/Qwen3.6-35B-A3B-abliterated-v4",
@@ -22326,7 +24070,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.6-35B-A3B",
       "format": "Safetensors",
-      "presetKey": "qwen3.6_35b_a3b"
+      "presetKey": "Bahushruth/Qwen3.6-35B-A3B-abliterated-v4"
     },
     {
       "hfId": "cyankiwi/Qwen3.6-35B-A3B-AWQ-4bit",
@@ -22382,7 +24126,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "tvall43",
       "family": "Qwen",
       "paramsB": 35,
-      "activeParamsB": 3,
+      "activeParamsB": 2.94518784,
       "isMoE": true,
       "modality": "image-text-to-text",
       "benchmarkCount": 0,
@@ -22390,7 +24134,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.6-35B-A3B",
       "format": "Safetensors",
-      "presetKey": "qwen3.6_35b_a3b"
+      "presetKey": "tvall43/Qwen3.6-35B-A3B-heretic"
     },
     {
       "hfId": "abhinand/Qwen3.6-35B-A3B-int4-AutoRound",
@@ -22454,7 +24198,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.6-35B-A3B",
       "format": "Safetensors",
-      "presetKey": "qwen3.6_35b_a3b"
+      "presetKey": "darioooooo0o/Qwen3.6-35B-A3B-TinyKV"
     },
     {
       "hfId": "llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved",
@@ -22470,7 +24214,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.6-35B-A3B",
       "format": "Safetensors",
-      "presetKey": "qwen3.6_35b_a3b"
+      "presetKey": "llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved"
     },
     {
       "hfId": "RangerX/Qwen3.6-35B-REAP-Pruned-ratio-0.5",
@@ -22478,7 +24222,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "RangerX",
       "family": "Qwen",
       "paramsB": 19,
-      "activeParamsB": 3,
+      "activeParamsB": 2.93470208,
       "isMoE": true,
       "modality": "image-text-to-text",
       "benchmarkCount": 0,
@@ -22486,7 +24230,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.6-35B-A3B",
       "format": "Safetensors",
-      "presetKey": "qwen3.6_35b_a3b"
+      "presetKey": "RangerX/Qwen3.6-35B-REAP-Pruned-ratio-0.5"
     },
     {
       "hfId": "DavidAU/Qwen3.6-40B-Claude-4.6-Opus-Deckard-Heretic-Uncensored-Thinking",
@@ -22494,7 +24238,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "DavidAU",
       "family": "Qwen",
       "paramsB": 40,
-      "activeParamsB": null,
+      "activeParamsB": 37.79723264,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 0,
@@ -22502,7 +24246,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.6-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.6_27b"
+      "presetKey": "DavidAU/Qwen3.6-40B-Claude-4.6-Opus-Deckard-Heretic-Uncensored-Thinking"
     },
     {
       "hfId": "Ma7ee7/Qwen3.8_4B_Distilled",
@@ -22518,7 +24262,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3-4B-Thinking-2507",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Ma7ee7/Qwen3.8_4B_Distilled"
     },
     {
       "hfId": "ISTA-DASLab/Qwen3.8-27B-3Bit-GSQ",
@@ -22558,7 +24302,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "Blackfrost-AI",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 0,
@@ -22566,7 +24310,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.8-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.8_27b"
+      "presetKey": "Blackfrost-AI/Qwen3.8-27B-ABLITERATED-BF16"
     },
     {
       "hfId": "redashes/Qwen3.8-27B-BF16-SSMFIX",
@@ -22574,7 +24318,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "redashes",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 0,
@@ -22582,7 +24326,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.8-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.8_27b"
+      "presetKey": "redashes/Qwen3.8-27B-BF16-SSMFIX"
     },
     {
       "hfId": "DavidAU/Qwen3.8-27B-Cold-Fusion-GAIN-V1.1",
@@ -22590,7 +24334,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "DavidAU",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 0,
@@ -22598,7 +24342,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.8-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.8_27b"
+      "presetKey": "DavidAU/Qwen3.8-27B-Cold-Fusion-GAIN-V1.1"
     },
     {
       "hfId": "incoai/Qwen3.8-27B-DFlash2",
@@ -22622,7 +24366,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "TeichAI",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 0,
@@ -22630,7 +24374,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.8-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.8_27b"
+      "presetKey": "TeichAI/Qwen3.8-27B-Fable-Distill"
     },
     {
       "hfId": "RedHatAI/Qwen3.8-27B-NVFP4",
@@ -22686,7 +24430,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "DavidAU",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 0,
@@ -22694,7 +24438,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.8-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.8_27b"
+      "presetKey": "DavidAU/Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NM-DAU"
     },
     {
       "hfId": "orcarouter/Qwen3.8-27B-Uncensored",
@@ -22750,7 +24494,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "empero-ai",
       "family": "Qwen",
       "paramsB": 2,
-      "activeParamsB": 1.881825088,
+      "activeParamsB": 1.881276416,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -22758,7 +24502,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.5-2B",
       "format": "Safetensors",
-      "presetKey": "qwen3.5_2b"
+      "presetKey": "empero-ai/Qwen3.8-2B-Distill"
     },
     {
       "hfId": "empero-ai/Qwen3.8-35B-A3B-Distill",
@@ -22774,7 +24518,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.6-35B-A3B",
       "format": "Safetensors",
-      "presetKey": "qwen3.6_35b_a3b"
+      "presetKey": "empero-ai/Qwen3.8-35B-A3B-Distill"
     },
     {
       "hfId": "empero-ai/Qwen3.8-4B-Distill",
@@ -22782,7 +24526,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "empero-ai",
       "family": "Qwen",
       "paramsB": 4,
-      "activeParamsB": 4.205751296,
+      "activeParamsB": 4.20478976,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -22790,7 +24534,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.5-4B",
       "format": "Safetensors",
-      "presetKey": "qwen3.5_4b"
+      "presetKey": "empero-ai/Qwen3.8-4B-Distill"
     },
     {
       "hfId": "petruhonk/Qwen3.8-9B-Distill-uncensored-heretic",
@@ -22798,7 +24542,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "petruhonk",
       "family": "Qwen",
       "paramsB": 10,
-      "activeParamsB": null,
+      "activeParamsB": 7.935623168,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -22806,7 +24550,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.5-9B",
       "format": "Safetensors",
-      "presetKey": "qwen3.5_9b"
+      "presetKey": "petruhonk/Qwen3.8-9B-Distill-uncensored-heretic"
     },
     {
       "hfId": "Atomic-Germ/Qwen3.8-Flash-Next-APEX-GGUF",
@@ -22857,6 +24601,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": null
     },
     {
+      "hfId": "orcarouter/Qwen3.8-Flash-Next-Uncensored",
+      "name": "Qwen3.8-Flash-Next-Uncensored",
+      "organization": "orcarouter",
+      "family": "Qwen",
+      "paramsB": 180,
+      "activeParamsB": 6,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "Qwen/Qwen3.8-Flash-Next",
+      "format": "Safetensors",
+      "presetKey": "qwen3.8_flash_next"
+    },
+    {
       "hfId": "EliovpAI/Qwen3.8-Flash-Next-W3A8-Paiton-RDNA4",
       "name": "Qwen3.8-Flash-Next-W3A8-Paiton-RDNA4",
       "organization": "EliovpAI",
@@ -22889,6 +24649,86 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": "qwen3.8_flash_next"
     },
     {
+      "hfId": "unsloth/Qwen4-35B-A3B",
+      "name": "Qwen4-35B-A3B",
+      "organization": "unsloth",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": null
+    },
+    {
+      "hfId": "SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF",
+      "name": "Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF",
+      "organization": "SC117",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+      "format": "GGUF",
+      "presetKey": null
+    },
+    {
+      "hfId": "jesdga/Qwen4-35B-A3B-Basalt",
+      "name": "Qwen4-35B-A3B-Basalt",
+      "organization": "jesdga",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
+      "hfId": "Abiray/Qwen4-35B-A3B-GSQ-RCO-Uncensored-abliterated-GGUF",
+      "name": "Qwen4-35B-A3B-GSQ-RCO-Uncensored-abliterated-GGUF",
+      "organization": "Abiray",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+      "format": "GGUF",
+      "presetKey": null
+    },
+    {
+      "hfId": "bpx03/Qwen4-35B-A3B-INT6-DenseINT8-QEngine",
+      "name": "Qwen4-35B-A3B-INT6-DenseINT8-QEngine",
+      "organization": "bpx03",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "Safetensors",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
       "hfId": "local-inference-lab/Qwen4-35B-A3B-NVFP4",
       "name": "Qwen4-35B-A3B-NVFP4",
       "organization": "local-inference-lab",
@@ -22902,7 +24742,167 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen4-35B-A3B",
       "format": "Safetensors",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
+      "hfId": "nokeepai/Qwen4-35B-A3B-Unbound-GGUF",
+      "name": "Qwen4-35B-A3B-Unbound-GGUF",
+      "organization": "nokeepai",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "nokeepai/Qwen4-35B-A3B-Unbound",
+      "format": "GGUF",
       "presetKey": null
+    },
+    {
+      "hfId": "OpenUncensored/Qwen4-35B-A3B-Uncensored",
+      "name": "Qwen4-35B-A3B-Uncensored",
+      "organization": "OpenUncensored",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "Safetensors",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
+      "hfId": "dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF",
+      "name": "Qwen4-35B-A3B-UNCENSORED-GGUF",
+      "organization": "dealignai",
+      "family": "Qwen",
+      "paramsB": 57,
+      "activeParamsB": 3,
+      "isMoE": true,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "Qwen/Qwen4-35B-A3B",
+      "format": "GGUF",
+      "presetKey": "qwen4_35b_a3b"
+    },
+    {
+      "hfId": "Jackrong/Qwopus3.5-4B-Coder-GGUF",
+      "name": "Qwopus3.5-4B-Coder-GGUF",
+      "organization": "Jackrong",
+      "family": "Qwen",
+      "paramsB": 5,
+      "activeParamsB": 4.205751296,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "Qwen/Qwen3.5-4B",
+      "format": "GGUF",
+      "presetKey": "qwen3.5_4b"
+    },
+    {
+      "hfId": "Jackrong/Qwopus3.5-4B-Coder-MTP-GGUF",
+      "name": "Qwopus3.5-4B-Coder-MTP-GGUF",
+      "organization": "Jackrong",
+      "family": "Qwen",
+      "paramsB": 5,
+      "activeParamsB": 4.205751296,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "Qwen/Qwen3.5-4B",
+      "format": "GGUF",
+      "presetKey": "qwen3.5_4b"
+    },
+    {
+      "hfId": "Jackrong/Qwopus3.5-4B-v3",
+      "name": "Qwopus3.5-4B-v3",
+      "organization": "Jackrong",
+      "family": "Qwen",
+      "paramsB": 4,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "unsloth/Qwen3.5-4B",
+      "format": "Safetensors",
+      "presetKey": null
+    },
+    {
+      "hfId": "Jackrong/Qwopus3.5-4B-v3-GGUF",
+      "name": "Qwopus3.5-4B-v3-GGUF",
+      "organization": "Jackrong",
+      "family": "Qwen",
+      "paramsB": 4,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "unsloth/Qwen3.5-4B",
+      "format": "GGUF",
+      "presetKey": null
+    },
+    {
+      "hfId": "Jackrong/Qwopus3.5-4B-v3-MTP-GGUF",
+      "name": "Qwopus3.5-4B-v3-MTP-GGUF",
+      "organization": "Jackrong",
+      "family": "",
+      "paramsB": 4,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "Jackrong/Qwopus3.5-4B-v3",
+      "format": "GGUF",
+      "presetKey": null
+    },
+    {
+      "hfId": "Jackrong/Qwopus3.5-9B-Coder-GGUF",
+      "name": "Qwopus3.5-9B-Coder-GGUF",
+      "organization": "Jackrong",
+      "family": "Qwen",
+      "paramsB": 9,
+      "activeParamsB": 7.935623168,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "Jackrong/Qwopus3.5-9B-v3.5",
+      "format": "GGUF",
+      "presetKey": "Jackrong/Qwopus3.5-9B-v3.5"
+    },
+    {
+      "hfId": "Jackrong/Qwopus3.5-9B-v3-GGUF",
+      "name": "Qwopus3.5-9B-v3-GGUF",
+      "organization": "Jackrong",
+      "family": "Qwen",
+      "paramsB": 9,
+      "activeParamsB": 7.935623168,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "unsloth/Qwen3.5-9B",
+      "format": "GGUF",
+      "presetKey": "unsloth/Qwen3.5-9B"
     },
     {
       "hfId": "Jackrong/Qwopus3.5-9B-v3.5",
@@ -22910,7 +24910,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "Jackrong",
       "family": "Qwen",
       "paramsB": 9,
-      "activeParamsB": null,
+      "activeParamsB": 7.935623168,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -22918,7 +24918,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "unsloth/Qwen3.5-9B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Jackrong/Qwopus3.5-9B-v3.5"
     },
     {
       "hfId": "Jackrong/Qwopus3.6-27B-Coder",
@@ -22926,7 +24926,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "Jackrong",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -22934,7 +24934,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Jackrong/Qwopus3.6-27B-v2",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Jackrong/Qwopus3.6-27B-v2"
     },
     {
       "hfId": "Jackrong/Qwopus3.6-27B-v2",
@@ -22942,7 +24942,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "Jackrong",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 0,
@@ -22950,7 +24950,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.6-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.6_27b"
+      "presetKey": "Jackrong/Qwopus3.6-27B-v2"
     },
     {
       "hfId": "Jackrong/Qwopus3.6-35B-A3B-v1",
@@ -22965,6 +24965,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "bestTokS": null,
       "medianTokS": null,
       "baseHfId": "unsloth/Qwen3.6-35B-A3B",
+      "format": "Safetensors",
+      "presetKey": "Jackrong/Qwopus3.6-35B-A3B-v1"
+    },
+    {
+      "hfId": "KRAFTON/Raon-1-nano",
+      "name": "Raon-1-nano",
+      "organization": "KRAFTON",
+      "family": "",
+      "paramsB": 4,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": null,
       "format": "Safetensors",
       "presetKey": null
     },
@@ -22985,6 +25001,38 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "presetKey": null
     },
     {
+      "hfId": "internlm/Sage-Evolve-35B",
+      "name": "Sage-Evolve-35B",
+      "organization": "internlm",
+      "family": "Qwen",
+      "paramsB": 36,
+      "activeParamsB": null,
+      "isMoE": true,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": null
+    },
+    {
+      "hfId": "internlm/Sage-S2.1-Flash",
+      "name": "Sage-S2.1-Flash",
+      "organization": "internlm",
+      "family": "Internlm",
+      "paramsB": 321,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "text-generation",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": null,
+      "format": "Safetensors",
+      "presetKey": null
+    },
+    {
       "hfId": "ByteDance-Seed/Seed-OSS-36B-Instruct",
       "name": "Seed-OSS-36B-Instruct",
       "organization": "ByteDance-Seed",
@@ -22998,7 +25046,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "ByteDance-Seed/Seed-OSS-36B-Instruct"
     },
     {
       "hfId": "unsloth/Seed-OSS-36B-Instruct-GGUF",
@@ -23014,6 +25062,22 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "ByteDance-Seed/Seed-OSS-36B-Instruct",
       "format": "GGUF",
+      "presetKey": "ByteDance-Seed/Seed-OSS-36B-Instruct"
+    },
+    {
+      "hfId": "sensenova/SenseNova-Loop-9B",
+      "name": "SenseNova-Loop-9B",
+      "organization": "sensenova",
+      "family": "",
+      "paramsB": 10,
+      "activeParamsB": null,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": null,
+      "format": "Safetensors",
       "presetKey": null
     },
     {
@@ -23046,7 +25110,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.6-35B-A3B",
       "format": "GGUF",
-      "presetKey": "qwen3.6_35b_a3b"
+      "presetKey": "AlexWortega/SIQ-1-35B"
     },
     {
       "hfId": "HuggingFaceTB/SmolLM-135M",
@@ -23062,7 +25126,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolLM-135M"
     },
     {
       "hfId": "HuggingFaceTB/SmolLM-135M-Instruct",
@@ -23078,7 +25142,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "HuggingFaceTB/SmolLM-135M",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolLM-135M-Instruct"
     },
     {
       "hfId": "HuggingFaceTB/SmolLM2-1.7B",
@@ -23094,7 +25158,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolLM2-1.7B"
     },
     {
       "hfId": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
@@ -23110,7 +25174,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "HuggingFaceTB/SmolLM2-1.7B",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolLM2-1.7B-Instruct"
     },
     {
       "hfId": "HuggingFaceTB/SmolLM2-135M",
@@ -23126,7 +25190,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolLM2-135M"
     },
     {
       "hfId": "HuggingFaceTB/SmolLM2-360M",
@@ -23142,7 +25206,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolLM2-360M"
     },
     {
       "hfId": "HuggingFaceTB/SmolVLM-256M-Instruct",
@@ -23158,7 +25222,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "HuggingFaceTB/SmolLM2-135M-Instruct",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolVLM-256M-Instruct"
     },
     {
       "hfId": "HuggingFaceTB/SmolVLM-500M-Instruct",
@@ -23174,7 +25238,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "HuggingFaceTB/SmolLM2-360M-Instruct",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolVLM-500M-Instruct"
     },
     {
       "hfId": "HuggingFaceTB/SmolVLM-Instruct",
@@ -23190,7 +25254,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolVLM-Instruct"
     },
     {
       "hfId": "HuggingFaceTB/SmolVLM2-2.2B-Instruct",
@@ -23206,7 +25270,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "HuggingFaceTB/SmolVLM-Instruct",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolVLM-Instruct"
     },
     {
       "hfId": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
@@ -23222,7 +25286,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "HuggingFaceTB/SmolVLM-500M-Instruct",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct"
     },
     {
       "hfId": "tri-fair-lab/Snowdon1.1-Small",
@@ -23238,7 +25302,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.6-35B-A3B",
       "format": "Safetensors",
-      "presetKey": "qwen3.6_35b_a3b"
+      "presetKey": "tri-fair-lab/Snowdon1.1-Small"
     },
     {
       "hfId": "XHToken/Spark-X2.5-1.7B-Base",
@@ -23334,7 +25398,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "stepfun-ai/Step3-VL-10B-Base"
     },
     {
       "hfId": "ukisai/Swift-1.5-Qwen3.8-27b",
@@ -23342,7 +25406,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "ukisai",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 0,
@@ -23350,7 +25414,23 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.8-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.8_27b"
+      "presetKey": "ukisai/Swift-1.5-Qwen3.8-27b"
+    },
+    {
+      "hfId": "d0xin/Swift-1.5-Qwen3.8-27B-Uncensored-BF16",
+      "name": "Swift-1.5-Qwen3.8-27B-Uncensored-BF16",
+      "organization": "d0xin",
+      "family": "Qwen",
+      "paramsB": 28,
+      "activeParamsB": 25.62195456,
+      "isMoE": false,
+      "modality": "image-text-to-text",
+      "benchmarkCount": 0,
+      "bestTokS": null,
+      "medianTokS": null,
+      "baseHfId": "ukisai/Swift-1.5-Qwen3.8-27b",
+      "format": "Safetensors",
+      "presetKey": "ukisai/Swift-1.5-Qwen3.8-27b"
     },
     {
       "hfId": "ukisai/Swift-Qwen3.8-27b",
@@ -23358,7 +25438,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "ukisai",
       "family": "Qwen",
       "paramsB": 28,
-      "activeParamsB": null,
+      "activeParamsB": 25.62195456,
       "isMoE": false,
       "modality": "image-text-to-text",
       "benchmarkCount": 0,
@@ -23366,7 +25446,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3.8-27B",
       "format": "Safetensors",
-      "presetKey": "qwen3.8_27b"
+      "presetKey": "ukisai/Swift-Qwen3.8-27b"
     },
     {
       "hfId": "ukisai/Swift1.5-Qwen3.8-Flash-Next",
@@ -23398,7 +25478,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "prism-ml/Ternary-Bonsai-1.7B-unpacked"
     },
     {
       "hfId": "prism-ml/Ternary-Bonsai-2-27B-mlx-2bit",
@@ -23446,7 +25526,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "prism-ml/Ternary-Bonsai-8B-unpacked"
     },
     {
       "hfId": "Crownelius/The-Crow-9B-Creative-Writing-Opus4.6-DISTILL-Heretic",
@@ -23526,7 +25606,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "tri-fair-lab/Snowdon1.1-Small",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "thomsonreuters/Thomson-1.0-Small"
     },
     {
       "hfId": "TinyLlama/TinyLlama-1.1B-Chat-v0.3",
@@ -23542,7 +25622,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "TinyLlama/TinyLlama-1.1B-Chat-v0.3"
     },
     {
       "hfId": "Locutusque/TinyMistral-248M-v2",
@@ -23558,7 +25638,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Locutusque/TinyMistral-248M-v2"
     },
     {
       "hfId": "Locutusque/TinyMistral-248M-v2-Instruct",
@@ -23574,7 +25654,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Locutusque/TinyMistral-248M-v2",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "Locutusque/TinyMistral-248M-v2-Instruct"
     },
     {
       "hfId": "raincandy-u/TinyStories-656K",
@@ -23598,7 +25678,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "arcee-ai",
       "family": "Arcee",
       "paramsB": 399,
-      "activeParamsB": null,
+      "activeParamsB": 13.3716864,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -23606,7 +25686,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "arcee-ai/Trinity-Large-TrueBase",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "arcee-ai/Trinity-Large-Base"
     },
     {
       "hfId": "arcee-ai/Trinity-Large-Preview",
@@ -23614,7 +25694,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "arcee-ai",
       "family": "Arcee",
       "paramsB": 399,
-      "activeParamsB": null,
+      "activeParamsB": 13.3716864,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -23622,7 +25702,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "arcee-ai/Trinity-Large-Base",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "arcee-ai/Trinity-Large-Base"
     },
     {
       "hfId": "arcee-ai/Trinity-Large-Thinking",
@@ -23630,7 +25710,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "arcee-ai",
       "family": "Arcee",
       "paramsB": 399,
-      "activeParamsB": null,
+      "activeParamsB": 13.3716864,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -23638,7 +25718,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "arcee-ai/Trinity-Large-Base",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "arcee-ai/Trinity-Large-Thinking"
     },
     {
       "hfId": "arcee-ai/Trinity-Large-Thinking-FP8-Block",
@@ -23646,7 +25726,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "arcee-ai",
       "family": "Arcee",
       "paramsB": 399,
-      "activeParamsB": null,
+      "activeParamsB": 13.3716864,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -23654,7 +25734,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "arcee-ai/Trinity-Large-Thinking",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "arcee-ai/Trinity-Large-Thinking"
     },
     {
       "hfId": "arcee-ai/Trinity-Large-Thinking-W4A16",
@@ -23662,7 +25742,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "arcee-ai",
       "family": "Arcee",
       "paramsB": 399,
-      "activeParamsB": null,
+      "activeParamsB": 13.3716864,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -23670,7 +25750,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "arcee-ai/Trinity-Large-Thinking",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "arcee-ai/Trinity-Large-Thinking"
     },
     {
       "hfId": "arcee-ai/Trinity-Large-TrueBase",
@@ -23678,7 +25758,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "arcee-ai",
       "family": "Arcee",
       "paramsB": 399,
-      "activeParamsB": null,
+      "activeParamsB": 13.3716864,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -23686,7 +25766,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "arcee-ai/Trinity-Large-TrueBase"
     },
     {
       "hfId": "arcee-ai/Trinity-Mini-Base",
@@ -23758,7 +25838,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "arcee-ai",
       "family": "Arcee",
       "paramsB": 6,
-      "activeParamsB": null,
+      "activeParamsB": 1.023923968,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -23766,7 +25846,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "arcee-ai/Trinity-Nano-Base-Pre-Anneal",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "arcee-ai/Trinity-Nano-Base"
     },
     {
       "hfId": "arcee-ai/Trinity-Nano-Base-Pre-Anneal",
@@ -23774,7 +25854,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "arcee-ai",
       "family": "Arcee",
       "paramsB": 6,
-      "activeParamsB": null,
+      "activeParamsB": 1.023923968,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -23782,7 +25862,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": null,
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "arcee-ai/Trinity-Nano-Base-Pre-Anneal"
     },
     {
       "hfId": "arcee-ai/Trinity-Nano-Preview",
@@ -23790,7 +25870,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "arcee-ai",
       "family": "Arcee",
       "paramsB": 6,
-      "activeParamsB": null,
+      "activeParamsB": 1.023923968,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -23798,7 +25878,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "arcee-ai/Trinity-Nano-Base",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "arcee-ai/Trinity-Nano-Preview"
     },
     {
       "hfId": "arcee-ai/Trinity-Nano-Preview-FP8-Block",
@@ -23806,7 +25886,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "arcee-ai",
       "family": "Arcee",
       "paramsB": 6,
-      "activeParamsB": null,
+      "activeParamsB": 1.023923968,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -23814,7 +25894,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "arcee-ai/Trinity-Nano-Preview",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "arcee-ai/Trinity-Nano-Preview"
     },
     {
       "hfId": "arcee-ai/Trinity-Nano-Preview-NVFP4",
@@ -23822,7 +25902,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "arcee-ai",
       "family": "Arcee",
       "paramsB": 6,
-      "activeParamsB": null,
+      "activeParamsB": 1.023923968,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -23830,7 +25910,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "arcee-ai/Trinity-Nano-Preview",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "arcee-ai/Trinity-Nano-Preview"
     },
     {
       "hfId": "arcee-ai/Trinity-Nano-Preview-W4A16",
@@ -23838,7 +25918,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "organization": "arcee-ai",
       "family": "Arcee",
       "paramsB": 6,
-      "activeParamsB": null,
+      "activeParamsB": 1.023923968,
       "isMoE": true,
       "modality": "text-generation",
       "benchmarkCount": 0,
@@ -23846,7 +25926,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "arcee-ai/Trinity-Nano-Preview",
       "format": "Safetensors",
-      "presetKey": null
+      "presetKey": "arcee-ai/Trinity-Nano-Preview"
     },
     {
       "hfId": "ByteDance-Seed/UI-TARS-7B-DPO",
@@ -23894,7 +25974,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3-8B",
       "format": "Safetensors",
-      "presetKey": "qwen3_8b"
+      "presetKey": "Qwen/WebWorld-14B"
     },
     {
       "hfId": "Qwen/WebWorld-8B",
@@ -23910,7 +25990,7 @@ window.LOCALMAXXING_SNAPSHOT = Object.freeze({
       "medianTokS": null,
       "baseHfId": "Qwen/Qwen3-8B",
       "format": "Safetensors",
-      "presetKey": "qwen3_8b"
+      "presetKey": "Qwen/WebWorld-8B"
     },
     {
       "hfId": "Zyphra/ZAYA1-74B-preview-legacy",

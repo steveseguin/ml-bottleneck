@@ -6,6 +6,46 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const appUrl = `file:///${path.join(repoRoot, 'index.html').replace(/\\/g, '/')}`;
 
+test('checkpoint explorer separates inventories from forecasts and transfers the selected format', async ({page})=>{
+  await page.route('https://planner.test/**', async route=>{
+    const pathname=new URL(route.request().url()).pathname;
+    if (pathname.includes('..')) return route.abort();
+    const filename=path.join(repoRoot, pathname==='/'?'index.html':pathname);
+    return route.fulfill({path:filename,...(pathname.endsWith('.mjs')?{contentType:'text/javascript'}:{})});
+  });
+  await page.addInitScript(()=>{ window.Chart=class {destroy(){} update(){}}; });
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('https://planner.test/checkpoints.html');
+  await expect(page.locator('#runs tbody tr')).toHaveCount(7);
+  const rows=page.locator('#models tbody tr');
+  await expect(rows).toHaveCount(20);
+  await page.click('#next');
+  await expect(page.locator('#count')).toContainText('21–');
+  await page.selectOption('#filter','files');
+  await expect(page.locator('#device')).toBeDisabled();
+  await expect(page.locator('#models thead')).toContainText('Disk');
+  await page.fill('#q','Qwen4-35B-A3B-UD-Q4_K_XL');
+  await expect(page.locator('#models')).toContainText('2 shards combined');
+  await page.selectOption('#filter','trend');
+  await page.fill('#q','LoRA');
+  await expect(page.locator('#models')).toContainText('Inventory only');
+  await page.setViewportSize({width:375,height:812});
+  await page.selectOption('#filter','gguf');
+  await page.fill('#q','Glimmer');
+  await page.selectOption('#device','RTX 5090');
+  await page.selectOption('#context','65536');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+  await page.locator('#models').getByText('UD-Q5_K_XL',{exact:true}).click();
+  await expect(page.locator('#modelPreset')).toHaveValue('meta-models/Muse-Glimmer-1.5-30B');
+  await expect(page.locator('#quantFormat')).toHaveValue('UD-Q5_K_XL');
+  await expect(page.locator('#quantizationType')).toHaveValue('q5');
+  await expect(page.locator('#promptTokens')).toHaveValue('65408');
+  await expect(page.locator('#quantFormatHelp')).toContainText('GGUF header');
+  await expect(page.locator('#devices')).toContainText('RTX 5090');
+  expect(errors).toEqual([]);
+});
+
 async function loadApp(page) {
   await page.addInitScript(() => {
     window.Chart = class {

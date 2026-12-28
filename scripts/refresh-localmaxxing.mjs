@@ -44,6 +44,8 @@ const MODEL_PRESET_RULES = [
   [/deephermes-3-mistral-24b/i, 'mistral_small_24b'],
   [/^microsoft\/phi-4-reasoning/i, 'phi4_14b'],
   [/phi-4-mini-reasoning/i, 'phi4_mini_3.8b'],
+  [/^qwen\/qwen3-coder-30b-a3b-instruct$/i, 'Qwen/Qwen3-Coder-30B-A3B-Instruct'],
+  [/^meta-models\/muse-glimmer-1\.5-30b$/i, 'meta-models/Muse-Glimmer-1.5-30B'],
   [/^qwen\/qwen3-coder-30b-a3b/i, 'qwen3_30b_a3b'],
   [/ornstein3\.6-27b/i, 'qwen3.6_27b'],
   [/qwopus3\.5-27b/i, 'qwen3.5_27b'],

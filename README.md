@@ -38,6 +38,8 @@ In [Explain](https://mlbottleneck.com/#explain), paste llama.cpp, Ollama or vLLM
 
 In [Community runs](https://mlbottleneck.com/#community), filter by model and hardware or choose **Use my plan**. The timing chart estimates where decode time goes. **What to test first** shows the potential gain from halving one stage's time.
 
+The [checkpoint explorer](https://mlbottleneck.com/checkpoints.html) compares verified tensor sizes, estimated traffic and KV at 32K to 128K. See [inventory and reproduction details](data/checkpoints/README.md) for model coverage and the separate measured B70 results.
+
 Open the [offline model profiler](model-ideal.html) to estimate a schedule from checkpoint headers without downloading weights. The [profiling guide](docs/kernel-profiling.md) covers offline replay and device traces.
 
 Open the KV and storage comparisons to check context limits, GPU transfers and the cost of reading from RAM or disk. For Qwen4 and Flash Next, choose the lookup precision or check a local PLE file under checkpoint settings. The browser reads only its header.

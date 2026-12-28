@@ -99,6 +99,26 @@ test('GGUF mixed block types, alignment, shared output, split verification and t
   const read=(name,start,n)=>{const {bytes,total}=shard(shards.indexOf(name));return {bytes:bytes.subarray(start,start+n),total};};
   const m=await readGGUF('fixture',shards,read);
   assert.equal(m.payloadBytes,82);assert.equal(m.tiedOutput,true);
+  const single=(declared,type=39)=>{
+    const bytes=Buffer.concat([Buffer.from('GGUF'),num(3),num(1,8),num(3,8),kv('split.count',0),
+      kv('split.no',0),kv('split.tensors.count',declared),str('proj'),num(1),num(32,8),num(type),num(0,8)]);
+    return {bytes,total:Math.ceil(bytes.length/32)*32+17};
+  };
+  const reader=parts=>(name,start,n)=>{
+    const {bytes,total}=parts[shards.indexOf(name)];
+    return {bytes:bytes.subarray(start,start+n),total};
+  };
+  const merged=await readGGUF('merged',[shards[0]],reader([single(1)]));
+  assert.equal(merged.payloadBytes,17);
+  assert.equal(merged.tensors[0].dtype,'MXFP4');
+  await assert.rejects(readGGUF('merged',[shards[0]],reader([single(2)])),/split/);
+  const header=Buffer.concat([Buffer.from('GGUF'),num(3),num(0,8),num(4,8),kv('split.count',2),
+    kv('split.no',0),kv('split.tensors.count',1),str('general.architecture'),num(8),str('qwen3next')]);
+  const first={bytes:header,total:Math.ceil(header.length/32)*32};
+  const second=shard(1);
+  second.bytes.writeUInt32LE(1,second.bytes.indexOf('split.tensors.count')+'split.tensors.count'.length+4);
+  assert.equal((await readGGUF('split',shards,reader([first,second]))).payloadBytes,64);
+  await assert.rejects(readGGUF('split',shards,reader([first,shard(1)])),/totals/);
   await assert.rejects(readGGUF('fixture',shards.slice(0,1),read),/split/);
   await assert.rejects(readGGUF('fixture',shards,()=>({bytes:Buffer.alloc(0),total:0})),/truncated/);
 });

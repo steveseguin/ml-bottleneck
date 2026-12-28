@@ -1,0 +1,52 @@
+name: Checkpoint inventory review
+on:
+  schedule:
+    - cron: '17 9 * * 6'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: checkpoint-inventory
+  cancel-in-progress: false
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'requests>=2.32,<3'
+      - run: python -B scripts/test_checkpoint_ranges.py
+      - name: Discover models and read only pinned metadata
+        run: |
+          cache="$RUNNER_TEMP/checkpoints"
+          python -B scripts/scan-checkpoints.py "$cache"
+          python -B scripts/header_inventory.py "$cache"
+          python -B scripts/gguf_ranges.py "$cache"
+          node scripts/build-checkpoint-catalog.mjs "$cache" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Check candidate profiles and calibration
+        run: |
+          npm test
+          npm run audit:gold
+          node scripts/audit-checkpoints.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+          git diff --stat -- data/checkpoints data/model-blueprints.js >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reviewed-checkpoint-candidates
+          retention-days: 14
+          path: |
+            data/checkpoints/catalog.json
+            data/checkpoints/files.json
+            data/model-blueprints.js
