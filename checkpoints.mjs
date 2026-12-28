@@ -12,6 +12,55 @@ function add(parent,tag,text='',href) {
     return el;
 }
 
+const xeDevice='Intel Core Ultra 7 265K (Xe-LPG)';
+function desktop(profiles) {
+    const select=$('compareDevice'), input=$('measurement'), panel=$('comparison');
+    for (const value of [xeDevice,...Object.keys(engine.catalogs.DEVICE_TEMPLATES).filter(k=>k!==xeDevice).sort()])
+        add(select,'option',value);
+    const span=values=>values.join('–');
+    for (const p of profiles.filter(p=>/gemma|Qwen4|Muse/.test(p.target))) {
+        const {xe1Reference:r}=engine.predict({hardware:xeDevice,model:p.key,quantization:p.label,
+            reservedTokens:32768,promptTokens:48,outputTokens:64});
+        if (!r) continue;
+        const row=add($('xeRuns').tBodies[0],'tr');
+        for (const text of [r.model.split('/')[1],r.format,span(r.promptTokens),span(r.prefillTokS),span(r.decodeTokS)])
+            add(row,'td',text);
+        add(row,'td',number(r.estimatedDecodeTokS));
+        add(row,'td',number(r.validation.observedDecodeTokS)+' · '+r.validation.promptTokens+' in');
+    }
+    let generation=0;
+    async function draw() {
+        const id=++generation;
+        panel.replaceChildren();
+        const file=input.files[0];
+        if (!file) return;
+        try {
+            if (file.size>16384) throw Error();
+            const text=await file.text();
+            if (id!==generation) return;
+            const r=engine.compareDesktopMeasurement(text,select.value);
+            const m=r.measured;
+            const rate=n=>n==null?'unknown':number(n)+' tok/s';
+            const ms=n=>n==null?'unknown':Math.round(n).toLocaleString()+' ms';
+            add(panel,'strong',(r.model||'Unidentified model')+' '+(r.quantization||''));
+            add(panel,'p',m.promptTokens+' in · '+m.outputTokens+' out · '+m.context.toLocaleString()+
+                ' context · '+(m.reusedTokens??'unknown')+' reused');
+            add(panel,'strong','Desktop decode '+rate(m.decodeTokS)+' · Fresh prompt '+rate(m.freshPromptTokS));
+            add(panel,'p','First visible text '+ms(m.firstVisibleMs)+' · Prompt '+ms(m.promptMs)+' · Total '+ms(m.elapsedMs));
+            if (r.reference) add(panel,'p','Arcane 265K short-run estimate '+rate(r.reference.estimatedDecodeTokS)+
+                '. Measured '+span(r.reference.decodeTokS)+
+                ' tok/s with '+span(r.reference.promptTokens)+' prompt tokens and 64 outputs.');
+            if (r.forecast) add(panel,'strong','llama.cpp projected decode '+rate(r.forecast.decodeTokS)+
+                ' · Projected prompt '+rate(r.forecast.promptTokS));
+            add(panel,'p',r.notes.join(' ')+' No calibration records saved.');
+        } catch {
+            panel.textContent='Could not read this measurement. Choose a Desktop v1 JSON file up to 16 KiB.';
+        }
+    }
+    input.onchange=select.onchange=draw;
+    $('clearMeasurement').onclick=()=>{input.value='';select.value='';draw()};
+}
+
 function showRuns(data) {
     const body=$('runs').tBodies[0];
     const lab='https://github.com/steveseguin/b70-optimization-lab/tree/main/data/inference-results/ep6/';
@@ -110,6 +159,7 @@ function explore({rows,profiles,unresolved,sampledAt},files) {
         const issue=s.exceedsModelLimit?'Context limit':!result.fits?'Doesn’t fit':null;
         const speed=add(tr,'td',issue||number(result.decode.tokensPerSecond));
         if (!issue) add(speed,'small',result.ceiling?.confidence||'Estimated');
+        if (result.xe1Reference) add(add(speed,'small'),'a','Arcane · short runs','#xe1');
     }
     const scope=$('scope').textContent;
     function render(reset=true) {
@@ -157,6 +207,7 @@ try {
     const [catalog,replays,files]=await Promise.all([load('catalog'),load('ep6'),load('files')]);
     showRuns(replays);
     explore(catalog,files);
+    desktop(catalog.profiles);
 } catch (error) {
     $('count').textContent='Unable to load checkpoint data. Reload the page to try again.';
     console.error(error);

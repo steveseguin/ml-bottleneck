@@ -14,6 +14,30 @@ The planner's physics engine — decode and prefill rooflines, memory fit, paral
 
 Benchmark evidence is optional: `dist/localmaxxing-snapshot.json` carries the gold rows the site calibrates against. Without it the engine still predicts from physics and reports `confidence: "uncalibrated"`.
 
+## Desktop comparisons and Windows Xe-LPG
+
+Version 0.15 adds a single-device profile for the Intel Core Ultra 7 265K integrated GPU. It uses 33 read and arithmetic samples on a 64 GiB PC. The 36.04 GB SYCL allocation ceiling shares system memory. A successful fit still depends on free physical memory and commit. The probe measured SIMD FP16 and FP32. Other arithmetic formats fall back to the planner's proxy rates.
+
+```js
+import {readFile} from 'node:fs/promises';
+import {createEngine} from '@mlbottleneck/engine';
+const engine = createEngine();
+const hardware = 'Intel Core Ultra 7 265K (Xe-LPG)';
+const plan = engine.predict({model:'qwen4_35b_a3b', hardware,
+  quantization:'UD-Q4_K_XL', promptTokens:50, outputTokens:64, reservedTokens:32768});
+console.log(plan.synthetic.residentKvGB, plan.decode, plan.xe1Reference);
+const data = await readFile('arcane-measurement.json','utf8');
+console.log(engine.compareDesktopMeasurement(data,hardware));
+```
+
+`reservedTokens` sets the minimum KV allocation. The input and reply lengths still control work. The default is their sum. An undersized reservation raises an error.
+
+`plan.decode` is a runtime model. The 265K defaults to a llama.cpp projection. `xe1Reference` is separate evidence for a named model and format. Its short-run estimate divides 126 decode steps by their combined time on two fresh prompts. The validation uses a third prompt with 327–444 input tokens. Each run generated 64 tokens with FP16 KV, no draft and a 32K allocation. The estimates do not cover a full prompt window. The 265K results and [worker hashes](https://github.com/steveseguin/b70-optimization-lab/tree/main/arcane/tests/xe_lpg_265k) apply to private Windows builds. They do not establish support in the packaged worker.
+
+In Desktop 0.13, open Advanced and save performance data from a completed local reply. The [browser comparison](https://mlbottleneck.com/checkpoints.html#desktop) and SDK accept a single `arcane.desktop.measurement.v1` file. The selected hardware is a comparison target. No file or prompt is uploaded. Anonymous models still report timings. Image requests, unknown or reused prefixes and unconfirmed execution settings get no forecast. A differing first-file size blocks the catalog projection. The two local Gemma conversions differ from the catalog by about 2 KB, so they can still show their own measured reference. Filenames and sizes do not authenticate weights.
+
+Calibration keys now include effective MLA latent, RoPE, non-RoPE and value dimensions, layer mix, global heads and sparse-index geometry when applicable. Legacy records missing required dimensions remain readable but cannot qualify as exact matches.
+
 ## Offline profiling
 
 Use the optional ESM profiler in Node 22 or a secure browser context. Save the report as JSON to keep the metadata and effective settings for offline replay.

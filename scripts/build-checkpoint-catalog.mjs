@@ -117,10 +117,14 @@ for (const [repo,info] of Object.entries(sources).sort(([a],[b])=>a<b?-1:a>b?1:0
 const profiles=[], bindings=[];
 for (const job of read('gguf.json')) {
     assert.equal(current.get(lower(job.repo)),job.revision,job.repo);
-    const model=models.get(lower(job.target));
-    assert.ok(model,'No supported preset for '+job.target);
-    const key=rows.find(r=>lower(r.repo)===lower(job.target)).keys[0];
-    const {profile,evidence}=await profileGGUF(dir,job,model);
+    // An older family alias can precede the exact checkpoint in the index.
+    const keys=rows.find(r=>lower(r.repo)===lower(job.target))?.keys||[];
+    const key=keys.find(k=>presets[k]?.hfId===job.target) ?? keys[0];
+    const model=presets[key]||models.get(lower(job.target));
+    assert.ok(model && model.hfId===job.target,'No exact preset for '+job.target);
+    const {profile,evidence}=await profileGGUF(dir,job,model).catch(cause=>{
+        throw Error(job.repo+' @ '+job.revision+' '+job.label+': '+cause.message,{cause});
+    });
     if (job.repo==='meta-models/Muse-Glimmer-1.5-30B-GGUF' && job.label==='INT4-Q4_K') {
         // Optional files are separate downloads. Do not charge them to a target-only plan.
         const {siblings}=read(sources[job.repo].meta);

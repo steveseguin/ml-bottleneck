@@ -19,6 +19,11 @@ h1,h2{line-height:1.14;letter-spacing:-.04em}
 h1{font-size:clamp(32px,5vw,46px);margin:32px 0 10px}
 h2{font-size:25px;margin:36px 0 8px}
 p{max-width:86ch;margin:8px 0 20px;color:var(--muted)}
+#comparison:not(:empty){border-top:1px solid var(--line);padding:16px;overflow-wrap:anywhere}
+#comparison p:last-child{margin-bottom:0}
+#comparison strong{font-variant-numeric:tabular-nums}
+#measurement,#compareDevice{max-width:100%;min-width:0}
+.table-wrap{overflow:auto}
 #stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}
 #stats div,section{border:1px solid var(--line);border-radius:15px;background:var(--paper)}
 #stats div{padding:13px 18px;color:var(--muted)}
@@ -61,7 +66,7 @@ small{display:block;font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
-<nav><a href="./">← ML Bottleneck</a><a href="#lab">Measured B70 runs ↓</a></nav>
+<nav><a href="./">← ML Bottleneck</a><a href="#desktop">Compare Desktop</a><a href="#lab">Measured B70 runs ↓</a></nav>
 <main>
 <h1>Checkpoint explorer</h1>
 <p>See what fits on one device, how much of each checkpoint a token reads and how fast it might decode. Choose a format to open the full planner.</p>
@@ -72,7 +77,7 @@ small{display:block;font-size:12px;color:var(--muted)}
 <label>Coverage<select id="filter">
 <option value="gguf">Verified GGUFs</option><option value="files">GGUF file sizes</option><option value="plan">Planner presets</option><option value="trend">Trending code</option>
 <option value="community">Community models</option><option value="headers">Safetensors headers</option><option value="all">All sources</option></select></label>
-<label>Device<select id="device"><option>Intel Arc Pro B70</option><option>RTX 4090</option><option>RTX 5090</option><option>RX 7900 XTX</option><option>Mac M4 Max (128)</option><option>H100</option></select></label>
+<label>Device<select id="device"><option>Intel Arc Pro B70</option><option>Intel Core Ultra 7 265K (Xe-LPG)</option><option>RTX 4090</option><option>RTX 5090</option><option>RX 7900 XTX</option><option>Mac M4 Max (128)</option><option>H100</option></select></label>
 <label>Total context<select id="context"><option value="32768">32K</option><option value="65536">64K</option><option value="131072">128K</option></select></label>
 </div>
 <p id="scope">Estimated with llama.cpp, FP16 KV, one sequence and 128 output tokens. Weight sizes exclude file padding, runtime buffers and separate vision or draft files. GB uses decimal units.</p>
@@ -83,6 +88,20 @@ small{display:block;font-size:12px;color:var(--muted)}
 </section>
 <p>Verified GGUF sizes come from complete tensor directories at a pinned revision. Active bytes estimate the selected experts plus shared layers and output. Planner presets without a verified format use a generic weight estimate. A Hub count alone supplies no speed estimate. Trending ranks come from Hugging Face’s code and coding tags and a search for coder. Lists overlap.</p>
 <a href="data/checkpoints/catalog.json">Download inventory</a> · <a href="data/checkpoints/files.json">GGUF sizes</a> · <a href="https://github.com/steveseguin/ml-bottleneck/tree/main/data/checkpoints">Method and limitations</a>
+<h2 id="desktop">Compare an Arcane Desktop reply</h2>
+<p>In Desktop, open Advanced under a completed local chat and choose Save performance data. Select the JSON here to compare it with a projection. Your file stays in this browser.</p>
+<section aria-label="Desktop measurement">
+<div class="controls"><label>Local measurement<input id="measurement" type="file" accept=".json,application/json"></label>
+<label>Comparison hardware<select id="compareDevice"><option value="">Choose a device</option></select></label>
+<button id="clearMeasurement" type="button">Clear</button></div>
+<div id="comparison" role="status" aria-live="polite"></div>
+</section>
+<h2 id="xe1">Windows on Core Ultra 7 265K</h2>
+<p>Two short, fresh prompts per model with 64 generated tokens and a 32K context allocation. These Arcane runs used one integrated GPU on a 64 GiB PC, FP16 KV and no drafting. The Qwen4 worker is experimental. The short-run estimate divides total decode steps by their combined time. The last column checks it against a third, longer prompt. Different conversions of Gemma can share a label.</p>
+<section aria-label="Windows measurements"><div class="table-wrap">
+<table id="xeRuns"><thead><tr><th>Model</th><th>Format</th><th>Input tokens</th><th>Prompt tok/s</th><th>Decode tok/s</th><th>Estimate</th><th>Held-out tok/s</th></tr></thead><tbody></tbody></table>
+</div></section>
+<p><a href="https://github.com/steveseguin/b70-optimization-lab/tree/main/arcane/tests/xe_lpg_265k">Run details and hardware tests</a></p>
 <h2 id="lab">DeepSeek on six Arc Pro B70s</h2>
 <p>Measured medians from three runs per mode with profiling off. DeepSeek V4.1 Flash 1214, UD-IQ2_XXS + MXFP8, FP16 KV, DSpark Q8_0 spec5, 2,048 prompt tokens and 32 generated tokens. Decode covers the last 31 tokens. Builds and settings vary. These replays do not calibrate the estimates above.</p>
 <section class="scroll" tabindex="0" aria-label="Measured lab runs">

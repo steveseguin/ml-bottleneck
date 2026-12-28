@@ -47,9 +47,11 @@ jobs:
         run: |
           mkdir -p release
           cp dist/mlbottleneck-engine.mjs dist/mlbottleneck-engine.umd.js dist/mlbottleneck-engine.d.ts dist/localmaxxing-snapshot.json dist/package.json release/
-          cp docs/sdk.md release/README.md
+          cp dist/README.md dist/LICENSE dist/kernel-critical-path.mjs release/
+          cp -R dist/profiler release/profiler
+          node --input-type=module -e "await import('./release/profiler/profiler.mjs')"
           (cd release && tar -czf "../mlbottleneck-engine-${{ steps.meta.outputs.version }}.tgz" .)
-          (cd dist && sha256sum mlbottleneck-engine.mjs mlbottleneck-engine.umd.js localmaxxing-snapshot.json > ../release/SHA256SUMS)
+          (cd release && sha256sum mlbottleneck-engine.* localmaxxing-snapshot.json package.json kernel-critical-path.mjs profiler/* > SHA256SUMS)
       - name: Create GitHub release
         if: steps.meta.outputs.exists == 'false'
         run: |

@@ -20,6 +20,21 @@ SOURCES = {
     'unsloth/Qwen4-35B-A3B-GGUF': 'Qwen/Qwen4-35B-A3B',
     'unsloth/gemma-4-12B-it-GGUF': 'google/gemma-4-12B-it',
     'unsloth/gemma-4-E4B-it-GGUF': 'google/gemma-4-E4B-it',
+    'bartowski/Qwen2.5-Coder-32B-Instruct-GGUF': 'Qwen/Qwen2.5-Coder-32B-Instruct',
+    'unsloth/Qwen3-8B-GGUF': 'Qwen/Qwen3-8B',
+    'unsloth/Qwen3-14B-GGUF': 'Qwen/Qwen3-14B',
+    'unsloth/Qwen3-30B-A3B-GGUF': 'Qwen/Qwen3-30B-A3B',
+    'unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF': 'Qwen/Qwen3-30B-A3B-Instruct-2507',
+    'unsloth/Qwen3.5-0.8B-GGUF': 'Qwen/Qwen3.5-0.8B',
+    'unsloth/Qwen3.5-4B-GGUF': 'Qwen/Qwen3.5-4B',
+    'unsloth/Qwen3.5-9B-GGUF': 'Qwen/Qwen3.5-9B',
+    'unsloth/Qwen3.5-27B-GGUF': 'Qwen/Qwen3.5-27B',
+    'unsloth/Qwen3.5-35B-A3B-GGUF': 'Qwen/Qwen3.5-35B-A3B',
+    'unsloth/Qwen3.6-27B-GGUF': 'Qwen/Qwen3.6-27B',
+    'unsloth/Qwen3.6-35B-A3B-GGUF': 'Qwen/Qwen3.6-35B-A3B',
+    'unsloth/Qwen3.8-27B-GGUF': 'Qwen/Qwen3.8-27B',
+    'unsloth/Qwen3.8-Flash-Next-GGUF': 'Qwen/Qwen3.8-Flash-Next',
+    'unsloth/gemma-4-31B-it-GGUF': 'google/gemma-4-31B-it',
 }
 WIDTH = (1, 1, 2, 2, 4, 4, 4, 1, 8, 0, 8, 8, 8)
 
@@ -90,6 +105,10 @@ def variants(folder):
         if meta['sha'] != sources.get(repo, {}).get('sha') or meta.get('gated') or meta.get('private'):
             continue
         for label in ['Q4_K_M', 'Q8_0', 'Q5_K_M', 'UD-Q4_K_XL', 'INT4-Q4_K', 'UD-Q5_K_XL']:
+            # UD-Q4/5 for the pinned Flash Next revision fail the final tensor
+            # extent check. Keep the strict reader and qualify only Q8_0 here.
+            if repo == 'unsloth/Qwen3.8-Flash-Next-GGUF' and label != 'Q8_0':
+                continue
             if repo.startswith('unsloth/Qwen4-') and label != 'UD-Q4_K_XL':
                 continue
             pattern = r'(?<!UD)-'+label+r'(?:-\d+-of-\d+)?\.gguf$'

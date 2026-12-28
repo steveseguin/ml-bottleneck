@@ -441,7 +441,13 @@ test('Hub model pages load offline and GGUF pages use the base config and select
     return { ok: url.includes('/api/models/'), json: async () => ({ cardData: { base_model: 'Qwen/Qwen3-14B' } }) };
   });
   assert.deepEqual(requests, ['https://huggingface.co/api/models/org/example-GGUF', 'https://huggingface.co/org/example-GGUF/resolve/main/config.json']);
-  assert.equal(file.quantization, 'Q4_K_M');
+  // Another repository has a verified Q4_K_M for this base. An unrelated
+  // conversion can establish only the family, never its exact tensor sizes.
+  assert.equal(file.quantization, 'q4');
+  assert.ok(!engine.scoreModel(file).mixedReads);
+  const generic=await engine.loadHuggingFaceModel('https://huggingface.co/org/example-GGUF/blob/main/example-Q6_K.gguf',
+    async url=>({ok:url.includes('/api/models/'),json:async()=>({cardData:{base_model:'Qwen/Qwen3-14B'}})}));
+  assert.equal(generic.quantization,'Q6_K');
   assert.deepEqual(file.model, local.model);
   await assert.rejects(engine.loadHuggingFaceModel('https://elsewhere.invalid/org/model', offline), /model page/);
   await assert.rejects(engine.loadHuggingFaceHardware('../foo', offline), /username/);

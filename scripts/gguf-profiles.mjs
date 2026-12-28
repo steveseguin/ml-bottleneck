@@ -60,7 +60,7 @@ export async function profileGGUF(dir, job, model) {
     const sourceUrl='https://huggingface.co/'+repo+'/blob/'+revision+'/'+files[0].rfilename;
     return {
         profile:{label,family,coreGB:core/1e9,lookupGB:lookup/1e9,packed,
-            filenames:files.map(f=>f.rfilename.split('/').pop()),
+            firstFileBytes:files[0].size, filenames:files.map(f=>f.rfilename.split('/').pop()),
             bitsPerWeight:Number((core*8/count).toFixed(5)),sourceUrl,inventoryHash:m.hash},
         evidence:{repo,revision,label,hash:m.hash,headerBytes:m.metadataBytes,payloadBytes:m.payloadBytes,
             tensorCount:m.tensors.length,types:[...new Set(m.tensors.map(t=>t.dtype))].sort(),

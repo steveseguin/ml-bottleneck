@@ -26507,6 +26507,2113 @@
           "9940a3eedd3dca186b09b1586006dafb1cc408c3fc53e73c313e48c0e3267825"
         ]
       ]
+    },
+    {
+      "key": "Qwen/Qwen2.5-Coder-32B-Instruct",
+      "target": "Qwen/Qwen2.5-Coder-32B-Instruct",
+      "repo": "bartowski/Qwen2.5-Coder-32B-Instruct-GGUF",
+      "revision": "40b525506a4f98ed425882fa6dfc90cc8139065e",
+      "label": "Q4_K_M",
+      "hash": "faa61a7945e2e82a9d6ae96dd5ba2d9dcbd19a46be93407bca18dbab34e54fff",
+      "headerBytes": 5979084,
+      "payloadBytes": 19845357568,
+      "tensorCount": 771,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q6_K"
+      ],
+      "input": 437944320,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        18768744448,
+        638668800
+      ],
+      "files": [
+        [
+          "Qwen2.5-Coder-32B-Instruct-Q4_K_M.gguf",
+          19851336672,
+          "8e2fd78ff55e7cdf577fda257bac2776feb7d73d922613caf35468073807e815"
+        ]
+      ]
+    },
+    {
+      "key": "Qwen/Qwen2.5-Coder-32B-Instruct",
+      "target": "Qwen/Qwen2.5-Coder-32B-Instruct",
+      "repo": "bartowski/Qwen2.5-Coder-32B-Instruct-GGUF",
+      "revision": "40b525506a4f98ed425882fa6dfc90cc8139065e",
+      "label": "Q8_0",
+      "hash": "402fe81d8986a6b95d8d65b8f20e88bd6c0dbdda70f87689d3509a7d16553579",
+      "headerBytes": 5978794,
+      "payloadBytes": 34814906368,
+      "tensorCount": 771,
+      "types": [
+        "F32",
+        "Q8_0"
+      ],
+      "input": 827228160,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        33160450048,
+        827228160
+      ],
+      "files": [
+        [
+          "Qwen2.5-Coder-32B-Instruct-Q8_0.gguf",
+          34820885184,
+          "5e9f8a595c3be1678e3c9a2df19f17e1f5fdd9f2e7b47fcda7b21799c047f575"
+        ]
+      ]
+    },
+    {
+      "key": "Qwen/Qwen2.5-Coder-32B-Instruct",
+      "target": "Qwen/Qwen2.5-Coder-32B-Instruct",
+      "repo": "bartowski/Qwen2.5-Coder-32B-Instruct-GGUF",
+      "revision": "40b525506a4f98ed425882fa6dfc90cc8139065e",
+      "label": "Q5_K_M",
+      "hash": "4aa37b84d21ea0003fb8dc493193f4bbef10e5792e37addf3676f920f350f0a2",
+      "headerBytes": 5979084,
+      "payloadBytes": 23256178688,
+      "tensorCount": 771,
+      "types": [
+        "F32",
+        "Q5_K",
+        "Q6_K"
+      ],
+      "input": 535265280,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        22082244608,
+        638668800
+      ],
+      "files": [
+        [
+          "Qwen2.5-Coder-32B-Instruct-Q5_K_M.gguf",
+          23262157792,
+          "a4e15b1099adf59cade80da369400199e4d7922d7e16b717bbfcda4d08a0702f"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3_8b",
+      "target": "Qwen/Qwen3-8B",
+      "repo": "unsloth/Qwen3-8B-GGUF",
+      "revision": "a6adef130ffb23ddaf1a62fec9dced968c9bc482",
+      "label": "Q4_K_M",
+      "hash": "3b40e2c1483a04fc240574c72f8fae46804bdcebc3051836620fad537eb2fb86",
+      "headerBytes": 5957439,
+      "payloadBytes": 5021827072,
+      "tensorCount": 399,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q6_K"
+      ],
+      "input": 350060544,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        4161261568,
+        510504960
+      ],
+      "files": [
+        [
+          "Qwen3-8B-Q4_K_M.gguf",
+          5027784512,
+          "120307ba529eb2439d6c430d94104dabd578497bc7bfe7e322b5d9933b449bd4"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3_8b",
+      "target": "Qwen/Qwen3-8B",
+      "repo": "unsloth/Qwen3-8B-GGUF",
+      "revision": "a6adef130ffb23ddaf1a62fec9dced968c9bc482",
+      "label": "Q8_0",
+      "hash": "692c516b073896441f6fedd64e148a72f69da1c77912d8ce8b1bb747842e9c73",
+      "headerBytes": 5957439,
+      "payloadBytes": 8703561728,
+      "tensorCount": 399,
+      "types": [
+        "F32",
+        "Q8_0"
+      ],
+      "input": 661225472,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        7381110784,
+        661225472
+      ],
+      "files": [
+        [
+          "Qwen3-8B-Q8_0.gguf",
+          8709519168,
+          "0cfbf745760f07a76ddeb358dd025a27f2e11d1ca9c9a4169a373d52990fe86e"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3_8b",
+      "target": "Qwen/Qwen3-8B",
+      "repo": "unsloth/Qwen3-8B-GGUF",
+      "revision": "a6adef130ffb23ddaf1a62fec9dced968c9bc482",
+      "label": "Q5_K_M",
+      "hash": "6d10a0b74950b2a513ad2c2170ac29b0b4a690b7fda24eaf91f336250bec4787",
+      "headerBytes": 5957439,
+      "payloadBytes": 5845155840,
+      "tensorCount": 399,
+      "types": [
+        "F32",
+        "Q5_K",
+        "Q6_K"
+      ],
+      "input": 427851776,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        4906799104,
+        510504960
+      ],
+      "files": [
+        [
+          "Qwen3-8B-Q5_K_M.gguf",
+          5851113280,
+          "159c694b93271e4edc1dc2a305b10cf981032c8f3035a7da00973312f0331504"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3_8b",
+      "target": "Qwen/Qwen3-8B",
+      "repo": "unsloth/Qwen3-8B-GGUF",
+      "revision": "a6adef130ffb23ddaf1a62fec9dced968c9bc482",
+      "label": "UD-Q4_K_XL",
+      "hash": "61f9e36088337397bd2e0ed37171ace8edcb05c24dbb343db3d7a64fec2701e3",
+      "headerBytes": 5957439,
+      "payloadBytes": 5129764864,
+      "tensorCount": 399,
+      "types": [
+        "F32",
+        "IQ4_XS",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K"
+      ],
+      "input": 350060544,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        4269199360,
+        510504960
+      ],
+      "files": [
+        [
+          "Qwen3-8B-UD-Q4_K_XL.gguf",
+          5135722304,
+          "34a514d08f7449cb4a694a707aaa2eedccb7bb68290121bf5e5a569b2abe71c3"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3_8b",
+      "target": "Qwen/Qwen3-8B",
+      "repo": "unsloth/Qwen3-8B-GGUF",
+      "revision": "a6adef130ffb23ddaf1a62fec9dced968c9bc482",
+      "label": "UD-Q5_K_XL",
+      "hash": "4b2921f364076240d86bae1aa99b1bf2ab087ad22c1ac3ff819e14d99c3f8db8",
+      "headerBytes": 5957439,
+      "payloadBytes": 5872123904,
+      "tensorCount": 399,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 427851776,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        4933767168,
+        510504960
+      ],
+      "files": [
+        [
+          "Qwen3-8B-UD-Q5_K_XL.gguf",
+          5878081344,
+          "4b8feb9b20477613883ad2b6aa0a2e8a697fb9576d3a62d909f4f7991275c22e"
+        ]
+      ]
+    },
+    {
+      "key": "Qwen/Qwen3-14B",
+      "target": "Qwen/Qwen3-14B",
+      "repo": "unsloth/Qwen3-14B-GGUF",
+      "revision": "a04a82c4739b3ef5fa6da7d10261db2c67dd1985",
+      "label": "Q4_K_M",
+      "hash": "4dd14e985b16ce76c65574e74fe29446cc76355a7ed06e20da2b1c99e250611e",
+      "headerBytes": 5960052,
+      "payloadBytes": 8995793920,
+      "tensorCount": 443,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q6_K"
+      ],
+      "input": 437575680,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        7920087040,
+        638131200
+      ],
+      "files": [
+        [
+          "Qwen3-14B-Q4_K_M.gguf",
+          9001753984,
+          "5eaa0870bd81ed3b58a630a271234cfa604e43ffb3a19cd68e54a80dd9d52a66"
+        ]
+      ]
+    },
+    {
+      "key": "Qwen/Qwen3-14B",
+      "target": "Qwen/Qwen3-14B",
+      "repo": "unsloth/Qwen3-14B-GGUF",
+      "revision": "a04a82c4739b3ef5fa6da7d10261db2c67dd1985",
+      "label": "Q8_0",
+      "hash": "fe9504c7448a34ee62d592e65a6aacafcdac611d0c7ef0e9fc0d4db70e7c085a",
+      "headerBytes": 5960052,
+      "payloadBytes": 15692574720,
+      "tensorCount": 443,
+      "types": [
+        "F32",
+        "Q8_0"
+      ],
+      "input": 826531840,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        14039511040,
+        826531840
+      ],
+      "files": [
+        [
+          "Qwen3-14B-Q8_0.gguf",
+          15698534784,
+          "90224247d4a8076c0a689e833910f4291bce05dec81f472ebcba321607168ea1"
+        ]
+      ]
+    },
+    {
+      "key": "Qwen/Qwen3-14B",
+      "target": "Qwen/Qwen3-14B",
+      "repo": "unsloth/Qwen3-14B-GGUF",
+      "revision": "a04a82c4739b3ef5fa6da7d10261db2c67dd1985",
+      "label": "Q5_K_M",
+      "hash": "23c3c76baff0afe62b28d85df7dfaabe6014d0b9fdede411c5eab010a1a9b612",
+      "headerBytes": 5960052,
+      "payloadBytes": 10508610560,
+      "tensorCount": 443,
+      "types": [
+        "F32",
+        "Q5_K",
+        "Q6_K"
+      ],
+      "input": 534814720,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        9335664640,
+        638131200
+      ],
+      "files": [
+        [
+          "Qwen3-14B-Q5_K_M.gguf",
+          10514570624,
+          "305309039ea44df963c01f66d65e949f8eebca238554916df437f02295a3a413"
+        ]
+      ]
+    },
+    {
+      "key": "Qwen/Qwen3-14B",
+      "target": "Qwen/Qwen3-14B",
+      "repo": "unsloth/Qwen3-14B-GGUF",
+      "revision": "a04a82c4739b3ef5fa6da7d10261db2c67dd1985",
+      "label": "UD-Q4_K_XL",
+      "hash": "26108d908a8f1c9223b97971b19702b975882945650a486c7c10ca41b2116492",
+      "headerBytes": 5960052,
+      "payloadBytes": 9153858560,
+      "tensorCount": 443,
+      "types": [
+        "F32",
+        "IQ4_XS",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K"
+      ],
+      "input": 437575680,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        8078151680,
+        638131200
+      ],
+      "files": [
+        [
+          "Qwen3-14B-UD-Q4_K_XL.gguf",
+          9159818624,
+          "7f371adeaaf51dc97da927c61e6573e75e3ea33d76ec09dddb8cad00d0d5b6cb"
+        ]
+      ]
+    },
+    {
+      "key": "Qwen/Qwen3-14B",
+      "target": "Qwen/Qwen3-14B",
+      "repo": "unsloth/Qwen3-14B-GGUF",
+      "revision": "a04a82c4739b3ef5fa6da7d10261db2c67dd1985",
+      "label": "UD-Q5_K_XL",
+      "hash": "5d060be537486b0823053608caf6d70d5601b8f96b4f1e26e8fad76b4f878698",
+      "headerBytes": 5960052,
+      "payloadBytes": 10540477440,
+      "tensorCount": 443,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 534814720,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        9367531520,
+        638131200
+      ],
+      "files": [
+        [
+          "Qwen3-14B-UD-Q5_K_XL.gguf",
+          10546437504,
+          "f62da26805a70d9963400ca6160843c82e1aaadc714da8b299d0a676676741b8"
+        ]
+      ]
+    },
+    {
+      "key": "Qwen/Qwen3-30B-A3B",
+      "target": "Qwen/Qwen3-30B-A3B",
+      "repo": "unsloth/Qwen3-30B-A3B-GGUF",
+      "revision": "d5b1d57bd0b504ac62ae6c725904e96ef228dc74",
+      "label": "Q4_K_M",
+      "hash": "3d669a35e60f7aa1ce8df8f5374f327f5b9e3affd816562131a3c0fe2c6322fb",
+      "headerBytes": 5970481,
+      "payloadBytes": 18550716416,
+      "tensorCount": 579,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q6_K"
+      ],
+      "input": 175030272,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        17553162240,
+        567271424,
+        255252480
+      ],
+      "files": [
+        [
+          "Qwen3-30B-A3B-Q4_K_M.gguf",
+          18556686912,
+          "9f1a24700a339b09c06009b729b5c809e0b64c213b8af5b711b3dbdfd0c5ba48"
+        ]
+      ]
+    },
+    {
+      "key": "Qwen/Qwen3-30B-A3B",
+      "target": "Qwen/Qwen3-30B-A3B",
+      "repo": "unsloth/Qwen3-30B-A3B-GGUF",
+      "revision": "d5b1d57bd0b504ac62ae6c725904e96ef228dc74",
+      "label": "Q8_0",
+      "hash": "9600be4235d0fc061694f33741d6913c7d1d10e5651ea9a2cda199831c9a621d",
+      "headerBytes": 5970481,
+      "payloadBytes": 32477962240,
+      "tensorCount": 579,
+      "types": [
+        "F32",
+        "Q8_0"
+      ],
+      "input": 330612736,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        30802968576,
+        1013768192,
+        330612736
+      ],
+      "files": [
+        [
+          "Qwen3-30B-A3B-Q8_0.gguf",
+          32483932736,
+          "a68fe7343b0c64567bde18e9292f05e9dc47f6cc4afb2225acbe74c220ff022a"
+        ]
+      ]
+    },
+    {
+      "key": "Qwen/Qwen3-30B-A3B",
+      "target": "Qwen/Qwen3-30B-A3B",
+      "repo": "unsloth/Qwen3-30B-A3B-GGUF",
+      "revision": "d5b1d57bd0b504ac62ae6c725904e96ef228dc74",
+      "label": "Q5_K_M",
+      "hash": "229441979822bb7a6868c41c40a9ddd8f01acf41bbefc5cb74b6d9c36b11e7a1",
+      "headerBytes": 5970481,
+      "payloadBytes": 21719611392,
+      "tensorCount": 579,
+      "types": [
+        "F32",
+        "Q5_K",
+        "Q6_K"
+      ],
+      "input": 213925888,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        20573061120,
+        677371904,
+        255252480
+      ],
+      "files": [
+        [
+          "Qwen3-30B-A3B-Q5_K_M.gguf",
+          21725581888,
+          "908d429c894da1c3acb40203de254ea6e7837da621323f56801068346bd8f4e1"
+        ]
+      ]
+    },
+    {
+      "key": "Qwen/Qwen3-30B-A3B",
+      "target": "Qwen/Qwen3-30B-A3B",
+      "repo": "unsloth/Qwen3-30B-A3B-GGUF",
+      "revision": "d5b1d57bd0b504ac62ae6c725904e96ef228dc74",
+      "label": "UD-Q4_K_XL",
+      "hash": "df9530f06619d064f2e1b9a1bea9aa8dbf3a65a1396b34d5e211ac74ffdc0950",
+      "headerBytes": 5970481,
+      "payloadBytes": 17709692928,
+      "tensorCount": 579,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K"
+      ],
+      "input": 175030272,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        16684941312,
+        594468864,
+        255252480
+      ],
+      "files": [
+        [
+          "Qwen3-30B-A3B-UD-Q4_K_XL.gguf",
+          17715663424,
+          "263346cdf8c9824cc332d2b00a84100a5be231ac600e7a875c6a2b47c9802f57"
+        ]
+      ]
+    },
+    {
+      "key": "Qwen/Qwen3-30B-A3B",
+      "target": "Qwen/Qwen3-30B-A3B",
+      "repo": "unsloth/Qwen3-30B-A3B-GGUF",
+      "revision": "d5b1d57bd0b504ac62ae6c725904e96ef228dc74",
+      "label": "UD-Q5_K_XL",
+      "hash": "47bc4f164806e55aacf8e6be3daf83739197de5305fbc01cd54d04dd5b03053a",
+      "headerBytes": 5970481,
+      "payloadBytes": 21734332416,
+      "tensorCount": 579,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 213925888,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        20584071168,
+        681082880,
+        255252480
+      ],
+      "files": [
+        [
+          "Qwen3-30B-A3B-UD-Q5_K_XL.gguf",
+          21740302912,
+          "f284af35140194f073985a093f6d257cb7060784ecbfeb52c15f9545dfa4f434"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3_30b_a3b",
+      "target": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "repo": "unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF",
+      "revision": "eea7b2be5805a5f151f8847ede8e5f9a9284bf77",
+      "label": "Q4_K_M",
+      "hash": "0a925d5e30fd2ad078e2bbfc5a2062362e11b9bcbaea37b29ce9b76a8d98de88",
+      "headerBytes": 5970312,
+      "payloadBytes": 18550716416,
+      "tensorCount": 579,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q6_K"
+      ],
+      "input": 175030272,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        17553162240,
+        567271424,
+        255252480
+      ],
+      "files": [
+        [
+          "Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf",
+          18556686752,
+          "6c997b8af17debdfb01d890214400ccbab00db6acc0ba8da5de1cc906c4774d0"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3_30b_a3b",
+      "target": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "repo": "unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF",
+      "revision": "eea7b2be5805a5f151f8847ede8e5f9a9284bf77",
+      "label": "Q8_0",
+      "hash": "ec643f36621d88440ebdf8c6b6dfa46f38cf48ade830ebf15ea9d9f6469fa414",
+      "headerBytes": 5970312,
+      "payloadBytes": 32477962240,
+      "tensorCount": 579,
+      "types": [
+        "F32",
+        "Q8_0"
+      ],
+      "input": 330612736,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        30802968576,
+        1013768192,
+        330612736
+      ],
+      "files": [
+        [
+          "Qwen3-30B-A3B-Instruct-2507-Q8_0.gguf",
+          32483932576,
+          "47514861adaa7ae7f32818fe54595c7cbed2753417ba78df53054fcf7b9dcd88"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3_30b_a3b",
+      "target": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "repo": "unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF",
+      "revision": "eea7b2be5805a5f151f8847ede8e5f9a9284bf77",
+      "label": "Q5_K_M",
+      "hash": "dfc5169ec4251545f9ca1a937170c02fe308955c00c8cb79ea7f5b05269a2a1e",
+      "headerBytes": 5970312,
+      "payloadBytes": 21719611392,
+      "tensorCount": 579,
+      "types": [
+        "F32",
+        "Q5_K",
+        "Q6_K"
+      ],
+      "input": 213925888,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        20573061120,
+        677371904,
+        255252480
+      ],
+      "files": [
+        [
+          "Qwen3-30B-A3B-Instruct-2507-Q5_K_M.gguf",
+          21725581728,
+          "74cf6e525344a184e59f8dbd1d18e59587f1a03eaff66f6b1fbd0ee3a53a3d68"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3_30b_a3b",
+      "target": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "repo": "unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF",
+      "revision": "eea7b2be5805a5f151f8847ede8e5f9a9284bf77",
+      "label": "UD-Q4_K_XL",
+      "hash": "ce48352d6f4ab732323ddcbe92d3497642e3a50d95ca36ddffd41e2c3570dd18",
+      "headerBytes": 5970312,
+      "payloadBytes": 17684527104,
+      "tensorCount": 579,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K"
+      ],
+      "input": 175030272,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        16659775488,
+        594468864,
+        255252480
+      ],
+      "files": [
+        [
+          "Qwen3-30B-A3B-Instruct-2507-UD-Q4_K_XL.gguf",
+          17690497440,
+          "535f831bf3034a7fcfdcc8f0277a57cbad3a36c650c6068bf1d0894f25fb4383"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3_30b_a3b",
+      "target": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "repo": "unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF",
+      "revision": "eea7b2be5805a5f151f8847ede8e5f9a9284bf77",
+      "label": "UD-Q5_K_XL",
+      "hash": "97aa00f4daa0a2b541e05c1b76011eaa15a118fedd7765cd0acc162afd4deea2",
+      "headerBytes": 5970312,
+      "payloadBytes": 21734332416,
+      "tensorCount": 579,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 213925888,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        20584071168,
+        681082880,
+        255252480
+      ],
+      "files": [
+        [
+          "Qwen3-30B-A3B-Instruct-2507-UD-Q5_K_XL.gguf",
+          21740302752,
+          "f04781e9930be5ea2446af38cd26a9e40860079ce760cdc2bc0a73566e7298e6"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.5_0.8b",
+      "target": "Qwen/Qwen3.5-0.8B",
+      "repo": "unsloth/Qwen3.5-0.8B-GGUF",
+      "revision": "6ab461498e2023f6e3c1baea90a8f0fe38ab64d0",
+      "label": "Q4_K_M",
+      "hash": "47648a16d0d35e15ae6c4f20692a539bbe636da40c2207cc6034bcb31bbd5abf",
+      "headerBytes": 10961919,
+      "payloadBytes": 521555200,
+      "tensorCount": 320,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 0,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        312966400,
+        208588800
+      ],
+      "files": [
+        [
+          "Qwen3.5-0.8B-Q4_K_M.gguf",
+          532517120,
+          "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.5_0.8b",
+      "target": "Qwen/Qwen3.5-0.8B",
+      "repo": "unsloth/Qwen3.5-0.8B-GGUF",
+      "revision": "6ab461498e2023f6e3c1baea90a8f0fe38ab64d0",
+      "label": "Q8_0",
+      "hash": "dcf08f5677ec2b0699fa2cc41bf1f643f7d7e671af1c242435bed506e7051857",
+      "headerBytes": 10961919,
+      "payloadBytes": 800881920,
+      "tensorCount": 320,
+      "types": [
+        "F32",
+        "Q8_0"
+      ],
+      "input": 0,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        530709760,
+        270172160
+      ],
+      "files": [
+        [
+          "Qwen3.5-0.8B-Q8_0.gguf",
+          811843840,
+          "0ad885ffd4bb022fc4f0d33a3308fa108ef8613159d3b3a67e23abca056b7a6c"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.5_0.8b",
+      "target": "Qwen/Qwen3.5-0.8B",
+      "repo": "unsloth/Qwen3.5-0.8B-GGUF",
+      "revision": "6ab461498e2023f6e3c1baea90a8f0fe38ab64d0",
+      "label": "Q5_K_M",
+      "hash": "2f0217d1effbffcf79581125099dcdb7c43b74e11937c00498206b46c2e22d58",
+      "headerBytes": 10961919,
+      "payloadBytes": 579095808,
+      "tensorCount": 320,
+      "types": [
+        "F32",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 0,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        370507008,
+        208588800
+      ],
+      "files": [
+        [
+          "Qwen3.5-0.8B-Q5_K_M.gguf",
+          590057728,
+          "c3ef5827b322c4be08a3a26ce424460d8b37daf593356c2cc1f4e40a7ab0581b"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.5_0.8b",
+      "target": "Qwen/Qwen3.5-0.8B",
+      "repo": "unsloth/Qwen3.5-0.8B-GGUF",
+      "revision": "6ab461498e2023f6e3c1baea90a8f0fe38ab64d0",
+      "label": "UD-Q4_K_XL",
+      "hash": "c8133bd05875844ec0eb02f30ac1d68f857e02440b09a85166c2c97ef7bf08fa",
+      "headerBytes": 10961919,
+      "payloadBytes": 547810560,
+      "tensorCount": 320,
+      "types": [
+        "F16",
+        "F32",
+        "IQ4_XS",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 0,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        339221760,
+        208588800
+      ],
+      "files": [
+        [
+          "Qwen3.5-0.8B-UD-Q4_K_XL.gguf",
+          558772480,
+          "3177ebd67afe4438374da19e690bc1b98756f7e0fea9240e1be404336156a7b5"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.5_0.8b",
+      "target": "Qwen/Qwen3.5-0.8B",
+      "repo": "unsloth/Qwen3.5-0.8B-GGUF",
+      "revision": "6ab461498e2023f6e3c1baea90a8f0fe38ab64d0",
+      "label": "UD-Q5_K_XL",
+      "hash": "6325aefaf2c30b829e7dfa1f9c2a4d7d83b19e9b2167ebb03f8e7cf88fcccf14",
+      "headerBytes": 10961919,
+      "payloadBytes": 595623168,
+      "tensorCount": 320,
+      "types": [
+        "F16",
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 0,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        387034368,
+        208588800
+      ],
+      "files": [
+        [
+          "Qwen3.5-0.8B-UD-Q5_K_XL.gguf",
+          606585088,
+          "299824f81e5a1d84bf49db6b603b1c002a4e910c6e9f242a504ddc51e758ee0e"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.5_4b",
+      "target": "Qwen/Qwen3.5-4B",
+      "repo": "unsloth/Qwen3.5-4B-GGUF",
+      "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+      "label": "Q4_K_M",
+      "hash": "3da841791a2178d2eaf61aad09c15c4b9911c06a5d125a99842b892b2486a08d",
+      "headerBytes": 10968206,
+      "payloadBytes": 2729969664,
+      "tensorCount": 426,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 0,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        2208497664,
+        521472000
+      ],
+      "files": [
+        [
+          "Qwen3.5-4B-Q4_K_M.gguf",
+          2740937888,
+          "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.5_4b",
+      "target": "Qwen/Qwen3.5-4B",
+      "repo": "unsloth/Qwen3.5-4B-GGUF",
+      "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+      "label": "Q8_0",
+      "hash": "6d4abb8cddc1e8b72bc44b686e33572d11f584ac3e021b3bc36fec0c522ad8a8",
+      "headerBytes": 10968206,
+      "payloadBytes": 4471435264,
+      "tensorCount": 426,
+      "types": [
+        "F32",
+        "Q8_0"
+      ],
+      "input": 0,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        3796004864,
+        675430400
+      ],
+      "files": [
+        [
+          "Qwen3.5-4B-Q8_0.gguf",
+          4482403488,
+          "10cc391b403021dd11c614679d2fd92f611c3681d29e29651b717316965d61e1"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.5_4b",
+      "target": "Qwen/Qwen3.5-4B",
+      "repo": "unsloth/Qwen3.5-4B-GGUF",
+      "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+      "label": "Q5_K_M",
+      "hash": "d1bbacbf129b23f3537d62aa7550bb68b42860366e3b4f8cc07acc624c0ceeab",
+      "headerBytes": 10968206,
+      "payloadBytes": 3132688384,
+      "tensorCount": 426,
+      "types": [
+        "F32",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 0,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        2611216384,
+        521472000
+      ],
+      "files": [
+        [
+          "Qwen3.5-4B-Q5_K_M.gguf",
+          3143656608,
+          "8814232b85594dcd46c50e5b8b29324a7efe9e746edbe8a3d1df3d3fce7aad39"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.5_4b",
+      "target": "Qwen/Qwen3.5-4B",
+      "repo": "unsloth/Qwen3.5-4B-GGUF",
+      "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+      "label": "UD-Q4_K_XL",
+      "hash": "6b9e9b7801f44aac9f6734f8ad4bc00167c34d5c1b4da59b3115ad1e08c8a1e3",
+      "headerBytes": 10968206,
+      "payloadBytes": 2901141504,
+      "tensorCount": 426,
+      "types": [
+        "F16",
+        "F32",
+        "IQ4_XS",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 0,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        2379669504,
+        521472000
+      ],
+      "files": [
+        [
+          "Qwen3.5-4B-UD-Q4_K_XL.gguf",
+          2912109728,
+          "b252c5610a42ca82d20fe2a12813e9d069eed89292907e26c783eeb0bc961bc7"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.5_4b",
+      "target": "Qwen/Qwen3.5-4B",
+      "repo": "unsloth/Qwen3.5-4B-GGUF",
+      "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+      "label": "UD-Q5_K_XL",
+      "hash": "ba7a0893945706b9e80b0c80912d913cdab89402fdd5ced513650a5bab939f74",
+      "headerBytes": 10968206,
+      "payloadBytes": 3239901184,
+      "tensorCount": 426,
+      "types": [
+        "F16",
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 0,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        2718429184,
+        521472000
+      ],
+      "files": [
+        [
+          "Qwen3.5-4B-UD-Q5_K_XL.gguf",
+          3250869408,
+          "b4c36a8e14a80c21bcab5a067ce342b2e70e28f60b4aa95ad12203fa17b87426"
+        ]
+      ]
+    },
+    {
+      "key": "Qwen/Qwen3.5-9B",
+      "target": "Qwen/Qwen3.5-9B",
+      "repo": "unsloth/Qwen3.5-9B-GGUF",
+      "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+      "label": "Q4_K_M",
+      "hash": "2f0786c71f939e09b3a84b2c8f7baacd2a8539cc6c7b160fb0e9af2319fe9218",
+      "headerBytes": 10968259,
+      "payloadBytes": 5669554176,
+      "tensorCount": 427,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 572129280,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        4263069696,
+        834355200
+      ],
+      "files": [
+        [
+          "Qwen3.5-9B-Q4_K_M.gguf",
+          5680522464,
+          "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+        ]
+      ]
+    },
+    {
+      "key": "Qwen/Qwen3.5-9B",
+      "target": "Qwen/Qwen3.5-9B",
+      "repo": "unsloth/Qwen3.5-9B-GGUF",
+      "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+      "label": "Q8_0",
+      "hash": "3e400e2594c8f490dfd287bbc1091c67ef7c47afb14ad613073ed1fd0e3f6edb",
+      "headerBytes": 10968259,
+      "payloadBytes": 9516533760,
+      "tensorCount": 427,
+      "types": [
+        "F32",
+        "Q8_0"
+      ],
+      "input": 1080688640,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        7355156480,
+        1080688640
+      ],
+      "files": [
+        [
+          "Qwen3.5-9B-Q8_0.gguf",
+          9527502048,
+          "809626574d0cb43d4becfa56169980da2bb448f2299270f7be443cb89d0a6ae4"
+        ]
+      ]
+    },
+    {
+      "key": "Qwen/Qwen3.5-9B",
+      "target": "Qwen/Qwen3.5-9B",
+      "repo": "unsloth/Qwen3.5-9B-GGUF",
+      "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+      "label": "Q5_K_M",
+      "hash": "c777203fcef193711861e2e769871b61fbac1f37db33dcf4572826fc06266f54",
+      "headerBytes": 10968259,
+      "payloadBytes": 6566873088,
+      "tensorCount": 427,
+      "types": [
+        "F32",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 699269120,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        5033248768,
+        834355200
+      ],
+      "files": [
+        [
+          "Qwen3.5-9B-Q5_K_M.gguf",
+          6577841376,
+          "dc2a39aef291f91a9116ad214058da0d86eb648743a124bd8c333787c4b9c91c"
+        ]
+      ]
+    },
+    {
+      "key": "Qwen/Qwen3.5-9B",
+      "target": "Qwen/Qwen3.5-9B",
+      "repo": "unsloth/Qwen3.5-9B-GGUF",
+      "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+      "label": "UD-Q4_K_XL",
+      "hash": "c1b07f4b19879bf2b00510315177372c82d0607a1efc98af732ca58ab7161be3",
+      "headerBytes": 10968259,
+      "payloadBytes": 5955127296,
+      "tensorCount": 427,
+      "types": [
+        "F16",
+        "F32",
+        "IQ4_XS",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 572129280,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        4548642816,
+        834355200
+      ],
+      "files": [
+        [
+          "Qwen3.5-9B-UD-Q4_K_XL.gguf",
+          5966095584,
+          "6f5d30666c2d8ae16a306e616d95341dcf3cc46810df84d7e6f5a7d1e4c1b293"
+        ]
+      ]
+    },
+    {
+      "key": "Qwen/Qwen3.5-9B",
+      "target": "Qwen/Qwen3.5-9B",
+      "repo": "unsloth/Qwen3.5-9B-GGUF",
+      "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+      "label": "UD-Q5_K_XL",
+      "hash": "8bccb0ec37ebe56aacda7b8d94ac44a3e96f78ecf0af33255a772c9650c7e1b0",
+      "headerBytes": 10968259,
+      "payloadBytes": 6732711936,
+      "tensorCount": 427,
+      "types": [
+        "F16",
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 699269120,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        5199087616,
+        834355200
+      ],
+      "files": [
+        [
+          "Qwen3.5-9B-UD-Q5_K_XL.gguf",
+          6743680224,
+          "96cf42ddb97f9572410a72b9ed6f2299b1e887ee08da4c2a6c01e897cfa9f673"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.5_27b",
+      "target": "Qwen/Qwen3.5-27B",
+      "repo": "unsloth/Qwen3.5-27B-GGUF",
+      "revision": "3221f178a6b842d04f1fb42f1c413534adcc0a6a",
+      "label": "Q4_K_M",
+      "hash": "7a6219b4a0e3841ca6ed07ef574d97bc29c5ab97914be694d5df6940c34bae9b",
+      "headerBytes": 10993552,
+      "payloadBytes": 16729819136,
+      "tensorCount": 851,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 715161600,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        14971713536,
+        1042944000
+      ],
+      "files": [
+        [
+          "Qwen3.5-27B-Q4_K_M.gguf",
+          16740812704,
+          "84b5f7f112156d63836a01a69dc3f11a6ba63b10a23b8ca7a7efaf52d5a2d806"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.5_27b",
+      "target": "Qwen/Qwen3.5-27B",
+      "repo": "unsloth/Qwen3.5-27B-GGUF",
+      "revision": "3221f178a6b842d04f1fb42f1c413534adcc0a6a",
+      "label": "Q8_0",
+      "hash": "710e92f7ed55afc7dce15b32ef8d7fc804ddd1f745769f5719f4939dd5029957",
+      "headerBytes": 10993552,
+      "payloadBytes": 28584769536,
+      "tensorCount": 851,
+      "types": [
+        "F32",
+        "Q8_0"
+      ],
+      "input": 1350860800,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        25883047936,
+        1350860800
+      ],
+      "files": [
+        [
+          "Qwen3.5-27B-Q8_0.gguf",
+          28595763104,
+          "6b0a101b0a86697fe11eabcc1a7db72699a9f3d4b18b6a1ac75ea3fb2c26c450"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.5_27b",
+      "target": "Qwen/Qwen3.5-27B",
+      "repo": "unsloth/Qwen3.5-27B-GGUF",
+      "revision": "3221f178a6b842d04f1fb42f1c413534adcc0a6a",
+      "label": "Q5_K_M",
+      "hash": "d0b74387eefef5b4c2f648d023da51a60d6aa458a1c9279c5e93c51f13515fa1",
+      "headerBytes": 10993552,
+      "payloadBytes": 19598002176,
+      "tensorCount": 851,
+      "types": [
+        "F32",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 874086400,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        17680971776,
+        1042944000
+      ],
+      "files": [
+        [
+          "Qwen3.5-27B-Q5_K_M.gguf",
+          19608995744,
+          "e41a488a3f013dbfb323563d7250105b1e708daf084942f9011344ad1525996f"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.5_27b",
+      "target": "Qwen/Qwen3.5-27B",
+      "repo": "unsloth/Qwen3.5-27B-GGUF",
+      "revision": "3221f178a6b842d04f1fb42f1c413534adcc0a6a",
+      "label": "UD-Q4_K_XL",
+      "hash": "76009ae3c6cc939387b274fb75098a9967746ba303fb62245203ddffd8cd3e03",
+      "headerBytes": 10993552,
+      "payloadBytes": 17610131456,
+      "tensorCount": 851,
+      "types": [
+        "F16",
+        "F32",
+        "IQ4_XS",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 715161600,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        15852025856,
+        1042944000
+      ],
+      "files": [
+        [
+          "Qwen3.5-27B-UD-Q4_K_XL.gguf",
+          17621125024,
+          "13cb6228344898afa50d963c02ae0d991ae25094eea8837db8d0e452e91c5888"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.5_27b",
+      "target": "Qwen/Qwen3.5-27B",
+      "repo": "unsloth/Qwen3.5-27B-GGUF",
+      "revision": "3221f178a6b842d04f1fb42f1c413534adcc0a6a",
+      "label": "UD-Q5_K_XL",
+      "hash": "d256b6550dd9c3d0cd40172786aabf05cd99d880daae8cd7c9c8a4dc47f48fa5",
+      "headerBytes": 10993552,
+      "payloadBytes": 20160260096,
+      "tensorCount": 851,
+      "types": [
+        "F16",
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 874086400,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        18243229696,
+        1042944000
+      ],
+      "files": [
+        [
+          "Qwen3.5-27B-UD-Q5_K_XL.gguf",
+          20171253664,
+          "423ebe4779f784a2921da340a0fab0c372fbafb4b9eb502ae3768218de01597a"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.5_35b_a3b",
+      "target": "Qwen/Qwen3.5-35B-A3B",
+      "repo": "unsloth/Qwen3.5-35B-A3B-GGUF",
+      "revision": "bc014a17be43adabd7066b7a86075ff935c6a4e2",
+      "label": "Q4_K_M",
+      "hash": "59bff0ca4c5cf587fcf9903a494c22f593150e3ca9d3f656618ecbc7bd69bb02",
+      "headerBytes": 10989695,
+      "payloadBytes": 22005033472,
+      "tensorCount": 733,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 540344320,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        19461570560,
+        1585940992,
+        417177600
+      ],
+      "files": [
+        [
+          "Qwen3.5-35B-A3B-Q4_K_M.gguf",
+          22016023168,
+          "3b46d1066bc91cc2d613e3bc22ce691dd77e6f0d33c9060690d24ce6de494375"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.5_35b_a3b",
+      "target": "Qwen/Qwen3.5-35B-A3B",
+      "repo": "unsloth/Qwen3.5-35B-A3B-GGUF",
+      "revision": "bc014a17be43adabd7066b7a86075ff935c6a4e2",
+      "label": "Q8_0",
+      "hash": "5deb8268875630d465465a9dd121afba7166a0103aa278918d299b20f7a670b8",
+      "headerBytes": 10989695,
+      "payloadBytes": 36892150272,
+      "tensorCount": 733,
+      "types": [
+        "F32",
+        "Q8_0"
+      ],
+      "input": 540344320,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        34225520640,
+        1585940992,
+        540344320
+      ],
+      "files": [
+        [
+          "Qwen3.5-35B-A3B-Q8_0.gguf",
+          36903139968,
+          "3808866c016ab02b4adb26b873f7008a2cdd2c0704a39704050119ab0631db46"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.5_35b_a3b",
+      "target": "Qwen/Qwen3.5-35B-A3B",
+      "repo": "unsloth/Qwen3.5-35B-A3B-GGUF",
+      "revision": "bc014a17be43adabd7066b7a86075ff935c6a4e2",
+      "label": "Q5_K_M",
+      "hash": "cef688e19c2ff0239a6ca9a193a0f85330c66fdda0dfa1004d0d6db829e5756a",
+      "headerBytes": 10989695,
+      "payloadBytes": 26238618112,
+      "tensorCount": 733,
+      "types": [
+        "F32",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 540344320,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        23571988480,
+        1585940992,
+        540344320
+      ],
+      "files": [
+        [
+          "Qwen3.5-35B-A3B-Q5_K_M.gguf",
+          26249607808,
+          "93198787ca7744a813f437317ff086b9abeb3f6fabbd5fa5702aa893fa315d89"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.5_35b_a3b",
+      "target": "Qwen/Qwen3.5-35B-A3B",
+      "repo": "unsloth/Qwen3.5-35B-A3B-GGUF",
+      "revision": "bc014a17be43adabd7066b7a86075ff935c6a4e2",
+      "label": "UD-Q4_K_XL",
+      "hash": "23b3431f55d6fcad55286fc4042f7ac48363b958d7574109d8ec075c8ff92b62",
+      "headerBytes": 10989695,
+      "payloadBytes": 22230960640,
+      "tensorCount": 733,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 540344320,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        19564331008,
+        1585940992,
+        540344320
+      ],
+      "files": [
+        [
+          "Qwen3.5-35B-A3B-UD-Q4_K_XL.gguf",
+          22241950336,
+          "1b0ac637dfa092bbba2793977db9485a40c4f8b42df5fe342f0076d61b66ae83"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.5_35b_a3b",
+      "target": "Qwen/Qwen3.5-35B-A3B",
+      "repo": "unsloth/Qwen3.5-35B-A3B-GGUF",
+      "revision": "bc014a17be43adabd7066b7a86075ff935c6a4e2",
+      "label": "UD-Q5_K_XL",
+      "hash": "ab6dbf02b1354644fffe954ae4068261f3af890d847a248de81e9b5e87180120",
+      "headerBytes": 10989695,
+      "payloadBytes": 26374932992,
+      "tensorCount": 733,
+      "types": [
+        "F32",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 540344320,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        23708303360,
+        1585940992,
+        540344320
+      ],
+      "files": [
+        [
+          "Qwen3.5-35B-A3B-UD-Q5_K_XL.gguf",
+          26385922688,
+          "fa35af22dd694b8146bfb990c1227d834ee8ab83a4b91772105a14a9e09fde3d"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.6_27b",
+      "target": "Qwen/Qwen3.6-27B",
+      "repo": "unsloth/Qwen3.6-27B-GGUF",
+      "revision": "82d411acf4a06cfb8d9b073a5211bf410bfc29bf",
+      "label": "Q4_K_M",
+      "hash": "329024eae566e67cac6ce650ba9980854c14f2d7866b59a4f4c9cb8352ed091b",
+      "headerBytes": 10993857,
+      "payloadBytes": 16806250496,
+      "tensorCount": 851,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K"
+      ],
+      "input": 715161600,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        15048144896,
+        1042944000
+      ],
+      "files": [
+        [
+          "Qwen3.6-27B-Q4_K_M.gguf",
+          16817244384,
+          "5ed60d0af4650a854b1755bd392f9aef4872643dc25a254bc68043fa638392a0"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.6_27b",
+      "target": "Qwen/Qwen3.6-27B",
+      "repo": "unsloth/Qwen3.6-27B-GGUF",
+      "revision": "82d411acf4a06cfb8d9b073a5211bf410bfc29bf",
+      "label": "Q8_0",
+      "hash": "7466efdab0a503477451df255d4abdaf2d7c521da3563293161e01f16a7dd44c",
+      "headerBytes": 10993857,
+      "payloadBytes": 28584769536,
+      "tensorCount": 851,
+      "types": [
+        "F32",
+        "Q8_0"
+      ],
+      "input": 1350860800,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        25883047936,
+        1350860800
+      ],
+      "files": [
+        [
+          "Qwen3.6-27B-Q8_0.gguf",
+          28595763424,
+          "f93f517f38e696d35a1a7df2c0e3155a64f4c4dcd662107a146ae263f7fb14ce"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.6_27b",
+      "target": "Qwen/Qwen3.6-27B",
+      "repo": "unsloth/Qwen3.6-27B-GGUF",
+      "revision": "82d411acf4a06cfb8d9b073a5211bf410bfc29bf",
+      "label": "Q5_K_M",
+      "hash": "90174226c31547348e3b2e6e7a3d17a67f6afa1a7d8803db3e5b9a5708d6bbc8",
+      "headerBytes": 10993857,
+      "payloadBytes": 19498797056,
+      "tensorCount": 851,
+      "types": [
+        "F32",
+        "Q5_K",
+        "Q6_K"
+      ],
+      "input": 874086400,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        17581766656,
+        1042944000
+      ],
+      "files": [
+        [
+          "Qwen3.6-27B-Q5_K_M.gguf",
+          19509790944,
+          "cfecab168156269f25d5ffe9e13cf2a401ca2f43a9693fa00bcd1625316ccbde"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.6_27b",
+      "target": "Qwen/Qwen3.6-27B",
+      "repo": "unsloth/Qwen3.6-27B-GGUF",
+      "revision": "82d411acf4a06cfb8d9b073a5211bf410bfc29bf",
+      "label": "UD-Q4_K_XL",
+      "hash": "1abe167598f189e1a1f53e93234142e02ee26f266d895c5dfb26388275c06349",
+      "headerBytes": 10993857,
+      "payloadBytes": 17601570816,
+      "tensorCount": 851,
+      "types": [
+        "F32",
+        "IQ4_XS",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 715161600,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        15843465216,
+        1042944000
+      ],
+      "files": [
+        [
+          "Qwen3.6-27B-UD-Q4_K_XL.gguf",
+          17612564704,
+          "ff6941ded525b34eb159496762c29dd0ec6e71dc31b74d57e75d871a03eec259"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.6_27b",
+      "target": "Qwen/Qwen3.6-27B",
+      "repo": "unsloth/Qwen3.6-27B-GGUF",
+      "revision": "82d411acf4a06cfb8d9b073a5211bf410bfc29bf",
+      "label": "UD-Q5_K_XL",
+      "hash": "67aaf5282eda3c866c7bf231f7d2ec5ce3f5c7e9887517ef5738ea967b35d5bb",
+      "headerBytes": 10993857,
+      "payloadBytes": 20027262976,
+      "tensorCount": 851,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 874086400,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        18110232576,
+        1042944000
+      ],
+      "files": [
+        [
+          "Qwen3.6-27B-UD-Q5_K_XL.gguf",
+          20038256864,
+          "ac310abf2895aa397121bad6c0be89466af41f0f1606a21c1131b110eeb19d0e"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.6_35b_a3b",
+      "target": "Qwen/Qwen3.6-35B-A3B",
+      "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+      "revision": "a483e9e6cbd595906af30beda3187c2663a1118c",
+      "label": "Q8_0",
+      "hash": "a0c3230071999b2aca186269a2e4683c8e5999d4e0e54d42de09229e331da8d5",
+      "headerBytes": 10990035,
+      "payloadBytes": 36892150272,
+      "tensorCount": 733,
+      "types": [
+        "F32",
+        "Q8_0"
+      ],
+      "input": 540344320,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        34225520640,
+        1585940992,
+        540344320
+      ],
+      "files": [
+        [
+          "Qwen3.6-35B-A3B-Q8_0.gguf",
+          36903140320,
+          "d1a395809f65a43a13ad119eb4e7acdef1ac6d68120f39902c8ab96e72794a59"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.6_35b_a3b",
+      "target": "Qwen/Qwen3.6-35B-A3B",
+      "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+      "revision": "a483e9e6cbd595906af30beda3187c2663a1118c",
+      "label": "UD-Q4_K_XL",
+      "hash": "8326be3fdcbf3026d4415084a3d8f570d451f3a0a33d4d78fcf8d08d9f92852a",
+      "headerBytes": 10990035,
+      "payloadBytes": 22349466112,
+      "tensorCount": 733,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 540344320,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        19671285760,
+        1597491712,
+        540344320
+      ],
+      "files": [
+        [
+          "Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf",
+          22360456160,
+          "707a55a8a4397ecde44de0c499d3e68c1ad1d240d1da65826b4949d1043f4450"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.6_35b_a3b",
+      "target": "Qwen/Qwen3.6-35B-A3B",
+      "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+      "revision": "a483e9e6cbd595906af30beda3187c2663a1118c",
+      "label": "UD-Q5_K_XL",
+      "hash": "057476156fff4017efbde7f8369d6f6f171bd9dc672bbe64eb6d04beb798941b",
+      "headerBytes": 10990035,
+      "payloadBytes": 26581518848,
+      "tensorCount": 733,
+      "types": [
+        "F32",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 540344320,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        23903338496,
+        1597491712,
+        540344320
+      ],
+      "files": [
+        [
+          "Qwen3.6-35B-A3B-UD-Q5_K_XL.gguf",
+          26592508896,
+          "25233af7642e3a91bd52cc4aeefdbd4a117479088e06cf1aea5b6bedb443c506"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.8_27b",
+      "target": "Qwen/Qwen3.8-27B",
+      "repo": "unsloth/Qwen3.8-27B-GGUF",
+      "revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+      "label": "Q8_0",
+      "hash": "73b10f05fd3675f1cb4421c6d353e2e49de0c9e2819aa2ef6a440e6c3efb473a",
+      "headerBytes": 10996700,
+      "payloadBytes": 29036089344,
+      "tensorCount": 866,
+      "types": [
+        "F32",
+        "Q8_0"
+      ],
+      "input": 1350860800,
+      "auxiliary": 451319808,
+      "lookup": 0,
+      "packed": [
+        0,
+        25883047936,
+        1350860800
+      ],
+      "files": [
+        [
+          "Qwen3.8-27B-Q8_0.gguf",
+          29047086048,
+          "a680f44a06920e5d689774823782006aa3acc8db95750323373b24139b67e348"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.8_27b",
+      "target": "Qwen/Qwen3.8-27B",
+      "repo": "unsloth/Qwen3.8-27B-GGUF",
+      "revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+      "label": "UD-Q4_K_XL",
+      "hash": "25249ead090d699e2c33311f797cc5591bd18f50a2a01dd5ac04850d097e31b6",
+      "headerBytes": 10996621,
+      "payloadBytes": 17648410624,
+      "tensorCount": 866,
+      "types": [
+        "F32",
+        "IQ4_NL",
+        "IQ4_XS",
+        "Q3_K",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 715161600,
+      "auxiliary": 351008768,
+      "lookup": 0,
+      "packed": [
+        0,
+        15539296256,
+        1042944000
+      ],
+      "files": [
+        [
+          "Qwen3.8-27B-UD-Q4_K_XL.gguf",
+          17659407264,
+          "2a5f3565f39cf885103da591182c1266da64745737b42b452fd3e675369f1211"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.8_27b",
+      "target": "Qwen/Qwen3.8-27B",
+      "repo": "unsloth/Qwen3.8-27B-GGUF",
+      "revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+      "label": "UD-Q5_K_XL",
+      "hash": "f33ca0a875180d84166652b4972fc93677cd4e8c0158eb2783babd73cff58d57",
+      "headerBytes": 10996621,
+      "payloadBytes": 20965965824,
+      "tensorCount": 866,
+      "types": [
+        "F32",
+        "IQ4_NL",
+        "IQ4_XS",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 1042944000,
+      "auxiliary": 351008768,
+      "lookup": 0,
+      "packed": [
+        0,
+        18221152256,
+        1350860800
+      ],
+      "files": [
+        [
+          "Qwen3.8-27B-UD-Q5_K_XL.gguf",
+          20976962464,
+          "a9c4a1d9f7298dfb00c95dd83241530bc07b141ee01ec6962cd31b39d746837c"
+        ]
+      ]
+    },
+    {
+      "key": "qwen3.8_flash_next",
+      "target": "Qwen/Qwen3.8-Flash-Next",
+      "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "revision": "f5d175de2cf7f720d45d6064019a81fcf056e986",
+      "label": "Q8_0",
+      "hash": "8b4d7f7192d559a978d8ec0675497611df6d4050d906d38d7110079dfb7cc9ab",
+      "headerBytes": 11024837,
+      "payloadBytes": 188214008320,
+      "tensorCount": 1224,
+      "types": [
+        "BF16",
+        "F32",
+        "Q8_0"
+      ],
+      "input": 675430400,
+      "auxiliary": 0,
+      "lookup": 54400261120,
+      "packed": [
+        128345702400,
+        4117184000,
+        675430400
+      ],
+      "files": [
+        [
+          "Q8_0/Qwen3.8-Flash-Next-Q8_0-00001-of-00006.gguf",
+          10946624,
+          "2dabcbb53ca537a7947bc7d20414fd464eeaf4d66d43021b5b2556cc87544ad2"
+        ],
+        [
+          "Q8_0/Qwen3.8-Flash-Next-Q8_0-00002-of-00006.gguf",
+          682434912,
+          "494ca4ed3dbf97bc28da88af3890b8877b9032f909812d00c0526a9ca5e91d2e"
+        ],
+        [
+          "Q8_0/Qwen3.8-Flash-Next-Q8_0-00003-of-00006.gguf",
+          54400261312,
+          "34efd79a80a1ce540a517a5d56171924b66ce1c38b04c904f17ad6d8ef17cf20"
+        ],
+        [
+          "Q8_0/Qwen3.8-Flash-Next-Q8_0-00004-of-00006.gguf",
+          49446841216,
+          "bfa634025fabbd2658bf7694bc80b90e571699c768723f844c934c7ef06c691a"
+        ],
+        [
+          "Q8_0/Qwen3.8-Flash-Next-Q8_0-00005-of-00006.gguf",
+          49668930400,
+          "232a8f14cc0fa4262e7efe8593774b136fe40909e39c7a020342ddaa27259a97"
+        ],
+        [
+          "Q8_0/Qwen3.8-Flash-Next-Q8_0-00006-of-00006.gguf",
+          34015618784,
+          "538a93bca918064983409a41187ad4c68640f9aced6f29564da8f551bf86d7a5"
+        ]
+      ]
+    },
+    {
+      "key": "gemma4_31b",
+      "target": "google/gemma-4-31B-it",
+      "repo": "unsloth/gemma-4-31B-it-GGUF",
+      "revision": "c1ac76e99d5513b141e8adde7288b85c3f9c32ec",
+      "label": "Q4_K_M",
+      "hash": "77c57b79b6ca5fae5aa0cd78dbedcc4afd0c6489e523626ab9c93c9b4d4820e8",
+      "headerBytes": 15834157,
+      "payloadBytes": 18307897584,
+      "tensorCount": 833,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q6_K"
+      ],
+      "input": 0,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        17515174128,
+        792723456
+      ],
+      "files": [
+        [
+          "gemma-4-31B-it-Q4_K_M.gguf",
+          18323733440,
+          "38bd64c852c4b460434cc7162fa9bdcf242faf86502581a754cb72956bb17f84"
+        ]
+      ]
+    },
+    {
+      "key": "gemma4_31b",
+      "target": "google/gemma-4-31B-it",
+      "repo": "unsloth/gemma-4-31B-it-GGUF",
+      "revision": "c1ac76e99d5513b141e8adde7288b85c3f9c32ec",
+      "label": "Q8_0",
+      "hash": "3f839abfada7f37d500f38b56187227c5793b498e3e7336177d64b560616e987",
+      "headerBytes": 15834157,
+      "payloadBytes": 32619841776,
+      "tensorCount": 833,
+      "types": [
+        "F32",
+        "Q8_0"
+      ],
+      "input": 0,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        31122475248,
+        1497366528
+      ],
+      "files": [
+        [
+          "gemma-4-31B-it-Q8_0.gguf",
+          32635677632,
+          "d5808e5874e660a85ab45b2da00c9e3b4a003621249a333772232d1a703e4d67"
+        ]
+      ]
+    },
+    {
+      "key": "gemma4_31b",
+      "target": "google/gemma-4-31B-it",
+      "repo": "unsloth/gemma-4-31B-it-GGUF",
+      "revision": "c1ac76e99d5513b141e8adde7288b85c3f9c32ec",
+      "label": "Q5_K_M",
+      "hash": "a9afb120c4ff81d1d7de8e09a8b9ea5ff656ffba50887b29fe8be5b95459b206",
+      "headerBytes": 15834157,
+      "payloadBytes": 21642565872,
+      "tensorCount": 833,
+      "types": [
+        "F32",
+        "Q5_K",
+        "Q6_K"
+      ],
+      "input": 0,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        20673681648,
+        968884224
+      ],
+      "files": [
+        [
+          "gemma-4-31B-it-Q5_K_M.gguf",
+          21658401728,
+          "95192e41190ef5eb72db92b669cea0ed733049c2265a03a64ac5a080d8605958"
+        ]
+      ]
+    },
+    {
+      "key": "gemma4_31b",
+      "target": "google/gemma-4-31B-it",
+      "repo": "unsloth/gemma-4-31B-it-GGUF",
+      "revision": "c1ac76e99d5513b141e8adde7288b85c3f9c32ec",
+      "label": "UD-Q4_K_XL",
+      "hash": "ffdd000143e680b07b1c9e113d3bacc85f9f33f42c52fac2200cec4e4d3e33ad",
+      "headerBytes": 15834157,
+      "payloadBytes": 18807134448,
+      "tensorCount": 833,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K"
+      ],
+      "input": 0,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        17838250224,
+        968884224
+      ],
+      "files": [
+        [
+          "gemma-4-31B-it-UD-Q4_K_XL.gguf",
+          18822970304,
+          "9e92cb6236044c6a9870af406029c74a76e0571c157a6f95df724dcc8c7a1575"
+        ]
+      ]
+    },
+    {
+      "key": "gemma4_31b",
+      "target": "google/gemma-4-31B-it",
+      "repo": "unsloth/gemma-4-31B-it-GGUF",
+      "revision": "c1ac76e99d5513b141e8adde7288b85c3f9c32ec",
+      "label": "UD-Q5_K_XL",
+      "hash": "0b71fec25c7e32c332363a6425c9a336522f557875286c1f3035b8b2c36c9178",
+      "headerBytes": 15834157,
+      "payloadBytes": 21874594032,
+      "tensorCount": 833,
+      "types": [
+        "F32",
+        "Q4_K",
+        "Q5_K",
+        "Q6_K",
+        "Q8_0"
+      ],
+      "input": 0,
+      "auxiliary": 0,
+      "lookup": 0,
+      "packed": [
+        0,
+        20718538992,
+        1156055040
+      ],
+      "files": [
+        [
+          "gemma-4-31B-it-UD-Q5_K_XL.gguf",
+          21890429888,
+          "abd37a1692ed4a6e7387a886cce871a8d4205359ce098de43f144146cf6455a3"
+        ]
+      ]
     }
   ]
 }

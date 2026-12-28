@@ -18,6 +18,23 @@ test('checkpoint explorer separates inventories from forecasts and transfers the
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto('https://planner.test/checkpoints.html');
   await expect(page.locator('#runs tbody tr')).toHaveCount(7);
+  await expect(page.locator('#xeRuns tbody tr')).toHaveCount(4);
+  const xe='Intel Core Ultra 7 265K (Xe-LPG)';
+  await page.selectOption('#compareDevice',xe);
+  const measurement={schema:'arcane.desktop.measurement.v1',model:'Qwen/Qwen4-35B-A3B',quantization:'UD-Q4_K_XL',
+    firstFileBytes:24719106144,gpu:'xe_lpg',baseline:true,images:false,context:32768,promptTokens:50,reusedTokens:0,
+    promptMs:1590.38,outputTokens:64,decodeTokS:9.534,firstVisibleMs:1603.19,elapsedMs:8221};
+  const upload=obj=>page.setInputFiles('#measurement',{name:'local.json',mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify(obj))});
+  await upload(measurement);
+  await expect(page.locator('#comparison')).toContainText('Desktop decode 9.53');
+  await expect(page.locator('#comparison')).toContainText('llama.cpp projected decode');
+  await upload({...measurement,privateText:'should never be displayed'});
+  await expect(page.locator('#comparison')).toContainText('Could not read');
+  await expect(page.locator('#comparison')).not.toContainText('should never');
+  await page.click('#clearMeasurement');
+  await expect(page.locator('#comparison')).toBeEmpty();
+  await page.selectOption('#device',xe);
   const rows=page.locator('#models tbody tr');
   await expect(rows).toHaveCount(20);
   await page.click('#next');
@@ -43,6 +60,13 @@ test('checkpoint explorer separates inventories from forecasts and transfers the
   await expect(page.locator('#promptTokens')).toHaveValue('65408');
   await expect(page.locator('#quantFormatHelp')).toContainText('GGUF header');
   await expect(page.locator('#devices')).toContainText('RTX 5090');
+  await page.goto('https://planner.test/checkpoints.html');
+  await page.selectOption('#device',xe);
+  await page.fill('#q','Qwen4-35B-A3B');
+  await page.locator('#models').getByText('UD-Q4_K_XL',{exact:true}).first().click();
+  await expect(page.locator('#devices')).toContainText('265K');
+  await expect(page.locator('#quantFormat')).toHaveValue('UD-Q4_K_XL');
+  await expect(page.locator('#promptTokens')).toHaveValue('32640');
   expect(errors).toEqual([]);
 });
 

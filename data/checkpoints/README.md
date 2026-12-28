@@ -6,11 +6,11 @@ The explorer starts with the tensor directories of individual GGUF releases. Sel
 
 ## December 28, 2026 UTC snapshot
 
-The scan covers 439 planner presets, 1,629 community records and 198 distinct trending coding repositories. These sets overlap. It found 784 distinct complete Safetensors inventories across 8,631 shards and validated 37 GGUF variants across ten target models. Of the trending repositories, 81 had complete Safetensors inventories, 90 had GGUF listings and 40 mapped directly to planner presets. The scan resolved 1,865 of 1,887 source IDs to public revisions.
+The scan covers 439 planner presets, 1,629 community records and 198 distinct trending coding repositories. These sets overlap. It found 784 distinct complete Safetensors inventories across 8,631 shards and validated 102 GGUF variants across 25 target models. Of the trending repositories, 81 had complete Safetensors inventories, 90 had GGUF listings and 40 mapped directly to planner presets. The scan resolved 1,865 of 1,887 source IDs to public revisions.
 
 [GGUF file sizes](https://mlbottleneck.com/checkpoints.html?view=files) lists 5,066 downloads across 582 repositories, including 657 split downloads. Each row of [files.json](files.json) contains the repository, revision and a list of triples giving the first file path, total bytes and number of parts. The scanner filters common sidecar names and requires a contiguous, complete set of numbered parts. A listing alone cannot establish the contents or compatibility of the file.
 
-Across the 37 verified formats, the median absolute percentage difference from published file lengths was 4.386% with generic precision families and 0.084% with header-based payload sizes. The 90th percentile moved from 14.406% to 0.314%. This checks byte accounting on the same files. It does not assess model speed or generalization to unseen checkpoints.
+Across the 102 verified formats, the median absolute percentage difference from published file lengths was 4.273% with generic precision families and 0.062% with header-based payload sizes. The 90th percentile moved from 9.842% to 0.337%. This checks byte accounting on the same files. It does not assess model speed or generalization to unseen checkpoints.
 
 ## Reading the numbers
 

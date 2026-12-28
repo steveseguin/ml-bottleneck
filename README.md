@@ -1,8 +1,10 @@
-# 🔬 ML System Bottleneck Analyzer
+# ML Bottleneck
 
 [![Visit MLBottleneck.com](https://img.shields.io/badge/Visit-MLBottleneck.com-blue)](https://mlbottleneck.com)
 
-A powerful web-based tool for analyzing hardware bottlenecks in machine learning systems. Visualize and identify performance limitations across multiple devices in distributed ML setups - all in your browser! 🚀
+Estimate model fit, prefill and decode speed in the [browser planner](https://mlbottleneck.com) or from the [JavaScript SDK](docs/sdk.md). Compare devices, context sizes and parallelism strategies using the same engine.
+
+The [checkpoint explorer](https://mlbottleneck.com/checkpoints.html) includes 102 verified GGUF variants across 25 models. It also reads [Arcane Desktop measurements](https://mlbottleneck.com/checkpoints.html#desktop) in your browser. The [Windows Xe-LPG results](https://mlbottleneck.com/checkpoints.html#xe1) compare short-run estimates with a separate, longer prompt on a Core Ultra 7 265K.
 
 ## ✨ Key Features
 

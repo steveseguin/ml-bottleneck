@@ -3220,6 +3220,37 @@ const MODEL_PRESETS = {
   }
 };
 
+const XE1_265K = 'Intel Core Ultra 7 265K (Xe-LPG)';
+// Windows, 32,768 reserved, one fresh request per process, 64 outputs,
+// FP16 KV and no speculation. Prose and code only. Each row is first-file
+// bytes, two [prompt tokens, prompt ms, decode steps, decode ms] tuples
+// and one separate [prompt tokens, decode steps, decode ms] validation run.
+// Source: b70-optimization-lab/arcane/tests/xe_lpg_265k/measurements.json
+const XE1_RUNS = {
+    'Qwen/Qwen4-35B-A3B': ['UD-Q4_K_XL',24719106144,[48,1445.33,63,6596.27],[50,1590.38,63,6607.61],[342,63,6711.72]],
+    'google/gemma-4-E4B-it': ['Q8_0',8192951456,[34,1327.36,63,9901.31],[37,1498.71,63,10193.62],[327,63,8909.01]],
+    'google/gemma-4-12B-it': ['Q8_0',12669645728,[34,3241.41,63,20953.79],[37,3666.35,63,20557.54],[327,63,22978.77]],
+    'meta-models/Muse-Glimmer-1.5-30B': ['INT4-Q4_K',15686273440,[166,19813.36,63,21213.28],[168,19930.26,63,18283.57],[444,63,18781.45]]
+};
+
+// These observations have a different scope from a full-window forecast.
+// Keep them separate from the generic score, expected speed and ceiling.
+function xe1Reference(model,format,firstFileBytes) {
+    if (!Object.hasOwn(XE1_RUNS,model)) return null;
+    const [label,bytes,...rows]=XE1_RUNS[model];
+    if (format!==label || (firstFileBytes!=null && firstFileBytes!==bytes)) return null;
+    const [testTokens,testSteps,testMs]=rows.pop();
+    const estimate=1000*(rows[0][2]+rows[1][2])/(rows[0][3]+rows[1][3]);
+    const heldOut=1000*testSteps/testMs;
+    const range=values=>values.map(v=>Number(v.toFixed(2))).sort((a,b)=>a-b);
+    return {model,format,firstFileBytes:bytes,reservedTokens:32768,outputTokens:64,
+        estimatedDecodeTokS:Number(estimate.toFixed(2)),validation:{promptTokens:testTokens,
+            observedDecodeTokS:Number(heldOut.toFixed(2)),errorPercent:Number((100*(estimate/heldOut-1)).toFixed(2))},
+        promptTokens:range(rows.map(r=>r[0])),
+        prefillTokS:range(rows.map(r=>1000*r[0]/r[1])),
+        decodeTokS:range(rows.map(r=>1000*r[2]/r[3]))};
+}
+
 const DEVICE_TEMPLATES = {
   // NVIDIA GPUs (High-End to Low-End)
   'B200': {
@@ -4553,6 +4584,18 @@ const DEVICE_TEMPLATES = {
     specNote: 'Checked 2026-12-12. Intel lists 233 INT8 TOPS and PCIe 4.0 x8. XMX FP16 and BF16 are estimated at half INT8, INT4 at twice INT8. FP8 uses FP16. FP32 uses 20 Xe cores at the 2.67 GHz graphics clock.',
     type: 'GPU'
   },
+  // Windows 265K, 8086:7d67, 64 GiB host. 33 samples across three
+  // processes. These are SIMD rates and a shared allocation ceiling.
+  [XE1_265K]: {
+    backend: 'sycl',
+    name: 'Intel Core Ultra 7 265K · Xe-LPG iGPU (shared)',
+    memoryGB: 36.039991296,
+    localBandwidthGBps: 75.7736,
+    sustainedBandwidthGBps: 73.3841,
+    computeTFlops: { float32: 1.92738, float16: 3.73475 },
+    type: 'GPU',
+    unifiedMemory: true
+  },
   'Intel Arc A770': {
     backend: 'sycl',
     name: 'Intel Arc A770 16GB',
@@ -5278,7 +5321,8 @@ function normalizeTokenLengths(modelConfig = {}) {
         ? Math.max(1, legacySeqLength - outputTokens)
         : DEFAULT_PROMPT_TOKENS;
     const promptTokens = parsePositiveTokenValue(modelConfig.promptTokens, promptFallback);
-    const seqLength = Math.max(1, promptTokens + outputTokens);
+    const reserved = Number.isSafeInteger(modelConfig.reservedTokens) ? modelConfig.reservedTokens : 0;
+    const seqLength = Math.max(1, promptTokens + outputTokens, reserved);
 
     return { promptTokens, outputTokens, seqLength };
 }
@@ -5532,7 +5576,9 @@ async function loadHuggingFaceModel(value, fetcher = globalThis.fetch) {
     const fileFormat = /\.gguf$/i.test(file) ? getQuantFormat(file, model) : null;
     // Only a matching checkpoint repository may select its verified format.
     const collision = model.quantProfiles?.some(f => f.inventoryHash && f.label === fileFormat?.label);
-    return { id, model, quantization: !collision && fileFormat && isQuantSupportedForModel(fileFormat, model) ? fileFormat.label : null };
+    const supported=fileFormat && isQuantSupportedForModel(fileFormat, model);
+    const sidecar=/(mmproj|vision|dflash|draft|imatrix|mtp)/i.test(file);
+    return {id,model,quantization: supported && !sidecar ? (collision ? fileFormat.family : fileFormat.label) : null};
 }
 
 function hardwareFromProfile(profile) {

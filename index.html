@@ -50,18 +50,18 @@
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <link rel="alternate" type="text/plain" href="https://mlbottleneck.com/llms.txt" title="llms.txt">
 
-    <meta name="sdk-version" content="0.14.0">
+    <meta name="sdk-version" content="0.15.0">
     <!-- Chart.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js" integrity="sha384-4mFQWIqZrcfYZkFPEgIoT//zTEU64gEoH2tGV72Koyhoa9Fxz43YgroFUGj4/RAx" crossorigin="anonymous"></script>
 	<script src="data/localmaxxing-snapshot.js?v=20261228035603"></script>
 	<script src="data/lab-evidence.js?v=fa5bb4de7d6a"></script>
-	<script src="engine.js?v=e84db52f640c"></script>
+	<script src="engine.js?v=348b38321871"></script>
     <script src="data/exchange-rates.js"></script>
     <script src="sdk/benchmarks.js?v=78b24cc5caa3"></script>
-	<script src="data/model-blueprints.js?v=33222c96ebbb"></script>
+	<script src="data/model-blueprints.js?v=671390814c7e"></script>
     <script src="sdk/experiments.js?v=d2862e8c589d"></script>
     <script src="sdk/explore.js?v=83050829eeb8"></script>
-    <script src="sdk/api.js?v=1de73faa0c26"></script>
+    <script src="sdk/api.js?v=cb837ee40cc4"></script>
     <!-- Structured Data for Google -->
     <script type="application/ld+json">
     {
@@ -8425,6 +8425,12 @@ button.run-filter-link:hover,button.run-filter-link:focus-visible { color:var(--
                     planningRate = currentCalibration?.expectedTokS || systemRate;
                     systemRateLabel = `${planningRate.toFixed(1)} tok/s`;
                     rateExplanation += ` Engine model before benchmark adjustment: ${systemRate.toFixed(1)} tok/s.`;
+                    if (devices.length===1 && devices[0].template===XE1_265K) {
+                        const ref=xe1Reference(modelConfig.hfId,modelConfig.quantFormat);
+                        rateExplanation+=' Shared system memory on a 64 GiB host. Check available commit before loading.';
+                        if (ref) rateExplanation+=' Separate Arcane tests on the 265K measured '+ref.decodeTokS.join('–')+
+                            ' tok/s for '+ref.promptTokens.join('–')+' input tokens and 64 outputs at 32K capacity.';
+                    }
                     workflowSummary = calculateWorkflowSummary(modelConfig, metrics, planningRate, parallelism, devices);
                 }
 

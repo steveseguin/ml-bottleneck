@@ -99,6 +99,8 @@ export interface PredictRequest {
   batchSize?: number;
   promptTokens?: number;
   outputTokens?: number;
+  /** Allocate KV for at least the requested input + output. Does not increase the work performed. */
+  reservedTokens?: number;
   kvCacheCompression?: 'none' | 'bf16_kv' | 'q8_kv' | 'fp8_kv' | 'q4_kv' | 'int4_per_token_head' | string;
   /** MoE only: pin this many layers' routed experts to system RAM (llama.cpp --n-cpu-moe N). */
   cpuMoeLayers?: number;
@@ -231,7 +233,23 @@ export interface ArcaneMode {
   } | null;
 }
 
+export interface Xe1Reference {
+  model: string; format: string; firstFileBytes: number; reservedTokens: 32768; outputTokens: 64;
+  estimatedDecodeTokS: number;
+  validation: { promptTokens: number; observedDecodeTokS: number; errorPercent: number };
+  promptTokens: [number,number]; prefillTokS: [number,number]; decodeTokS: [number,number];
+}
+export interface DesktopComparison {
+  measured: { promptTokens: number; outputTokens: number; context: number; reusedTokens: number | null;
+    promptMs: number | null; decodeTokS: number | null; firstVisibleMs: number | null;
+    elapsedMs: number; freshPromptTokS: number | null };
+  model: string | null; quantization: string | null; notes: string[];
+  forecast: { hardware: string; runtime: 'llama_cpp'; decodeTokS: number; promptTokS: number } | null;
+  reference: Xe1Reference | null;
+}
 export interface Prediction {
+  /** Nearby short-prompt Windows observations, independent of the requested forecast. */
+  xe1Reference?: Xe1Reference | null;
   vision: VisionReport;
   synthetic: ModelTraffic;
   fits: boolean;
@@ -497,6 +515,7 @@ export interface Engine {
   version: string;
   evidenceGeneratedAt: string | null;
   predict(request: PredictRequest): Prediction;
+  compareDesktopMeasurement(data: unknown, hardware?: string): DesktopComparison;
   listLabRuns(options?: { model?: string }): LabRun[];
   inspectPleFile(file: { size: number; slice(start: number, end: number): { arrayBuffer(): Promise<ArrayBuffer> } }): Promise<PleTable>;
   compareMemoryPaths(request: PredictRequest): {

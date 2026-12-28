@@ -150,6 +150,9 @@ function sdkBuildConfig(request) {
     const optimizationMode = request.optimization || (speculation ? 'speculative' : 'none');
     const promptTokens = Math.max(1, parseInt(request.promptTokens, 10) || 2048);
     const outputTokens = Math.max(1, parseInt(request.outputTokens, 10) || 512);
+    const reservedTokens=request.reservedTokens ?? promptTokens+outputTokens;
+    if (!Number.isSafeInteger(reservedTokens) || reservedTokens<promptTokens+outputTokens)
+        throw sdkError('Reserved tokens must fit the prompt and output.');
     return expandLayerLoop(normalizeModelConfig({
         ...model, transferMode, pleFormat,
         quantizationType: quant.quantizationType,
@@ -158,7 +161,7 @@ function sdkBuildConfig(request) {
         batchSize: Math.max(1, parseInt(request.batchSize, 10) || 1),
         promptTokens,
         outputTokens,
-        seqLength: promptTokens + outputTokens,
+        seqLength: reservedTokens, reservedTokens: request.reservedTokens,
         runtimeFramework: runtime,
         draftWorkload: request.draftWorkload || 'auto',
         parallelismStrategy: strategy,
@@ -204,6 +207,70 @@ function sdkSummarizeDevice(metric, device) {
     };
 }
 
+// Desktop exports refer to one local reply. Never pass a filename hint to
+// createBenchmark or promote it to calibration evidence.
+function compareDesktopMeasurement(data, hardware) {
+    if (typeof data==='string') {
+        if (data.length>16384) throw sdkError('Measurement file is too large.');
+        try { data=JSON.parse(data); } catch { throw sdkError('Invalid measurement JSON.'); }
+    }
+    const keys='schema model quantization firstFileBytes gpu baseline images context promptTokens reusedTokens promptMs outputTokens decodeTokS firstVisibleMs elapsedMs'.split(' ');
+    const validInt=(value,min,max)=>Number.isSafeInteger(value) && value>=min && value<=max;
+    const validTime=(value,max=86400000)=>Number.isFinite(value) && value>=0 && value<=max;
+    if (data?.schema!=='arcane.desktop.measurement.v1' || Object.keys(data).length!==keys.length ||
+        !keys.every(k=>Object.hasOwn(data,k)) || !['xe_lpg','b70','unknown'].includes(data.gpu) ||
+        typeof data.images!=='boolean' || typeof data.baseline!=='boolean' ||
+        !validInt(data.context,1,16777216) || !validInt(data.promptTokens,1,data.context) ||
+        !validInt(data.outputTokens,1,data.context-data.promptTokens) ||
+        !(data.reusedTokens===null || validInt(data.reusedTokens,0,data.promptTokens)) ||
+        !validTime(data.elapsedMs) || !data.elapsedMs ||
+        !(data.promptMs===null || validTime(data.promptMs)) ||
+        !(data.firstVisibleMs===null || validTime(data.firstVisibleMs,data.elapsedMs)) ||
+        !(data.decodeTokS===null || Number.isFinite(data.decodeTokS) && data.decodeTokS>0 && data.decodeTokS<=1e7) ||
+        !(data.model===null ? data.quantization===null && data.firstFileBytes===null :
+            typeof data.model==='string' && typeof data.quantization==='string' &&
+            validInt(data.firstFileBytes,1,Number.MAX_SAFE_INTEGER)))
+        throw sdkError('Expected one complete Arcane Desktop v1 measurement.');
+    const {promptTokens,outputTokens,context,reusedTokens,promptMs,decodeTokS,firstVisibleMs,elapsedMs}=data;
+    const notes=[];
+    const measured={promptTokens,outputTokens,context,reusedTokens,promptMs,decodeTokS,firstVisibleMs,elapsedMs,
+        freshPromptTokS:reusedTokens===0 && !data.images && promptMs>0 ? sdkRound(1000*promptTokens/promptMs,2) : null};
+    const result={measured,model:null,quantization:null,forecast:null,reference:null,notes};
+    const entry=Object.entries(MODEL_PRESETS).find(([,m])=>m.hfId===data.model &&
+        m.quantProfiles?.some(f=>f.label===data.quantization && f.inventoryHash));
+    if (!entry) {
+        notes.push('No verified checkpoint for this hint. Showing measurements only.');
+        return result;
+    }
+    const [key,model]=entry;
+    result.model=model.hfId;
+    result.quantization=data.quantization;
+    const format=model.quantProfiles.find(f=>f.label===data.quantization && f.inventoryHash);
+    const different=format.firstFileBytes!==data.firstFileBytes;
+    if (different) notes.push('First file size differs from the catalog. Checkpoint forecast withheld.');
+    if (data.images) notes.push('Image input adds work outside this text comparison.');
+    if (reusedTokens!==0) notes.push('Prompt reuse is positive or unknown. Fresh-prompt rates cannot be compared.');
+    if (!data.baseline) notes.push('Worker did not confirm single-slot lossless FP16 KV without drafting.');
+    if (!hardware) notes.push('Select the hardware you want to compare.');
+    if (hardware && !Object.hasOwn(DEVICE_TEMPLATES,hardware)) throw sdkError('Choose a hardware preset.');
+    if (hardware && !data.images && data.baseline && reusedTokens===0) {
+        const request={model:key,hardware,quantization:data.quantization,runtime:'llama_cpp',
+            promptTokens,outputTokens,reservedTokens:context};
+        if (hardware===XE1_265K && data.gpu==='xe_lpg')
+            result.reference=xe1Reference(model.hfId,data.quantization,data.firstFileBytes);
+        else if (hardware===XE1_265K) notes.push('GPU hint differs from Xe-LPG. No Arcane reference used.');
+        if (!different) {
+            const forecast=predict(request);
+            if (forecast.fits && !forecast.synthetic.exceedsModelLimit) {
+                result.forecast={hardware,runtime:'llama_cpp',decodeTokS:forecast.decode.tokensPerSecond,
+                    promptTokS:forecast.prefill.tokensPerSecond};
+                notes.push('The projection uses llama.cpp on the selected device. The Arcane worker and checkpoint are unverified.');
+            } else notes.push('Outside device memory or model context limits.');
+        }
+    }
+    return result;
+}
+
 function predict(request = {}) {
     const devices = sdkResolveDevices(request.hardware);
     let config = sdkBuildConfig(request);
@@ -224,6 +291,10 @@ function predict(request = {}) {
     const fits = metrics.every(metric => !metric.hasOverflow);
     const primary = metrics[0];
     const warnings = [];
+    if (devices.some(d=>d.template===XE1_265K)) {
+        if (devices.length!==1) throw sdkError('The 265K profile covers one integrated GPU.');
+        warnings.push('Shared memory on a 64 GiB host. The SYCL device limit is not dedicated VRAM. Check free system commit before loading.');
+    }
     const limit = config.contextLength || config.maxPositionEmbeddings;
     if (limit && config.seqLength > limit) warnings.push('Prompt and output exceed the model context limit of ' + limit + ' tokens.');
     if (config.baseActiveParamsB) warnings.push('Repeated layers reuse weights and allocate separate KV state per pass. Layer costs are averaged.');
@@ -256,6 +327,7 @@ function predict(request = {}) {
     const draftSweep = getMeasuredDraftSweep(evidenceTarget);
     return {
         fits,
+        ...(devices[0]?.template===XE1_265K ? {xe1Reference:xe1Reference(config.hfId,config.quantFormat)} : {}),
         strategy: { key: strategy, label: strategy, reasoning: strategyInfo?.reasoning || null, auto: Boolean(strategyInfo) },
         decode: {
             tokensPerSecond: sdkRound(aggregateDecode, 2),
@@ -448,6 +520,7 @@ function sdkTrial(request,measurement) {
 function createApi(version, evidenceDate) {
     return {
         predict,
+        compareDesktopMeasurement,
         sweep,
         inspectPleFile,
         exploreSetups,
