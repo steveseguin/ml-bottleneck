@@ -6,7 +6,16 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/monitor-evidence.mjs', 'scripts/review-inference.py', 'data/inference-results/**', 'data/ideal-profiles/**', '.github/workflows/monitor-evidence.yml']
+    paths:
+      - 'scripts/monitor-evidence.mjs'
+      - 'scripts/review-inference.py'
+      - 'scripts/check-xe1.mjs'
+      - 'scripts/check_kernel_coverage.py'
+      - 'scripts/test_kernel_coverage.py'
+      - 'data/checkpoints/catalog.json'
+      - 'data/inference-results/**'
+      - 'data/ideal-profiles/**'
+      - '.github/workflows/monitor-evidence.yml'
 
 permissions:
   contents: read
@@ -32,6 +41,7 @@ jobs:
           sparse-checkout: |
             /data/inference-results/
             /data/ideal-profiles/
+            /arcane/tests/xe_lpg_265k/measurements.json
       - name: Check shared profile sources
         run: |
           sdk=$(git rev-parse HEAD:data/ideal-profiles)
@@ -44,6 +54,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Match projection tables and Xe1 measurements to the shipped SDK
+        run: |
+          python3 -B scripts/test_kernel_coverage.py
+          python3 -B scripts/check_kernel_coverage.py lab-feed/data/inference-results/kernel-coverage >> "$GITHUB_STEP_SUMMARY"
+          node scripts/check-xe1.mjs lab-feed/arcane/tests/xe_lpg_265k/measurements.json >> "$GITHUB_STEP_SUMMARY"
       - name: Evaluate incoming data with the local calculator
         run: |
           git -C lab-feed rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"

@@ -122,6 +122,19 @@ The analyzer provides comprehensive metrics for:
 - 🌐 Single HTML file deployment
 - ☁️ CDN-loaded dependencies
 
+## Check the lab measurements
+
+The [weekly review](.github/workflows/monitor-evidence.yml) compares the [lab projection tables](https://github.com/steveseguin/b70-optimization-lab/tree/main/data/inference-results/kernel-coverage) with this catalog and recalculates the [265K measurements](https://github.com/steveseguin/b70-optimization-lab/tree/main/arcane/tests/xe_lpg_265k) against the shipped SDK. It flags differences for review. It never updates forecasts automatically.
+
+To repeat these checks from this checkout with the lab next to it, run
+
+```sh
+python -B scripts/check_kernel_coverage.py ../b70-optimization-lab/data/inference-results/kernel-coverage
+node scripts/check-xe1.mjs ../b70-optimization-lab/arcane/tests/xe_lpg_265k/measurements.json
+```
+
+The projection check compares the catalog digest, variants, tensor types and grouped counts. It needs only the published tables. The Xe1 check uses the first two short runs to estimate decode speed and keeps the third run separate for validation.
+
 ## 🤝 Contributing
 
 Feel free to contribute to this project! Here's how:
