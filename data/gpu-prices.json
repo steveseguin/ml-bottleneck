@@ -1,6 +1,6 @@
 {
   "source": "retailer-pages",
-  "checkedAt": "2026-12-28T21:33:35.774Z",
+  "checkedAt": "2026-12-29T18:55:07.412Z",
   "rows": [
     {
       "template": "AMD Radeon AI PRO R9700",
@@ -11,7 +11,7 @@
           "store": "CDW",
           "url": "https://www.cdw.ca/product/asus-turbo-graphics-card-radeon-ai-pro-r9700-32-gb/9014272",
           "title": "ASUS Turbo - graphics card - Radeon AI PRO R9700 - 32 GB",
-          "amount": 3652.99
+          "amount": 3649.99
         },
         {
           "store": "shopRBC",
@@ -90,7 +90,7 @@
           "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60025784",
           "title": "MSI GF RTX 5060 Ti SHADOW 2X OC PLUS 8GB Video Card",
           "amount": 843,
-          "stock": "11"
+          "stock": "9"
         },
         {
           "store": "Vuugo",
@@ -122,14 +122,14 @@
           "store": "CDW",
           "url": "https://www.cdw.ca/product/asus-dual-oc-edition-graphics-card-geforce-rtx-5070-12-gb/9090278",
           "title": "ASUS Dual - OC Edition - graphics card - GeForce RTX 5070 - 12 GB",
-          "amount": 1406.99
+          "amount": 1405.99
         },
         {
           "store": "shopRBC",
           "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60006387",
           "title": "Asus GF RTX 5070 PRIME OC 12GB Video Card White Edition",
-          "amount": 1535,
-          "stock": "2"
+          "amount": 1534,
+          "stock": "22"
         }
       ]
     },
@@ -143,7 +143,7 @@
           "url": "https://www.memoryexpress.com/Products/MX00132601",
           "title": "PRIME GeForce RTX 5070 Ti 16GB PCI-E w/ HDMI, Triple DP",
           "amount": 1849.99,
-          "stock": "10+"
+          "stock": "7"
         },
         {
           "store": "Vuugo",
@@ -189,7 +189,7 @@
           "store": "shopRBC",
           "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60307303",
           "title": "PNY Nvidia RTX Pro 5000 Blackwell 72GB Video Card",
-          "amount": 14721,
+          "amount": 14714,
           "stock": "1049"
         }
       ]
@@ -270,7 +270,7 @@
           "store": "CDW",
           "url": "https://www.cdw.ca/product/asus-prime-radeon-rx-9070-xt-16gb-oc-edition-graphics-card-radeon-rx/8489644",
           "title": "ASUS Prime Radeon RX 9070 XT 16GB - OC Edition - graphics card - Radeon RX 9070 XT - 16 GB",
-          "amount": 1649.99
+          "amount": 1648.99
         }
       ]
     },
