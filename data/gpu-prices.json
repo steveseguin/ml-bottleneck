@@ -1,6 +1,6 @@
 {
   "source": "retailer-pages",
-  "checkedAt": "2027-01-01T18:53:57.554Z",
+  "checkedAt": "2027-01-02T17:27:24.397Z",
   "rows": [
     {
       "template": "AMD Radeon AI PRO R9700",
@@ -115,7 +115,7 @@
           "store": "CDW",
           "url": "https://www.cdw.ca/product/asus-dual-oc-edition-graphics-card-geforce-rtx-5070-12-gb/9090278",
           "title": "ASUS Dual - OC Edition - graphics card - GeForce RTX 5070 - 12 GB",
-          "amount": 1415.99
+          "amount": 1431.99
         }
       ]
     },
@@ -160,7 +160,7 @@
           "store": "Vuugo",
           "url": "https://www.vuugo.com/product/pny-nvidia-rtx-vcnrtxpro5000b72-pb/",
           "title": "PNY NVIDIA RTX PRO 5000 72GB Blackwell Professional Graphics Card - 72GB 384-bit GDDR7 with ECC - 14080 CUDA Parallel Processing Cores - PCI Express 5.0 X16 - 440 Tensor Cores - 110 RT Cores - 4x DisplayPort 2.1 - Blower Active Fan (VCNRTXPRO5000B72-PB)",
-          "amount": 15956.57
+          "amount": 15991.59
         },
         {
           "store": "CDW",
@@ -186,7 +186,7 @@
           "store": "Vuugo",
           "url": "https://www.vuugo.com/product/sapphire-pulse-amd-11324-01-20g/",
           "title": "SAPPHIRE PULSE AMD Radeon RX 7600 8G GDDR6 Video Card - 8GB 128-bit GDDR6 - 2755MHz Boost Core Clock - PCI Express 4.0 - HDMI 2.1 - 3x DisplayPort 1.4 - Aluminum Backplate (11324-01-20G)",
-          "amount": 849.45
+          "amount": 851.47
         }
       ]
     },
@@ -241,7 +241,7 @@
           "url": "https://www.shoprbc.com/ca/shop/product_details.php?pid=60029035",
           "title": "ASRock Radeon RX 9070 XT Steel Legend 16GB Video Card",
           "amount": 1599,
-          "stock": "7"
+          "stock": "6"
         },
         {
           "store": "CDW",
